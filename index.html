@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gavriel Bernstein</title>
   <meta name="description" content="Gavriel (Gabe) Bernstein: psychology student at Towson University, musician, and builder of websites and tools.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232f5d50'/><text x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='30' fill='%23f7f4ee'>GB</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -44,7 +45,15 @@
     nav ul a { color: var(--muted); font-size: 15px; font-weight: 500; }
     nav ul a:hover { color: var(--text); text-decoration: none; }
 
-    .hero { padding: 96px 0 72px; }
+    .hero { padding: 88px 0 72px; }
+    .hero .wrap { display: flex; align-items: center; gap: 44px; }
+    .hero-text { flex: 1; }
+    .photo {
+      width: 210px; height: 210px; flex: none;
+      border-radius: 50%; object-fit: cover; object-position: 50% 35%;
+      border: 5px solid var(--card);
+      box-shadow: 0 14px 36px rgba(28, 27, 25, 0.14);
+    }
     .hero .tag {
       display: inline-block; background: var(--accent-soft); color: var(--accent);
       font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; margin-bottom: 22px;
@@ -99,10 +108,14 @@
 
     footer { padding: 40px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
 
+    @media (max-width: 680px) {
+      .hero .wrap { flex-direction: column; align-items: flex-start; gap: 28px; }
+      .photo { width: 150px; height: 150px; order: -1; }
+    }
     @media (max-width: 560px) {
       nav ul { gap: 14px; }
       nav ul a { font-size: 14px; }
-      .hero { padding: 64px 0 48px; }
+      .hero { padding: 48px 0 48px; }
       .list li { flex-direction: column; gap: 2px; }
     }
   </style>
@@ -116,6 +129,7 @@
         <li><a href="#about">About</a></li>
         <li><a href="#music">Music</a></li>
         <li><a href="#projects">Projects</a></li>
+        <li><a href="/resume/">Résumé</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
     </div>
@@ -123,20 +137,24 @@
 
   <header class="hero">
     <div class="wrap">
-      <span class="tag">Psychology @ Towson University</span>
-      <h1>Hi, I'm Gavriel Bernstein.</h1>
-      <p>Most people call me Gabe. I'm a psychology student, a musician, and in my free time I build websites and tools to help myself and others.</p>
-      <div class="buttons">
-        <a href="#projects" class="btn btn-dark">See my work</a>
-        <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" class="btn btn-light" target="_blank" rel="noopener">Listen on Spotify</a>
+      <div class="hero-text">
+        <span class="tag">Psychology @ Towson University</span>
+        <h1>Hi, I'm Gavriel Bernstein.</h1>
+        <p>Most people call me Gabe. I'm a psychology student, a musician, and in my free time I build websites and tools to help myself and others.</p>
+        <div class="buttons">
+          <a href="#projects" class="btn btn-dark">See my work</a>
+          <a href="/resume/" class="btn btn-light">Résumé</a>
+          <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" class="btn btn-light" target="_blank" rel="noopener">Listen on Spotify</a>
+        </div>
       </div>
+      <img src="gabe.jpg" alt="Gavriel Bernstein" class="photo">
     </div>
   </header>
 
   <section id="about">
     <div class="wrap">
       <h2>About me</h2>
-      <p>I'm a junior studying psychology at Towson University. I spent four years living in New York City, and these days I split my time between classes, making music, and working at a coffee shop.</p>
+      <p>I'm a junior studying psychology at Towson University. I spent four years living in New York City, and these days I split my time between classes, making music, and working as a barista at a coffee shop.</p>
       <p>In my free time I like building websites and tools, small projects that solve a problem for me and hopefully help other people too.</p>
       <p>I'm also in recovery. I've been sober since October 7, 2023, and it's one of the things I'm proudest of. A lot of what I build comes from wanting tools that help me stay steady, and that might help someone else do the same.</p>
     </div>
@@ -195,7 +213,7 @@
       <ul class="list">
         <li>Finishing my junior fall semester at Towson <span>Fall 2026</span></li>
         <li>Staying sober <span id="soberDays">Since Oct 7, 2023</span></li>
-        <li>Working at a coffee shop <span>Ongoing</span></li>
+        <li>Barista at Aveley Farms Coffee Roasters <span>Since April 2026</span></li>
         <li>Making new music <span>Ongoing</span></li>
         <li>Building websites and tools <span>Ongoing</span></li>
       </ul>
@@ -205,16 +223,13 @@
   <section id="contact">
     <div class="wrap">
       <h2>Get in touch</h2>
-      <p>Want to talk about music, psychology, or a project? Reach out.</p>
+      <p>Want to talk about music, psychology, or a project? Reach out at <a href="mailto:gabe.berns@gmail.com">gabe.berns@gmail.com</a>.</p>
       <div class="links">
+        <a href="mailto:gabe.berns@gmail.com">Email</a>
+        <a href="/resume/">Résumé</a>
         <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Spotify</a>
         <a href="https://15minstrategy.com" target="_blank" rel="noopener">15minstrategy.com</a>
         <a href="https://github.com/gabeberns-sys" target="_blank" rel="noopener">GitHub</a>
-        <!-- To add more, copy a line like these and put in your real info:
-        <a href="mailto:you@example.com">Email</a>
-        <a href="https://www.tiktok.com/@yourname" target="_blank" rel="noopener">TikTok</a>
-        <a href="https://www.instagram.com/yourname" target="_blank" rel="noopener">Instagram</a>
-        -->
       </div>
     </div>
   </section>
