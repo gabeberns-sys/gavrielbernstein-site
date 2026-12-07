@@ -138,6 +138,7 @@
       <h2>About me</h2>
       <p>I'm a junior studying psychology at Towson University. I spent four years living in New York City, and these days I split my time between classes, making music, and working at a coffee shop.</p>
       <p>In my free time I like building websites and tools, small projects that solve a problem for me and hopefully help other people too.</p>
+      <p>I'm also in recovery. I've been sober since October 7, 2023, and it's one of the things I'm proudest of. A lot of what I build comes from wanting tools that help me stay steady, and that might help someone else do the same.</p>
     </div>
   </section>
 
@@ -171,6 +172,11 @@
           <a href="/gratitude-jar/" class="link">Open Gratitude Jar →</a>
         </div>
         <div class="card">
+          <h3>Daily Reflection</h3>
+          <p>A sober day counter with one honest question a day. I built it for my own recovery, and it's free for anyone who wants it.</p>
+          <a href="/daily-reflection/" class="link">Open Daily Reflection →</a>
+        </div>
+        <div class="card">
           <h3>My music</h3>
           <p>Songs I've written and released as Gabe Bernstein.</p>
           <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" class="link" target="_blank" rel="noopener">Listen on Spotify →</a>
@@ -188,6 +194,7 @@
       <h2>What I'm doing now</h2>
       <ul class="list">
         <li>Finishing my junior fall semester at Towson <span>Fall 2026</span></li>
+        <li>Staying sober <span id="soberDays">Since Oct 7, 2023</span></li>
         <li>Working at a coffee shop <span>Ongoing</span></li>
         <li>Making new music <span>Ongoing</span></li>
         <li>Building websites and tools <span>Ongoing</span></li>
@@ -220,6 +227,11 @@
 
   <script>
     document.getElementById("year").textContent = new Date().getFullYear();
+    (function () {
+      const start = Date.UTC(2023, 9, 7), now = new Date();
+      const days = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - start) / 864e5);
+      document.getElementById("soberDays").textContent = days.toLocaleString() + " days";
+    })();
   </script>
 </body>
 </html>
