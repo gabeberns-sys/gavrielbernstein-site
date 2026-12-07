@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Reflection</title>
+<meta name="description" content="A sober day counter and one honest question a day.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f7f4ee; --card: #ffffff; --text: #1c1b19; --muted: #6b675f;
+    --line: #e4dfd5; --accent: #2f5d50; --accent-soft: #e3ece8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Inter", system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.65; font-size: 17px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .wrap { max-width: 680px; margin: 0 auto; padding: 32px 24px 64px; }
+  .back { font-size: 14px; font-weight: 500; }
+  h1 { font-family: "Fraunces", serif; font-weight: 700; font-size: clamp(36px, 6vw, 48px); line-height: 1.1; letter-spacing: -0.02em; margin: 28px 0 8px; }
+  .sub { color: var(--muted); font-size: 18px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px; margin-top: 20px; }
+  .lbl { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); }
+  .big { font-family: "Fraunces", serif; font-weight: 700; font-size: clamp(48px, 10vw, 68px); line-height: 1.05; margin: 6px 0 4px; }
+  .big span { font-size: 22px; font-weight: 500; color: var(--muted); }
+  .mut { color: var(--muted); }
+  .small { font-size: 14px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+  .between { justify-content: space-between; }
+  input[type=date] { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--text); min-height: 44px; }
+  button { font: 600 15px "Inter", sans-serif; min-height: 44px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--text); background: var(--text); color: var(--bg); cursor: pointer; }
+  button:hover { background: var(--accent); border-color: var(--accent); }
+  button.ghost { background: transparent; color: var(--text); }
+  button.ghost:hover { background: var(--card); color: var(--accent); border-color: var(--accent); }
+  button.link { background: none; border: 0; color: var(--accent); padding: 0; min-height: 0; font-weight: 500; font-size: 14px; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  .q { font-family: "Fraunces", serif; font-weight: 500; font-size: clamp(22px, 4vw, 28px); line-height: 1.3; margin: 8px 0 16px; }
+  textarea { width: 100%; min-height: 160px; resize: vertical; font: 17px/1.6 "Inter", sans-serif; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 14px; }
+  textarea:focus, input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .stats { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 20px; }
+  .stats b { font-family: "Fraunces", serif; font-size: 28px; display: block; line-height: 1.1; }
+  details { margin-top: 28px; border-top: 1px solid var(--line); padding-top: 16px; }
+  summary { cursor: pointer; font-weight: 600; font-size: 18px; }
+  .list { list-style: none; margin-top: 12px; display: grid; gap: 12px; }
+  .list li { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }
+  .list .d { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .list .p { font-family: "Fraunces", serif; font-size: 17px; margin: 4px 0 6px; }
+  .list .t { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .list button { min-height: 34px; padding: 0 12px; font-size: 13px; margin-top: 10px; }
+  footer { margin-top: 40px; font-size: 14px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="/" class="back">← gavrielbernstein.com</a>
+  <h1>Daily Reflection</h1>
+  <p class="sub">Count your days. Answer one honest question. Come back tomorrow.</p>
+
+  <div class="card" id="counter"></div>
+
+  <form class="card" id="form">
+    <div class="row between" style="margin-top:0">
+      <span class="lbl" id="dateLbl"></span>
+      <button type="button" class="link" id="newQ">Different question</button>
+    </div>
+    <p class="q" id="prompt"></p>
+    <textarea id="txt" maxlength="2000" placeholder="Write whatever comes up. Nobody sees this but you."></textarea>
+    <div class="row between">
+      <span class="small mut" id="status" role="status"></span>
+      <button type="submit" id="saveBtn">Save reflection</button>
+    </div>
+  </form>
+
+  <div class="stats">
+    <div><b id="sStreak">0</b><span class="small mut">day streak</span></div>
+    <div><b id="sTotal">0</b><span class="small mut">reflections</span></div>
+  </div>
+
+  <details>
+    <summary>Past reflections</summary>
+    <ul class="list" id="list"></ul>
+  </details>
+
+  <footer>
+    <p>Your sober date and reflections stay private in this browser on this device.</p>
+    <p style="margin-top:10px">Having a hard time? Reach out to someone you trust, or call the free, confidential SAMHSA National Helpline at <a href="tel:18006624357">1-800-662-4357</a>, any time of day.</p>
+  </footer>
+</div>
+
+<script>
+{
+const PROMPTS = [
+  "What's one thing you're grateful for in your sobriety today?",
+  "What's something you can do today that past you couldn't?",
+  "What was hard yesterday, and how did you get through it?",
+  "Who has helped you stay on track lately? Have you told them?",
+  "What's one small promise you can keep to yourself today?",
+  "What are you looking forward to this week?",
+  "When did you feel most like yourself recently?",
+  "What's a feeling you've been avoiding? What would it say if it could talk?",
+  "What does a good day look like for you right now?",
+  "What's something you've learned about yourself since getting sober?",
+  "What's one thing you want to let go of today?",
+  "Where in your life do you feel more peace than you used to?",
+  "What would you tell someone on their first day sober?",
+  "What's a trigger you noticed lately, and what did you do instead?",
+  "What are you proud of from this past week?",
+  "How did you take care of your body today?",
+  "What's something that made you laugh recently?",
+  "What's one relationship that's better because you're sober?",
+  "What's something you're still working on, and what's one step forward?",
+  "What helps you most when a craving shows up?",
+  "What part of your day felt calm today?",
+  "What's a goal that sobriety has made possible for you?",
+  "What does staying sober today protect that matters to you?",
+  "What's one kind thing you did for someone else recently?",
+  "What's one kind thing you can do for yourself tonight?",
+  "What were you worried about that turned out okay?",
+  "What's a moment from your recovery you never want to forget?",
+  "What would future you thank you for doing today?",
+  "What's one thing you can say no to today to protect your peace?",
+  "How are you, honestly? No need to make it pretty."
+];
+const KEY = "dailyReflection.v1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2, "0");
+const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = () => dayKey(new Date());
+const toUTC = k => { const [y,m,d] = k.split("-").map(Number); return Date.UTC(y, m-1, d); };
+const daysBetween = (a, b) => Math.round((toUTC(b) - toUTC(a)) / 864e5);
+const nice = (k, o) => { const [y,m,d] = k.split("-").map(Number); return new Date(y, m-1, d).toLocaleDateString(undefined, o || {month:"long", day:"numeric", year:"numeric"}); };
+const plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? "" : "s"}`;
+
+function load() {
+  try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.entries && typeof s.entries === "object") return s; } catch (e) {}
+  return { sober: "", entries: {} };
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+let S = load(), shift = 0, editingDate = false, armed = null;
+
+function promptFor(k) {
+  const n = Math.floor(toUTC(k) / 864e5) + shift;
+  return PROMPTS[((n % PROMPTS.length) + PROMPTS.length) % PROMPTS.length];
+}
+
+function nextMilestone(n) {
+  const EARLY = [1, 7, 14, 30, 60, 90, 180, 270];
+  for (const m of EARLY) if (n < m) return `${plural(m - n, "day")} until ${plural(m, "day")}`;
+  const [y, mo, d] = S.sober.split("-").map(Number);
+  let yrs = 1, k;
+  while (true) { k = `${y + yrs}-${pad(mo)}-${pad(d)}`; if (k > today()) break; yrs++; }
+  return `${plural(daysBetween(today(), k), "day")} until ${plural(yrs, "year")}`;
+}
+
+function isMilestone(n) {
+  if ([1, 7, 14, 30, 60, 90, 180, 270].includes(n)) return plural(n, "day");
+  if (n >= 365 && S.sober.slice(5) === today().slice(5)) return plural(Number(today().slice(0,4)) - Number(S.sober.slice(0,4)), "year");
+  return "";
+}
+
+function renderCounter() {
+  const el = $("counter");
+  if (!S.sober || editingDate || S.sober > today()) {
+    el.innerHTML = `<span class="lbl">Your sober date</span>
+      <p class="mut" style="margin-top:6px">Add it to see your days. It stays on this device.</p>
+      <div class="row"><input type="date" id="sd" max="${today()}" value="${esc(S.sober)}" aria-label="Sober date"><button type="button" id="sdSave">Save</button>
+      ${S.sober ? '<button type="button" class="ghost" id="sdCancel">Cancel</button>' : ""}</div>`;
+    $("sdSave").onclick = () => { const v = $("sd").value; if (!v || v > today()) return; S.sober = v; editingDate = false; save(); renderCounter(); };
+    if ($("sdCancel")) $("sdCancel").onclick = () => { editingDate = false; renderCounter(); };
+    return;
+  }
+  const n = daysBetween(S.sober, today()), m = isMilestone(n);
+  el.innerHTML = `<span class="lbl">Sober since ${esc(nice(S.sober))}</span>
+    <p class="big">${n.toLocaleString()}<span> ${n === 1 ? "day" : "days"}</span></p>
+    ${m ? `<p style="font-weight:600;color:var(--accent)">Today is ${esc(m)}. That's huge.</p>` : ""}
+    <p class="mut">${esc(nextMilestone(n))}</p>
+    <div class="row"><button type="button" class="link" id="sdEdit">Change date</button></div>`;
+  $("sdEdit").onclick = () => { editingDate = true; renderCounter(); };
+}
+
+function streak() {
+  const d = new Date(); let s = 0;
+  if (!S.entries[dayKey(d)]) d.setDate(d.getDate() - 1);
+  while (S.entries[dayKey(d)]) { s++; d.setDate(d.getDate() - 1); }
+  return s;
+}
+
+function renderToday() {
+  const t = today(), e = S.entries[t];
+  $("dateLbl").textContent = nice(t, {weekday:"long", month:"long", day:"numeric"});
+  $("prompt").textContent = e ? e.prompt : promptFor(t);
+  $("newQ").hidden = !!e;
+  if (document.activeElement !== $("txt")) $("txt").value = e ? e.text : "";
+  $("saveBtn").textContent = e ? "Update reflection" : "Save reflection";
+  $("status").textContent = e ? "Saved for today." : "";
+}
+
+function renderList() {
+  const keys = Object.keys(S.entries).sort().reverse();
+  $("sStreak").textContent = streak();
+  $("sTotal").textContent = keys.length;
+  $("list").innerHTML = keys.length ? keys.map(k => {
+    const e = S.entries[k];
+    return `<li><div class="d">${esc(nice(k, {weekday:"short", month:"short", day:"numeric", year:"numeric"}))}</div>
+      <div class="p">${esc(e.prompt)}</div><div class="t">${esc(e.text)}</div>
+      <button type="button" class="ghost" data-del="${k}">${armed === k ? "Tap again to delete" : "Delete"}</button></li>`;
+  }).join("") : '<li class="mut">No reflections yet. Your first one goes above.</li>';
+}
+
+function renderAll() { renderCounter(); renderToday(); renderList(); }
+
+$("newQ").onclick = () => { shift++; $("prompt").textContent = promptFor(today()); };
+
+$("form").onsubmit = ev => {
+  ev.preventDefault();
+  const v = $("txt").value.trim();
+  if (!v) { $("status").textContent = "Write something first."; return; }
+  const t = today(), prev = S.entries[t];
+  S.entries[t] = { prompt: prev ? prev.prompt : promptFor(t), text: v, ts: Date.now() };
+  save(); $("txt").blur(); renderAll();
+  $("status").textContent = prev ? "Updated." : "Saved. See you tomorrow.";
+};
+
+$("list").onclick = e => {
+  const b = e.target.closest("[data-del]"); if (!b) return;
+  const k = b.dataset.del;
+  if (armed !== k) { armed = k; renderList(); return; }
+  armed = null; delete S.entries[k]; save(); renderAll();
+};
+
+renderAll();
+}
+</script>
+</body>
+</html>
