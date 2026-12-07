@@ -1,390 +1,173 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gavriel Bernstein</title>
-  <meta name="description" content="Gavriel (Gabe) Bernstein: psychology student at Towson University, musician, and builder of websites and tools.">
-  <link rel="canonical" href="https://gavrielbernstein.com/">
-  <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#161816" media="(prefers-color-scheme: dark)">
-  <meta name="color-scheme" content="light dark">
-
-  <!-- How the link looks when shared in texts, iMessage, Slack, LinkedIn, etc. -->
-  <meta property="og:type" content="profile">
-  <meta property="og:site_name" content="Gavriel Bernstein">
-  <meta property="og:title" content="Gavriel (Gabe) Bernstein">
-  <meta property="og:description" content="Psychology student at Towson, musician, and builder of free tools like Semester Zen and Gratitude Jar.">
-  <meta property="og:url" content="https://gavrielbernstein.com/">
-  <meta property="og:image" content="https://gavrielbernstein.com/headshot.jpg">
-  <meta property="profile:first_name" content="Gavriel">
-  <meta property="profile:last_name" content="Bernstein">
-  <meta name="twitter:card" content="summary">
-
-  <!-- Helps Google understand who this site is about -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "Gavriel Bernstein",
-    "alternateName": "Gabe Bernstein",
-    "url": "https://gavrielbernstein.com/",
-    "image": "https://gavrielbernstein.com/headshot.jpg",
-    "email": "mailto:gabe.berns@gmail.com",
-    "affiliation": { "@type": "CollegeOrUniversity", "name": "Towson University" },
-    "knowsAbout": ["Psychology", "Music", "Web development"],
-    "sameAs": [
-      "https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie",
-      "https://github.com/gabeberns-sys"
-    ]
-  }
-  </script>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232f5d50'/><text x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='30' fill='%23f7f4ee'>GB</text></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #f7f4ee;
-      --card: #ffffff;
-      --text: #1c1b19;
-      --muted: #6b675f;
-      --line: #e4dfd5;
-      --accent: #2f5d50;
-      --accent-soft: #e3ece8;
-      --nav-bg: rgba(247, 244, 238, 0.9);
-      --shadow: rgba(28, 27, 25, 0.14);
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #161816;
-        --card: #1f2220;
-        --text: #ece8e0;
-        --muted: #a29d93;
-        --line: #2f332f;
-        --accent: #86c2ad;
-        --accent-soft: #23332d;
-        --nav-bg: rgba(22, 24, 22, 0.88);
-        --shadow: rgba(0, 0, 0, 0.45);
-      }
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: "Inter", system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-      font-size: 17px;
-    }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
-    .sr-only {
-      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
-      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-    }
-    .skip {
-      position: absolute; left: 12px; top: -48px; z-index: 20;
-      background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-weight: 600;
-    }
-    .skip:focus { top: 12px; text-decoration: none; }
-    .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
-
-    nav {
-      position: sticky; top: 0; z-index: 10;
-      background: var(--nav-bg);
-      backdrop-filter: blur(8px);
-      border-bottom: 1px solid var(--line);
-    }
-    nav .wrap { display: flex; justify-content: space-between; align-items: center; height: 60px; }
-    .logo { font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 20px; color: var(--text); white-space: nowrap; }
-    .logo:hover { text-decoration: none; }
-    nav ul { list-style: none; display: flex; gap: 22px; }
-    nav ul a { color: var(--muted); font-size: 15px; font-weight: 500; }
-    nav ul a:hover, nav ul a.active { color: var(--text); text-decoration: none; }
-    nav ul a.active { box-shadow: inset 0 -2px 0 var(--accent); }
-
-    .hero { padding: 88px 0 72px; }
-    .hero .wrap { display: flex; align-items: center; gap: 44px; }
-    .hero-text { flex: 1; }
-    .photo {
-      position: relative; overflow: hidden;
-      width: 210px; height: 210px; flex: none;
-      border-radius: 50%;
-      border: 5px solid var(--card);
-      box-shadow: 0 14px 36px var(--shadow);
-      background: #2f5d50; color: #f7f4ee;
-      display: flex; align-items: center; justify-content: center;
-      font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 72px; letter-spacing: -0.02em;
-    }
-    .photo img {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; object-position: 50% 35%;
-    }
-    .hero .tag {
-      display: inline-block; background: var(--accent-soft); color: var(--accent);
-      font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; margin-bottom: 22px;
-    }
-    .hero h1 {
-      font-family: "Fraunces", serif; font-weight: 700;
-      font-size: clamp(40px, 7vw, 60px); line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 20px;
-    }
-    .hero p { font-size: 19px; color: var(--muted); max-width: 580px; }
-    .buttons { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
-    .btn {
-      display: inline-block; padding: 12px 22px; border-radius: 10px;
-      font-weight: 600; font-size: 15px; border: 1px solid var(--text);
-    }
-    .btn:hover { text-decoration: none; }
-    .btn-dark { background: var(--text); color: var(--bg); }
-    .btn-dark:hover { background: var(--accent); border-color: var(--accent); }
-    .btn-light { color: var(--text); }
-    .btn-light:hover { background: var(--card); }
-
-    section { padding: 56px 0; border-top: 1px solid var(--line); scroll-margin-top: 48px; }
-    h2 {
-      font-family: "Fraunces", serif; font-weight: 500;
-      font-size: 30px; margin-bottom: 20px; letter-spacing: -0.01em;
-    }
-    section p + p { margin-top: 14px; }
-
-    .cards { display: grid; gap: 16px; }
-    .card {
-      position: relative;
-      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
-      padding: 24px; transition: transform 0.15s, box-shadow 0.15s;
-    }
-    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
-    .card h3 { font-size: 19px; margin-bottom: 6px; }
-    .card p { color: var(--muted); font-size: 16px; }
-    .card .link { display: inline-block; margin-top: 12px; font-weight: 600; font-size: 15px; }
-    /* Make the whole card tappable, not just the small link text */
-    .card .link::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
-    .card:has(.link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
-    .card .link:focus-visible { outline: none; }
-    .updated { margin-top: 14px; color: var(--muted); font-size: 14px; }
-    .copy {
-      font: inherit; font-size: 14px; font-weight: 600; color: var(--accent);
-      background: none; border: 0; padding: 0 0 0 6px; cursor: pointer;
-    }
-    .copy:hover { text-decoration: underline; }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .card, .card:hover { transition: none; transform: none; }
-    }
-
-    .spotify {
-      position: relative; margin-top: 18px; border-radius: 12px; overflow: hidden;
-      background: var(--card); border: 1px solid var(--line); min-height: 352px;
-    }
-    .spotify-fallback {
-      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-      font-weight: 600; font-size: 15px;
-    }
-    .spotify iframe { position: relative; display: block; width: 100%; border: 0; }
-
-    .list { list-style: none; }
-    .list li { padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; }
-    .list li:last-child { border-bottom: none; }
-    .list span { color: var(--muted); font-size: 15px; white-space: nowrap; }
-
-    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-    .links a {
-      background: var(--card); border: 1px solid var(--line); border-radius: 999px;
-      padding: 9px 18px; font-weight: 500; font-size: 15px; color: var(--text);
-    }
-    .links a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
-
-    footer { padding: 40px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
-
-    @media (max-width: 680px) {
-      .hero .wrap { flex-direction: column; align-items: flex-start; gap: 28px; }
-      .photo { width: 150px; height: 150px; order: -1; }
-    }
-    @media (max-width: 560px) {
-      nav .wrap { gap: 16px; }
-      nav ul { gap: 14px; }
-      nav ul a { font-size: 14px; }
-      .hero { padding: 48px 0 48px; }
-      .list li { flex-direction: column; gap: 2px; }
-    }
-    /* Small phones: five links + logo don't fit. Résumé stays one tap away in the hero buttons. */
-    @media (max-width: 400px) {
-      .wrap { padding: 0 18px; }
-      nav ul { gap: 11px; }
-      nav .nav-resume { display: none; }
-    }
-    @media (max-width: 340px) {
-      nav ul { gap: 9px; }
-      nav ul a { font-size: 13px; }
-      .logo { font-size: 18px; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riley King — Graphic Design</title>
+<meta name="description" content="Riley King — graphic designer and Towson University student. Portfolio of paid client work and student projects.">
+<!-- FONT: change this ONE link + the --font line below to match gavrielbernstein.com -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--font:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+--bg:light-dark(#fff5f9,#1a0b13);--ink:light-dark(#2b0d1e,#ffe8f2);--soft:light-dark(#7a4a63,#c99bb2);--line:light-dark(#f6d3e3,#3a1a2b);
+--blue:#e0136f;--coral:#ff7eb6;--sun:#ffc2dc;--card:light-dark(#ffe6f0,#24101b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--font);overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+h1,h2,h3{line-height:1.05;margin:0;text-wrap:balance}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:18px;text-decoration:none;display:flex;align-items:center;gap:10px}
+.logo i{width:22px;height:22px;border-radius:50%;background:var(--coral);box-shadow:8px 0 0 var(--blue)}
+nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+nav ul a{display:block;padding:10px 12px;text-decoration:none;font-weight:500;border-radius:8px}
+nav ul a:hover{background:var(--card)}
+.hero{padding:clamp(40px,7vw,96px) 0 clamp(32px,5vw,64px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.hero h1{font-size:clamp(52px,9vw,112px);font-weight:800;letter-spacing:-.03em;line-height:.95}
+.hero p{font-size:clamp(17px,1.6vw,20px);color:var(--soft);max-width:34ch;margin:22px 0 28px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1.5px solid var(--ink);font-weight:500;font-size:15px}
+.chip b{width:10px;height:10px;border-radius:50%}
+.board{position:relative;aspect-ratio:1/1;max-height:520px;width:100%}
+.board svg{width:100%;height:100%;display:block}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.board{max-width:420px}}
+@keyframes drift{from{transform:translateY(0)}to{transform:translateY(-10px)}}
+.float{animation:drift 3.5s ease-in-out infinite alternate}
+#work{padding:clamp(28px,4vw,64px) 0;border-top:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:28px}
+.head h2{font-size:clamp(32px,4.5vw,48px);font-weight:800;letter-spacing:-.02em}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{font:inherit;font-weight:500;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:22px}
+.card{display:flex;flex-direction:column;gap:12px}
+.thumb{aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--card);position:relative}
+.thumb img,.thumb svg{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.card:hover .thumb img,.card:hover .thumb svg{transform:scale(1.04)}
+.tag{position:absolute;top:12px;left:12px;font-size:13px;font-weight:700;padding:5px 10px;border-radius:999px;background:#fff;color:#2b0d1e}
+.card h3{font-size:19px;font-weight:700}
+.card p{margin:0;color:var(--soft);font-size:15px}
+#about{padding:clamp(40px,6vw,88px) 0;background:var(--blue);color:#fff}
+#about .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(24px,5vw,72px)}
+#about h2{font-size:clamp(32px,4.5vw,48px);font-weight:800;letter-spacing:-.02em}
+#about p{font-size:17px;max-width:62ch;margin:0 0 16px;opacity:.95}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-top:24px}
+.fact{border:1.5px solid rgba(255,255,255,.4);border-radius:10px;padding:16px}
+.fact b{display:block;font-size:18px;margin-bottom:4px}
+.fact span{font-size:15px;opacity:.85}
+@media(max-width:760px){#about .wrap{grid-template-columns:1fr}}
+#contact{padding:clamp(48px,7vw,104px) 0 40px}
+#contact h2{font-size:clamp(40px,7vw,80px);font-weight:800;letter-spacing:-.03em;max-width:12ch}
+#contact p{color:var(--soft);font-size:17px;margin:16px 0 28px}
+.links{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 24px;border-radius:999px;font-weight:700;text-decoration:none;border:2px solid var(--ink)}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn svg{width:20px;height:20px}
+footer{border-top:1px solid var(--line);margin-top:64px;padding-top:22px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;color:var(--soft);font-size:14px}
+</style>
 </head>
 <body>
 
-  <a href="#main" class="skip">Skip to content</a>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><i aria-hidden="true"></i>Riley King</a>
+  <ul><li><a href="#work">Work</a></li><li><a href="#about">About</a></li><li><a href="#contact">Contact</a></li></ul>
+</div></nav>
 
-  <nav aria-label="Main">
-    <div class="wrap">
-      <a href="#" class="logo" aria-label="Gabe Bernstein, back to top">Gabe B.</a>
-      <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#music">Music</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li class="nav-resume"><a href="/resume/">Résumé</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
+<header class="hero" id="top"><div class="wrap">
+  <div>
+    <h1>Riley<br>King</h1>
+    <p>Graphic designer making brands, posters and layouts that people actually stop to look at.</p>
+    <div class="chips">
+      <span class="chip"><b style="background:var(--blue)"></b>Student at Towson University</span>
+      <span class="chip"><b style="background:var(--coral)"></b>Working graphic designer</span>
     </div>
-  </nav>
+  </div>
+  <div class="board" aria-hidden="true">
+    <svg viewBox="0 0 400 400">
+      <g stroke="currentColor" stroke-width="1.5" opacity=".55">
+        <path d="M20 40h24M40 20v24M380 40h-24M360 20v24M20 360h24M40 380v-24M380 360h-24M360 380v-24"/>
+      </g>
+      <rect x="60" y="60" width="200" height="250" rx="6" fill="#e0136f"/>
+      <rect x="60" y="292" width="200" height="18" fill="#000" opacity=".15"/>
+      <g class="float"><circle cx="270" cy="150" r="78" fill="#ff7eb6"/><circle cx="292" cy="128" r="22" fill="#fff" opacity=".35"/></g>
+      <rect x="170" y="230" width="170" height="110" rx="6" fill="#ffc2dc"/>
+      <g fill="#2b0d1e"><rect x="190" y="252" width="100" height="10" rx="2"/><rect x="190" y="272" width="70" height="10" rx="2"/><rect x="190" y="300" width="40" height="22" rx="3"/></g>
+      <text x="82" y="112" fill="#fff" font-family="var(--font)" font-weight="800" font-size="44">Rk.</text>
+      <g fill="#fff" opacity=".75"><rect x="82" y="135" width="80" height="6" rx="2"/><rect x="82" y="149" width="56" height="6" rx="2"/></g>
+    </svg>
+  </div>
+</div></header>
 
-  <main id="main">
-  <header class="hero">
-    <div class="wrap">
-      <div class="hero-text">
-        <span class="tag">Psychology @ Towson University</span>
-        <h1>Hi, I'm Gavriel Bernstein.</h1>
-        <p>Most people call me Gabe. I'm a psychology student, a musician, and in my free time I build websites and tools to help myself and others.</p>
-        <div class="buttons">
-          <a href="#projects" class="btn btn-dark">See my work</a>
-          <a href="/resume/" class="btn btn-light">Résumé</a>
-          <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" class="btn btn-light" target="_blank" rel="noopener">Listen on Spotify<span class="sr-only"> (opens in new tab)</span></a>
-        </div>
-      </div>
-      <div class="photo" aria-hidden="true">GB<img src="/headshot.jpg" alt="" width="210" height="210" onerror="this.remove()"></div>
+<section id="work"><div class="wrap">
+  <div class="head">
+    <h2>Selected work</h2>
+    <div class="filters" role="group" aria-label="Filter projects">
+      <button data-f="all" aria-pressed="true">All</button>
+      <button data-f="paid" aria-pressed="false">Paid work</button>
+      <button data-f="student" aria-pressed="false">Student work</button>
     </div>
-  </header>
+  </div>
+  <div class="grid" id="grid"></div>
+</div></section>
 
-  <section id="about">
-    <div class="wrap">
-      <h2>About me</h2>
-      <p>I'm a junior studying psychology at Towson University. I spent four years living in New York City, and these days I split my time between classes, making music, and working as a barista at a coffee shop.</p>
-      <p>In my free time I like building websites and tools, small projects that solve a problem for me and hopefully help other people too.</p>
-      <p>I'm also in recovery. I've been sober since October 7, 2023, and it's one of the things I'm proudest of. A lot of what I build comes from wanting tools that help me stay steady, and that might help someone else do the same.</p>
+<section id="about"><div class="wrap">
+  <h2>Hi, I'm Riley.</h2>
+  <div>
+    <p>I'm a graphic designer studying at Towson University and already working in the field. I split my time between class projects, where I get to experiment, and paid work, where I help real clients look their best.</p>
+    <p>I love bold type, strong colour and designs that feel clear the second you see them. Branding, posters, social graphics and print are where I'm happiest.</p>
+    <div class="facts">
+      <div class="fact"><b>Student</b><span>Towson University</span></div>
+      <div class="fact"><b>Designer</b><span>Currently employed in graphic design</span></div>
+      <div class="fact"><b>Focus</b><span>Branding, print, posters, social</span></div>
     </div>
-  </section>
+  </div>
+</div></section>
 
-  <section id="music">
-    <div class="wrap">
-      <h2>Music</h2>
-      <p>I write and release my own music. You can find all of it on Spotify.</p>
-      <div class="spotify">
-        <a class="spotify-fallback" href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Listen to Gabe Bernstein on Spotify →<span class="sr-only"> (opens in new tab)</span></a>
-        <iframe src="https://open.spotify.com/embed/artist/1iZTH9G8xPuWK9AmPCMnie?utm_source=generator" height="352" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Gabe Bernstein on Spotify"></iframe>
-      </div>
-    </div>
-  </section>
+<section id="contact"><div class="wrap">
+  <h2>Let's make something.</h2>
+  <p>Open to freelance projects, collaborations and internships.</p>
+  <div class="links">
+    <!-- PUT RILEY'S REAL LINKS IN THE TWO href="" BELOW -->
+    <a class="btn main" href="https://www.linkedin.com/in/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.6c0-1.3 0-3-1.9-3s-2.2 1.5-2.2 2.9V21H9z"/></svg>LinkedIn</a>
+    <a class="btn" href="https://www.instagram.com/" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Instagram</a>
+  </div>
+  <footer><span>© <span id="yr"></span> Riley King</span><span>Graphic designer · Towson University</span></footer>
+</div></section>
 
-  <section id="projects">
-    <div class="wrap">
-      <h2>Projects</h2>
-      <div class="cards">
-        <div class="card">
-          <h3>Semester Zen</h3>
-          <p>A free grade planner for college students. Upload your syllabi, set a goal grade, and see exactly what you need on everything that's left.</p>
-          <a href="/semester-zen/" class="link">Open Semester Zen →</a>
-        </div>
-        <div class="card">
-          <h3>Gratitude Jar</h3>
-          <p>Drop in one good thing a day, then shake the jar when you need a reminder.</p>
-          <a href="/gratitude-jar/" class="link">Open Gratitude Jar →</a>
-        </div>
-        <div class="card">
-          <h3>Daily Reflection</h3>
-          <p>A sober day counter with one honest question a day. I built it for my own recovery, and it's free for anyone who wants it.</p>
-          <a href="/daily-reflection/" class="link">Open Daily Reflection →</a>
-        </div>
-        <div class="card">
-          <h3>My music</h3>
-          <p>Songs I've written and released as Gabe Bernstein.</p>
-          <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" class="link" target="_blank" rel="noopener">Listen on Spotify →<span class="sr-only"> (opens in new tab)</span></a>
-        </div>
-        <div class="card">
-          <h3>This website</h3>
-          <p>Designed, built, and hosted myself, along with everything above. There's always something new in the works.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="now">
-    <div class="wrap">
-      <h2>What I'm doing now</h2>
-      <ul class="list">
-        <li>Finishing my junior fall semester at Towson <span>Fall 2026</span></li>
-        <li>Staying sober <span id="soberDays" title="Since October 7, 2023">Since Oct 7, 2023</span></li>
-        <li>Barista at Aveley Farms Coffee Roasters <span>Since April 2026</span></li>
-        <li>Making new music <span>Ongoing</span></li>
-        <li>Building websites and tools <span>Ongoing</span></li>
-      </ul>
-      <p class="updated">Last updated December 2026</p>
-    </div>
-  </section>
-
-  <section id="contact">
-    <div class="wrap">
-      <h2>Get in touch</h2>
-      <p>Want to talk about music, psychology, or a project? Reach out at <a href="mailto:gabe.berns@gmail.com">gabe.berns@gmail.com</a>.<button type="button" class="copy" id="copyEmail" hidden>Copy</button></p>
-      <div class="links">
-        <a href="mailto:gabe.berns@gmail.com">Email</a>
-        <a href="/resume/">Résumé</a>
-        <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Spotify<span class="sr-only"> (opens in new tab)</span></a>
-        <a href="https://github.com/gabeberns-sys" target="_blank" rel="noopener">GitHub<span class="sr-only"> (opens in new tab)</span></a>
-      </div>
-    </div>
-  </section>
-  </main>
-
-  <footer>
-    <div class="wrap">
-      © <span id="year">2026</span> Gavriel Bernstein · gavrielbernstein.com
-    </div>
-  </footer>
-
-  <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
-    (function () {
-      const start = Date.UTC(2023, 9, 7), now = new Date();
-      const days = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - start) / 864e5);
-      document.getElementById("soberDays").textContent = days.toLocaleString() + " days";
-    })();
-
-    // Highlight the nav link for the section you're reading
-    (function () {
-      if (!("IntersectionObserver" in window)) return;
-      const links = {};
-      document.querySelectorAll('nav ul a[href^="#"]').forEach(a => links[a.getAttribute("href").slice(1)] = a);
-      const io = new IntersectionObserver(entries => {
-        entries.forEach(e => {
-          const a = links[e.target.id];
-          if (!a) return;
-          if (e.isIntersecting) {
-            Object.values(links).forEach(l => { l.classList.remove("active"); l.removeAttribute("aria-current"); });
-            a.classList.add("active");
-            a.setAttribute("aria-current", "true");
-          } else if (a.classList.contains("active")) {
-            a.classList.remove("active");
-            a.removeAttribute("aria-current");
-          }
-        });
-      }, { rootMargin: "-45% 0px -50% 0px" });
-      document.querySelectorAll("main section[id]").forEach(s => io.observe(s));
-    })();
-
-    // "Copy" button next to the email, for people without a mail app set up
-    (function () {
-      const btn = document.getElementById("copyEmail");
-      if (!btn || !navigator.clipboard) return;
-      btn.hidden = false;
-      btn.addEventListener("click", () => {
-        navigator.clipboard.writeText("gabe.berns@gmail.com").then(
-          () => { btn.textContent = "Copied!"; setTimeout(() => btn.textContent = "Copy", 1800); },
-          () => { btn.textContent = "Couldn't copy"; setTimeout(() => btn.textContent = "Copy", 1800); }
-        );
-      });
-    })();
-  </script>
+<script>
+{
+/* ===== EDIT RILEY'S PROJECTS HERE =====
+   type: "paid" or "student"
+   img:  path to an image, e.g. "images/brand.jpg" (leave "" for a coloured placeholder) */
+const PROJECTS=[
+  {title:"Café rebrand",desc:"Logo, menu and cup design for a local coffee shop.",type:"paid",img:""},
+  {title:"Concert poster series",desc:"Three screen-print style posters for a campus music night.",type:"student",img:""},
+  {title:"Social media kit",desc:"Instagram templates and story graphics for a small business.",type:"paid",img:""},
+  {title:"Type specimen book",desc:"Editorial layout project exploring one typeface.",type:"student",img:""},
+  {title:"Event branding",desc:"Signage, flyers and badges for a one-day event.",type:"paid",img:""},
+  {title:"Packaging concept",desc:"Box and label system for a made-up tea brand.",type:"student",img:""}
+];
+const COLORS=[["#e0136f","#ffc2dc"],["#ff7eb6","#2b0d1e"],["#2b0d1e","#ff7eb6"],["#ffc2dc","#e0136f"],["#e0136f","#ff7eb6"],["#ff7eb6","#ffc2dc"]];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ph=i=>{const [a,b]=COLORS[i%COLORS.length];return `<svg viewBox="0 0 400 300" aria-hidden="true"><rect width="400" height="300" fill="${a}"/><circle cx="${280-i*18}" cy="${130+i*8}" r="${70+i*4}" fill="${b}"/><rect x="40" y="${200-i*6}" width="${150+i*10}" height="14" rx="3" fill="#fff" opacity=".8"/><rect x="40" y="${224-i*6}" width="90" height="14" rx="3" fill="#fff" opacity=".5"/></svg>`};
+const grid=document.getElementById("grid");
+const render=f=>{grid.innerHTML=PROJECTS.map((p,i)=>({p,i})).filter(({p})=>f==="all"||p.type===f).map(({p,i})=>`
+  <article class="card"><div class="thumb">${p.img?`<img src="${esc(p.img)}" alt="${esc(p.title)}" loading="lazy">`:ph(i)}
+  <span class="tag">${p.type==="paid"?"Paid work":"Student work"}</span></div>
+  <h3>${esc(p.title)}</h3><p>${esc(p.desc)}</p></article>`).join("")};
+document.querySelectorAll(".filters button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll(".filters button").forEach(x=>x.setAttribute("aria-pressed",x===b));render(b.dataset.f)}));
+render("all");
+document.getElementById("yr").textContent=new Date().getFullYear();
+}
+</script>
 </body>
 </html>
