@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gratitude Jar</title>
+<meta name="description" content="Drop in one good thing a day. Shake the jar when you need a reminder.">
+<meta name="theme-color" content="#fdfaf4">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='22' y='10' width='56' height='16' rx='4' fill='%23c9853f'/><rect x='18' y='26' width='64' height='66' rx='14' fill='%23e6f1f5' stroke='%23b8d3dd' stroke-width='4'/><rect x='30' y='62' width='16' height='9' rx='2' fill='%23f4b62f'/><rect x='50' y='66' width='16' height='9' rx='2' fill='%23f28b6b'/><rect x='38' y='50' width='16' height='9' rx='2' fill='%239fd3c7'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fdfaf4,#17132a);--ink:light-dark(#2b1f3a,#f2ecfa);--mute:light-dark(#76688a,#a99cc0);--line:light-dark(#eadfce,#2d2645);--glass:light-dark(#e6f1f5,#24304a);--glassEdge:light-dark(#b8d3dd,#4a5f86);--paper:light-dark(#fffdf6,#2a2340);--coral:light-dark(#e2553f,#ff7a63);--sun:light-dark(#f4b62f,#ffcb57);--lid:light-dark(#c9853f,#b8783a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+button,textarea{font:inherit;font-size:16px}
+button{cursor:pointer;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:0 18px;font-weight:700}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px) 56px}
+.head h1{margin:0;font:700 clamp(44px,7vw,56px)/1 Caveat,cursive;color:var(--coral)}
+.head p{margin:6px 0 0;color:var(--mute)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-weight:700}
+.stats span{white-space:nowrap}
+.stats b{font-size:22px}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:24px}
+@media(max-width:720px){.stage{grid-template-columns:minmax(0,1fr)}}
+.jarbox{display:flex;flex-direction:column;align-items:center}
+#jar{width:min(340px,100%);height:auto;overflow:visible;transform-origin:50% 90%}
+#jar.shake{animation:shake .9s ease-in-out}
+@keyframes shake{0%,100%{transform:rotate(0)}15%{transform:rotate(-9deg)}30%{transform:rotate(8deg)}45%{transform:rotate(-7deg)}60%{transform:rotate(5deg)}75%{transform:rotate(-3deg)}}
+#jar .new{animation:drop .7s cubic-bezier(.3,1.4,.6,1)}
+@keyframes drop{from{transform:translateY(-260px);opacity:0}40%{opacity:1}}
+.shakeBtn{margin-top:14px;background:var(--sun);border-color:transparent;color:#2b1f3a;font-size:17px;min-width:180px}
+.side{display:flex;flex-direction:column;gap:18px}
+.slip{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:22px 22px 18px;box-shadow:0 10px 28px -14px rgba(43,31,58,.35);transform:rotate(-1.2deg)}
+.slip::before{content:"";position:absolute;left:50%;top:-10px;width:70px;height:20px;transform:translateX(-50%) rotate(2deg);background:rgba(244,182,47,.55);border-radius:2px}
+.slip label{display:block;font:700 30px/1.1 Caveat,cursive;margin-bottom:8px}
+.slip textarea{width:100%;min-height:110px;resize:vertical;border:0;border-bottom:2px dashed var(--line);background:transparent;color:var(--ink);font:500 26px/1.3 Caveat,cursive;padding:4px 0}
+.slip textarea:focus{outline:none;border-bottom-color:var(--coral)}
+.slipRow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+.count{font-size:13px;color:var(--mute)}
+.dropBtn{background:var(--coral);color:#fff;border-color:transparent}
+.done{font-size:14px;color:var(--mute);margin:0}
+.pulled{transform:rotate(1.5deg);animation:pop .5s ease-out}
+.pulled .date{font-size:14px;color:var(--mute);font-weight:700}
+.pulled q{display:block;font:600 clamp(28px,4vw,34px)/1.2 Caveat,cursive;quotes:none;margin-top:6px}
+@keyframes pop{from{opacity:0;transform:translateY(30px) rotate(-6deg) scale(.9)}}
+.all{margin-top:40px;border-top:1px solid var(--line);padding-top:14px}
+.all summary{cursor:pointer;font-weight:800;font-size:18px;min-height:40px;display:flex;align-items:center}
+.list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:start;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.list .d{font-size:13px;color:var(--mute);font-weight:700;white-space:nowrap}
+.list .t{font:500 24px/1.25 Caveat,cursive;overflow-wrap:anywhere}
+.list button{min-height:36px;padding:0 12px;font-size:14px;color:var(--mute)}
+.list button.sure{color:#fff;background:var(--coral);border-color:transparent}
+.emptyAll{color:var(--mute)}
+footer{margin-top:40px;font-size:13px;color:var(--mute);text-align:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="head">
+  <h1>Gratitude Jar</h1>
+  <p>Drop in one good thing a day. Shake the jar when you need a reminder.</p>
+  <div class="stats"><span><b id="sCount">0</b> notes</span><span><b id="sStreak">0</b> day streak</span></div>
+</header>
+
+<div class="stage">
+  <div class="jarbox">
+    <svg id="jar" viewBox="0 0 300 380" role="img" aria-label="Jar of gratitude notes"></svg>
+    <button class="shakeBtn" id="shakeBtn">Shake the jar</button>
+  </div>
+  <div class="side">
+    <form class="slip" id="form">
+      <label for="txt" id="prompt">What's one good thing today?</label>
+      <textarea id="txt" maxlength="240" placeholder="The sun came out right as I walked to class…"></textarea>
+      <div class="slipRow"><span class="count" id="cc">0 / 240</span><button class="dropBtn" type="submit" id="dropBtn" disabled>Drop it in</button></div>
+      <p class="done" id="doneMsg" hidden>Today's note is in. You can still add another.</p>
+    </form>
+    <div id="pulled"></div>
+  </div>
+</div>
+
+<details class="all">
+  <summary>All notes</summary>
+  <ul class="list" id="list"></ul>
+</details>
+
+<footer>Your notes stay private in this browser on this device.</footer>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today=()=>dayKey(new Date());
+const nice=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})};
+const COLORS=['#f4b62f','#f28b6b','#f6d6a1','#9fd3c7','#c7b3f0','#f7a8c4'];
+const store={get(){try{return JSON.parse(localStorage.getItem('gjar_notes')||'[]')}catch(e){return[]}},set(v){try{localStorage.setItem('gjar_notes',JSON.stringify(v))}catch(e){}}};
+
+let notes=store.get(),newId=null,armed=null;
+
+function rnd(seed){const x=Math.sin(seed*9301+49297)*233280;return x-Math.floor(x)}
+
+function drawJar(){
+  const shown=[...notes].sort((a,b)=>a.ts-b.ts).slice(-112);
+  let slips='';
+  shown.forEach((n,i)=>{
+    const row=Math.floor(i/7),c=i%7,s=n.ts%10007;
+    const x=66+c*25+(rnd(s)-.5)*8,y=336-row*15+(rnd(s+1)-.5)*5,r=(rnd(s+2)-.5)*60;
+    const fill=COLORS[Math.floor(rnd(s+3)*COLORS.length)];
+    slips+=`<g class="${n.id===newId?'new':''}"><rect x="${(x-12).toFixed(1)}" y="${(y-6).toFixed(1)}" width="24" height="12" rx="2" fill="${fill}" stroke="rgba(43,31,58,.25)" stroke-width=".8" transform="rotate(${r.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})"/></g>`;
+  });
+  const body='M58 96 Q40 104 40 130 V330 Q40 362 72 362 H228 Q260 362 260 330 V130 Q260 104 242 96 Z';
+  let ridges='';
+  for(let i=0;i<11;i++){const x=68+i*16.4;ridges+=`<line x1="${x}" y1="52" x2="${x}" y2="74" stroke="rgba(0,0,0,.15)" stroke-width="2"/>`}
+  $('jar').innerHTML=`
+  <defs>
+    <clipPath id="body"><path d="${body}"/></clipPath>
+    <linearGradient id="shine" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".25" stop-color="#fff" stop-opacity="0"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient>
+  </defs>
+  <ellipse cx="150" cy="368" rx="128" ry="10" fill="var(--line)"/>
+  <path d="${body}" fill="var(--glass)" fill-opacity=".75"/>
+  <g clip-path="url(#body)">${slips}</g>
+  <path d="${body}" fill="url(#shine)" stroke="var(--glassEdge)" stroke-width="3"/>
+  <rect x="62" y="74" width="176" height="26" rx="6" fill="var(--glass)" stroke="var(--glassEdge)" stroke-width="3"/>
+  <rect x="54" y="40" width="192" height="38" rx="9" fill="var(--lid)"/>
+  <rect x="54" y="40" width="192" height="12" rx="6" fill="#fff" fill-opacity=".22"/>
+  ${ridges}
+  <path d="M70 120 Q64 220 70 320" stroke="#fff" stroke-opacity=".6" stroke-width="7" stroke-linecap="round" fill="none"/>
+  ${notes.length?'':'<text x="150" y="240" text-anchor="middle" font-family="Caveat,cursive" font-size="28" fill="var(--mute)">empty for now</text>'}`;
+}
+
+function streak(){
+  const days=new Set(notes.map(n=>n.day));const d=new Date();let s=0;
+  if(!days.has(dayKey(d)))d.setDate(d.getDate()-1);
+  while(days.has(dayKey(d))){s++;d.setDate(d.getDate()-1)}
+  return s;
+}
+
+function drawList(){
+  const sorted=[...notes].sort((a,b)=>b.ts-a.ts);
+  $('list').innerHTML=sorted.length
+    ?sorted.map(n=>`<li><div><div class="d">${esc(nice(n.day))}</div><div class="t">${esc(n.text)}</div></div><button data-id="${esc(n.id)}" class="${armed===n.id?'sure':''}">${armed===n.id?'Delete?':'Remove'}</button></li>`).join('')
+    :'<li class="emptyAll">No notes yet. Your first one goes in above.</li>';
+}
+
+function render(){
+  $('sCount').textContent=notes.length;
+  $('sStreak').textContent=streak();
+  const doneToday=notes.some(n=>n.day===today());
+  $('doneMsg').hidden=!doneToday;
+  $('prompt').textContent=doneToday?'Another good thing?':"What's one good thing today?";
+  $('shakeBtn').disabled=notes.length===0;
+  drawJar();drawList();
+}
+
+$('txt').addEventListener('input',()=>{
+  const v=$('txt').value;
+  $('cc').textContent=`${v.length} / 240`;
+  $('dropBtn').disabled=!v.trim();
+});
+
+$('form').addEventListener('submit',e=>{
+  e.preventDefault();
+  const text=$('txt').value.trim();if(!text)return;
+  const ts=Date.now();
+  const n={id:'n'+ts+Math.floor(Math.random()*1000),text,day:today(),ts};
+  notes.push(n);newId=n.id;store.set(notes);
+  $('txt').value='';$('cc').textContent='0 / 240';$('dropBtn').disabled=true;
+  render();newId=null;
+});
+
+$('shakeBtn').addEventListener('click',()=>{
+  if(!notes.length)return;
+  const jar=$('jar');
+  jar.classList.remove('shake');void jar.getBoundingClientRect();jar.classList.add('shake');
+  const older=notes.filter(n=>n.day!==today());
+  const pool=older.length?older:notes;
+  const pick=pool[Math.floor(Math.random()*pool.length)];
+  setTimeout(()=>{
+    $('pulled').innerHTML=`<div class="slip pulled" role="status"><div class="date">${esc(nice(pick.day))}</div><q>${esc(pick.text)}</q></div>`;
+  },650);
+});
+
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const id=b.dataset.id;
+  if(armed!==id){armed=id;drawList();return}
+  armed=null;notes=notes.filter(n=>n.id!==id);store.set(notes);render();
+});
+
+render();
+}
+</script>
+</body>
+</html>
