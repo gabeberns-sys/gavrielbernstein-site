@@ -5,6 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gavriel Bernstein</title>
   <meta name="description" content="Gavriel (Gabe) Bernstein: psychology student at Towson University, musician, and builder of websites and tools.">
+  <link rel="canonical" href="https://gavrielbernstein.com/">
+  <meta name="theme-color" content="#f7f4ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#161816" media="(prefers-color-scheme: dark)">
+  <meta name="color-scheme" content="light dark">
+
+  <!-- How the link looks when shared in texts, iMessage, Slack, LinkedIn, etc. -->
+  <meta property="og:type" content="profile">
+  <meta property="og:site_name" content="Gavriel Bernstein">
+  <meta property="og:title" content="Gavriel (Gabe) Bernstein">
+  <meta property="og:description" content="Psychology student at Towson, musician, and builder of free tools like Semester Zen and Gratitude Jar.">
+  <meta property="og:url" content="https://gavrielbernstein.com/">
+  <meta property="og:image" content="https://gavrielbernstein.com/headshot.jpg">
+  <meta property="profile:first_name" content="Gavriel">
+  <meta property="profile:last_name" content="Bernstein">
+  <meta name="twitter:card" content="summary">
+
+  <!-- Helps Google understand who this site is about -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Gavriel Bernstein",
+    "alternateName": "Gabe Bernstein",
+    "url": "https://gavrielbernstein.com/",
+    "image": "https://gavrielbernstein.com/headshot.jpg",
+    "email": "mailto:gabe.berns@gmail.com",
+    "affiliation": { "@type": "CollegeOrUniversity", "name": "Towson University" },
+    "knowsAbout": ["Psychology", "Music", "Web development"],
+    "sameAs": [
+      "https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie",
+      "https://github.com/gabeberns-sys"
+    ]
+  }
+  </script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232f5d50'/><text x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-weight='700' font-size='30' fill='%23f7f4ee'>GB</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,6 +52,21 @@
       --line: #e4dfd5;
       --accent: #2f5d50;
       --accent-soft: #e3ece8;
+      --nav-bg: rgba(247, 244, 238, 0.9);
+      --shadow: rgba(28, 27, 25, 0.14);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #161816;
+        --card: #1f2220;
+        --text: #ece8e0;
+        --muted: #a29d93;
+        --line: #2f332f;
+        --accent: #86c2ad;
+        --accent-soft: #23332d;
+        --nav-bg: rgba(22, 24, 22, 0.88);
+        --shadow: rgba(0, 0, 0, 0.45);
+      }
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
@@ -30,29 +79,48 @@
     }
     a { color: var(--accent); text-decoration: none; }
     a:hover { text-decoration: underline; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+    .skip {
+      position: absolute; left: 12px; top: -48px; z-index: 20;
+      background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 8px; font-weight: 600;
+    }
+    .skip:focus { top: 12px; text-decoration: none; }
     .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
 
     nav {
       position: sticky; top: 0; z-index: 10;
-      background: rgba(247, 244, 238, 0.9);
+      background: var(--nav-bg);
       backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--line);
     }
     nav .wrap { display: flex; justify-content: space-between; align-items: center; height: 60px; }
-    .logo { font-family: "Fraunces", serif; font-weight: 700; font-size: 20px; color: var(--text); }
+    .logo { font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 20px; color: var(--text); white-space: nowrap; }
     .logo:hover { text-decoration: none; }
     nav ul { list-style: none; display: flex; gap: 22px; }
     nav ul a { color: var(--muted); font-size: 15px; font-weight: 500; }
-    nav ul a:hover { color: var(--text); text-decoration: none; }
+    nav ul a:hover, nav ul a.active { color: var(--text); text-decoration: none; }
+    nav ul a.active { box-shadow: inset 0 -2px 0 var(--accent); }
 
     .hero { padding: 88px 0 72px; }
     .hero .wrap { display: flex; align-items: center; gap: 44px; }
     .hero-text { flex: 1; }
     .photo {
+      position: relative; overflow: hidden;
       width: 210px; height: 210px; flex: none;
-      border-radius: 50%; object-fit: cover; object-position: 50% 35%;
+      border-radius: 50%;
       border: 5px solid var(--card);
-      box-shadow: 0 14px 36px rgba(28, 27, 25, 0.14);
+      box-shadow: 0 14px 36px var(--shadow);
+      background: #2f5d50; color: #f7f4ee;
+      display: flex; align-items: center; justify-content: center;
+      font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 72px; letter-spacing: -0.02em;
+    }
+    .photo img {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; object-position: 50% 35%;
     }
     .hero .tag {
       display: inline-block; background: var(--accent-soft); color: var(--accent);
@@ -74,7 +142,7 @@
     .btn-light { color: var(--text); }
     .btn-light:hover { background: var(--card); }
 
-    section { padding: 56px 0; border-top: 1px solid var(--line); }
+    section { padding: 56px 0; border-top: 1px solid var(--line); scroll-margin-top: 48px; }
     h2 {
       font-family: "Fraunces", serif; font-weight: 500;
       font-size: 30px; margin-bottom: 20px; letter-spacing: -0.01em;
@@ -83,6 +151,7 @@
 
     .cards { display: grid; gap: 16px; }
     .card {
+      position: relative;
       background: var(--card); border: 1px solid var(--line); border-radius: 14px;
       padding: 24px; transition: transform 0.15s, box-shadow 0.15s;
     }
@@ -90,9 +159,31 @@
     .card h3 { font-size: 19px; margin-bottom: 6px; }
     .card p { color: var(--muted); font-size: 16px; }
     .card .link { display: inline-block; margin-top: 12px; font-weight: 600; font-size: 15px; }
+    /* Make the whole card tappable, not just the small link text */
+    .card .link::after { content: ""; position: absolute; inset: 0; border-radius: 14px; }
+    .card:has(.link:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .card .link:focus-visible { outline: none; }
+    .updated { margin-top: 14px; color: var(--muted); font-size: 14px; }
+    .copy {
+      font: inherit; font-size: 14px; font-weight: 600; color: var(--accent);
+      background: none; border: 0; padding: 0 0 0 6px; cursor: pointer;
+    }
+    .copy:hover { text-decoration: underline; }
 
-    .spotify { margin-top: 18px; border-radius: 12px; overflow: hidden; }
-    .spotify iframe { display: block; width: 100%; border: 0; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .card, .card:hover { transition: none; transform: none; }
+    }
+
+    .spotify {
+      position: relative; margin-top: 18px; border-radius: 12px; overflow: hidden;
+      background: var(--card); border: 1px solid var(--line); min-height: 352px;
+    }
+    .spotify-fallback {
+      position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+      font-weight: 600; font-size: 15px;
+    }
+    .spotify iframe { position: relative; display: block; width: 100%; border: 0; }
 
     .list { list-style: none; }
     .list li { padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; }
@@ -113,28 +204,43 @@
       .photo { width: 150px; height: 150px; order: -1; }
     }
     @media (max-width: 560px) {
+      nav .wrap { gap: 16px; }
       nav ul { gap: 14px; }
       nav ul a { font-size: 14px; }
       .hero { padding: 48px 0 48px; }
       .list li { flex-direction: column; gap: 2px; }
     }
+    /* Small phones: five links + logo don't fit. Résumé stays one tap away in the hero buttons. */
+    @media (max-width: 400px) {
+      .wrap { padding: 0 18px; }
+      nav ul { gap: 11px; }
+      nav .nav-resume { display: none; }
+    }
+    @media (max-width: 340px) {
+      nav ul { gap: 9px; }
+      nav ul a { font-size: 13px; }
+      .logo { font-size: 18px; }
+    }
   </style>
 </head>
 <body>
 
-  <nav>
+  <a href="#main" class="skip">Skip to content</a>
+
+  <nav aria-label="Main">
     <div class="wrap">
-      <a href="#" class="logo">Gabe B.</a>
+      <a href="#" class="logo" aria-label="Gabe Bernstein, back to top">Gabe B.</a>
       <ul>
         <li><a href="#about">About</a></li>
         <li><a href="#music">Music</a></li>
         <li><a href="#projects">Projects</a></li>
-        <li><a href="/resume/">Résumé</a></li>
+        <li class="nav-resume"><a href="/resume/">Résumé</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
     </div>
   </nav>
 
+  <main id="main">
   <header class="hero">
     <div class="wrap">
       <div class="hero-text">
@@ -144,9 +250,10 @@
         <div class="buttons">
           <a href="#projects" class="btn btn-dark">See my work</a>
           <a href="/resume/" class="btn btn-light">Résumé</a>
-          <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" class="btn btn-light" target="_blank" rel="noopener">Listen on Spotify</a>
+          <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" class="btn btn-light" target="_blank" rel="noopener">Listen on Spotify<span class="sr-only"> (opens in new tab)</span></a>
         </div>
       </div>
+      <div class="photo" aria-hidden="true">GB<img src="/headshot.jpg" alt="" width="210" height="210" onerror="this.remove()"></div>
     </div>
   </header>
 
@@ -164,6 +271,7 @@
       <h2>Music</h2>
       <p>I write and release my own music. You can find all of it on Spotify.</p>
       <div class="spotify">
+        <a class="spotify-fallback" href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Listen to Gabe Bernstein on Spotify →<span class="sr-only"> (opens in new tab)</span></a>
         <iframe src="https://open.spotify.com/embed/artist/1iZTH9G8xPuWK9AmPCMnie?utm_source=generator" height="352" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Gabe Bernstein on Spotify"></iframe>
       </div>
     </div>
@@ -191,7 +299,7 @@
         <div class="card">
           <h3>My music</h3>
           <p>Songs I've written and released as Gabe Bernstein.</p>
-          <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" class="link" target="_blank" rel="noopener">Listen on Spotify →</a>
+          <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" class="link" target="_blank" rel="noopener">Listen on Spotify →<span class="sr-only"> (opens in new tab)</span></a>
         </div>
         <div class="card">
           <h3>This website</h3>
@@ -206,30 +314,32 @@
       <h2>What I'm doing now</h2>
       <ul class="list">
         <li>Finishing my junior fall semester at Towson <span>Fall 2026</span></li>
-        <li>Staying sober <span id="soberDays">Since Oct 7, 2023</span></li>
+        <li>Staying sober <span id="soberDays" title="Since October 7, 2023">Since Oct 7, 2023</span></li>
         <li>Barista at Aveley Farms Coffee Roasters <span>Since April 2026</span></li>
         <li>Making new music <span>Ongoing</span></li>
         <li>Building websites and tools <span>Ongoing</span></li>
       </ul>
+      <p class="updated">Last updated December 2026</p>
     </div>
   </section>
 
   <section id="contact">
     <div class="wrap">
       <h2>Get in touch</h2>
-      <p>Want to talk about music, psychology, or a project? Reach out at <a href="mailto:gabe.berns@gmail.com">gabe.berns@gmail.com</a>.</p>
+      <p>Want to talk about music, psychology, or a project? Reach out at <a href="mailto:gabe.berns@gmail.com">gabe.berns@gmail.com</a>.<button type="button" class="copy" id="copyEmail" hidden>Copy</button></p>
       <div class="links">
         <a href="mailto:gabe.berns@gmail.com">Email</a>
         <a href="/resume/">Résumé</a>
-        <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Spotify</a>
-        <a href="https://github.com/gabeberns-sys" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Spotify<span class="sr-only"> (opens in new tab)</span></a>
+        <a href="https://github.com/gabeberns-sys" target="_blank" rel="noopener">GitHub<span class="sr-only"> (opens in new tab)</span></a>
       </div>
     </div>
   </section>
+  </main>
 
   <footer>
     <div class="wrap">
-      © <span id="year"></span> Gavriel Bernstein · gavrielbernstein.com
+      © <span id="year">2026</span> Gavriel Bernstein · gavrielbernstein.com
     </div>
   </footer>
 
@@ -239,6 +349,41 @@
       const start = Date.UTC(2023, 9, 7), now = new Date();
       const days = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - start) / 864e5);
       document.getElementById("soberDays").textContent = days.toLocaleString() + " days";
+    })();
+
+    // Highlight the nav link for the section you're reading
+    (function () {
+      if (!("IntersectionObserver" in window)) return;
+      const links = {};
+      document.querySelectorAll('nav ul a[href^="#"]').forEach(a => links[a.getAttribute("href").slice(1)] = a);
+      const io = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+          const a = links[e.target.id];
+          if (!a) return;
+          if (e.isIntersecting) {
+            Object.values(links).forEach(l => { l.classList.remove("active"); l.removeAttribute("aria-current"); });
+            a.classList.add("active");
+            a.setAttribute("aria-current", "true");
+          } else if (a.classList.contains("active")) {
+            a.classList.remove("active");
+            a.removeAttribute("aria-current");
+          }
+        });
+      }, { rootMargin: "-45% 0px -50% 0px" });
+      document.querySelectorAll("main section[id]").forEach(s => io.observe(s));
+    })();
+
+    // "Copy" button next to the email, for people without a mail app set up
+    (function () {
+      const btn = document.getElementById("copyEmail");
+      if (!btn || !navigator.clipboard) return;
+      btn.hidden = false;
+      btn.addEventListener("click", () => {
+        navigator.clipboard.writeText("gabe.berns@gmail.com").then(
+          () => { btn.textContent = "Copied!"; setTimeout(() => btn.textContent = "Copy", 1800); },
+          () => { btn.textContent = "Couldn't copy"; setTimeout(() => btn.textContent = "Copy", 1800); }
+        );
+      });
     })();
   </script>
 </body>
