@@ -1,3 +1,215 @@
 <!DOCTYPE html>
-<html><head><title>Gavriel Bernstein</title></head>
-<body><h1>Gavriel Bernstein</h1><p>Coming soon.</p></body></html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gavriel Bernstein</title>
+  <meta name="description" content="Gavriel (Gabe) Bernstein: psychology student at Towson University, musician, and builder of websites and tools.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7f4ee;
+      --card: #ffffff;
+      --text: #1c1b19;
+      --muted: #6b675f;
+      --line: #e4dfd5;
+      --accent: #2f5d50;
+      --accent-soft: #e3ece8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Inter", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      font-size: 17px;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 0 24px; }
+
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(247, 244, 238, 0.9);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--line);
+    }
+    nav .wrap { display: flex; justify-content: space-between; align-items: center; height: 60px; }
+    .logo { font-family: "Fraunces", serif; font-weight: 700; font-size: 20px; color: var(--text); }
+    .logo:hover { text-decoration: none; }
+    nav ul { list-style: none; display: flex; gap: 22px; }
+    nav ul a { color: var(--muted); font-size: 15px; font-weight: 500; }
+    nav ul a:hover { color: var(--text); text-decoration: none; }
+
+    .hero { padding: 96px 0 72px; }
+    .hero .tag {
+      display: inline-block; background: var(--accent-soft); color: var(--accent);
+      font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; margin-bottom: 22px;
+    }
+    .hero h1 {
+      font-family: "Fraunces", serif; font-weight: 700;
+      font-size: clamp(40px, 7vw, 60px); line-height: 1.08; letter-spacing: -0.02em; margin-bottom: 20px;
+    }
+    .hero p { font-size: 19px; color: var(--muted); max-width: 580px; }
+    .buttons { display: flex; gap: 12px; margin-top: 32px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 12px 22px; border-radius: 10px;
+      font-weight: 600; font-size: 15px; border: 1px solid var(--text);
+    }
+    .btn:hover { text-decoration: none; }
+    .btn-dark { background: var(--text); color: var(--bg); }
+    .btn-dark:hover { background: var(--accent); border-color: var(--accent); }
+    .btn-light { color: var(--text); }
+    .btn-light:hover { background: var(--card); }
+
+    section { padding: 56px 0; border-top: 1px solid var(--line); }
+    h2 {
+      font-family: "Fraunces", serif; font-weight: 500;
+      font-size: 30px; margin-bottom: 20px; letter-spacing: -0.01em;
+    }
+    section p + p { margin-top: 14px; }
+
+    .cards { display: grid; gap: 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+      padding: 24px; transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.06); }
+    .card h3 { font-size: 19px; margin-bottom: 6px; }
+    .card p { color: var(--muted); font-size: 16px; }
+    .card .link { display: inline-block; margin-top: 12px; font-weight: 600; font-size: 15px; }
+
+    .spotify { margin-top: 18px; border-radius: 12px; overflow: hidden; }
+    .spotify iframe { display: block; width: 100%; border: 0; }
+
+    .list { list-style: none; }
+    .list li { padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; }
+    .list li:last-child { border-bottom: none; }
+    .list span { color: var(--muted); font-size: 15px; white-space: nowrap; }
+
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+    .links a {
+      background: var(--card); border: 1px solid var(--line); border-radius: 999px;
+      padding: 9px 18px; font-weight: 500; font-size: 15px; color: var(--text);
+    }
+    .links a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+
+    footer { padding: 40px 0 60px; color: var(--muted); font-size: 14px; border-top: 1px solid var(--line); }
+
+    @media (max-width: 560px) {
+      nav ul { gap: 14px; }
+      nav ul a { font-size: 14px; }
+      .hero { padding: 64px 0 48px; }
+      .list li { flex-direction: column; gap: 2px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="wrap">
+      <a href="#" class="logo">Gabe B.</a>
+      <ul>
+        <li><a href="#about">About</a></li>
+        <li><a href="#music">Music</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="wrap">
+      <span class="tag">Psychology @ Towson University</span>
+      <h1>Hi, I'm Gavriel Bernstein.</h1>
+      <p>Most people call me Gabe. I'm a psychology student, a musician, and in my free time I build websites and tools to help myself and others.</p>
+      <div class="buttons">
+        <a href="#projects" class="btn btn-dark">See my work</a>
+        <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" class="btn btn-light" target="_blank" rel="noopener">Listen on Spotify</a>
+      </div>
+    </div>
+  </header>
+
+  <section id="about">
+    <div class="wrap">
+      <h2>About me</h2>
+      <p>I'm a junior studying psychology at Towson University. I spent four years living in New York City, and these days I split my time between classes, making music, and working at a coffee shop.</p>
+      <p>In my free time I like building websites and tools, small projects that solve a problem for me and hopefully help other people too.</p>
+    </div>
+  </section>
+
+  <section id="music">
+    <div class="wrap">
+      <h2>Music</h2>
+      <p>I write and release my own music. You can find all of it on Spotify.</p>
+      <div class="spotify">
+        <iframe src="https://open.spotify.com/embed/artist/1iZTH9G8xPuWK9AmPCMnie?utm_source=generator" height="352" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy" title="Gabe Bernstein on Spotify"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <div class="wrap">
+      <h2>Projects</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>15minstrategy.com</h3>
+          <p>A free website I built and run. It shares my 15-minute trading strategy and Sensei Sam, the set of TradingView indicators behind it.</p>
+          <a href="https://15minstrategy.com" class="link" target="_blank" rel="noopener">Visit 15minstrategy.com →</a>
+        </div>
+        <div class="card">
+          <h3>My music</h3>
+          <p>Songs I've written and released as Gabe Bernstein.</p>
+          <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" class="link" target="_blank" rel="noopener">Listen on Spotify →</a>
+        </div>
+        <div class="card">
+          <h3>This website</h3>
+          <p>Designed, built, and hosted myself. More projects are on the way.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="now">
+    <div class="wrap">
+      <h2>What I'm doing now</h2>
+      <ul class="list">
+        <li>Finishing my junior fall semester at Towson <span>Fall 2026</span></li>
+        <li>Working at a coffee shop <span>Ongoing</span></li>
+        <li>Making new music <span>Ongoing</span></li>
+        <li>Building websites and tools <span>Ongoing</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <h2>Get in touch</h2>
+      <p>Want to talk about music, psychology, or a project? Reach out.</p>
+      <div class="links">
+        <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Spotify</a>
+        <a href="https://15minstrategy.com" target="_blank" rel="noopener">15minstrategy.com</a>
+        <a href="https://github.com/gabeberns-sys" target="_blank" rel="noopener">GitHub</a>
+        <!-- To add more, copy a line like these and put in your real info:
+        <a href="mailto:you@example.com">Email</a>
+        <a href="https://www.tiktok.com/@yourname" target="_blank" rel="noopener">TikTok</a>
+        <a href="https://www.instagram.com/yourname" target="_blank" rel="noopener">Instagram</a>
+        -->
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      © <span id="year"></span> Gavriel Bernstein · gavrielbernstein.com
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
