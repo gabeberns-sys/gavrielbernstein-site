@@ -21,9 +21,11 @@
   button { font: 600 14px "Inter", sans-serif; padding: 10px 18px; border-radius: 10px; border: 1px solid var(--text); background: var(--text); color: var(--bg); cursor: pointer; }
   button:hover { background: var(--accent); border-color: var(--accent); }
   .paper { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: clamp(24px, 5vw, 48px); margin-top: 20px; }
+  .header { display: flex; align-items: center; gap: 20px; }
+  .photo { width: 96px; height: 96px; border-radius: 50%; object-fit: cover; border: 1px solid var(--line); flex-shrink: 0; }
   h1 { font-family: "Fraunces", serif; font-weight: 700; font-size: clamp(30px, 5vw, 40px); letter-spacing: -0.02em; line-height: 1.1; }
   .contact { color: var(--muted); margin-top: 6px; font-size: 15px; }
-  .summary { margin-top: 16px; font-size: 15.5px; }
+  .summary { margin-top: 18px; font-size: 15.5px; }
   h2 { font-family: "Fraunces", serif; font-weight: 500; font-size: 20px; color: var(--accent); margin: 32px 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
   .job { margin-top: 16px; }
   .job-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
@@ -34,11 +36,15 @@
   li { margin: 3px 0; }
   .skills { margin-top: 10px; }
   .skills p { margin: 4px 0; }
+  @media (max-width: 480px) {
+    .header { flex-direction: column; align-items: flex-start; gap: 14px; }
+  }
   @media print {
     body { background: #fff; font-size: 11pt; }
     .top { display: none; }
     .wrap { padding: 0; max-width: none; }
     .paper { border: 0; padding: 0; margin: 0; }
+    .photo { display: none; }
     h2 { margin-top: 18px; }
     .job { margin-top: 10px; break-inside: avoid; }
     a { color: var(--text); }
@@ -53,9 +59,14 @@
   </div>
 
   <div class="paper">
-    <h1>Gavriel Bernstein</h1>
-    <p class="contact"><a href="mailto:gabe.berns@gmail.com">gabe.berns@gmail.com</a> · <a href="https://gavrielbernstein.com">gavrielbernstein.com</a></p>
-    <p class="summary">Psychology student at Towson University with six years of customer-facing experience in cafés, restaurants, retail, and assisted living. Calm under pressure, reliable on a team, and self-taught in building websites and web tools.</p>
+    <div class="header">
+      <img class="photo" src="headshot.jpg" alt="Gavriel Bernstein" onerror="this.style.display='none'">
+      <div>
+        <h1>Gavriel Bernstein</h1>
+        <p class="contact"><a href="mailto:gabe.berns@gmail.com">gabe.berns@gmail.com</a> · <a href="https://gavrielbernstein.com">gavrielbernstein.com</a></p>
+      </div>
+    </div>
+    <p class="summary">Psychology student at Towson University with six years of customer-facing experience in cafés, restaurants, retail, and assisted living. Calm under pressure, dependable on a team, and self-taught in building websites and web tools.</p>
 
     <h2>Education</h2>
     <div class="job">
@@ -76,14 +87,15 @@
       <p class="where">Aveley Farms Coffee Roasters</p>
       <ul>
         <li>Prepare espresso and brewed coffee drinks to recipe standards while delivering friendly, efficient service.</li>
+        <li>Keep the bar stocked, clean, and ready during busy shifts, working closely with teammates.</li>
       </ul>
     </div>
     <div class="job">
       <div class="job-head"><b>Retail Team Member</b><span class="when">Sep 2025 – Apr 2026</span></div>
       <p class="where">Levain Bakery · Flatiron, New York, NY</p>
       <ul>
-        <li>Worked full time across baking, barista, cashier, and customer service roles at a high-volume flagship bakery.</li>
-        <li>Resolved customer concerns calmly and coordinated closely with teammates to keep lines moving during peak rushes.</li>
+        <li>Worked full time across baking, barista, cashier, and customer service roles at a high-volume bakery.</li>
+        <li>Resolved customer concerns calmly and coordinated with teammates to keep lines moving during peak rushes.</li>
       </ul>
     </div>
     <div class="job">
@@ -146,7 +158,7 @@
       <div class="job-head"><b>Youth Soccer Coach &amp; Referee</b><span class="when">Aug 2016 – Jan 2020</span></div>
       <p class="where">Hapoel Soccer</p>
       <ul>
-        <li>Led coaching sessions and refereed games for players from preschool through 8th grade, with a focus on skills and teamwork.</li>
+        <li>Led coaching sessions and refereed games for players from preschool through 8th grade, focusing on skills and teamwork.</li>
         <li>Developed strong communication and conflict-resolution skills through regular work with parents.</li>
       </ul>
     </div>
