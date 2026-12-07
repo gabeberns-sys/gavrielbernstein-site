@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semester Zen</title>
+<meta name="description" content="Free grade planner for college students. Upload your syllabi, set goal grades, and see exactly what you need.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf8,#111614);--card:light-dark(#fff,#18201c);--ink:light-dark(#1b2420,#e6ece8);--mut:light-dark(#56655d,#9aaba1);--line:light-dark(#dfe6e1,#2a352f);--moss:light-dark(#3c5e4d,#8ab89c);--deep:#22362c;--ok:light-dark(#2a7a4e,#71c898);--mid:light-dark(#94640f,#e3b85e);--bad:light-dark(#b0402b,#f08f77);--okbg:light-dark(#e2f2e7,#163024);--midbg:light-dark(#f8eed8,#342a18);--badbg:light-dark(#f9e3dc,#3b2019)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zen Maru Gothic","Nunito Sans",sans-serif;line-height:1.1;margin:0 0 .4em;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,36px)}h3{font-size:20px;margin-top:1.2em}
+a{color:var(--moss);font-weight:700}.mut{color:var(--mut)}.small{font-size:14px}.bad{color:var(--bad);font-weight:700}.okc{color:var(--ok);font-weight:700}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(4vw,16px)}
+button,.btn{font:700 15px "Nunito Sans",sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--moss);background:var(--moss);color:light-dark(#fff,#0f1512);cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+button.ghost,.btn.ghost{background:transparent;color:var(--moss)}button.danger{border-color:var(--bad);background:transparent;color:var(--bad)}
+input,select,textarea{font:16px "Nunito Sans",sans-serif;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;width:100%}
+textarea{min-height:150px;resize:vertical}input[type=range]{padding:0;border:0;min-height:30px;accent-color:var(--moss);background:none}input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--moss);flex:none}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--moss) 55%,transparent);outline-offset:2px}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,26px);margin:14px 0}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.between{justify-content:space-between}
+table{width:100%;border-collapse:collapse}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}th{font-size:13px;color:var(--mut)}.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.nowrap{white-space:nowrap}
+.pill{display:inline-block;padding:3px 12px;border-radius:999px;font-weight:700;font-size:14px}.ok.pill,.ok .pill{background:var(--okbg);color:var(--ok)}.mid.pill{background:var(--midbg);color:var(--mid)}.hard.pill{background:var(--badbg);color:var(--bad)}.no.pill{background:var(--line);color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px;font-weight:700}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="top">
+<style>
+.top{background:var(--deep);color:#eef3ef;position:relative;overflow:hidden}
+.top .wrap{position:relative;padding-top:30px;padding-bottom:18px}
+.top svg{position:absolute;right:-60px;top:-30px;width:min(660px,95vw);height:auto;pointer-events:none}
+.top h1{font-size:clamp(34px,5vw,48px);margin:0;color:#fff}
+.tag{margin:6px 0 20px;color:#c6d6cb;max-width:30em;font-size:17px}
+nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+nav a{flex:none;color:#dfe9e2;text-decoration:none;font-size:15px;padding:9px 15px;border-radius:999px;border:1px solid rgba(255,255,255,.2)}
+nav a.on{background:#eef3ef;color:var(--deep)}
+</style>
+<svg viewBox="0 0 660 280" aria-hidden="true" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="2">
+<ellipse cx="470" cy="130" rx="80" ry="48"/><ellipse cx="470" cy="130" rx="115" ry="69"/><ellipse cx="470" cy="130" rx="150" ry="90"/><ellipse cx="470" cy="130" rx="185" ry="111"/><ellipse cx="470" cy="130" rx="220" ry="132"/><ellipse cx="470" cy="130" rx="255" ry="153"/><ellipse cx="470" cy="130" rx="290" ry="174"/><ellipse cx="470" cy="130" rx="325" ry="195"/><ellipse cx="470" cy="130" rx="360" ry="216"/>
+<ellipse cx="476" cy="146" rx="52" ry="20" fill="rgba(0,0,0,.28)" stroke="none"/>
+<ellipse cx="470" cy="128" rx="54" ry="34" fill="#8fa898" stroke="none"/>
+<ellipse cx="456" cy="116" rx="26" ry="10" fill="rgba(255,255,255,.32)" stroke="none" transform="rotate(-10 456 116)"/>
+</svg>
+<div class="wrap">
+<h1>Semester Zen</h1>
+<p class="tag">Your whole semester, one calm week at a time. Free for every student.</p>
+<nav aria-label="Main">
+<a href="#week">This week</a><a href="#classes">Classes</a><a href="#add">Add classes</a><a href="#grades">Paste grades</a><a href="#gpa">GPA</a><a href="#buddies">Study buddies</a><a href="#share">Share</a><a href="#recap">Recap</a>
+</nav>
+</div>
+</header>
+
+<main class="wrap">
+<style>
+main{padding-top:26px;padding-bottom:40px;min-height:60vh}
+.hero h2{max-width:18em}.steps{padding-left:1.2em;margin:10px 0 18px}.steps li{margin:6px 0}
+.wk{list-style:none;padding:0;margin:0}.wk li{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.wk time{display:grid;font-family:"Zen Maru Gothic",sans-serif;line-height:1.1}.wk time b{font-size:24px}.wk time span{color:var(--mut);font-size:14px}
+.wk strong{display:block;font-size:17px}.wk em{font-style:normal;font-weight:700;color:var(--mut);white-space:nowrap;font-size:14px}.wk li.big em{color:var(--mid)}
+.calm{font-size:18px;padding:18px 0}
+.ccard{display:grid;gap:4px;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:18px;font-weight:400;min-height:0;height:100%}
+.ccard:hover{border-color:var(--moss)}.cn{font:700 19px "Zen Maru Gothic",sans-serif}.cg{font:800 30px "Nunito Sans",sans-serif;display:flex;gap:8px;align-items:baseline}.cg small{font-size:14px;color:var(--mut);font-weight:600}.goal{color:var(--mut);font-size:14px}.ccard .pill{justify-self:start;margin-top:6px}
+.stats .stat{display:grid;gap:4px;margin:0}.stat .lbl{font-size:14px;font-weight:700;color:var(--mut)}.stat b{font:900 clamp(34px,6vw,48px) "Zen Maru Gothic",sans-serif;line-height:1}.stat b.sm{font-size:22px;line-height:1.2}
+.stat.ok{background:var(--okbg);border-color:transparent}.stat.ok b{color:var(--ok)}.stat.mid{background:var(--midbg);border-color:transparent}.stat.mid b{color:var(--mid)}.stat.hard{background:var(--badbg);border-color:transparent}.stat.hard b{color:var(--bad)}
+.warn{background:var(--midbg);padding:12px 16px;border-radius:14px}.okbox{background:var(--okbg);color:var(--ok);font-weight:700;padding:12px 16px;border-radius:14px}
+.sc{display:inline-flex;gap:6px;align-items:center;justify-content:flex-end}.sc input{width:76px;text-align:right}
+.wi{display:flex;gap:8px;align-items:center;min-width:150px}.wi output{font-weight:700;width:3.2em;text-align:right;font-variant-numeric:tabular-nums}
+input.n{width:96px;text-align:right}.x{min-width:44px;padding:0;justify-content:center}
+.drop{border:2px dashed var(--line);border-radius:16px;padding:18px;cursor:pointer;font-size:16px}.drop input{margin-top:10px;border:0;padding:0;min-height:0}
+.drop.big{display:grid;gap:6px;justify-items:center;text-align:center;padding:clamp(28px,6vw,56px) 20px;border-color:var(--moss);background:color-mix(in srgb,var(--moss) 6%,var(--card))}.drop.big b{font:700 22px "Zen Maru Gothic",sans-serif;color:var(--moss)}.drop.big svg{width:56px;height:56px}.drop.over{background:color-mix(in srgb,var(--moss) 16%,var(--card))}.drop.busy{opacity:.6;pointer-events:none}
+.imp li{margin:8px 0}.imp .w{color:var(--mid);font-weight:700}
+.notes{margin:12px 0 0;padding-left:1.2em;color:var(--ok);font-weight:600}
+.rule{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.chk{display:flex;gap:10px;align-items:center;font-size:16px;font-weight:600;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{background:transparent;color:var(--moss);font-weight:700}.chip.on{background:var(--moss);color:light-dark(#fff,#0f1512)}
+.bc{margin:8px 0}.bc .chk{flex:1 1 220px}.bc input:not([type]){flex:0 1 180px}
+.buddy,.share{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}@media(min-width:860px){.buddy{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}.share{grid-template-columns:minmax(0,1fr) minmax(0,380px);align-items:start}}
+.safe ul{padding-left:1.2em;margin:0}.safe li{margin:6px 0}
+.cvwrap img{width:100%;max-width:380px;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.25);display:block;margin:14px auto}
+.big-q{font:700 22px "Zen Maru Gothic",sans-serif;margin:16px 0}
+.bar{height:14px;background:var(--line);border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;background:var(--moss);border-radius:99px}
+button.link{background:none;border:0;color:var(--moss);padding:0;min-height:0;text-align:left;font-size:16px}
+.mini{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:baseline}.mini b{font:900 30px "Zen Maru Gothic",sans-serif}
+</style>
+<section class="view" id="v-week"></section>
+<section class="view" id="v-classes" hidden></section>
+<section class="view" id="v-class" hidden></section>
+<section class="view" id="v-edit" hidden></section>
+<section class="view" id="v-add" hidden></section>
+<section class="view" id="v-grades" hidden></section>
+<section class="view" id="v-gpa" hidden></section>
+<section class="view" id="v-buddies" hidden></section>
+<section class="view" id="v-share" hidden></section>
+<section class="view" id="v-recap" hidden></section>
+</main>
+
+<footer>
+<style>footer{border-top:1px solid var(--line);padding:24px 0 40px;font-size:15px}footer textarea{min-height:100px;margin:10px 0}</style>
+<div class="wrap">
+<p><b>Semester Zen</b> is free. Your classes and grades are saved in this browser, on this device. Copy a backup to move them to another device.</p>
+<div class="row"><button class="ghost" data-act="copyBk">Copy backup</button><button class="ghost" data-act="showRs">Restore backup</button><button class="danger" data-act="reset">Reset everything</button></div>
+<div id="rs" hidden><textarea id="rstxt" placeholder="Paste a backup here"></textarea><button data-act="restore">Restore</button></div>
+<p id="bkst" class="small mut" role="status"></p>
+</div>
+</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>'k'+Math.random().toString(36).slice(2,9);
+const KEY='semesterZen.v1';
+const PLUS=[['A',93,4],['A-',90,3.7],['B+',87,3.3],['B',83,3],['B-',80,2.7],['C+',77,2.3],['C',73,2],['C-',70,1.7],['D+',67,1.3],['D',60,1],['F',0,0]];
+const SIMPLE=[['A',90,4],['B',80,3],['C',70,2],['D',60,1],['F',0,0]];
+const PTS={'A+':4,'A':4,'A-':3.7,'B+':3.3,'B':3,'B-':2.7,'C+':2.3,'C':2,'C-':1.7,'D+':1.3,'D':1,'D-':0.7,'F':0};
+const scaleOf=c=>c.scale==='custom'&&c.custom?c.custom:c.scale==='simple'?SIMPLE:PLUS;
+const letterOf=(c,p)=>(scaleOf(c).find(x=>p>=x[1]-1e-9)||['F'])[0];
+const ptsOf=(c,L)=>(scaleOf(c).find(x=>x[0]===L)||[0,0,0])[2];
+const goalPct=c=>(scaleOf(c).find(x=>x[0]===c.goal)||scaleOf(c)[0])[1];
+const LBL={ok:'Easy',mid:'Doable',hard:'Tough'};
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.classes))return s}catch(e){}return{classes:[],buddy:null,open:''}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let GIMP=null,LASTG=null,S=load(),D=null,G={cid:'',rows:null,text:''},W={},B=null,shareId='',arm=null,IMP=null,busy=false;
+const cls=id=>S.classes.find(c=>c.id===id);
+const graded=it=>it.score!==null&&it.score!==''&&it.score!==undefined&&!isNaN(it.score);
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const toD=iso=>{const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>ymd(new Date());
+const addDays=(iso,n)=>{const d=toD(iso);d.setDate(d.getDate()+n);return ymd(d)};
+const fmt=(iso,o)=>toD(iso).toLocaleDateString(undefined,o);
+
+/* ---------- grade math ---------- */
+function catCalc(c,cat,fill,ov){
+  let arr=[];
+  for(const it of c.items){
+    if(it.cat!==cat.id||it.extra)continue;
+    let p;
+    if(graded(it))p=+it.max>0?+it.score/+it.max:0;
+    else if(ov&&ov[it.id]!=null)p=ov[it.id]/100;
+    else if(fill!=null)p=fill;
+    else continue;
+    arr.push({p,m:+it.max||0,id:it.id});
+  }
+  if(!arr.length)return null;
+  const r=c.rep;
+  if(r&&r.on&&r.cat===cat.id&&r.final){
+    const fi=c.items.find(i=>i.id===r.final);
+    if(fi){
+      const fp=graded(fi)?(+fi.max>0?fi.score/fi.max:0):(ov&&ov[fi.id]!=null?ov[fi.id]/100:fill);
+      const pool=arr.filter(x=>x.id!==fi.id);
+      if(fp!=null&&pool.length){const lo=pool.reduce((a,b)=>b.p<a.p?b:a);if(fp>lo.p)lo.p=fp}
+    }
+  }
+  const d=Math.min(+cat.drop||0,arr.length-1);
+  if(d>0)arr=[...arr].sort((a,b)=>a.p-b.p).slice(d);
+  const m=arr.reduce((t,x)=>t+x.m,0);
+  return m?{e:arr.reduce((t,x)=>t+x.p*x.m,0),m}:null;
+}
+function catPct(c,cat,fill,ov){const r=catCalc(c,cat,fill,ov);return r?r.e/r.m:null}
+const bonus=c=>c.items.filter(i=>i.extra&&graded(i)).reduce((t,i)=>t+ +i.score,0);
+function finalPct(c,fill,ov){
+  if(c.method==='points'){let e=0,m=0;for(const cat of c.cats){const r=catCalc(c,cat,fill,ov);if(!r)continue;e+=r.e;m+=r.m}return m?(e+bonus(c))/m*100:null}
+  let tw=0,t=0;
+  for(const cat of c.cats){const p=catPct(c,cat,fill,ov);if(p==null)continue;tw+=+cat.w||0;t+=p*(+cat.w||0)}
+  return tw?t/tw*100+bonus(c):null;
+}
+function need(c){
+  const g=goalPct(c);
+  if(!c.cats.length)return{st:'no',t:'Add grade weights'};
+  if(!c.items.some(i=>!i.extra&&!graded(i))){const f=finalPct(c,null);return{st:f!=null&&f>=g-1e-9?'ok':'hard',done:true,t:f==null?'No grades yet':`Finished at ${f.toFixed(1)}%`}}
+  if(finalPct(c,0)>=g)return{st:'ok',n:0,t:'Goal locked in'};
+  if(!(finalPct(c,1.5)>=g))return{st:'hard',n:Infinity,t:'Out of reach. Try a new goal'};
+  let lo=0,hi=1.5;
+  for(let i=0;i<40;i++){const mid=(lo+hi)/2;finalPct(c,mid)>=g?hi=mid:lo=mid}
+  const n=hi*100;
+  return{st:n<=80?'ok':n<=90?'mid':'hard',n,t:n>100?`Need ${n.toFixed(0)}%. Try a new goal`:`Need ${n.toFixed(0)}% on what's left`};
+}
+function impact(c,it){
+  const cat=c.cats.find(x=>x.id===it.cat);if(!cat)return 0;
+  if(c.method==='points'){const tot=c.items.filter(i=>!i.extra&&c.cats.some(k=>k.id===i.cat)).reduce((t,i)=>t+(+i.max||0),0)||1;return (+it.max||0)/tot*100}
+  const tw=c.cats.reduce((t,x)=>t+(+x.w||0),0)||1;
+  const sm=c.items.filter(i=>i.cat===cat.id&&!i.extra).reduce((t,i)=>t+(+i.max||0),0)||1;
+  return cat.w/tw*(+it.max||0)/sm*100;
+}
+function gpa(kind){
+  let p=0,cr=0;
+  for(const c of S.classes){
+    const cred=+c.credits||0;let L;
+    if(kind==='goal')L=c.goal;else{const cur=finalPct(c,null);if(cur==null)continue;L=letterOf(c,cur)}
+    p+=ptsOf(c,L)*cred;cr+=cred;
+  }
+  return cr?p/cr:null;
+}
+
+/* ---------- reading syllabi and grade pages ---------- */
+const MON={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+function findDate(line){
+  let m=line.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2})(?:st|nd|rd|th)?\b(?:,?\s*(\d{4}))?/i),mo,d,y=null;
+  if(m){mo=MON[m[1].toLowerCase()];d=+m[2];if(m[3])y=+m[3]}
+  else if(m=line.match(/\b(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\b/)){mo=+m[1]-1;d=+m[2];if(m[3])y=+m[3]<100?2000+ +m[3]:+m[3];if(mo>11||d<1)return null}
+  else return null;
+  if(d>31)return null;
+  if(!y){const t=new Date();y=t.getFullYear();const diff=new Date(y,mo,d)-t;if(diff<-150*864e5)y++;else if(diff>215*864e5)y--}
+  return{iso:ymd(new Date(y,mo,d)),match:m[0]};
+}
+const KW=/exam|midterm|final|quiz|homework|\bhw\b|assignment|paper|essay|project|\blab\b|participation|attendance|discussion|presentation|reflection|journal|\btest\b|report|response/i;
+const stem=w=>{w=w.replace(/zzes$/,'z');return w.length>3&&w.endsWith('s')?w.slice(0,-1):w};
+const toks=s=>String(s).toLowerCase().replace(/[^a-z0-9]+/g,' ').trim().split(' ').filter(Boolean).map(stem);
+function guessCat(name,cats){
+  const t=toks(name),syn=t.some(w=>/^(midterm|test|final)$/.test(w));
+  let best=null,bs=0;
+  for(const c of cats){
+    const ct=toks(c.name).filter(w=>w.length>2&&!/^(and|the|for)$/.test(w));
+    let s=ct.filter(w=>t.includes(w)).length;
+    if(!s&&syn&&ct.some(w=>/exam|test|midterm/.test(w)))s=.5;
+    const ini=c.name.replace(/\(.*?\)/g,' ').split(/\s+/).filter(w=>/^[a-z]/i.test(w)&&!/^(and|of|the|for|in)$/i.test(w)).map(w=>w[0]).join('').toLowerCase(),let_=String(name).toLowerCase().replace(/[^a-z]/g,'');
+    const ab=(c.name.match(/\(([A-Za-z]{2,6})\)/)||[])[1];
+    if(!s&&let_.length>=2&&let_.length<=6&&((ab&&let_===ab.toLowerCase())||let_===ini||(let_.length>=2&&ini.startsWith(let_)&&ini.length-let_.length<=1)))s=2;
+    if(s>bs){bs=s;best=c}
+  }
+  return best;
+}
+function parseScale(lines){
+  const cut={};
+  for(const l of lines){
+    for(const m of l.matchAll(/(?:^|[\s,;|(])([A-D][+-]?|F)\s*[:=(]?\s*(\d{2}(?:\.\d+)?)\s*%?\s*(?:[-–—]|to\b|and above|or (?:above|higher|more)|\+)/g)){const v=+m[2];if(v>=50&&v<=100&&!(m[1] in cut))cut[m[1]]=v}
+    for(const m of l.matchAll(/(\d{2}(?:\.\d+)?)\s*%?\s*(?:[-–—]|to)\s*\d{2,3}(?:\.\d+)?\s*%?\s*[:=]?\s*([A-D][+-]?|F)(?![a-z])/g)){const v=+m[1];if(v>=50&&v<=100&&!(m[2] in cut))cut[m[2]]=v}
+  }
+  delete cut.F;
+  const ks=Object.keys(cut);
+  if(ks.length<3||!('A' in cut))return null;
+  const arr=ks.map(k=>[k,cut[k],PTS[k]]).sort((a,b)=>b[1]-a[1]);
+  for(let i=1;i<arr.length;i++)if(arr[i][1]>=arr[i-1][1])return null;
+  arr.push(['F',0,0]);return arr;
+}
+function bestSubset(cats){
+  if(cats.length<2||cats.length>14)return cats;
+  let best=null,bs=-1e9;
+  for(let mask=1;mask<1<<cats.length;mask++){
+    let sum=0,sc=0;const pick=[];
+    for(let i=0;i<cats.length;i++)if(mask&1<<i){pick.push(cats[i]);sum+=cats[i].w;sc+=(KW.test(cats[i].name)?3:0)-(/\d/.test(cats[i].name.replace(/\(\d+\)/,''))?10:0)+1}
+    if(Math.abs(sum-100)>0.5)continue;
+    if(sc>bs){bs=sc;best=pick}
+  }
+  return best||cats;
+}
+function parseSyllabus(text){
+  const raw=text.replace(/(\d)\s*percent\b/gi,'$1%').split(/\r?\n/).map(l=>l.replace(/\s+/g,' ').trim()).filter(Boolean);
+  const lines=[];
+  for(const l of raw){
+    if(lines.length&&/^[(\[]?\d{1,3}(?:\.\d+)?\s*(%|pts\.?|points)[)\]]?$/i.test(l)&&!/\d\s*(%|pts\.?|points)\s*[)\]]?$/i.test(lines[lines.length-1]))lines[lines.length-1]+=' '+l;
+    else lines.push(l);
+  }
+  let cats=[];const items=[],notes=[];
+  const add=(name,w)=>{
+    name=name.replace(/[\s(,\-–—:|]+$/,'').trim();
+    if(w<=0||w>100||name.length<2||name.split(' ').length>7)return;
+    if(/^[A-DF][+-]?(\s|$)/.test(name))return;
+    if(/^(grade|total|scale|points?|range|course|final grade)\b/i.test(name)&&!KW.test(name.replace(/^final grade/i,'')))return;
+    if(cats.some(c=>c.name.toLowerCase()===name.toLowerCase()))return;
+    cats.push({id:uid(),name,w,drop:0});
+  };
+  const reW=/^[•*\-–\d.)\s]*([A-Za-z][A-Za-z0-9 &/,'()\-]{1,45}?)[\s.:\-–—(=|]*(\d{1,3}(?:\.\d+)?)\s*%/;
+  const reW2=/^[•*\-–\s]*(\d{1,3}(?:\.\d+)?)\s*%\s*[-–—:|]?\s*([A-Za-z][A-Za-z0-9 &/,'()\-]{2,45})$/;
+  const reEnd=/^[•*\-–\d.)\s]*([A-Za-z].{1,60}?)[\s.:\-–—(=|]*(\d{1,3}(?:\.\d+)?)\s*%\s*[)\]]?\s*$/;
+  const tidy=n=>n.replace(/\((\d+)\s*[x×][^)]*\)?/i,'($1)').replace(/\([^)]*%[^)]*\)?/g,'').replace(/\s+/g,' ');
+  for(const l of lines){
+    if(/\b(late|deduct|penalt|reduc|absen|curve|need|pass|minimum|at least|lose|loses)\b/i.test(l))continue;
+    let m=l.match(reEnd);
+    if(m&&!/[.!?]\s/.test(m[1])){add(tidy(m[1]),+m[2]);continue}
+    m=l.match(reW);
+    if(m){add(m[1],+m[2]);continue}
+    m=l.match(reW2);
+    if(m&&KW.test(m[2]))add(m[2],+m[1]);
+  }
+  if(!cats.some(c=>KW.test(c.name)))cats=[];
+  if(Math.abs(cats.reduce((t,c)=>t+c.w,0)-100)>0.5){
+    const pts=[];
+    for(const l of lines){
+      const m=l.match(/^[•*\-–\d.)\s]*([A-Za-z][A-Za-z0-9 &/,'()\-]{1,45}?)[\s.:\-–—(=|]*(\d{1,4})\s*(?:pts\.?|points)\b/i);
+      if(m&&KW.test(m[1])&&!/total/i.test(m[1])&&!pts.some(p=>p.n.toLowerCase()===m[1].trim().toLowerCase()))pts.push({n:m[1].trim(),p:+m[2]});
+    }
+    const tot=pts.reduce((t,p)=>t+p.p,0);
+    if(pts.length>=2&&tot>0){cats=[];pts.forEach(p=>add(p.n,Math.round(p.p/tot*10000)/100));notes.push('Grade weights were worked out from the points in the syllabus.')}
+  }
+  const sum0=cats.reduce((t,c)=>t+c.w,0);
+  if(Math.abs(sum0-100)>0.5)cats=bestSubset(cats);
+  for(const l of lines){
+    if(!/drop/i.test(l)||!/lowest/i.test(l))continue;
+    const c=guessCat(l,cats);if(!c||c.drop)continue;
+    const n=/\b(two|2)\b/i.test(l)?2:/\b(three|3)\b/i.test(l)?3:1;
+    c.drop=n;notes.push(`Lowest ${n>1?n+' scores':'score'} in ${c.name} dropped (found in the syllabus).`);
+  }
+  const rep=lines.some(l=>/final/i.test(l)&&/replace/i.test(l)&&/lowest|exam/i.test(l));
+  if(rep)notes.push('The final exam can replace your lowest exam.');
+  if(lines.some(l=>/extra credit/i.test(l)))notes.push('Extra credit is mentioned. Add it as a Bonus assignment when you earn it.');
+  const DAY=/\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|mon|tues?|wed|thu(?:rs?)?|fri|sat|sun)\b\.?,?/gi;
+  const KWP=/(midterm exam|final exam|final paper|final project|exam|midterm|quiz|homework|hw|assignment|paper|essay|project|lab|presentation|reflection|journal|test|report|discussion post|discussion|response)\s*#?\s*\d*[a-z]?\b(\s*[:\-–]\s*[^,;|]{0,30})?/i;
+  const seen=new Set();
+  for(const l of lines){
+    if(!KW.test(l))continue;
+    const d=findDate(l);if(!d)continue;
+    let name=l.replace(d.match,' ').replace(DAY,' ').replace(/\b(due|by|at|on)\b:?/gi,' ').replace(/\d{1,2}:\d{2}\s*(am|pm)?|\b\d{1,2}\s*(am|pm)\b/gi,' ')
+      .replace(/\s+/g,' ').replace(/^[\s\-–—:|•*,.()]+|[\s\-–—:|•*,(]+$/g,'').trim();
+    if(/[|;]/.test(name))name=name.split(/[|;]/).map(s=>s.trim()).filter(s=>KW.test(s)).join(' ')||name.replace(/[|;]/g,' ');
+    name=name.replace(/^week \d+\s*/i,'').replace(/\s+/g,' ').trim();
+    if(name.length>40){const k=name.match(KWP);if(k)name=k[0].replace(/[\s\-–—:|,]+$/,'').trim()}
+    if(name.length<3||!/[a-z]{2}/i.test(name))continue;
+    name=name.charAt(0).toUpperCase()+name.slice(1,70);
+    const key=name.toLowerCase()+d.iso;if(seen.has(key))continue;seen.add(key);
+    const c=guessCat(name,cats);
+    items.push({id:uid(),name,cat:c?c.id:'',due:d.iso,max:100,score:null});
+  }
+  const sum=cats.reduce((t,c)=>t+c.w,0);
+  if(cats.length&&Math.abs(sum-100)>0.5)notes.push(`The weights found add up to ${+sum.toFixed(2)}%, not 100%.`);
+  const head=lines.slice(0,40);
+  const tl=head.find(l=>/\b[A-Z]{2,4}\s?-?\d{3}[A-Z]?\b/.test(l)&&l.length<90);
+  const title=tl?tl.replace(/\bsyllabus\b:?/i,'').replace(/\s+/g,' ').replace(/^[\s\-–—:|]+|[\s\-–—:|]+$/g,'').slice(0,60):'';
+  const cm=head.join(' ').match(/\b(\d(?:\.\d)?)\s*(?:credit hours?|credits?|cr\.?\b|units?|semester hours)/i);
+  const credits=cm&&+cm[1]>=1&&+cm[1]<=6?+cm[1]:null;
+  const custom=parseScale(lines);
+  return{cats,items,notes,rep,title,credits,custom};
+}
+function scoreItem(c,name){
+  const a=toks(name),na=a.filter(w=>/^\d+$/.test(w)).join();
+  let best=null,bs=0;
+  for(const it of c.items){
+    const b=toks(it.name),nb=b.filter(w=>/^\d+$/.test(w)).join();
+    if(na!==nb&&(na||nb))continue;
+    const s=a.filter(w=>b.includes(w)).length/(a.length||1)-b.length*0.01;
+    if(s>bs){bs=s;best=it}
+  }
+  return best&&bs>=0.6?best:null;
+}
+function parseGrades(text,c){
+  const catKeys=new Set(c.cats.map(x=>toks(x.name).join(' ')));
+  const isCat=l=>catKeys.has(toks(l).join(' '));
+  const lines=text.split(/\r?\n/).map(l=>l.replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/\s+/g,' ').trim()).filter(Boolean);
+  const out=[];let cands=[],due='',lms=null;
+  const junk=/^(submitted|graded|late|missing|due\b|not submitted|view|feedback|scores?\b|points\b|grades?\b|status|out of|excused|turned in|click|show|hide|what-if|name\b|assignments?\b|item\b|category|final grade|current grade|overall grade|course status|open\b|closed\b|skip to|page\b|gradebook|of \d|attempt|needs grading|upcoming|past due|he\/|she\/|they\/|unread|no due date)/i;
+  const tot=/^(total|overall|weighted|final grade|current grade|running total)/i;
+  const reS=/(\d+(?:\.\d+)?)\s*(?:\/|out of)\s*(\d+(?:\.\d+)?)(?!\d)(?!\s*\/\s*\d)/i;
+  const pick=()=>{if(!cands.length)return'';for(const x of cands)if(scoreItem(c,x))return x;return cands[cands.length-1]};
+  for(let i=0;i<lines.length;i++){
+    const l=lines[i];
+    if(/^(current|overall|total) grade:?$/i.test(l)&&/^\d{1,3}(\.\d+)?\s*%$/.test(lines[i+1]||'')){lms=parseFloat(lines[i+1]);i++;continue}
+    if(/^(current|overall|total) grade:?\s*\d{1,3}(\.\d+)?\s*%/i.test(l)){lms=parseFloat(l.match(/(\d{1,3}(?:\.\d+)?)\s*%/)[1]);continue}
+    if(/^-+\s*(\/\s*\d+)?$/.test(l)||/^-\s*\/\s*\d/.test(l)){cands=[];due='';continue}
+    if(/^(\w{3,9},?\s+)?(\d{1,2}\/\d{1,2}\/\d{2,4}|(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.? \d{1,2}(,? \d{4})?)(\s+(at|by)?\s*\d{1,2}:\d{2}\s*(am|pm)?)?$/i.test(l)||/^due\b/i.test(l)){const d=findDate(l);if(d)due=d.iso;continue}
+    if(junk.test(l))continue;
+    const m=l.match(reS);
+    if(m&&+m[2]>0&&!(m.index>0&&l[m.index-1]==='/')){
+      const before=l.slice(0,m.index).replace(/\b(score|grade|points)\b:?\s*$/i,'').replace(/[\s:|\-–]+$/,'').trim();
+      const name=before&&/[a-z]{2}/i.test(before)&&!junk.test(before)?before:pick();
+      if(name&&!tot.test(name))out.push({name:name.slice(0,70),s:+m[1],m:+m[2],due});
+      cands=[];due='';continue;
+    }
+    const p=l.match(/^(.*[a-z].*?)\s+(\d{1,3}(?:\.\d+)?)\s*%$/i);
+    if(p&&!tot.test(p[1])&&!isCat(p[1])){out.push({name:p[1].slice(0,70),s:+p[2],m:100,due});cands=[];due='';continue}
+    if(/[a-z0-9]{2}/i.test(l)&&l.length<90&&!isCat(l)&&!/^[\d.%\s]+$/.test(l))cands.push(l);
+  }
+  return{rows:out,lms};
+}
+const cleanPh=c=>{c.items=c.items.filter(i=>!(i.ph&&!graded(i)&&c.items.some(j=>j!==i&&j.cat===i.cat&&!j.ph&&!j.extra)))};
+const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+async function fileText(f){
+  const n=f.name.toLowerCase();
+  if(n.endsWith('.txt'))return f.text();
+  const buf=await f.arrayBuffer();
+  if(n.endsWith('.pdf')){
+    if(!window.pdfjsLib){await loadScript(PDFJS+'pdf.min.js');pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js'}
+    const doc=await pdfjsLib.getDocument({data:buf}).promise;let out='';
+    for(let p=1;p<=doc.numPages;p++){
+      const tc=await (await doc.getPage(p)).getTextContent();let ly=null,le=null;
+      for(const it of tc.items){
+        if(!it.str)continue;
+        const x=it.transform[4],y=it.transform[5];
+        if(ly!=null&&Math.abs(y-ly)>2)out+='\n';else if(le!=null&&x-le>1)out+=' ';
+        out+=it.str;ly=y;le=x+(it.width||0);
+      }
+      out+='\n';
+    }
+    return out;
+  }
+  if(n.endsWith('.docx')){
+    if(!window.mammoth)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js');
+    return(await mammoth.extractRawText({arrayBuffer:buf})).value;
+  }
+  throw new Error('type');
+}
+
+/* ---------- AI reading (Claude) ---------- */
+let SMP=null;
+const SYL_PROMPT=`You read a college course syllabus and return JSON describing exactly how the final grade is calculated. Today is {today}; use the matching term year for dates.
+Return ONLY a JSON object with this shape:
+{"name":"course code and short title, e.g. PSYC 225 Social Psychology",
+"credits":number or null,
+"method":"points" if the final grade is total points earned divided by total points possible, otherwise "weighted",
+"scale":[{"letter":"A","min":93},{"letter":"A-","min":90}] (minimum percent for each letter, highest first, no F; turn point cutoffs into percents of the total),
+"categories":[{"name":"short name","weight":percent of the final grade if weighted, or total points possible if points,"drop":how many lowest scores are dropped (top 10 of 11 counted means 1),"count":how many assignments or null,"points_each":points per assignment or null}],
+"final_replaces_lowest_exam":true or false,
+"items":[{"name":"assignment name as a student would see it","category":"category name exactly as above","due":"YYYY-MM-DD" or null,"points":points possible or null}]}
+Rules: the categories together make up the whole grade (weights add to 100 when weighted). Extra credit and bonus points are never a category. List every individually graded assignment you can find, including dates from the schedule.
+SYLLABUS:
+`;
+const GR_PROMPT=`You match a college student's pasted gradebook text (copied from Blackboard or Canvas) to their classes. Today is {today}.
+The paste may hold several classes' grade pages one after another; each page usually starts with "Skip to main content". Decide which class each page belongs to from its assignment names, the syllabus categories and the items below.
+For every assignment that shows a score like 9.5/10, return one entry. Leave out anything "Not graded" or with no score.
+Return ONLY JSON: {"grades":[{"class_id":"...","name":"assignment name","score":number,"max":number,"category_id":"id of the best category or null","item_id":"id of the matching item or null","type":"graded" or "bonus" or "skip"}],"lms":[{"class_id":"...","shown":"the Current Grade text shown on that class page, e.g. 73.2% or A or 38 / 50"}]}
+Rules: type "bonus" for extra credit and bonus points, including entries worth 0 points possible that the syllabus treats as bonus (participation bonus, study guides, drafts). Type "skip" for entries that do not count toward the grade, like absence counts, surveys and duplicates. When a page shows exam parts and also an exam total, keep the total and skip the parts. When an assignment is split into parts with no total, give every part the same item_id. Use item_id only for the same assignment; give each assignment its own item.
+CLASSES:
+`;
+const today2=()=>today();
+function fromAI(j,fname){
+  const method=j.method==='points'?'points':'weighted';
+  const cats=(Array.isArray(j.categories)?j.categories:[]).filter(k=>k&&k.name).map(k=>({id:uid(),name:String(k.name).slice(0,60),w:+k.weight||0,drop:Math.max(0,parseInt(k.drop)||0),count:Math.max(0,parseInt(k.count)||0),each:+k.points_each||0}));
+  const findCat=n=>cats.find(k=>k.name.toLowerCase()===String(n||'').toLowerCase())||guessCat(String(n||''),cats);
+  const items=[];
+  for(const i of (Array.isArray(j.items)?j.items:[])){
+    if(!i||!i.name)continue;
+    const k=findCat(i.category);
+    items.push({id:uid(),name:String(i.name).slice(0,80),cat:k?k.id:'',due:/^\d{4}-\d\d-\d\d$/.test(i.due||'')?i.due:'',max:+i.points||0,score:null});
+  }
+  const per=k=>k.each||(method==='points'&&k.count?k.w/k.count:0);
+  items.forEach(i=>{if(!i.max){const k=cats.find(x=>x.id===i.cat);i.max=(k&&per(k))||100}});
+  cats.forEach(k=>{
+    const have=items.filter(i=>i.cat===k.id).length;
+    if(k.count>have&&k.count<=40){const nm=k.name.replace(/\s*\(.*?\)\s*/g,' ').trim().replace(/zzes$/i,'z').replace(/([a-z]{3})s$/i,'$1');for(let n=have+1;n<=k.count;n++)items.push({id:uid(),name:k.count===1?k.name:`${nm} ${n}`,cat:k.id,due:'',max:per(k)||100,score:null})}
+    else if(!have)items.push({id:uid(),name:k.name,cat:k.id,due:'',max:method==='points'?(k.w||100):100,score:null,ph:true});
+    delete k.count;delete k.each;
+  });
+  let custom=null;
+  if(Array.isArray(j.scale)){const a=j.scale.filter(s=>s&&PTS[s.letter]!=null&&s.letter!=='F'&&isFinite(+s.min)).map(s=>[s.letter,+s.min,PTS[s.letter]]).sort((a,b)=>b[1]-a[1]);if(a.length>=3&&a[0][0].startsWith('A'))custom=[...a,['F',0,0]]}
+  const c={id:uid(),name:String(j.name||fname).slice(0,60),credits:+j.credits||3,method,scale:custom?'custom':'plus',custom,goal:'A',cats,items,rep:{on:false,final:'',cat:''}};
+  if(j.final_replaces_lowest_exam)applyRep(c,{rep:true});
+  return c;
+}
+async function aiSyllabus(text,fname){
+  const j=await SMP.json(SYL_PROMPT.replace('{today}',today2())+text.slice(0,90000),{modelTier:'default'});
+  if(!j||!Array.isArray(j.categories))throw new Error('ai');
+  return fromAI(j,fname);
+}
+async function aiGrades(text){
+  const clean=text.replace(/\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/[ \t]+/g,' ').replace(/\n{2,}/g,'\n').slice(0,150000);
+  const classes=S.classes.map(c=>({id:c.id,name:c.name,method:c.method||'weighted',categories:c.cats.map(k=>({id:k.id,name:k.name})),items:c.items.filter(i=>!i.extra).map(i=>({id:i.id,name:i.name,category_id:i.cat,points:i.max}))}));
+  return SMP.json(GR_PROMPT.replace('{today}',today2())+JSON.stringify(classes)+'\n\nPASTED GRADES:\n'+clean,{modelTier:'default'});
+}
+function applyAI(j){
+  const res={},groups={};
+  for(const g of (Array.isArray(j&&j.grades)?j.grades:[])){
+    const c=cls(g.class_id);if(!c||g.type==='skip')continue;
+    const s=+g.score,m=+g.max;if(!isFinite(s))continue;
+    const r=res[c.id]=res[c.id]||{n:0,added:0};r.n++;
+    const nm=String(g.name||'Assignment').slice(0,80);
+    if(g.type==='bonus'){let it=c.items.find(i=>i.extra&&i.name.toLowerCase()===nm.toLowerCase());if(!it){it={id:uid(),name:nm,cat:'',due:'',max:0,score:null,extra:true};c.items.push(it)}it.score=s;continue}
+    const known=c.items.some(i=>i.id===g.item_id&&!i.extra);
+    const key=c.id+'|'+(known?g.item_id:'n:'+nm.toLowerCase());
+    const grp=groups[key]=groups[key]||{c,g,nm,s:0,m:0,parts:0};grp.s+=s;grp.m+=isFinite(m)?m:0;grp.parts++;
+  }
+  for(const k in groups){
+    const {c,g,nm,s,m,parts}=groups[k];
+    let it=c.items.find(i=>i.id===g.item_id&&!i.extra);
+    if(!it){const cat=c.cats.find(x=>x.id===g.category_id)||guessCat(nm,c.cats);it={id:uid(),name:nm,cat:cat?cat.id:'',due:'',max:m||100,score:null};c.items.push(it);res[c.id].added++}
+    if(it.ph){it.name=nm;it.ph=false}
+    if(parts===1&&it.name!==nm&&toks(it.name).join(' ')!==toks(nm).join(' ')&&/^(\w+) \d+$/.test(it.name))it.name=nm;
+    it.score=s;if(m>0)it.max=m;
+    if(!c.cats.some(x=>x.id===it.cat)){const cat=c.cats.find(x=>x.id===g.category_id);if(cat)it.cat=cat.id}
+  }
+  for(const l of (Array.isArray(j&&j.lms)?j.lms:[])){const c=cls(l.class_id);if(c&&l.shown)c.lms=String(l.shown).slice(0,24)}
+  S.classes.forEach(cleanPh);save();
+  return res;
+}
+
+/* ---------- views ---------- */
+const V={};
+function route(){
+  let v=(location.hash||'#week').slice(1);if(!V[v])v='week';
+  $$('.view').forEach(x=>x.hidden=x.id!=='v-'+v);
+  const nv=v==='class'?'classes':v;
+  $$('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+nv));
+  V[v]();
+}
+function go(h){if(location.hash==='#'+h)route();else location.hash=h;window.scrollTo(0,0)}
+addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+
+const emptyHTML=()=>`<div class="card hero"><h2>Plan your whole semester in a few minutes</h2>
+<ol class="steps"><li><b>Upload your syllabi.</b> Semester Zen reads each one and sets up the class: grade weights, due dates, dropped scores and the grading scale.</li><li><b>Pick your goal grade.</b> See exactly what you need on everything that's left.</li><li><b>Paste your grades as they come in.</b> Copy your whole grades page and everything updates.</li></ol>
+${uploadHTML()}<div class="row" style="margin-top:14px"><button class="ghost" data-act="sample">Try a sample class</button><a href="#edit" data-act="new" class="small">Set up a class by hand</a></div></div>`;
+const uploadHTML=()=>`<label class="drop big"><svg viewBox="0 0 56 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="color:var(--moss)"><path d="M16 6h16l10 10v30a4 4 0 0 1-4 4H16a4 4 0 0 1-4-4V10a4 4 0 0 1 4-4z"/><path d="M32 6v10h10M28 40V24M21 31l7-7 7 7"/></svg><b>Upload your syllabi</b><span class="mut">PDF, Word (.docx) or text. Pick all of your classes at once.</span><input type="file" class="upl" multiple accept=".pdf,.docx,.txt" style="max-width:260px"></label><p class="upst small" role="status"></p>`;
+const cardHTML=c=>{const cur=finalPct(c,null),n=need(c);return `<button class="ccard" data-act="open" data-id="${c.id}"><span class="cn">${esc(c.name)}</span><span class="cg">${cur==null?'—':cur.toFixed(1)+'%'}<small>${cur==null?'no grades yet':letterOf(c,cur)+' now'}</small></span><span class="goal">Goal: ${esc(c.goal)}</span><span class="pill ${n.st}">${esc(n.t)}${LBL[n.st]&&!n.done?' · '+LBL[n.st]:''}</span></button>`};
+const gpaMini=()=>{const a=gpa('goal'),b=gpa('now');return `<div class="card mini"><span class="mut">If you hit every goal</span><b>${a==null?'—':a.toFixed(2)}</b><span class="mut">On your grades now</span><b>${b==null?'—':b.toFixed(2)}</b><a href="#gpa">GPA details</a></div>`};
+
+V.week=()=>{
+  const el=$('#v-week');
+  if(!S.classes.length){el.innerHTML=emptyHTML();return}
+  const t=today(),end=addDays(t,7),rows=[];let waiting=0;
+  S.classes.forEach(c=>c.items.forEach(it=>{
+    if(it.extra||graded(it)||!it.due)return;
+    if(it.due<t){waiting++;return}
+    if(it.due<=end)rows.push({c,it,imp:impact(c,it)});
+  }));
+  rows.sort((a,b)=>a.it.due.localeCompare(b.it.due)||b.imp-a.imp);
+  el.innerHTML=`<h2>This week</h2><p class="mut">${fmt(t,{month:'long',day:'numeric'})} to ${fmt(end,{month:'long',day:'numeric'})}</p>
+  <div class="card">${rows.length?`<ol class="wk">${rows.map(r=>`<li class="${r.imp>=10?'big':''}"><time datetime="${r.it.due}"><b>${r.it.due===t?'Today':fmt(r.it.due,{weekday:'short'})}</b><span>${fmt(r.it.due,{month:'short',day:'numeric'})}</span></time><div><strong>${esc(r.it.name)}</strong><span class="mut small">${esc(r.c.name)}</span></div><em>${r.imp.toFixed(r.imp<1?1:0)}% of grade${r.imp>=10?' · big one':''}</em></li>`).join('')}</ol>`:`<p class="calm">Nothing due in the next 7 days. Breathe.</p>`}
+  ${waiting?`<p class="mut small">${waiting} past assignment${waiting>1?'s are':' is'} still waiting for a grade. <a href="#grades">Paste grades</a></p>`:''}</div>
+  <h3>Your classes</h3><div class="grid">${S.classes.map(cardHTML).join('')}</div>${gpaMini()}`;
+};
+V.classes=()=>{
+  const el=$('#v-classes');
+  el.innerHTML=`<div class="row between"><h2 style="margin:0">Classes</h2><a class="btn" href="#add">+ Add classes</a></div>`+impHTML()+(S.classes.length?`<div class="grid" style="margin-top:16px">${S.classes.map(cardHTML).join('')}</div>${gpaMini()}`:emptyHTML());
+};
+V.class=()=>{
+  const el=$('#v-class'),c=cls(S.open);
+  if(!c){el.innerHTML='<p>Pick a class first. <a href="#classes">All classes</a></p>';return}
+  const cur=finalPct(c,null),n=need(c);
+  if(W.id!==c.id)W={id:c.id,avg:Math.round(Math.min(100,Math.max(0,isFinite(n.n)?n.n:85))),ov:{}};
+  const tw=c.cats.reduce((t,x)=>t+(+x.w||0),0),left=c.items.some(i=>!i.extra&&!graded(i));
+  const opts=scaleOf(c).filter(x=>x[0]!=='F').map(x=>`<option ${x[0]===c.goal?'selected':''}>${x[0]}</option>`).join('');
+  const uns=c.items.filter(i=>!i.extra&&!c.cats.some(k=>k.id===i.cat));
+  const lg=LASTG;LASTG=null;
+  el.innerHTML=`<a href="#classes" class="small">← All classes</a>
+  ${lg?`<p class="okbox">Read ${lg.n} grade${lg.n===1?'':'s'} from your page${lg.added?` (${lg.added} new)`:''}. Your current grade is below.</p>`:''}
+  <div class="row between"><div><h2 style="margin:6px 0 2px">${esc(c.name)}</h2><p class="mut" style="margin:0">${esc(c.credits)} credits</p></div><div style="width:150px"><label for="goalSel">Goal grade</label><select id="goalSel">${opts}</select></div></div>
+  <div class="grid stats" style="margin-top:16px">
+   <div class="card stat"><span class="lbl">Current grade</span><b>${cur==null?'—':cur.toFixed(1)+'%'}</b><span class="mut">${cur==null?'No grades yet':letterOf(c,cur)+' right now'}${c.lms!=null?` · Blackboard shows ${esc(c.lms)}`:''}</span></div>
+   <div class="card stat ${n.st}"><span class="lbl">To get ${esc(c.goal)} (${goalPct(c)}%)</span><b>${n.done?'Done':isFinite(n.n)?Math.max(0,n.n).toFixed(0)+'%':'—'}</b><span>${esc(n.t)}${LBL[n.st]&&!n.done?' · '+LBL[n.st]:''}</span></div>
+   ${left?`<div class="card stat"><span class="lbl">What if</span><b id="proj">—</b><span class="mut" id="projL"></span></div>`:''}
+  </div>
+  ${uns.length&&c.cats.length?`<div class="card"><h3 style="margin:0 0 4px">Which category do these go in?</h3><p class="mut small">These grades aren't counted yet. Pick a category once, and similar ones (like CT2, CT3, CT4) move with it.</p><table class="stack"><thead><tr><th>Assignment</th><th class="num">Score</th><th>Category</th></tr></thead><tbody>${uns.map(i=>`<tr><td>${esc(i.name)}</td><td class="num">${graded(i)?esc(i.score)+' / '+esc(i.max):'—'}</td><td><select data-uc="${i.id}" aria-label="Category for ${esc(i.name)}"><option value="">Pick…</option>${c.cats.map(k=>`<option value="${k.id}">${esc(k.name)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`:''}
+  ${!c.cats.length?`<p class="warn">No grade weights were found in this syllabus. <button class="link" data-act="editc">Add them</button> and everything else fills in.</p>`:''}
+  ${c.method!=='points'&&tw&&Math.abs(tw-100)>0.5?`<p class="warn">The grade weights add up to ${+tw.toFixed(2)}%, not 100%. <button class="link" data-act="editc">Fix the weights</button></p>`:''}
+  ${left?`<div class="card"><label for="avg">If I average <output id="avgo">${W.avg}%</output> on everything left</label><input type="range" id="avg" min="0" max="100" value="${W.avg}"><p class="mut small" style="margin:4px 0 0">Or drag a single assignment below to try a specific score.</p></div>`:''}
+  ${c.cats.map(cat=>catBlock(c,cat)).join('')}${extraBlock(c)}
+  <div class="row" style="margin:20px 0"><button data-act="pasteFor">Paste grades</button><button class="ghost" data-act="editc">Edit syllabus</button><button class="danger" data-act="delc">Delete class</button></div>`;
+  if(left)updProj(c);
+};
+function catBlock(c,cat){
+  const its=c.items.filter(i=>i.cat===cat.id&&!i.extra).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')),p=catPct(c,cat,null);
+  return `<div class="card"><div class="row between"><h3 style="margin:0">${esc(cat.name)}</h3><span class="mut small">${c.method==='points'?esc(+(+cat.w).toFixed(2))+' pts':esc(cat.w)+'% of grade'}${cat.drop?` · lowest ${cat.drop} dropped`:''} · ${p==null?'no grades yet':(p*100).toFixed(1)+'% so far'}</span></div>
+  <table class="stack"><thead><tr><th>Assignment</th><th>Due</th><th class="num">Score</th><th>What if</th></tr></thead><tbody>${its.map(it=>{
+    const g=graded(it),v=W.ov[it.id]??W.avg;
+    return `<tr><td>${esc(it.name)}</td><td class="nowrap">${it.due?fmt(it.due,{month:'short',day:'numeric'}):''}</td><td class="num"><span class="sc"><input inputmode="decimal" data-sc="${it.id}" value="${g?esc(it.score):''}" placeholder="—" aria-label="Score for ${esc(it.name)}"> / ${esc(it.max)}</span></td><td>${g?`<span class="mut small">${(+it.max>0?it.score/it.max*100:0).toFixed(0)}%</span>`:`<span class="wi"><input type="range" min="0" max="100" value="${v}" data-wi="${it.id}" aria-label="What-if score for ${esc(it.name)}"><output>${v}%</output></span>`}</td></tr>`}).join('')}</tbody></table></div>`;
+}
+function extraBlock(c){
+  const ex=c.items.filter(i=>i.extra);if(!ex.length)return'';
+  return `<div class="card"><h3 style="margin:0 0 6px">Extra credit</h3><p class="mut small">Each score here adds that many percentage points to your final grade.</p><table class="stack"><thead><tr><th>Bonus</th><th class="num">Points added</th></tr></thead><tbody>${ex.map(it=>`<tr><td>${esc(it.name)}</td><td class="num"><span class="sc"><input inputmode="decimal" data-sc="${it.id}" value="${graded(it)?esc(it.score):''}" placeholder="—" aria-label="Bonus points for ${esc(it.name)}"></span></td></tr>`).join('')}</tbody></table></div>`;
+}
+function updProj(c){
+  const p=$('#proj');if(!p||!c)return;
+  const f=finalPct(c,W.avg/100,W.ov);
+  p.textContent=f==null?'—':f.toFixed(1)+'%';
+  $('#projL').textContent=f==null?'':`${letterOf(c,f)} final · ${f>=goalPct(c)-1e-9?'goal reached':'below your goal'}`;
+}
+
+V.add=()=>{
+  $('#v-add').innerHTML=`<h2>Add your classes</h2><p class="mut" style="max-width:40em">Upload every syllabus at once. Semester Zen reads each one and sets up the class for you, including grade weights, due dates, dropped scores and the grading scale. Your goal starts at A, and you can change it on each class.</p>${uploadHTML()}<p class="small mut">No syllabus file? <a href="#edit" data-act="new">Set up a class by hand</a></p>`;
+};
+function impHTML(){
+  if(GIMP){const g=GIMP;return `<div class="card imp"><div class="row between"><h3 style="margin:0">Your grades are in</h3><button class="ghost" data-act="closeImp">Done</button></div><ul>${g.map(r=>{const c=cls(r.id);if(!c)return'';const cur=finalPct(c,null);return `<li><button class="link" data-act="open" data-id="${c.id}">${esc(c.name)}</button> · ${cur==null?'—':`<b>${cur.toFixed(1)}% (${letterOf(c,cur)})</b>`} from ${r.n} grade${r.n===1?'':'s'}${c.lms?` · Blackboard shows ${esc(c.lms)}`:''}</li>`}).join('')}</ul></div>`}
+  if(!IMP)return'';
+  const ok=IMP.filter(r=>!r.err);
+  return `<div class="card imp"><div class="row between"><h3 style="margin:0">Added ${ok.length} class${ok.length===1?'':'es'} from your syllabi</h3><button class="ghost" data-act="closeImp">Done</button></div><ul>${IMP.map(r=>r.err?`<li><span class="bad">Could not read ${esc(r.name)}.</span> Try saving it as a PDF and uploading again.</li>`:`<li><button class="link" data-act="open" data-id="${r.id}">${esc(r.name)}</button> · ${r.cats} grade categor${r.cats===1?'y':'ies'}, ${r.items} due date${r.items===1?'':'s'}${r.warn?` · <span class="w">${esc(r.warn)}</span> <button class="link" data-act="editId" data-id="${r.id}">Fix it</button>`:''}</li>`).join('')}</ul><p class="mut small" style="margin:6px 0 0">Every goal starts at A. Open a class to change it.</p></div>`;
+}
+function applyRep(d,r){
+  if(!r.rep)return;
+  d.rep={on:true,final:'',cat:''};
+  const ec=d.cats.find(c=>/exam|test|midterm/i.test(c.name));if(ec)d.rep.cat=ec.id;
+  const fi=d.items.find(i=>/final/i.test(i.name));if(fi)d.rep.final=fi.id;
+  if(!ec||!fi)d.rep.on=false;
+}
+function finalize(d){
+  const cats=d.cats.filter(c=>String(c.name).trim()||parseFloat(c.w));
+  cats.forEach(c=>{c.name=String(c.name).trim()||'Category';c.w=parseFloat(c.w)||0;c.drop=Math.max(0,parseInt(c.drop)||0)});
+  const items=d.items.filter(i=>String(i.name).trim()).map(i=>({...i,name:String(i.name).trim(),max:parseFloat(i.max)||100,cat:cats.some(c=>c.id===i.cat)?i.cat:(cats[0]?cats[0].id:'')}));
+  cats.forEach(c=>{
+    const have=items.filter(i=>i.cat===c.id&&!i.extra).length;
+    const m=c.name.match(/\((\d{1,2})\b|\b(\d{1,2})\s*(?:x|×)/i),n=m?+(m[1]||m[2]):0;
+    if(n>have&&n<=30){const w=stem(c.name.replace(/\(.*$/,'').trim().split(' ')[0]||'Item'),nm=w.charAt(0).toUpperCase()+w.slice(1);for(let k=have+1;k<=n;k++)items.push({id:uid(),name:`${nm} ${k}`,cat:c.id,due:'',max:100,score:null})}
+    else if(!have)items.push({id:uid(),name:c.name.replace(/\s*\(\d+\)\s*$/,''),cat:c.id,due:'',max:100,score:null,ph:true});
+    c.name=c.name.replace(/\s*\(\d+\)\s*$/,'')||c.name;
+  });
+  return{id:d.id,name:String(d.name).trim()||'Untitled class',credits:parseFloat(d.credits)||0,method:d.method==='points'?'points':'weighted',scale:d.scale,custom:d.custom||null,goal:d.goal,cats,items,rep:d.rep||{on:false,final:'',cat:''}};
+}
+async function autoImport(files){
+  if(busy||!files||!files.length)return;busy=true;
+  const list=[...files],res=[];
+  const say=t=>$$('.upst').forEach(e=>e.textContent=t);
+  $$('.drop.big').forEach(e=>e.classList.add('busy'));
+  for(let i=0;i<list.length;i++){
+    const f=list[i];say(`Reading ${f.name} (${i+1} of ${list.length})…`);
+    try{
+      const txt=await fileText(f);let ac=null;
+      if(SMP){say(`Reading ${f.name} with AI (${i+1} of ${list.length})…`);try{ac=await aiSyllabus(txt,f.name.replace(/\.[^.]+$/,''))}catch(e){ac=null}}
+      if(ac){S.classes.push(ac);const tw=ac.cats.reduce((t,x)=>t+x.w,0);res.push({id:ac.id,name:ac.name,cats:ac.cats.length,items:ac.items.filter(x=>x.due).length,warn:!ac.cats.length?'No grade weights found':ac.method!=='points'&&Math.abs(tw-100)>0.5?`Weights add up to ${+tw.toFixed(2)}%`:''});continue}
+      const r=parseSyllabus(txt);
+      const d={id:uid(),name:r.title||f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' '),credits:r.credits||3,scale:r.custom?'custom':'plus',custom:r.custom,goal:'A',cats:r.cats,items:r.items,rep:{on:false,final:'',cat:''}};
+      applyRep(d,r);
+      const c=finalize(d);S.classes.push(c);
+      const tw=c.cats.reduce((t,x)=>t+x.w,0);
+      res.push({id:c.id,name:c.name,cats:c.cats.length,items:c.items.filter(x=>x.due).length,warn:!c.cats.length?'No grade weights found':Math.abs(tw-100)>0.5?`Weights add up to ${+tw.toFixed(2)}%`:''});
+    }catch(e){res.push({name:f.name,err:true})}
+  }
+  save();busy=false;IMP=res;go('classes');
+}
+function newDraft(){return{id:uid(),name:'',credits:3,scale:'plus',goal:'A',cats:[],items:[],rep:{on:false,final:'',cat:''},notes:[],text:'',isNew:true}}
+V.edit=()=>{
+  if(!D)D=newDraft();
+  const el=$('#v-edit'),sum=D.cats.reduce((t,x)=>t+(parseFloat(x.w)||0),0);
+  const sc=scaleOf(D).filter(x=>x[0]!=='F');
+  const catOpts=sel=>`<option value="">Pick…</option>`+D.cats.map(c=>`<option value="${c.id}" ${c.id===sel?'selected':''}>${esc(c.name||'Untitled')}</option>`).join('');
+  const itemOpts=sel=>`<option value="">Pick…</option>`+D.items.map(i=>`<option value="${i.id}" ${i.id===sel?'selected':''}>${esc(i.name||'Untitled')}</option>`).join('');
+  el.innerHTML=`<h2>${D.isNew?'Add a class':'Edit class'}</h2>
+  <div class="card"><div class="grid">
+   <div><label for="dn">Class name</label><input id="dn" data-k="d|name" value="${esc(D.name)}" placeholder="PSYC 225 Social Psychology"></div>
+   <div><label for="dc">Credits</label><input id="dc" inputmode="decimal" data-k="d|credits" value="${esc(D.credits)}"></div>
+   <div><label for="ds">Grading scale</label><select id="ds" data-k="d|scale"><option value="plus" ${D.scale!=='simple'?'selected':''}>A 93, A- 90, B+ 87…</option><option value="simple" ${D.scale==='simple'?'selected':''}>A 90, B 80, C 70…</option>${D.custom?`<option value="custom" ${D.scale==='custom'?'selected':''}>From syllabus: ${esc(D.custom.filter(x=>x[0]!=='F').slice(0,3).map(x=>x[0]+' '+x[1]).join(', '))}…</option>`:''}</select></div>
+   <div><label for="dm">How the grade is figured</label><select id="dm" data-k="d|method"><option value="weighted" ${D.method!=='points'?'selected':''}>Weighted categories (%)</option><option value="points" ${D.method==='points'?'selected':''}>Total points</option></select></div>
+   <div><label for="dg">Goal grade</label><select id="dg" data-k="d|goal">${sc.map(x=>`<option ${x[0]===D.goal?'selected':''}>${x[0]}</option>`).join('')}</select></div>
+  </div></div>
+  <div class="card"><h3 style="margin-top:0">Syllabus</h3><p class="mut">Upload the syllabus or paste its text, and everything below fills in.</p>
+   <label class="drop" for="sylfile">Choose a file <span class="mut">(PDF, Word .docx, or .txt)</span><input type="file" id="sylfile" accept=".pdf,.docx,.txt"></label>
+   <label for="syltxt" style="margin-top:14px">Or paste the syllabus text</label><textarea id="syltxt" data-k="d|text" placeholder="Paste the whole syllabus here…">${esc(D.text)}</textarea>
+   <div class="row" style="margin-top:10px"><button data-act="readSyl">Read syllabus</button><span id="sylst" class="mut small" role="status"></span></div>
+   ${D.notes.length?`<ul class="notes">${D.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}</div>
+  <div class="card"><div class="row between"><h3 style="margin:0">Grade weights</h3><span id="wsum" class="${Math.abs(sum-100)>0.5?'bad':'okc'}">Total ${+sum.toFixed(2)}%</span></div>
+   <table class="stack"><thead><tr><th>Category</th><th class="num">${D.method==='points'?'Points':'Weight %'}</th><th class="num">Drop lowest</th><th></th></tr></thead><tbody>${D.cats.map(c=>`<tr><td><input data-k="c|${c.id}|name" value="${esc(c.name)}" placeholder="Exams" aria-label="Category name"></td><td class="num"><input class="n" inputmode="decimal" data-k="c|${c.id}|w" value="${esc(c.w)}" aria-label="Weight percent"></td><td class="num"><input class="n" inputmode="numeric" data-k="c|${c.id}|drop" value="${esc(c.drop||0)}" aria-label="How many lowest scores are dropped"></td><td><button class="ghost x" data-act="rmCat" data-id="${c.id}" aria-label="Remove category">✕</button></td></tr>`).join('')}</tbody></table>
+   <button class="ghost" data-act="addCat" style="margin-top:10px">+ Add category</button>
+   <div class="rule"><label class="chk"><input type="checkbox" data-k="r|on" ${D.rep.on?'checked':''}> The final exam replaces my lowest exam if it's higher</label>
+   ${D.rep.on?`<div class="grid" style="margin-top:10px"><div><label>Final exam</label><select data-k="r|final">${itemOpts(D.rep.final)}</select></div><div><label>Exam category</label><select data-k="r|cat">${catOpts(D.rep.cat)}</select></div></div>`:''}</div></div>
+  <div class="card"><h3 style="margin-top:0">Assignments</h3><p class="mut small">Leave points at 100 until real grades come in. Tick Bonus for extra credit. Its score counts as percentage points added to your final grade.</p>
+   <table class="stack"><thead><tr><th>Assignment</th><th>Category</th><th>Due</th><th class="num">Points</th><th>Bonus</th><th></th></tr></thead><tbody>${D.items.map(i=>`<tr><td><input data-k="i|${i.id}|name" value="${esc(i.name)}" aria-label="Assignment name"></td><td><select data-k="i|${i.id}|cat" aria-label="Category">${catOpts(i.cat)}</select></td><td><input type="date" data-k="i|${i.id}|due" value="${esc(i.due||'')}" aria-label="Due date"></td><td class="num"><input class="n" inputmode="decimal" data-k="i|${i.id}|max" value="${esc(i.max)}" aria-label="Points possible"></td><td><input type="checkbox" data-k="i|${i.id}|extra" ${i.extra?'checked':''} aria-label="Extra credit"></td><td><button class="ghost x" data-act="rmItem" data-id="${i.id}" aria-label="Remove assignment">✕</button></td></tr>`).join('')}</tbody></table>
+   <button class="ghost" data-act="addItem" style="margin-top:10px">+ Add assignment</button></div>
+  <div class="row" style="margin:20px 0"><button data-act="saveD">Save class</button><button class="ghost" data-act="cancelD">Cancel</button><span id="dErr" class="bad small" role="alert"></span></div>`;
+};
+function edIn(t){
+  if(!D)return;
+  const [k,a,b]=t.dataset.k.split('|'),v=t.type==='checkbox'?t.checked:t.value;
+  if(k==='d'){D[a]=v;if(a==='method')return V.edit();if(a==='scale'){if(!scaleOf(D).some(x=>x[0]===D.goal))D.goal='A';V.edit()}}
+  else if(k==='r'){D.rep[a]=v;if(a==='on')V.edit()}
+  else if(k==='c'){
+    const c=D.cats.find(x=>x.id===a);if(!c)return;c[b]=v;
+    if(b==='name')$$(`#v-edit option[value="${a}"]`).forEach(o=>o.textContent=v||'Untitled');
+    if(b==='w'){const s=D.cats.reduce((t,x)=>t+(parseFloat(x.w)||0),0),e=$('#wsum');e.textContent=`Total ${+s.toFixed(2)}%`;e.className=Math.abs(s-100)>0.5?'bad':'okc'}
+  }else if(k==='i'){
+    const i=D.items.find(x=>x.id===a);if(!i)return;i[b]=v;
+    if(b==='name')$$(`#v-edit option[value="${a}"]`).forEach(o=>o.textContent=v||'Untitled');
+  }
+}
+
+V.grades=()=>{
+  const el=$('#v-grades');
+  if(!S.classes.length){el.innerHTML=`<h2>Paste grades</h2><p>Add a class first. <a href="#add">Add classes</a></p>`;return}
+  if(G.cid!=='*'&&!cls(G.cid))G.cid=SMP?'*':(S.open&&cls(S.open)?S.open:S.classes[0].id);
+  el.innerHTML=`<h2>See your real grade</h2><p class="mut" style="max-width:44em">Open your grades page on Blackboard (or Canvas), select everything with Ctrl + A (⌘ + A on a Mac), copy, and paste it below. If your grades go onto a second page, paste that page too, either now or afterwards.</p>
+  <div class="card"><label for="gcls">Class</label><select id="gcls">${SMP?`<option value="*" ${G.cid==='*'?'selected':''}>All my classes (paste every grades page at once)</option>`:''}${S.classes.map(c=>`<option value="${c.id}" ${c.id===G.cid?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  <label for="gtxt" style="margin-top:14px">Grades page</label><textarea id="gtxt" placeholder="Paste your whole grades page here">${esc(G.text)}</textarea>
+  <div class="row" style="margin-top:10px"><button data-act="readG">Show my grade</button><span id="gst" class="mut small" role="status"></span></div>${G.msg?`<p class="warn" style="margin-top:12px">${esc(G.msg)}</p>`:''}</div>`;
+};
+V.gpa=()=>{
+  const el=$('#v-gpa');
+  if(!S.classes.length){el.innerHTML=`<h2>GPA projection</h2><p>Add your classes to see your projected GPA. <a href="#edit" data-act="new">Add a class</a></p>`;return}
+  const a=gpa('goal'),b=gpa('now');
+  el.innerHTML=`<h2>GPA projection</h2><div class="grid stats"><div class="card stat"><span class="lbl">If you hit every goal</span><b>${a==null?'—':a.toFixed(2)}</b><span class="mut">semester GPA</span></div><div class="card stat"><span class="lbl">On your grades right now</span><b>${b==null?'—':b.toFixed(2)}</b><span class="mut">${b==null?'No grades yet':'semester GPA'}</span></div></div>
+  <div class="card"><table class="stack"><thead><tr><th>Class</th><th class="num">Credits</th><th>Goal</th><th>Now</th><th>What it takes</th></tr></thead><tbody>${S.classes.map(c=>{const cur=finalPct(c,null),n=need(c);return `<tr><td><button class="link" data-act="open" data-id="${c.id}">${esc(c.name)}</button></td><td class="num">${esc(c.credits)}</td><td>${esc(c.goal)}</td><td>${cur==null?'—':`${letterOf(c,cur)} (${cur.toFixed(1)}%)`}</td><td><span class="pill ${n.st}">${esc(n.t)}</span></td></tr>`}).join('')}</tbody></table>
+  <p class="mut small">Uses a 4.0 scale: A 4.0, A- 3.7, B+ 3.3, B 3.0 and so on. Your school's scale may differ slightly.</p></div>`;
+};
+
+const STYLES=['Quiet study','Talk it out','Flashcards','Practice problems','Group review'],TIMES=['Mornings','Afternoons','Evenings','Weekends'],MODES=['In person','Online','Either'];
+V.buddies=()=>{
+  const el=$('#v-buddies');
+  if(!B)B=JSON.parse(JSON.stringify(S.buddy||{name:'',email:'',classes:{},style:[],times:[],mode:'Either',bio:''}));
+  const chips=(k,arr)=>arr.map(x=>`<button type="button" class="chip${B[k].includes(x)?' on':''}" data-act="chip" data-ck="${k}" data-v="${esc(x)}" aria-pressed="${B[k].includes(x)}">${esc(x)}</button>`).join('');
+  el.innerHTML=`<h2>Study buddies</h2><p class="mut">Find classmates in your section who study the way you do.</p>
+  <div class="buddy"><div class="card"><h3 style="margin-top:0">${S.buddy?'Your profile':'Make your profile'}</h3>
+   <div class="grid"><div><label for="bn">First name</label><input id="bn" data-b="name" value="${esc(B.name)}" autocomplete="given-name"></div><div><label for="be">School email</label><input id="be" type="email" data-b="email" value="${esc(B.email)}" placeholder="you@school.edu"></div></div>
+   <label style="margin-top:16px">Classes</label>${S.classes.length?S.classes.map(c=>`<div class="row bc"><label class="chk"><input type="checkbox" data-bc="${c.id}" ${c.id in B.classes?'checked':''}> ${esc(c.name)}</label><input data-bs="${c.id}" value="${esc(B.classes[c.id]||'')}" placeholder="Section, e.g. 002" aria-label="Section for ${esc(c.name)}"></div>`).join(''):`<p class="mut small">Add your classes first so you can be matched by class and section.</p>`}
+   <label style="margin-top:16px">How you like to study</label><div class="chips">${chips('style',STYLES)}</div>
+   <label style="margin-top:16px">When you're free</label><div class="chips">${chips('times',TIMES)}</div>
+   <label style="margin-top:16px">Where</label><div class="chips">${MODES.map(x=>`<button type="button" class="chip${B.mode===x?' on':''}" data-act="mode" data-v="${x}" aria-pressed="${B.mode===x}">${x}</button>`).join('')}</div>
+   <label for="bb" style="margin-top:16px">Short intro <span class="mut">(optional)</span></label><textarea id="bb" data-b="bio" maxlength="240" style="min-height:90px" placeholder="Psych major. I like quizzing each other before exams.">${esc(B.bio)}</textarea>
+   <div class="row" style="margin-top:12px"><button data-act="saveB">Save profile</button><span id="bst" class="small" role="status"></span></div></div>
+  <div><div class="card"><h3 style="margin-top:0">Your matches</h3><p>Matching turns on when Semester Zen accounts launch. ${S.buddy?'Your profile is saved and ready, so you will be matched the day it opens.':'Save your profile now and you will be ready the day it opens.'}</p><p class="mut small">You'll be matched with people in the same class and section first, then by study style and free time.</p></div>
+  <div class="card safe"><h3 style="margin-top:0">Built for safety</h3><ul><li>Only verified school (.edu) emails can join.</li><li>Phone numbers and last names are never shown.</li><li>You chat inside Semester Zen before sharing anything else.</li><li>Every profile has Report and Block buttons.</li><li>Meet somewhere public on campus first, like the library.</li></ul></div></div></div>`;
+};
+
+function shareMsg(c){
+  const n=need(c),cur=finalPct(c,null),an=/^[AF]/.test(c.goal)?'an':'a';
+  if(n.done&&cur!=null)return{top:'I finished with',big:letterOf(c,cur),sub:`in ${c.name}`};
+  if(n.n===0)return{top:`My ${c.goal} is`,big:'locked',sub:`in ${c.name}`};
+  if(!isFinite(n.n))return{top:'Comeback mode',big:c.goal,sub:`in ${c.name}`};
+  return{top:'I need',big:Math.max(0,n.n).toFixed(0)+'%',sub:`on what's left in ${c.name} to get ${an} ${c.goal}`};
+}
+V.share=()=>{
+  const el=$('#v-share');
+  if(!S.classes.length){el.innerHTML=`<h2>Share your goal</h2><p>Add a class to make a share card. <a href="#edit" data-act="new">Add a class</a></p>`;return}
+  if(!cls(shareId))shareId=S.classes[0].id;
+  el.innerHTML=`<h2>Share your goal</h2><p class="mut">Make a clean card for your story and let your friends follow along.</p>
+  <div class="share"><div class="card"><label for="shc">Class</label><select id="shc">${S.classes.map(c=>`<option value="${c.id}" ${c.id===shareId?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+  <p id="shtxt" class="big-q"></p><div class="row"><a class="btn" id="shdl" download="semester-zen.png" href="#">Save image</a><button class="ghost" data-act="copyShare">Copy text</button></div>
+  <p class="mut small" id="shst" role="status">On a phone, you can also press and hold the image to save it.</p></div>
+  <div class="cvwrap"><img id="shimg" alt="Share card preview"></div></div>`;
+  drawShare();
+};
+function fitFont(x,txt,max,size,w){do{x.font=`900 ${size}px "Zen Maru Gothic",sans-serif`;size-=8}while(x.measureText(txt).width>max&&size>60)}
+function wrapText(x,txt,X,Y,max,lh,maxLines){
+  const words=txt.split(' ');let line='',n=0;
+  for(let i=0;i<words.length;i++){
+    const test=line?line+' '+words[i]:words[i];
+    if(x.measureText(test).width>max&&line){x.fillText(line,X,Y+n*lh);n++;line=words[i];if(n===maxLines-1){line=words.slice(i).join(' ');while(x.measureText(line+'…').width>max&&line.length)line=line.slice(0,-1);if(i<words.length-1||x.measureText(words.slice(i).join(' ')).width>max)line+='…';break}}
+    else line=test;
+  }
+  x.fillText(line,X,Y+n*lh);
+}
+async function drawShare(){
+  const c=cls(shareId);if(!c)return;
+  const m=shareMsg(c),cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d');
+  try{await document.fonts.ready}catch(e){}
+  const g=x.createLinearGradient(0,0,0,1350);g.addColorStop(0,'#3e5e4d');g.addColorStop(1,'#1d2f26');x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  x.strokeStyle='rgba(255,255,255,.09)';x.lineWidth=3;
+  for(let r=110;r<1300;r+=44){x.beginPath();x.ellipse(820,290,r,r*.6,0,0,Math.PI*2);x.stroke()}
+  x.fillStyle='rgba(0,0,0,.28)';x.beginPath();x.ellipse(830,330,96,38,0,0,Math.PI*2);x.fill();
+  x.fillStyle='#93ab9c';x.beginPath();x.ellipse(820,290,100,62,0,0,Math.PI*2);x.fill();
+  x.fillStyle='rgba(255,255,255,.32)';x.beginPath();x.ellipse(792,268,48,18,-.2,0,Math.PI*2);x.fill();
+  x.fillStyle='#eaf1ec';x.font='700 76px "Zen Maru Gothic",sans-serif';x.fillText(m.top,90,640);
+  fitFont(x,m.big,900,260);x.fillText(m.big,84,900);
+  x.font='700 54px "Nunito Sans",sans-serif';wrapText(x,m.sub,90,1010,900,68,3);
+  x.fillStyle='#b8ccbf';x.font='700 46px "Zen Maru Gothic",sans-serif';x.fillText('Semester Zen',90,1250);
+  x.font='600 34px "Nunito Sans",sans-serif';x.fillText('one calm week at a time',90,1298);
+  const url=cv.toDataURL('image/png'),img=$('#shimg');if(!img)return;
+  img.src=url;$('#shdl').href=url;$('#shtxt').textContent=`${m.top} ${m.big} ${m.sub}.`;
+}
+
+V.recap=()=>{
+  const el=$('#v-recap');
+  if(!S.classes.length){el.innerHTML=`<h2>Semester recap</h2><p>Your recap fills in as grades come in. <a href="#edit" data-act="new">Add a class</a></p>`;return}
+  let tot=0,gr=0,hit=0,track=0;
+  const rows=S.classes.map(c=>{
+    const its=c.items.filter(i=>!i.extra);tot+=its.length;gr+=its.filter(graded).length;
+    const cur=finalPct(c,null),n=need(c),g=goalPct(c);let st,cl;
+    if(n.done){st=cur!=null&&cur>=g-1e-9?'Goal hit':'Missed goal';cl=st==='Goal hit'?'ok':'hard'}
+    else{st=n.st==='hard'?'Needs a push':'On track';cl=n.st==='hard'?'hard':'ok'}
+    if(st==='Goal hit')hit++;if(st==='On track')track++;
+    return{c,cur,st,cl};
+  });
+  const done=tot>0&&gr===tot,pct=tot?Math.round(gr/tot*100):0,now=gpa('now');
+  const best=rows.filter(r=>r.cur!=null).sort((a,b)=>b.cur-a.cur)[0];
+  el.innerHTML=`<h2>${done?`You hit ${hit} of ${rows.length} goal${rows.length>1?'s':''}`:'Your semester so far'}</h2>
+  <p class="mut">${done?'Every grade is in. Here is how your semester went.':`${gr} of ${tot} assignments graded. This becomes your final recap when every grade is in.`}</p>
+  <div class="card"><div class="bar"><span style="width:${pct}%"></span></div><p class="small mut" style="margin:8px 0 0">${pct}% of the semester graded</p></div>
+  <div class="grid stats"><div class="card stat"><span class="lbl">${done?'Goals hit':'Hit or on track'}</span><b>${done?hit:hit+track} / ${rows.length}</b><span class="mut">classes</span></div>
+  <div class="card stat"><span class="lbl">GPA ${done?'this semester':'right now'}</span><b>${now==null?'—':now.toFixed(2)}</b><span class="mut">4.0 scale</span></div>
+  <div class="card stat"><span class="lbl">Strongest class</span><b class="sm">${best?esc(best.c.name):'—'}</b><span class="mut">${best?best.cur.toFixed(1)+'%':''}</span></div></div>
+  <div class="card"><table class="stack"><thead><tr><th>Class</th><th>Goal</th><th>Grade</th><th>Status</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.c.name)}</td><td>${esc(r.c.goal)}</td><td>${r.cur==null?'—':`${letterOf(r.c,r.cur)} (${r.cur.toFixed(1)}%)`}</td><td><span class="pill ${r.cl}">${r.st}</span></td></tr>`).join('')}</tbody></table></div>`;
+};
+
+/* ---------- actions ---------- */
+const A={};
+A.new=()=>{D=newDraft();if(location.hash==='#edit')V.edit()};
+A.open=t=>{S.open=t.dataset.id;save();W={};go('class')};
+A.sample=()=>{
+  const t=today(),c={id:uid(),name:'Sample: PSYC 225 Social Psychology',credits:3,scale:'plus',goal:'A-',cats:[],items:[],rep:{on:false,final:'',cat:''}};
+  const E={id:uid(),name:'Exams',w:45,drop:0},Q={id:uid(),name:'Quizzes',w:20,drop:1},P={id:uid(),name:'Papers',w:20,drop:0},Pa={id:uid(),name:'Participation',w:15,drop:0};
+  c.cats=[E,Q,P,Pa];
+  const it=(name,cat,d,max,score=null)=>c.items.push({id:uid(),name,cat:cat.id,due:addDays(t,d),max,score});
+  it('Exam 1',E,-40,100,84);it('Exam 2',E,-12,100,79);it('Final exam',E,9,100);
+  it('Quiz 1',Q,-50,10,9);it('Quiz 2',Q,-35,10,7);it('Quiz 3',Q,-20,10,10);it('Quiz 4',Q,3,10);
+  it('Reflection paper',P,-25,50,46);it('Research paper',P,5,100);it('Participation',Pa,14,100);
+  S.classes.push(c);S.open=c.id;save();W={};go('class');
+};
+A.editc=()=>{const c=cls(S.open);if(!c)return;D={...JSON.parse(JSON.stringify(c)),notes:[],text:'',isNew:false};if(!D.rep)D.rep={on:false,final:'',cat:''};go('edit')};
+A.editId=t=>{S.open=t.dataset.id;A.editc()};
+A.closeImp=()=>{IMP=null;GIMP=null;V.classes()};
+A.cancelD=()=>{const back=D&&!D.isNew?'class':'week';D=null;go(back)};
+A.delc=t=>{if(arm!=='c'+S.open){arm='c'+S.open;t.textContent='Tap again to delete';return}S.classes=S.classes.filter(c=>c.id!==S.open);arm=null;save();go('classes')};
+A.addCat=()=>{D.cats.push({id:uid(),name:'',w:'',drop:0});V.edit()};
+A.rmCat=t=>{const id=t.dataset.id;D.cats=D.cats.filter(c=>c.id!==id);D.items.forEach(i=>{if(i.cat===id)i.cat=''});V.edit()};
+A.addItem=()=>{D.items.push({id:uid(),name:'',cat:D.cats[0]?.id||'',due:'',max:100,score:null});V.edit()};
+A.rmItem=t=>{D.items=D.items.filter(i=>i.id!==t.dataset.id);V.edit()};
+A.readSyl=()=>{
+  const txt=(D.text||'').trim(),st=$('#sylst');
+  if(!txt){st.textContent='Upload a file or paste the syllabus text first.';return}
+  const r=parseSyllabus(txt),map={};
+  r.cats.forEach(c=>{const ex=D.cats.find(x=>x.name.toLowerCase()===c.name.toLowerCase());if(ex)map[c.id]=ex.id;else D.cats.push(c)});
+  r.items.forEach(i=>{if(map[i.cat])i.cat=map[i.cat];if(!D.items.some(x=>x.name.toLowerCase()===i.name.toLowerCase()&&x.due===i.due))D.items.push(i)});
+  if(!D.rep.on)applyRep(D,r);
+  if(r.custom){D.custom=r.custom;D.scale='custom'}if(r.credits)D.credits=r.credits;
+  D.notes=r.notes;if(!String(D.name).trim()&&r.title)D.name=r.title;
+  V.edit();
+  $('#sylst').textContent=`Found ${r.cats.length} grade categor${r.cats.length===1?'y':'ies'} and ${r.items.length} dated assignment${r.items.length===1?'':'s'}. Check them below.`;
+};
+async function readFile(inp){
+  const f=inp.files&&inp.files[0],st=$('#sylst');if(!f)return;
+  st.textContent='Reading '+f.name+'…';
+  try{const t=await fileText(f);D.text=t;$('#syltxt').value=t;A.readSyl()}
+  catch(e){st.textContent=e.message==='type'?'Use a PDF, Word (.docx), or .txt file.':'Could not read that file. Try copying the text and pasting it instead.'}
+}
+A.saveD=()=>{
+  const err=$('#dErr');
+  if(!String(D.name).trim()){err.textContent='Give the class a name.';return}
+  if(!D.cats.some(c=>String(c.name).trim()||parseFloat(c.w))){err.textContent='Add at least one grade category with a weight.';return}
+  const c=finalize(D);
+  const ix=S.classes.findIndex(x=>x.id===c.id);if(ix>=0)S.classes[ix]=c;else S.classes.push(c);
+  S.open=c.id;D=null;W={};save();go('class');
+};
+A.pasteFor=()=>{G={cid:S.open,rows:null,text:''};go('grades')};
+A.readG=async t=>{
+  G.text=$('#gtxt').value;
+  if(SMP&&!busy&&G.text.trim()){
+    busy=true;t.disabled=true;$('#gst').textContent='Reading your grades… this takes about a minute.';
+    try{const res=applyAI(await aiGrades(G.text));busy=false;
+      const ids=Object.keys(res);if(!ids.length)throw new Error('none');
+      GIMP=ids.map(id=>({id,n:res[id].n}));G={cid:G.cid,rows:null,text:'',msg:''};W={};go('classes');return}
+    catch(e){busy=false;t.disabled=false;$('#gst').textContent='';if(G.cid==='*'){G.msg='Could not read those grades. Try again, or pick one class and paste just its page.';V.grades();return}}
+  }
+  if(G.cid==='*'){G.cid=S.classes[0].id}
+  const c=cls(G.cid);
+  const {rows,lms}=parseGrades(G.text,c);
+  if(!rows.length){G.msg='No scores found. Make sure you copied the whole grades page, with scores like 9.5/10.';V.grades();return}
+  let added=0;
+  rows.forEach(r=>{
+    let it=scoreItem(c,r.name);
+    if(it&&it.ph){it.name=r.name;it.ph=false}
+    if(!it){const cat=guessCat(r.name,c.cats);it={id:uid(),name:r.name,cat:cat?cat.id:'',due:r.due||'',max:r.m,score:null};c.items.push(it);added++}
+    it.score=r.s;if(!it.extra)it.max=r.m;if(r.due&&!it.due)it.due=r.due;
+  });
+  cleanPh(c);if(lms!=null)c.lms=lms+'%';
+  save();G={cid:c.id,rows:null,text:'',msg:''};S.open=c.id;W={};
+  LASTG={n:rows.length,added};go('class');
+};
+A.chip=t=>{const a=B[t.dataset.ck],v=t.dataset.v,i=a.indexOf(v);if(i<0)a.push(v);else a.splice(i,1);t.classList.toggle('on',i<0);t.setAttribute('aria-pressed',String(i<0))};
+A.mode=t=>{B.mode=t.dataset.v;V.buddies()};
+A.saveB=()=>{
+  const st=$('#bst');
+  if(!B.name.trim()){st.className='small bad';st.textContent='Add your first name.';return}
+  if(!/^[^@\s]+@[^@\s]+\.edu$/i.test(B.email.trim())){st.className='small bad';st.textContent='Use your school email ending in .edu.';return}
+  if(!Object.keys(B.classes).length){st.className='small bad';st.textContent='Pick at least one class.';return}
+  const clean=B.bio.replace(/\+?\d[\d\s().-]{7,}\d/g,'').trim(),hadPhone=clean!==B.bio.trim();B.bio=clean;
+  S.buddy=JSON.parse(JSON.stringify(B));save();V.buddies();
+  const s2=$('#bst');s2.className='small okc';s2.textContent=hadPhone?'Saved. Phone numbers were removed for your safety.':'Saved.';
+};
+A.copyShare=async()=>{const st=$('#shst');try{await navigator.clipboard.writeText($('#shtxt').textContent+' Planning my semester with Semester Zen.');st.textContent='Copied.'}catch(e){st.textContent='Copy did not work here. Select the text above and copy it.'}};
+A.copyBk=async()=>{const st=$('#bkst');try{await navigator.clipboard.writeText(JSON.stringify(S));st.textContent='Backup copied. Paste it somewhere safe, like a note to yourself.'}catch(e){st.textContent='Copy did not work in this browser.'}};
+A.showRs=()=>{$('#rs').hidden=!$('#rs').hidden};
+A.restore=()=>{const st=$('#bkst');try{const s=JSON.parse($('#rstxt').value);if(!s||!Array.isArray(s.classes))throw 0;S=s;B=null;save();$('#rs').hidden=true;st.textContent='Backup restored.';go('week')}catch(e){st.textContent='That does not look like a Semester Zen backup.'}};
+A.reset=t=>{if(arm!=='reset'){arm='reset';t.textContent='Tap again to erase everything';return}S={classes:[],buddy:null,open:''};B=null;D=null;arm=null;save();t.textContent='Reset everything';go('week')};
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act;if(t.tagName==='BUTTON')e.preventDefault();if(A[a])A[a](t,e)});
+document.addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.k)return edIn(t);
+  if(d.wi){W.ov[d.wi]=+t.value;t.nextElementSibling.textContent=t.value+'%';return updProj(cls(S.open))}
+  if(t.id==='avg'){W.avg=+t.value;$('#avgo').textContent=t.value+'%';$$('[data-wi]').forEach(s=>{if(W.ov[s.dataset.wi]==null){s.value=W.avg;s.nextElementSibling.textContent=W.avg+'%'}});return updProj(cls(S.open))}
+  if(t.id==='goalSel'){const c=cls(S.open);c.goal=t.value;save();W={};return V.class()}
+  if(t.id==='gcls'){G.cid=t.value;G.rows=null;return V.grades()}
+  if(t.id==='gtxt'){G.text=t.value;return}
+  if(d.uc){const c=cls(S.open),it=c&&c.items.find(i=>i.id===d.uc);if(!it||!t.value)return;const key=x=>x.toLowerCase().replace(/[^a-z]/g,'');const k=key(it.name);c.items.forEach(i=>{if(!c.cats.some(q=>q.id===i.cat)&&(i===it||(k&&key(i.name)===k)))i.cat=t.value});cleanPh(c);save();W={};return V.class()}
+  if(t.id==='shc'){shareId=t.value;return drawShare()}
+  if(d.b){B[d.b]=t.value;return}
+  if(d.bc){if(t.checked)B.classes[d.bc]=B.classes[d.bc]||'';else delete B.classes[d.bc];return}
+  if(d.bs){B.classes[d.bs]=t.value;const cb=$(`[data-bc="${d.bs}"]`);if(cb)cb.checked=true;return}
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.sc){const c=cls(S.open),it=c&&c.items.find(i=>i.id===t.dataset.sc);if(!it)return;const v=parseFloat(t.value);it.score=t.value.trim()===''||isNaN(v)?null:v;save();W={};V.class()}
+  else if(t.id==='sylfile')readFile(t);
+  else if(t.classList.contains('upl'))autoImport(t.files);
+});
+document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('.drop.big');if(!z)return;e.preventDefault();z.classList.add('over')});
+document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('.drop.big');if(z)z.classList.remove('over')});
+document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('.drop.big');if(!z)return;e.preventDefault();z.classList.remove('over');autoImport(e.dataTransfer.files)});
+route();
+try{if(window.claude&&typeof window.claude.use==='function')window.claude.use('sample').then(s=>{if(s){SMP=s;if(['grades','add'].includes((location.hash||'').slice(1)))route()}}).catch(()=>{})}catch(e){}
+}
+</script>
+</body>
+</html>
