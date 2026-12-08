@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Stack · Gabe's Daily Games</title>
+<meta name="description" content="A hand-picked list of free daily puzzle games. Play once a day, track your streak.">
+<style>
+  :root{
+    --bg:#0f1115; --card:#181b22; --card2:#1f232c; --line:#2a2f3a;
+    --text:#eef0f4; --muted:#9aa3b2; --accent:#7cc4ff; --good:#5fd38d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+  a{color:inherit}
+  .wrap{max-width:1100px;margin:0 auto;padding:32px 20px 60px}
+  header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}
+  h1{font-size:2.2rem;letter-spacing:-.5px}
+  h1 span{color:var(--accent)}
+  .sub{color:var(--muted);margin-top:4px}
+  .back{color:var(--muted);text-decoration:none;font-size:.9rem}
+  .back:hover{color:var(--text)}
+  .stats{display:flex;gap:12px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 16px;text-align:center;min-width:96px}
+  .stat b{display:block;font-size:1.4rem}
+  .stat small{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.5px}
+  .bar{height:6px;background:var(--card2);border-radius:99px;overflow:hidden;margin:0 0 24px}
+  .bar div{height:100%;width:0;background:var(--good);transition:width .3s}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+  .controls input,.controls select{background:var(--card);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 14px;font-size:.95rem}
+  .controls input{flex:1;min-width:200px}
+  button{cursor:pointer;font:inherit}
+  .btn{background:var(--accent);color:#06121f;border:0;border-radius:10px;padding:10px 16px;font-weight:600}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:22px}
+  .chip{background:var(--card);border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:6px 14px;font-size:.85rem}
+  .chip.on{background:var(--accent);color:#06121f;border-color:var(--accent);font-weight:600}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;transition:transform .15s,border-color .15s}
+  .card:hover{transform:translateY(-2px);border-color:#3a4150}
+  .card.done{opacity:.55}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .name{font-weight:700;font-size:1.05rem;text-decoration:none}
+  .name:hover{color:var(--accent)}
+  .tag{font-size:.7rem;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);background:var(--card2);border-radius:6px;padding:2px 8px;white-space:nowrap}
+  .desc{color:var(--muted);font-size:.9rem;flex:1}
+  .row{display:flex;gap:8px}
+  .row a,.row button{flex:1;text-align:center;border-radius:8px;padding:8px;font-size:.85rem;font-weight:600;text-decoration:none}
+  .play{background:var(--card2);border:1px solid var(--line)}
+  .play:hover{border-color:var(--accent)}
+  .check{background:transparent;border:1px solid var(--line);color:var(--muted)}
+  .done .check{background:var(--good);border-color:var(--good);color:#06210f}
+  .empty{color:var(--muted);text-align:center;padding:40px 0;display:none}
+  footer{margin-top:40px;color:var(--muted);font-size:.85rem;text-align:center}
+  footer a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">← gavrielbernstein.com</a>
+  <header>
+    <div>
+      <h1>Daily <span>Stack</span></h1>
+      <p class="sub">Free daily puzzle games I actually play. One shot a day, no accounts.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="playedCount">0</b><small>Played today</small></div>
+      <div class="stat"><b id="streak">0</b><small>Day streak</small></div>
+    </div>
+  </header>
+
+  <div class="bar"><div id="progress"></div></div>
+
+  <div class="controls">
+    <input id="search" type="search" placeholder="Search games…">
+    <select id="show">
+      <option value="all">All games</option>
+      <option value="todo">Not played today</option>
+      <option value="done">Played today</option>
+    </select>
+    <button class="btn" id="random">🎲 Random game</button>
+    <button class="btn ghost" id="reset">Reset today</button>
+  </div>
+
+  <div class="chips" id="chips"></div>
+  <div class="grid" id="grid"></div>
+  <p class="empty" id="empty">No games match that. Try another search.</p>
+
+  <footer>
+    Know a good daily game? <a href="mailto:gabe.berns@gmail.com?subject=Daily%20Stack%20suggestion">Send it to me</a>.
+    Progress is saved in your browser only.
+  </footer>
+</div>
+
+<script>
+/* ===== EDIT YOUR GAME LIST HERE =====
+   name, url, cat (category), desc (your own one-liner) */
+const GAMES = [
+  // Word
+  {name:"Wordle", url:"https://www.nytimes.com/games/wordle/index.html", cat:"Word", desc:"The original. Six tries to find the five-letter word."},
+  {name:"Connections", url:"https://www.nytimes.com/games/connections", cat:"Word", desc:"Sort 16 words into four secret groups of four."},
+  {name:"Strands", url:"https://www.nytimes.com/games/strands", cat:"Word", desc:"Find themed words hiding in a letter grid."},
+  {name:"Spelling Bee", url:"https://www.nytimes.com/puzzles/spelling-bee", cat:"Word", desc:"Build as many words as you can from seven letters."},
+  {name:"Quordle", url:"https://www.merriam-webster.com/games/quordle/", cat:"Word", desc:"Four Wordles at once, nine guesses."},
+  {name:"Octordle", url:"https://www.britannica.com/games/octordle", cat:"Word", desc:"Eight Wordles at once if you hate yourself."},
+  {name:"Waffle", url:"https://wafflegame.net/", cat:"Word", desc:"Swap letters around a waffle grid to fix six words."},
+  {name:"Contexto", url:"https://contexto.me/", cat:"Word", desc:"Guess the secret word by how close in meaning you get."},
+  {name:"Semantle", url:"https://semantle.com/", cat:"Word", desc:"Like Contexto but harder: hot/cold by meaning."},
+  {name:"Weaver", url:"https://wordwormdormdork.com/", cat:"Word", desc:"Word ladder: change one letter at a time to reach the target."},
+  {name:"Squaredle", url:"https://squaredle.com/", cat:"Word", desc:"Boggle-style daily word hunt."},
+  {name:"Phrazle", url:"https://solitaired.com/phrazle", cat:"Word", desc:"Wordle, but for a whole phrase."},
+
+  // Geography
+  {name:"Worldle", url:"https://worldlegame.io/", cat:"Geography", desc:"Name the country from its outline."},
+  {name:"Globle", url:"https://globle-game.com/", cat:"Geography", desc:"Find the mystery country using a hot/cold globe."},
+  {name:"Travle", url:"https://travle.earth/", cat:"Geography", desc:"Connect two countries through the ones in between."},
+  {name:"Tradle", url:"https://oec.world/en/games/tradle", cat:"Geography", desc:"Guess the country from what it exports."},
+  {name:"Flagle", url:"https://www.flagle.io/", cat:"Geography", desc:"Reveal a flag piece by piece."},
+
+  // Trivia & History
+  {name:"TimeGuessr", url:"https://timeguessr.com/", cat:"Trivia", desc:"Guess where and when a photo was taken."},
+  {name:"Chronophoto", url:"https://www.chronophoto.app/", cat:"Trivia", desc:"Guess the year of an old photo."},
+  {name:"Murdle", url:"https://murdle.com/", cat:"Trivia", desc:"A small daily murder mystery logic puzzle."},
+
+  // Math & Logic
+  {name:"Nerdle", url:"https://nerdlegame.com/", cat:"Math & Logic", desc:"Wordle for math equations."},
+  {name:"Mathler", url:"https://www.mathler.com/", cat:"Math & Logic", desc:"Find the equation that equals today's number."},
+  {name:"Mini Crossword", url:"https://www.nytimes.com/crosswords/game/mini", cat:"Math & Logic", desc:"A five-by-five crossword in under a minute."},
+  {name:"Daily Chess Puzzle", url:"https://www.chess.com/daily-chess-puzzle", cat:"Math & Logic", desc:"One chess tactic a day."},
+
+  // Movies & Music
+  {name:"Framed", url:"https://framed.wtf/", cat:"Movies & Music", desc:"Name the movie from still frames."},
+  {name:"Bandle", url:"https://bandle.app/", cat:"Movies & Music", desc:"Guess the song as instruments get added one by one."},
+
+  // Sports
+  {name:"Poeltl", url:"https://poeltl.dunk.zone/", cat:"Sports", desc:"Guess the NBA player from team, height and position clues."},
+
+  // Price
+  {name:"Costcodle", url:"https://costcodle.com/", cat:"Price", desc:"Guess the price of a Costco item."}
+];
+
+/* ===== APP ===== */
+const $ = id => document.getElementById(id);
+const todayKey = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const store = {
+  get(k, f){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; }catch(e){ return f; } },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+
+let played = new Set(store.get("ds-played-"+todayKey(), []));
+let activeCat = "All";
+
+function saveToday(){
+  store.set("ds-played-"+todayKey(), [...played]);
+  const days = new Set(store.get("ds-days", []));
+  if (played.size) days.add(todayKey()); else days.delete(todayKey());
+  store.set("ds-days", [...days]);
+}
+
+function streak(){
+  const days = new Set(store.get("ds-days", []));
+  let n = 0; const d = new Date();
+  if (!days.has(todayKey())) d.setDate(d.getDate()-1); // streak still alive if you haven't played yet today
+  while (true){
+    const k = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    if (!days.has(k)) break;
+    n++; d.setDate(d.getDate()-1);
+  }
+  return n;
+}
+
+function renderChips(){
+  const cats = ["All", ...new Set(GAMES.map(g => g.cat))];
+  $("chips").innerHTML = cats.map(c => `<button class="chip ${c===activeCat?"on":""}" data-cat="${c}">${c}</button>`).join("");
+}
+
+function visible(){
+  const q = $("search").value.trim().toLowerCase();
+  const show = $("show").value;
+  return GAMES.filter(g =>
+    (activeCat==="All" || g.cat===activeCat) &&
+    (!q || (g.name+" "+g.desc+" "+g.cat).toLowerCase().includes(q)) &&
+    (show==="all" || (show==="done") === played.has(g.name))
+  );
+}
+
+function render(){
+  const list = visible();
+  $("grid").innerHTML = list.map(g => {
+    const done = played.has(g.name);
+    return `<div class="card ${done?"done":""}">
+      <div class="top"><a class="name" href="${g.url}" target="_blank" rel="noopener" data-play="${g.name}">${g.name}</a><span class="tag">${g.cat}</span></div>
+      <p class="desc">${g.desc}</p>
+      <div class="row">
+        <a class="play" href="${g.url}" target="_blank" rel="noopener" data-play="${g.name}">Play ↗</a>
+        <button class="check" data-toggle="${g.name}">${done?"✓ Done":"Mark done"}</button>
+      </div>
+    </div>`;
+  }).join("");
+  $("empty").style.display = list.length ? "none" : "block";
+  $("playedCount").textContent = played.size + "/" + GAMES.length;
+  $("streak").textContent = streak();
+  $("progress").style.width = (played.size / GAMES.length * 100) + "%";
+}
+
+$("chips").addEventListener("click", e => {
+  const c = e.target.dataset.cat; if (!c) return;
+  activeCat = c; renderChips(); render();
+});
+$("grid").addEventListener("click", e => {
+  const t = e.target.dataset.toggle;
+  if (t){ played.has(t) ? played.delete(t) : played.add(t); saveToday(); render(); return; }
+  const p = e.target.dataset.play;
+  if (p && !played.has(p)){ played.add(p); saveToday(); setTimeout(render, 50); } // opening a game marks it played
+});
+$("search").addEventListener("input", render);
+$("show").addEventListener("change", render);
+$("random").addEventListener("click", () => {
+  const pick = (() => { const pool = GAMES.filter(g => !played.has(g.name)); const src = pool.length ? pool : GAMES; return src[Math.floor(Math.random()*src.length)]; })();
+  played.add(pick.name); saveToday(); render();
+  window.open(pick.url, "_blank", "noopener");
+});
+$("reset").addEventListener("click", () => { played.clear(); saveToday(); render(); });
+
+renderChips(); render();
+</script>
+</body>
+</html>
