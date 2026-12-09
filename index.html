@@ -221,6 +221,60 @@
       nav ul a { font-size: 13px; }
       .logo { font-size: 18px; }
     }
+
+    /* ===== Animations ===== */
+    .hl {
+      background: linear-gradient(var(--accent-soft), var(--accent-soft)) no-repeat 0 88% / 100% 38%;
+      -webkit-box-decoration-break: clone; box-decoration-break: clone;
+      padding: 0 .08em;
+    }
+    #gb-progress {
+      position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 30;
+      background: var(--accent); transform: scaleX(0); transform-origin: left; pointer-events: none;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      @keyframes gbRise  { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+      @keyframes gbDrop  { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: none; } }
+      @keyframes gbPop   { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+      @keyframes gbFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+      @keyframes gbHl    { to { background-size: 100% 38%; } }
+
+      /* Nav slides down; active underline fades between sections */
+      nav { animation: gbDrop .6s cubic-bezier(.2,.7,.2,1) both; }
+      nav ul a { transition: color .2s, box-shadow .3s; }
+
+      /* Hero comes in piece by piece */
+      .hero .tag, .hero h1, .hero-text > p, .hero .buttons {
+        animation: gbRise .8s cubic-bezier(.2,.7,.2,1) both;
+      }
+      .hero .tag       { animation-delay: .15s; }
+      .hero h1         { animation-delay: .25s; }
+      .hero-text > p   { animation-delay: .4s; }
+      .hero .buttons   { animation-delay: .55s; }
+
+      /* Photo pops in, then gently floats */
+      .photo { animation: gbPop .9s .3s cubic-bezier(.2,.8,.3,1.15) both, gbFloat 6s 1.4s ease-in-out infinite; }
+
+      /* Highlighter sweeps under your name */
+      .hl { background-size: 0% 38%; animation: gbHl .8s 1s cubic-bezier(.6,0,.2,1) forwards; }
+
+      /* Hover lifts */
+      .btn { transition: transform .2s, background .2s, border-color .2s, box-shadow .2s; }
+      .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px var(--shadow); }
+      .links a { transition: border-color .2s, color .2s, transform .2s; }
+      .links a:hover { transform: translateY(-2px); }
+      .card { transition: transform .25s, box-shadow .25s, border-color .25s; }
+      .card:hover { transform: translateY(-4px); box-shadow: 0 12px 28px var(--shadow); border-color: var(--accent); }
+
+      /* Scroll reveal */
+      .gb-reveal {
+        opacity: 0; transform: translateY(26px);
+        transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1);
+        transition-delay: var(--d, 0s);
+      }
+      .gb-reveal.gb-in { opacity: 1; transform: none; }
+    }
   </style>
 </head>
 <body>
@@ -384,6 +438,71 @@
           () => { btn.textContent = "Couldn't copy"; setTimeout(() => btn.textContent = "Copy", 1800); }
         );
       });
+    })();
+  </script>
+
+  <script>
+    // ===== Animations =====
+    (function () {
+      // Highlighter behind your name
+      var h1 = document.querySelector(".hero h1");
+      if (h1) h1.innerHTML = h1.innerHTML.replace("Gavriel Bernstein", '<span class="hl">Gavriel Bernstein</span>');
+
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+
+      // Scroll progress bar
+      var bar = document.createElement("div");
+      bar.id = "gb-progress";
+      bar.setAttribute("aria-hidden", "true");
+      document.body.appendChild(bar);
+      function setBar() {
+        var h = document.documentElement, max = h.scrollHeight - h.clientHeight;
+        bar.style.transform = "scaleX(" + (max > 0 ? h.scrollTop / max : 0) + ")";
+      }
+      addEventListener("scroll", setBar, { passive: true });
+      addEventListener("resize", setBar);
+      setBar();
+
+      // Fade things up as you scroll, staggered within each group
+      var counts = new Map();
+      var els = document.querySelectorAll("main section h2, main section .wrap > p, .spotify, .card, .list li, .links a, footer .wrap");
+      var reveal = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          var el = e.target;
+          el.classList.add("gb-in");
+          reveal.unobserve(el);
+          setTimeout(function () {
+            el.classList.remove("gb-reveal", "gb-in");
+            el.style.removeProperty("--d");
+          }, 1400);
+        });
+      }, { threshold: 0.12, rootMargin: "0px 0px -40px 0px" });
+      els.forEach(function (el) {
+        var p = el.parentElement, n = counts.get(p) || 0;
+        counts.set(p, n + 1);
+        el.style.setProperty("--d", Math.min(n, 6) * 0.08 + "s");
+        el.classList.add("gb-reveal");
+        reveal.observe(el);
+      });
+
+      // Sober-day counter counts up when you scroll to it
+      var sd = document.getElementById("soberDays");
+      var target = sd ? parseInt(sd.textContent.replace(/\D/g, ""), 10) : 0;
+      if (target > 0) {
+        sd.textContent = "0 days";
+        var co = new IntersectionObserver(function (entries) {
+          if (!entries[0].isIntersecting) return;
+          co.disconnect();
+          var t0 = performance.now(), dur = 1600;
+          (function tick(t) {
+            var k = Math.min((t - t0) / dur, 1), eased = 1 - Math.pow(1 - k, 3);
+            sd.textContent = Math.round(target * eased).toLocaleString() + " days";
+            if (k < 1) requestAnimationFrame(tick);
+          })(t0);
+        }, { threshold: 0.6 });
+        co.observe(sd);
+      }
     })();
   </script>
 </body>
