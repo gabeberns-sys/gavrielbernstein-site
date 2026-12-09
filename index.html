@@ -222,6 +222,22 @@
       .logo { font-size: 18px; }
     }
 
+    /* ===== Monogram ===== */
+    .mono { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .mono-letters {
+      font-family: "Fraunces", Georgia, serif; font-weight: 700; font-size: 92px; letter-spacing: -2px;
+      fill: #f7f4ee; stroke: #f7f4ee; stroke-width: 1.5; stroke-linejoin: round;
+      stroke-dasharray: 620; stroke-dashoffset: 0;
+    }
+    .mono-ring  { fill: none; stroke: rgba(247, 244, 238, 0.35); stroke-width: 1.5; stroke-dasharray: 3 9; }
+    .mono-orbit { fill: none; stroke: #f7f4ee; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 70 470; opacity: 0.85; }
+    .mono-ring, .mono-orbit { transform-box: fill-box; transform-origin: center; }
+    .photo::after {
+      content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+      background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+      transform: translateX(-120%);
+    }
+
     /* ===== Animations ===== */
     .hl {
       background: linear-gradient(var(--accent-soft), var(--accent-soft)) no-repeat 0 88% / 100% 38%;
@@ -240,6 +256,22 @@
       @keyframes gbFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
       @keyframes gbHl    { to { background-size: 100% 38%; } }
 
+      /* Monogram keyframes */
+      @keyframes gbDraw {
+        0%   { stroke-dashoffset: 620; fill-opacity: 0; }
+        65%  { stroke-dashoffset: 0;   fill-opacity: 0; }
+        100% { stroke-dashoffset: 0;   fill-opacity: 1; }
+      }
+      @keyframes gbRedraw {
+        0%   { stroke-dashoffset: 620; fill-opacity: 0; }
+        65%  { stroke-dashoffset: 0;   fill-opacity: 0; }
+        100% { stroke-dashoffset: 0;   fill-opacity: 1; }
+      }
+      @keyframes gbSpin     { to { transform: rotate(360deg); } }
+      @keyframes gbSpinBack { to { transform: rotate(-360deg); } }
+      @keyframes gbShine    { to { transform: translateX(120%); } }
+      @keyframes gbIris     { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+
       /* Nav slides down; active underline fades between sections */
       nav { animation: gbDrop .6s cubic-bezier(.2,.7,.2,1) both; }
       nav ul a { transition: color .2s, box-shadow .3s; }
@@ -255,6 +287,23 @@
 
       /* Photo pops in, then gently floats */
       .photo { animation: gbPop .9s .3s cubic-bezier(.2,.8,.3,1.15) both, gbFloat 6s 1.4s ease-in-out infinite; }
+
+      /* Monogram intro: rings spin, GB draws itself, shine, then photo irises open */
+      .mono-letters { animation: gbDraw 2s .5s cubic-bezier(.5,0,.2,1) both; }
+      .mono-ring    { animation: gbSpinBack 40s linear infinite; }
+      .mono-orbit   { animation: gbSpin 2.4s cubic-bezier(.5,.1,.5,.9) infinite; }
+      .photo::after { animation: gbShine 1.1s 2.4s ease-in-out both; }
+      .photo img    { animation: gbIris .9s 3s cubic-bezier(.6,0,.2,1) both; }
+
+      /* After the intro: hover closes the photo and redraws GB */
+      .photo.intro-done { cursor: pointer; }
+      .photo.intro-done img {
+        animation: none; clip-path: circle(75% at 50% 50%);
+        transition: clip-path .6s cubic-bezier(.6,0,.2,1);
+      }
+      .photo.intro-done:hover img { clip-path: circle(0% at 50% 50%); }
+      .photo.intro-done .mono-letters { animation: none; }
+      .photo.intro-done:hover .mono-letters { animation: gbRedraw 1.3s .15s cubic-bezier(.5,0,.2,1) both; }
 
       /* Highlighter sweeps under your name */
       .hl { background-size: 0% 38%; animation: gbHl .8s 1s cubic-bezier(.6,0,.2,1) forwards; }
@@ -307,7 +356,14 @@
           <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" class="btn btn-light" target="_blank" rel="noopener">Listen on Spotify<span class="sr-only"> (opens in new tab)</span></a>
         </div>
       </div>
-      <div class="photo" aria-hidden="true">GB<img src="/headshot.jpg" alt="" width="210" height="210" onerror="this.remove()"></div>
+      <div class="photo" aria-hidden="true">
+        <svg class="mono" viewBox="0 0 200 200">
+          <circle class="mono-ring" cx="100" cy="100" r="94"/>
+          <circle class="mono-orbit" cx="100" cy="100" r="86"/>
+          <text class="mono-letters" x="100" y="131" text-anchor="middle">GB</text>
+        </svg>
+        <img src="/headshot.jpg" alt="" width="210" height="210" onerror="this.remove()">
+      </div>
     </div>
   </header>
 
@@ -449,6 +505,17 @@
       if (h1) h1.innerHTML = h1.innerHTML.replace("Gavriel Bernstein", '<span class="hl">Gavriel Bernstein</span>');
 
       if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+
+      // Monogram: once the intro finishes, switch on the hover effect
+      var photo = document.querySelector(".photo");
+      if (photo) {
+        photo.addEventListener("animationend", function (e) {
+          var hasImg = photo.querySelector("img");
+          if (e.animationName === "gbIris" || (e.animationName === "gbDraw" && !hasImg)) {
+            photo.classList.add("intro-done");
+          }
+        });
+      }
 
       // Scroll progress bar
       var bar = document.createElement("div");
