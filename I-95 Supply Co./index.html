@@ -18,10 +18,8 @@
   .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
   .display{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:2px;line-height:1.05}
 
-  /* Road stripe */
   .stripe{height:8px;background:repeating-linear-gradient(90deg,var(--yellow) 0 40px,transparent 40px 70px);background-color:var(--asphalt)}
 
-  /* Nav */
   nav{background:var(--asphalt);color:#fff;position:sticky;top:0;z-index:10}
   nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;flex-wrap:wrap}
   .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
@@ -30,7 +28,6 @@
   nav ul a{text-decoration:none;font-family:Oswald,sans-serif;letter-spacing:2px;font-size:15px}
   nav ul a:hover{color:var(--yellow)}
 
-  /* Hero */
   .hero{background:var(--asphalt);color:#fff;padding:80px 0 96px}
   .hero .wrap{display:flex;align-items:center;gap:56px;flex-wrap:wrap}
   .hero-text{flex:1 1 420px}
@@ -44,7 +41,6 @@
   .btn-ghost{color:#fff;margin-left:12px}
   .btn-ghost:hover{background:rgba(242,194,48,.12)}
 
-  /* Sections */
   section{padding:88px 0}
   .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:40px}
   .section-head h2{font-size:clamp(36px,5vw,56px);margin:0}
@@ -52,16 +48,18 @@
 
   /* Products */
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px}
-  .card{background:var(--white);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
-  .card .art{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+  .card{background:var(--white);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s ease, box-shadow .2s ease}
+  .card:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(20,20,20,.12)}
+  .card .art{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;background:#DDD8CD}
+  .card .art.mint{background:#C9D5CD}
+  .card .art svg{width:88%;height:auto}
   .card .info{padding:18px 20px 22px;display:flex;flex-direction:column;gap:4px;flex:1}
   .card h3{font-family:Oswald,sans-serif;font-weight:600;font-size:20px;letter-spacing:1px;margin:0;text-transform:uppercase}
   .card .desc{font-size:14px;color:var(--muted);margin:0 0 12px}
   .card .row{margin-top:auto;display:flex;justify-content:space-between;align-items:center}
-  .price{font-weight:600}
+  .price{font-weight:600;font-size:18px}
   .tag{font-size:12px;font-weight:600;letter-spacing:2px;background:var(--asphalt);color:var(--yellow);padding:4px 10px;border-radius:999px}
 
-  /* Story */
   .story{background:var(--green);color:#fff}
   .story .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:56px;align-items:center}
   .story h2{font-size:clamp(36px,5vw,56px);margin:0 0 20px}
@@ -70,7 +68,6 @@
   .mile div{display:flex;align-items:center;gap:16px;border-left:4px solid var(--yellow);padding-left:16px}
   .mile b{font-family:Oswald,sans-serif;font-size:28px;letter-spacing:2px;min-width:110px}
 
-  /* Signup */
   .signup{text-align:center}
   .signup h2{font-size:clamp(36px,5vw,56px);margin:0 0 12px}
   .signup p{color:var(--muted);margin:0 0 28px}
@@ -80,7 +77,6 @@
   button{font-family:Oswald,sans-serif;letter-spacing:2px;text-transform:uppercase;font-size:16px;padding:14px 28px;border-radius:8px;border:2px solid var(--asphalt);background:var(--asphalt);color:var(--yellow);cursor:pointer;min-height:48px}
   button:hover{background:#2a2a2a}
 
-  /* Footer */
   footer{background:var(--asphalt);color:#A9A49A;padding:48px 0;font-size:14px}
   footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
   footer a{text-decoration:none}
@@ -106,6 +102,12 @@
       <line x1="14" y1="70" x2="186" y2="70" stroke="#fff" stroke-width="4"/>
       <use href="#shieldPath" fill="none" stroke="#fff" stroke-width="5"/>
       <text x="100" y="57" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="600" font-size="20" letter-spacing="3" fill="#F2C230">SUPPLY CO.</text>
+      <text x="100" y="164" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-size="90" fill="#fff">95</text>
+    </symbol>
+    <symbol id="shieldOutline" viewBox="0 0 200 210">
+      <use href="#shieldPath" fill="none" stroke="#fff" stroke-width="10"/>
+      <line x1="14" y1="70" x2="186" y2="70" stroke="#fff" stroke-width="7"/>
+      <text x="100" y="57" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="600" font-size="22" letter-spacing="3" fill="#fff">SUPPLY CO.</text>
       <text x="100" y="164" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-size="90" fill="#fff">95</text>
     </symbol>
   </defs>
@@ -149,74 +151,97 @@
     </div>
     <div class="grid">
 
+      <!-- Shield Logo Tee -->
       <article class="card">
-        <div class="art" style="background:#141414">
-          <svg width="130" height="137" aria-hidden="true"><use href="#shield"/></svg>
+        <div class="art">
+          <svg viewBox="0 0 300 320" role="img" aria-label="Shield Logo Tee in black, front">
+            <path d="M95 30 Q150 58 205 30 L272 62 L248 124 L215 110 L215 302 L85 302 L85 110 L52 124 L28 62 Z" fill="#1C1C1C" stroke="#000" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M95 30 Q150 58 205 30" fill="none" stroke="#333" stroke-width="6"/>
+            <use href="#shield" x="122" y="90" width="56" height="59"/>
+          </svg>
         </div>
         <div class="info">
           <h3>Shield Logo Tee</h3>
           <p class="desc">The staple. Heavyweight cotton, chest print.</p>
-          <div class="row"><span class="price">[PRICE]</span><span class="tag">BLACK / CREAM</span></div>
+          <div class="row"><span class="price">$32</span><span class="tag">BLACK / CREAM</span></div>
         </div>
       </article>
 
+      <!-- Exit Hoodie -->
       <article class="card">
-        <div class="art" style="background:#2B2B2B">
-          <div style="background:#0F5B3A;border:3px solid #fff;border-radius:10px;padding:14px 18px;text-align:center;color:#fff;font-family:Oswald,sans-serif;letter-spacing:2px">
-            <div style="color:#F2C230;font-size:13px">EXIT 51</div>
-            <div style="font-size:22px;font-weight:700">BALTIMORE</div>
-          </div>
+        <div class="art">
+          <svg viewBox="0 0 300 320" role="img" aria-label="Exit Hoodie in charcoal, back print">
+            <path d="M100 42 L58 58 L24 236 L58 244 L86 128 L86 304 L214 304 L214 128 L242 244 L276 236 L242 58 L200 42 Q150 60 100 42 Z" fill="#3A3A38" stroke="#222" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M100 42 Q150 8 200 42 Q195 72 150 76 Q105 72 100 42 Z" fill="#323230" stroke="#222" stroke-width="2"/>
+            <rect x="86" y="288" width="128" height="16" fill="#323230"/>
+            <rect x="112" y="108" width="76" height="52" rx="6" fill="#0F5B3A" stroke="#fff" stroke-width="2.5"/>
+            <text x="150" y="126" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="600" font-size="9" letter-spacing="1.5" fill="#F2C230">EXIT 51</text>
+            <text x="150" y="147" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-size="13" letter-spacing="1" fill="#fff">BALTIMORE</text>
+            <text x="12" y="20" font-family="Inter, sans-serif" font-weight="600" font-size="11" letter-spacing="2" fill="#4D4A43">BACK</text>
+          </svg>
         </div>
         <div class="info">
           <h3>Exit Hoodie</h3>
           <p class="desc">Exit-sign back print. Built for cold mornings.</p>
-          <div class="row"><span class="price">[PRICE]</span><span class="tag">HOODIE</span></div>
+          <div class="row"><span class="price">$68</span><span class="tag">HOODIE</span></div>
         </div>
       </article>
 
+      <!-- Mile Marker Crew -->
       <article class="card">
-        <div class="art" style="background:#E9E5DC">
-          <div style="background:#0F5B3A;color:#fff;border:3px solid #fff;outline:3px solid #0F5B3A;border-radius:6px;width:70px;padding:10px 0;text-align:center;font-family:Oswald,sans-serif">
-            <div style="font-size:12px;letter-spacing:2px">MILE</div>
-            <div style="font-size:30px;font-weight:700;line-height:1">95</div>
-          </div>
+        <div class="art mint">
+          <svg viewBox="0 0 300 320" role="img" aria-label="Mile Marker Crew in cream, front">
+            <path d="M100 42 L58 58 L24 236 L58 244 L86 128 L86 304 L214 304 L214 128 L242 244 L276 236 L242 58 L200 42 Q150 60 100 42 Z" fill="#EDE7DA" stroke="#B9B09D" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M106 42 Q150 66 194 42" fill="none" stroke="#D6CDBB" stroke-width="8"/>
+            <rect x="86" y="288" width="128" height="16" fill="#E2DBCB"/>
+            <rect x="166" y="90" width="24" height="30" rx="3" fill="#0F5B3A" stroke="#fff" stroke-width="1.5"/>
+            <text x="178" y="100" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="600" font-size="5.5" letter-spacing="1" fill="#fff">MILE</text>
+            <text x="178" y="115" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-size="13" fill="#fff">95</text>
+          </svg>
         </div>
         <div class="info">
           <h3>Mile Marker Crew</h3>
           <p class="desc">Small chest marker. Quiet, heavy fleece.</p>
-          <div class="row"><span class="price">[PRICE]</span><span class="tag">CREWNECK</span></div>
+          <div class="row"><span class="price">$58</span><span class="tag">CREWNECK</span></div>
         </div>
       </article>
 
+      <!-- Shield Dad Hat -->
       <article class="card">
-        <div class="art" style="background:#0F5B3A">
-          <svg width="110" height="116" viewBox="0 0 200 210" aria-hidden="true">
-            <use href="#shieldPath" fill="none" stroke="#fff" stroke-width="7"/>
-            <line x1="14" y1="70" x2="186" y2="70" stroke="#fff" stroke-width="5"/>
-            <text x="100" y="57" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="600" font-size="20" letter-spacing="3" fill="#fff">SUPPLY CO.</text>
-            <text x="100" y="164" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-size="90" fill="#fff">95</text>
+        <div class="art">
+          <svg viewBox="0 0 300 320" role="img" aria-label="Shield Dad Hat in black with white embroidered shield">
+            <path d="M75 205 Q72 105 150 98 Q228 105 225 205 Z" fill="#1C1C1C" stroke="#000" stroke-width="2"/>
+            <path d="M150 98 Q116 140 112 205 M150 98 Q184 140 188 205" fill="none" stroke="#2C2C2C" stroke-width="2"/>
+            <circle cx="150" cy="100" r="6" fill="#2C2C2C"/>
+            <use href="#shieldOutline" x="126" y="128" width="48" height="50"/>
+            <path d="M62 205 Q150 192 238 205 Q262 228 232 240 Q150 256 68 240 Q38 228 62 205 Z" fill="#262626" stroke="#000" stroke-width="2"/>
           </svg>
         </div>
         <div class="info">
           <h3>Shield Dad Hat</h3>
           <p class="desc">One-color embroidered shield. Adjustable strap.</p>
-          <div class="row"><span class="price">[PRICE]</span><span class="tag">HAT</span></div>
+          <div class="row"><span class="price">$30</span><span class="tag">HAT</span></div>
         </div>
       </article>
 
+      <!-- Toll Ticket Tee -->
       <article class="card">
-        <div class="art" style="background:#F6F3EC">
-          <div style="background:#fff;border:2px dashed #141414;padding:14px 18px;font-family:Oswald,sans-serif;letter-spacing:2px;font-size:13px;line-height:1.7;text-align:left">
-            <div style="font-weight:700;font-size:16px">TOLL TICKET · I-95</div>
-            <div>ENTER: NEW YORK</div>
-            <div>EXIT: BALTIMORE</div>
-            <div style="color:#0F5B3A">PAID IN FULL</div>
-          </div>
+        <div class="art mint">
+          <svg viewBox="0 0 300 320" role="img" aria-label="Toll Ticket Tee in white, back print">
+            <path d="M95 30 Q150 44 205 30 L272 62 L248 124 L215 110 L215 302 L85 302 L85 110 L52 124 L28 62 Z" fill="#F7F5F0" stroke="#B9B09D" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M95 30 Q150 44 205 30" fill="none" stroke="#DCD6C9" stroke-width="5"/>
+            <rect x="104" y="80" width="92" height="70" fill="#fff" stroke="#141414" stroke-width="1.5" stroke-dasharray="3 2"/>
+            <text x="112" y="97" font-family="Oswald, sans-serif" font-weight="700" font-size="9" letter-spacing="1" fill="#141414">TOLL TICKET · I-95</text>
+            <text x="112" y="111" font-family="Oswald, sans-serif" font-weight="500" font-size="8" letter-spacing="1" fill="#141414">ENTER: NEW YORK</text>
+            <text x="112" y="124" font-family="Oswald, sans-serif" font-weight="500" font-size="8" letter-spacing="1" fill="#141414">EXIT: BALTIMORE</text>
+            <text x="112" y="139" font-family="Oswald, sans-serif" font-weight="600" font-size="8" letter-spacing="1" fill="#0F5B3A">PAID IN FULL</text>
+            <text x="12" y="20" font-family="Inter, sans-serif" font-weight="600" font-size="11" letter-spacing="2" fill="#4D4A43">BACK</text>
+          </svg>
         </div>
         <div class="info">
           <h3>Toll Ticket Tee</h3>
           <p class="desc">Back print styled like an old toll receipt.</p>
-          <div class="row"><span class="price">[PRICE]</span><span class="tag">TEE</span></div>
+          <div class="row"><span class="price">$34</span><span class="tag">TEE</span></div>
         </div>
       </article>
 
