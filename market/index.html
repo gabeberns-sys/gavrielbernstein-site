@@ -21,7 +21,6 @@
   select, button { background:rgba(255,255,255,.06); color:var(--text); border:1px solid var(--line);
     border-radius:8px; padding:7px 11px; font:inherit; font-size:13px; cursor:pointer; backdrop-filter:blur(6px); }
   select:hover, button:hover { background:rgba(255,255,255,.12); }
-  #modeBtn { border-color:rgba(34,227,155,.45); }
   option { background:#11141c; }
   .status { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:7px; }
   .dot { width:8px; height:8px; border-radius:50%; background:#666; }
@@ -58,7 +57,6 @@
       <option value="900">15m</option>
       <option value="3600">1h</option>
     </select>
-    <button id="modeBtn">Trade rain</button>
     <button id="spin">Pause spin</button>
     <button id="tvBtn">TradingView chart</button>
   </div>
@@ -66,7 +64,7 @@
 </div>
 
 <div class="tip" id="tip"></div>
-<div class="hint" id="hint">Drag to rotate · scroll to zoom · hover a candle</div>
+<div class="hint">Drag to rotate · scroll to zoom · hover a candle</div>
 <div id="tv"></div>
 
 <script src="https://s3.tradingview.com/tv.js"></script>
@@ -91,7 +89,6 @@ let candles = [];        // oldest -> newest: {t,o,h,l,c,v}
 let open24 = null, live = false, dirty = false;
 let ws = null, connId = 0;
 let lo = 0, hi = 1, maxVol = 1, bodies = [], pulse = null;
-let mode = 'bars';       // 'bars' or 'rain'
 
 const $ = id => document.getElementById(id);
 
@@ -145,7 +142,7 @@ const priceLineMat = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: .
 const y = p => ((p - lo) / (hi - lo) - 0.5) * HEIGHT;
 const xAt = (i, n) => (i - (n - 1) / 2) * SPACING;
 
-// ---------- build the 3D candle chart ----------
+// ---------- build the 3D chart ----------
 function build() {
   chart.children.forEach(o => { if (o.userData.own) o.geometry.dispose(); });
   chart.clear();
@@ -208,150 +205,8 @@ function build() {
   chart.add(pulse);
 }
 
-// ---------- trade rain ----------
-const BINS     = 64;                    // price columns across the floor
-const RAIN_W   = VISIBLE * SPACING;     // floor width
-const BIN_W    = RAIN_W / BINS;
-const COL_D    = 4;                     // column depth
-const COL_MAX  = 24;                    // tallest column height
-const RAIN_TOP = HEIGHT / 2 + 14;       // where drops start
-const MAX_DROPS = 500;
-
-const rain = new THREE.Group();
-rain.visible = false;
-scene.add(rain);
-
-let rainLo = 0, rainHi = 1, bins = [], drops = [], labels = [], colDirty = false;
-const dropGeo  = new THREE.SphereGeometry(1, 10, 10);
-const buyDrop  = new THREE.MeshBasicMaterial({ color: 0x5dffbf });
-const sellDrop = new THREE.MeshBasicMaterial({ color: 0xff6f8a });
-const colBuy   = new THREE.MeshStandardMaterial({ color: 0x22e39b, emissive: 0x22e39b, emissiveIntensity: .45, transparent: true, opacity: .85, roughness: .4 });
-const colSell  = new THREE.MeshStandardMaterial({ color: 0xff4d6d, emissive: 0xff4d6d, emissiveIntensity: .45, transparent: true, opacity: .85, roughness: .4 });
-const beamMat  = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .35 });
-
-const binX = i => -RAIN_W / 2 + (i + .5) * BIN_W;
-const priceX = p => -RAIN_W / 2 + ((p - rainLo) / (rainHi - rainLo)) * RAIN_W;
-const priceToBin = p => Math.min(BINS - 1, Math.max(0, Math.floor(((p - rainLo) / (rainHi - rainLo)) * BINS)));
-
-// two stacked meshes per column: buys (bottom) and sells (top)
-const colMeshes = [];
-const columns = Array.from({ length: BINS }, (_, i) => {
-  const b = new THREE.Mesh(boxGeo, colBuy), s = new THREE.Mesh(boxGeo, colSell);
-  b.userData.bin = i; s.userData.bin = i;
-  rain.add(b, s); colMeshes.push(b, s);
-  return [b, s];
-});
-
-const beam = new THREE.Mesh(boxGeo, beamMat);
-beam.scale.set(.1, RAIN_TOP - FLOOR, .1);
-beam.position.y = (RAIN_TOP + FLOOR) / 2;
-rain.add(beam);
-
-function makeLabel(text) {
-  const c = document.createElement('canvas');
-  c.width = 256; c.height = 64;
-  const g = c.getContext('2d');
-  g.fillStyle = '#9aa3b5';
-  g.font = '28px system-ui, sans-serif';
-  g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(text, 128, 32);
-  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-  sprite.scale.set(8, 2, 1);
-  return sprite;
-}
-
-function setupRain() {
-  const view = candles.slice(-VISIBLE);
-  if (!view.length) return;
-  rainLo = Math.min(...view.map(k => k.l));
-  rainHi = Math.max(...view.map(k => k.h));
-  const pad = (rainHi - rainLo) * .15 || 1;
-  rainLo -= pad; rainHi += pad;
-
-  // seed columns from recent candles so the floor isn't empty
-  bins = Array.from({ length: BINS }, () => ({ buy: 0, sell: 0, h: .05 }));
-  view.forEach(k => {
-    const b = bins[priceToBin((k.o + k.c) / 2)];
-    if (k.c >= k.o) b.buy += k.v; else b.sell += k.v;
-  });
-
-  drops.forEach(d => rain.remove(d.mesh));
-  drops = [];
-
-  labels.forEach(s => { s.material.map.dispose(); s.material.dispose(); rain.remove(s); });
-  labels = [];
-  for (let i = 0; i <= 4; i++) {
-    const p = rainLo + (rainHi - rainLo) * (i / 4);
-    const s = makeLabel('$' + fmt(p));
-    s.position.set(priceX(p), FLOOR - 1.6, COL_D / 2 + 2);
-    rain.add(s); labels.push(s);
-  }
-  layoutColumns();
-}
-
-function layoutColumns() {
-  const maxV = Math.max(...bins.map(b => b.buy + b.sell), 1e-12);
-  bins.forEach((b, i) => {
-    const tot = b.buy + b.sell;
-    const h = tot ? Math.max(COL_MAX * Math.sqrt(tot / maxV), .05) : .05;
-    const hb = tot ? h * (b.buy / tot) : 0, hs = h - hb;
-    const [mb, ms] = columns[i];
-    mb.visible = hb > .001; ms.visible = hs > .001;
-    mb.scale.set(BIN_W * .8, Math.max(hb, .001), COL_D);
-    mb.position.set(binX(i), FLOOR + hb / 2, 0);
-    ms.scale.set(BIN_W * .8, Math.max(hs, .001), COL_D);
-    ms.position.set(binX(i), FLOOR + hb + hs / 2, 0);
-    b.h = h;
-  });
-}
-
-function spawnDrop(price, size, side) {
-  if (mode !== 'rain' || !bins.length || !size) return;
-  if (price < rainLo || price > rainHi) setupRain();   // price left the floor: re-center
-  const bin = priceToBin(price);
-  const usd = price * size;
-  const r = .14 + Math.min(Math.max(Math.log10(usd + 1) - 1, 0), 5) * .13;
-  const isBuy = side === 'buy';
-  const mesh = new THREE.Mesh(dropGeo, isBuy ? buyDrop : sellDrop);
-  mesh.position.set(binX(bin) + (Math.random() - .5) * BIN_W * .6, RAIN_TOP + Math.random() * 5, (Math.random() - .5) * COL_D * .8);
-  mesh.scale.setScalar(r);
-  rain.add(mesh);
-  drops.push({ mesh, bin, size, isBuy, r, vy: 2 + Math.random() * 3 });
-  if (drops.length > MAX_DROPS) rain.remove(drops.shift().mesh);
-}
-
-function updateRain(dt) {
-  for (let i = drops.length - 1; i >= 0; i--) {
-    const d = drops[i];
-    d.vy += 35 * dt;
-    d.mesh.position.y -= d.vy * dt;
-    d.mesh.scale.set(d.r, d.r * (1 + Math.min(d.vy / 8, 3.5)), d.r);   // stretch into a streak
-    if (d.mesh.position.y <= FLOOR + bins[d.bin].h) {
-      bins[d.bin][d.isBuy ? 'buy' : 'sell'] += d.size;
-      rain.remove(d.mesh);
-      drops.splice(i, 1);
-      colDirty = true;
-    }
-  }
-  const last = candles[candles.length - 1];
-  if (last) beam.position.x = priceX(last.c);
-}
-
-function setMode(m) {
-  mode = m;
-  chart.visible = m === 'bars';
-  rain.visible = m === 'rain';
-  $('modeBtn').textContent = m === 'rain' ? 'Candles' : 'Trade rain';
-  $('hint').textContent = m === 'rain'
-    ? 'Each live trade falls and stacks at its price · hover a column'
-    : 'Drag to rotate · scroll to zoom · hover a candle';
-  $('tip').style.display = 'none';
-  if (m === 'rain') setupRain();
-}
-
 // ---------- HUD ----------
 const fmt = p => p.toLocaleString('en-US', { minimumFractionDigits: p < 10 ? 4 : 2, maximumFractionDigits: p < 10 ? 4 : 2 });
-const fmtVol = v => v >= 1000 ? v.toLocaleString('en-US', { maximumFractionDigits: 0 }) : v.toFixed(v < 1 ? 4 : 2);
 function updateHud() {
   const last = candles[candles.length - 1];
   if (!last) return;
@@ -410,7 +265,6 @@ function connect() {
     if (m.type === 'ticker' && m.product_id === product) {
       if (m.open_24h) open24 = +m.open_24h;
       onTick(+m.price, m.time, +m.last_size);
-      spawnDrop(+m.price, +m.last_size, m.side);
     }
   };
   ws.onclose = () => {
@@ -429,7 +283,6 @@ async function start() {
   setStatus('Loading…', false);
   try {
     await loadHistory();
-    if (mode === 'rain') setupRain();
     connect();
   } catch (err) {
     setStatus("Couldn't load market data, retrying…", false);
@@ -454,7 +307,6 @@ function loadTV() {
 // ---------- controls ----------
 $('product').onchange = e => { product = e.target.value; start(); };
 $('gran').onchange = e => { gran = +e.target.value; start(); };
-$('modeBtn').onclick = () => setMode(mode === 'rain' ? 'bars' : 'rain');
 $('spin').onclick = () => {
   controls.autoRotate = !controls.autoRotate;
   $('spin').textContent = controls.autoRotate ? 'Pause spin' : 'Spin';
@@ -466,26 +318,18 @@ $('tvBtn').onclick = () => {
   if (box.classList.contains('open')) loadTV(); else box.innerHTML = '';
 };
 
-// hover tooltip (candles in bar mode, columns in rain mode)
+// hover tooltip
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('tip');
 renderer.domElement.addEventListener('pointermove', e => {
   mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(mouse, camera);
-  const targets = mode === 'rain' ? colMeshes.filter(m => m.visible) : bodies;
-  const hit = ray.intersectObjects(targets)[0];
+  const hit = ray.intersectObjects(bodies)[0];
   if (!hit) { tip.style.display = 'none'; return; }
-
-  if (mode === 'rain') {
-    const i = hit.object.userData.bin, b = bins[i];
-    const step = (rainHi - rainLo) / BINS, p0 = rainLo + i * step;
-    tip.innerHTML = `<b>$${fmt(p0)} – $${fmt(p0 + step)}</b><br><span class="up">Bought ${fmtVol(b.buy)}</span><br><span class="down">Sold ${fmtVol(b.sell)}</span>`;
-  } else {
-    const k = hit.object.userData.k;
-    const time = new Date(k.t * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-    const cls = k.c >= k.o ? 'up' : 'down';
-    tip.innerHTML = `<b>${time}</b><br>O ${fmt(k.o)}<br>H ${fmt(k.h)}<br>L ${fmt(k.l)}<br>C <span class="${cls}">${fmt(k.c)}</span><br>Vol ${k.v.toFixed(2)}`;
-  }
-  tip.style.left = Math.min(e.clientX + 14, innerWidth - 180) + 'px';
+  const k = hit.object.userData.k;
+  const time = new Date(k.t * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const cls = k.c >= k.o ? 'up' : 'down';
+  tip.innerHTML = `<b>${time}</b><br>O ${fmt(k.o)}<br>H ${fmt(k.h)}<br>L ${fmt(k.l)}<br>C <span class="${cls}">${fmt(k.c)}</span><br>Vol ${k.v.toFixed(2)}`;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - 160) + 'px';
   tip.style.top = (e.clientY + 14) + 'px';
   tip.style.display = 'block';
 });
@@ -498,15 +342,10 @@ addEventListener('resize', () => {
 });
 
 // ---------- render loop ----------
-let lastBuild = 0, lastCols = 0, prev = 0;
+let lastBuild = 0;
 function loop(now) {
   requestAnimationFrame(loop);
-  const dt = Math.min((now - prev) / 1000, .05); prev = now;
   if (dirty && now - lastBuild > 250) { build(); dirty = false; lastBuild = now; }
-  if (mode === 'rain') {
-    updateRain(dt);
-    if (colDirty && now - lastCols > 100) { layoutColumns(); colDirty = false; lastCols = now; }
-  }
   if (pulse) pulse.scale.setScalar(1 + .4 * Math.sin(now / 220));
   controls.update();
   renderer.render(scene, camera);
