@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Market in 3D · Gavriel Bernstein</title>
+<title>15m Window Hub · Gavriel Bernstein</title>
 <style>
-  :root { --bg:#05060a; --up:#22e39b; --down:#ff4d6d; --text:#e8ecf4; --muted:#7c8598; --line:rgba(255,255,255,.14); }
+  :root { --bg:#05060a; --up:#22e39b; --down:#ff4d6d; --gold:#ffd166; --vwap:#c084fc; --text:#e8ecf4; --muted:#7c8598; --line:rgba(255,255,255,.14); }
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { height:100%; background:var(--bg); color:var(--text); overflow:hidden;
     font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -16,7 +16,9 @@
   .sym { font-size:14px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; }
   .price { font-size:44px; font-weight:700; letter-spacing:-1px; font-variant-numeric:tabular-nums; line-height:1; }
   .change { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; }
-  .up { color:var(--up); } .down { color:var(--down); }
+  .win { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  .win b { color:var(--text); font-weight:600; }
+  .up { color:var(--up); } .down { color:var(--down); } .muted { color:var(--muted); }
   .controls { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
   select, button { background:rgba(255,255,255,.06); color:var(--text); border:1px solid var(--line);
     border-radius:8px; padding:7px 11px; font:inherit; font-size:13px; cursor:pointer; backdrop-filter:blur(6px); }
@@ -25,14 +27,69 @@
   .status { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:7px; }
   .dot { width:8px; height:8px; border-radius:50%; background:#666; }
   .dot.live { background:var(--up); box-shadow:0 0 10px var(--up); }
-  .tip { position:fixed; z-index:3; pointer-events:none; display:none; background:rgba(12,14,22,.92);
+  .tip { position:fixed; z-index:5; pointer-events:none; display:none; background:rgba(12,14,22,.92);
     border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:12px; line-height:1.6;
     font-variant-numeric:tabular-nums; }
   .hint { position:fixed; bottom:16px; left:20px; z-index:2; font-size:12px; color:var(--muted); }
-  #tv { position:fixed; right:20px; bottom:20px; z-index:2; width:min(540px, calc(100vw - 40px)); height:340px;
+  .legend { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--muted); }
+  .legend i { display:inline-block; width:14px; height:3px; border-radius:2px; vertical-align:middle; margin-right:5px; }
+  #tv { position:fixed; left:20px; bottom:20px; z-index:4; width:min(540px, calc(100vw - 40px)); height:340px;
     border-radius:12px; overflow:hidden; border:1px solid var(--line); display:none; background:#0b0d14; }
   #tv.open { display:block; }
-  @media (max-width:600px) { .price { font-size:32px; } #tv { height:260px; } .hint { display:none; } }
+  body.tv-open .hint { display:none; }
+
+  /* ---------- prediction panel ---------- */
+  .panel { position:fixed; top:20px; right:20px; z-index:3; width:370px; max-height:calc(100vh - 40px); overflow:auto;
+    background:rgba(12,14,22,.72); border:1px solid var(--line); border-radius:12px; backdrop-filter:blur(10px);
+    font-size:12.5px; font-variant-numeric:tabular-nums; scrollbar-width:thin; }
+  .ph { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid var(--line);
+    font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); position:sticky; top:0;
+    background:rgba(12,14,22,.92); }
+  .mini { padding:4px 9px; font-size:12px; }
+  .pb { padding:12px 14px 14px; display:flex; flex-direction:column; gap:12px; }
+  .panel.min .pb { display:none; }
+  .callTop { display:flex; align-items:center; justify-content:space-between; }
+  .big { font-size:28px; font-weight:700; letter-spacing:-.5px; }
+  .badge { font-size:13px; font-weight:700; border:1px solid var(--line); border-radius:8px; padding:4px 10px; }
+  .badge.A { color:var(--up); border-color:var(--up); box-shadow:0 0 12px rgba(34,227,155,.35); }
+  .badge.B { color:var(--gold); border-color:var(--gold); }
+  .badge.C { color:var(--muted); }
+  .bar { height:8px; border-radius:6px; background:var(--down); overflow:hidden; margin-top:8px; box-shadow:0 0 12px rgba(255,77,109,.25); }
+  .bar > div { height:100%; width:50%; background:var(--up); box-shadow:0 0 12px var(--up); transition:width .25s; }
+  .barLbl { display:flex; justify-content:space-between; margin-top:6px; }
+  .lock { margin-top:6px; color:var(--muted); }
+  .lock b { color:var(--text); }
+  table { width:100%; border-collapse:collapse; }
+  td, th { padding:5px 4px; text-align:left; border-bottom:1px solid rgba(255,255,255,.06); }
+  th { color:var(--muted); font-weight:500; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
+  td.r, th.r { text-align:right; }
+  .sec { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:-6px; }
+  input { background:rgba(255,255,255,.06); color:var(--text); border:1px solid var(--line); border-radius:6px;
+    padding:4px 6px; font:inherit; font-size:12px; width:100%; }
+  input.w { width:52px; text-align:right; }
+  .tgtCell { display:flex; gap:6px; align-items:center; justify-content:flex-end; }
+  .tgtCell input { width:110px; text-align:right; }
+  .tag { font-size:10px; color:var(--muted); text-transform:uppercase; }
+  .tag.man { color:var(--gold); }
+  .vote { position:relative; width:64px; height:6px; border-radius:4px; background:rgba(255,255,255,.07); margin-left:auto; }
+  .vote::after { content:""; position:absolute; left:50%; top:-2px; width:1px; height:10px; background:rgba(255,255,255,.25); }
+  .vote i { position:absolute; top:0; height:100%; border-radius:4px; }
+  .rule { display:flex; justify-content:space-between; padding:4px 0; }
+  .go { text-align:center; font-weight:700; font-size:16px; letter-spacing:.08em; padding:8px; border-radius:8px; border:1px solid var(--line); }
+  .go.yes { color:var(--up); border-color:var(--up); box-shadow:0 0 14px rgba(34,227,155,.3); }
+  .go.no { color:var(--down); border-color:rgba(255,77,109,.5); }
+  .dots { display:flex; gap:4px; flex-wrap:wrap; margin-top:6px; }
+  .dots span { width:10px; height:10px; border-radius:50%; background:#3a4152; }
+  .dots .W { background:var(--up); box-shadow:0 0 6px var(--up); } .dots .L { background:var(--down); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .row input { width:52px; }
+  .foot { color:var(--muted); font-size:11px; line-height:1.5; }
+
+  @media (max-width:760px) {
+    .price { font-size:32px; } .hint, .legend { display:none; }
+    .panel { top:auto; bottom:0; left:0; right:0; width:auto; max-height:46vh; border-radius:12px 12px 0 0; }
+    #tv { height:260px; bottom:auto; top:20px; }
+  }
 </style>
 </head>
 <body>
@@ -40,9 +97,10 @@
 
 <div class="hud">
   <a class="back" href="/">← gavrielbernstein.com</a>
-  <div class="sym" id="sym">BTC-USD · 1m</div>
+  <div class="sym" id="sym">BTC-USD · 1m · 15m windows</div>
   <div class="price" id="price">—</div>
   <div class="change" id="change">&nbsp;</div>
+  <div class="win" id="win">&nbsp;</div>
   <div class="controls">
     <select id="product">
       <option value="BTC-USD">BTC</option>
@@ -51,17 +109,63 @@
       <option value="XRP-USD">XRP</option>
       <option value="DOGE-USD">DOGE</option>
     </select>
-    <select id="gran">
-      <option value="60">1m</option>
-      <option value="300">5m</option>
-      <option value="900">15m</option>
-      <option value="3600">1h</option>
-    </select>
-    <button id="spin">Pause spin</button>
     <button id="tvBtn">TradingView chart</button>
   </div>
   <div class="status"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></div>
+  <div class="legend">
+    <span><i style="background:var(--gold)"></i>Target</span>
+    <span><i style="background:var(--vwap)"></i>Window AVWAP</span>
+    <span><i style="background:#8fb4ff"></i>Closes / range cone</span>
+  </div>
 </div>
+
+<!-- ---------- prediction panel ---------- -->
+<aside class="panel" id="panel">
+  <div class="ph"><span>15m Window Predictor</span><button class="mini" id="panelBtn">Hide</button></div>
+  <div class="pb">
+    <div>
+      <div class="callTop"><span class="big" id="callSide">—</span><span class="badge C" id="grade">–</span></div>
+      <div class="bar"><div id="barUp"></div></div>
+      <div class="barLbl"><span class="up">Above <b id="pUp">–</b></span><span class="down">Below <b id="pDn">–</b></span></div>
+      <div class="lock" id="lockTxt">&nbsp;</div>
+    </div>
+
+    <table>
+      <tr><td>Target</td><td class="r"><div class="tgtCell"><span class="tag" id="tgtTag">auto</span><input id="tgtIn" inputmode="decimal" placeholder="—" title="Paste Kalshi's exact target to override"></div></td></tr>
+      <tr><td>Price</td><td class="r" id="sPrice">—</td></tr>
+      <tr><td>Distance</td><td class="r" id="sDist">—</td></tr>
+      <tr><td>Time left</td><td class="r" id="sLeft">—</td></tr>
+      <tr><td>Flips this window</td><td class="r" id="sFlips">—</td></tr>
+      <tr><td>Window AVWAP</td><td class="r" id="sVwap">—</td></tr>
+      <tr><td>Fair price</td><td class="r" id="sFair">—</td></tr>
+      <tr><td>Kalshi ask (¢)</td><td class="r"><div class="tgtCell"><input id="askIn" inputmode="decimal" placeholder="e.g. 72" style="width:70px"></div></td></tr>
+    </table>
+
+    <div class="sec">Factors · weights are editable</div>
+    <table>
+      <thead><tr><th>Factor</th><th class="r">Reading</th><th class="r">Vote</th><th class="r">Wt</th></tr></thead>
+      <tbody id="fBody"></tbody>
+    </table>
+
+    <div class="sec">Checklist</div>
+    <div id="rules"></div>
+    <div class="go" id="go">—</div>
+
+    <div class="sec">Track record</div>
+    <div>
+      <div id="rec" class="muted">No locked calls yet.</div>
+      <div class="dots" id="dots"></div>
+      <div id="bt" class="muted" style="margin-top:6px"></div>
+    </div>
+
+    <div class="row">
+      <span class="muted">Lock call at minute</span><input id="lockIn" type="number" min="1" max="14" step="1">
+      <button class="mini" id="resetW">Reset weights</button>
+      <button class="mini" id="clearLog">Clear log</button>
+    </div>
+    <div class="foot">Target defaults to the Coinbase price at the window open. Kalshi settles on its own index, so paste their exact target when it differs. To add a factor, add an entry to FACTORS in the MODEL section of the code.</div>
+  </div>
+</aside>
 
 <div class="tip" id="tip"></div>
 <div class="hint">Drag to rotate · scroll to zoom · hover a candle</div>
@@ -79,18 +183,181 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // ---------- settings ----------
-const VISIBLE = 80;      // candles shown
-const SPACING = 1.2;     // gap between candles
-const HEIGHT  = 30;      // vertical size of the price range
+const WINDOW = 900;        // 15-minute window, in seconds
+const PAST_WINDOWS = 5;    // finished windows drawn behind the live one
+const SPACING = 1.2;       // gap between 1-minute candles
+const HEIGHT  = 30;        // vertical size of the price range
 const FLOOR   = -HEIGHT / 2 - 2;
+const END_X   = 10;        // x position of the live window's last minute
 
-let product = 'BTC-USD', gran = 60;
-let candles = [];        // oldest -> newest: {t,o,h,l,c,v}
-let open24 = null, live = false, dirty = false;
-let ws = null, connId = 0;
-let lo = 0, hi = 1, maxVol = 1, bodies = [], pulse = null;
+let product = 'BTC-USD';
+const confOf = p => p === 'BTC-USD' ? 'ETH-USD' : 'BTC-USD';   // cross-check asset
+let conf = confOf(product);
+
+const S = {};              // per product: { candles:[{t,o,h,l,c,v}], open24 }
+const series = pid => (S[pid] ??= { candles: [], open24: null });
+
+let live = false, dirty = false, ws = null, connId = 0;
+let lo = 0, hi = 1, bodies = [], pulse = null;
+let manualTarget = null, manualFor = null;    // manual override, cleared each new window
+let flow = { w: 0, buy: 0, sell: 0 };          // taker buy/sell volume this window
+let lastCtx = null, lastPred = null, lastW = null, bt = null;
 
 const $ = id => document.getElementById(id);
+const nowSec = () => Date.now() / 1000;
+const winStart = t => { t = Math.floor(t); return t - (t % WINDOW); };
+
+// ---------- storage (safe if blocked) ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('hub15.' + k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('hub15.' + k, JSON.stringify(v)); } catch {} }
+};
+let weights = store.get('weights', {});
+let lockMin = store.get('lockMin', 10);
+let log = store.get('log', []);   // {pid, w, side, p, grade, target, result:'W'|'L'|null}
+
+// ---------- math ----------
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const logit = p => Math.log(p / (1 - p));
+const sigm = x => 1 / (1 + Math.exp(-x));
+function erf(x) {
+  const s = Math.sign(x); x = Math.abs(x);
+  const t = 1 / (1 + 0.3275911 * x);
+  return s * (1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x));
+}
+const Phi = z => 0.5 * (1 + erf(z / Math.SQRT2));
+
+// typical 1-minute move in dollars (stdev of last 60 log returns)
+function sigma1m(cs) {
+  const n = Math.min(60, cs.length - 1);
+  if (n < 5) return cs.length ? cs[cs.length - 1].c * 0.001 : 1;
+  let s = 0, s2 = 0;
+  for (let i = cs.length - n; i < cs.length; i++) { const r = Math.log(cs[i].c / cs[i - 1].c); s += r; s2 += r * r; }
+  const m = s / n;
+  return Math.sqrt(Math.max(s2 / n - m * m, 1e-12)) * cs[cs.length - 1].c;
+}
+function ema(vals, len) { const a = 2 / (len + 1); let e = vals[0]; for (const v of vals) e = a * v + (1 - a) * e; return e; }
+function rsi(vals, len = 14) {
+  if (vals.length < len + 1) return 50;
+  let g = 0, l = 0;
+  for (let i = 1; i <= len; i++) { const d = vals[i] - vals[i - 1]; if (d > 0) g += d; else l -= d; }
+  g /= len; l /= len;
+  for (let i = len + 1; i < vals.length; i++) {
+    const d = vals[i] - vals[i - 1];
+    g = (g * (len - 1) + Math.max(d, 0)) / len;
+    l = (l * (len - 1) + Math.max(-d, 0)) / len;
+  }
+  return l === 0 ? 100 : 100 - 100 / (1 + g / l);
+}
+
+// ---------- window context ----------
+function autoTarget(cs, w) {
+  const k = cs.find(q => q.t === w);
+  if (k) return k.o;
+  const prev = cs.filter(q => q.t < w);
+  return prev.length ? prev[prev.length - 1].c : null;
+}
+// everything the model needs at time t inside window w
+function makeCtx(cs, w, t, target, flowObj, confCtx) {
+  const price = cs[cs.length - 1].c;
+  const sig = sigma1m(cs);
+  const minsLeft = Math.max((w + WINDOW - t) / 60, 1 / 60);
+  const win = cs.filter(k => k.t >= w && k.t < w + WINDOW);
+  const closes = cs.slice(-80).map(k => k.c);
+  let pv = 0, vv = 0;
+  const vwapPts = win.map(k => { pv += (k.h + k.l + k.c) / 3 * k.v; vv += k.v; return vv ? pv / vv : k.c; });
+  const avwap = vwapPts.length ? vwapPts[vwapPts.length - 1] : price;
+  let flips = 0, side = null;
+  for (const k of win) { const s = k.c > target; if (side !== null && s !== side) flips++; side = s; }
+  return { cs, w, t, price, target, sig, minsLeft, win, closes, avwap, vwapPts, flips, flow: flowObj, conf: confCtx };
+}
+function confCtxFrom(cc, w, t, isLive) {
+  const hist = isLive ? cc : cc.filter(k => k.t < t);
+  if (hist.length < 10) return null;
+  const first = cc.find(k => k.t === w);
+  if (!first) return null;
+  return { price: hist[hist.length - 1].c, target: first.o, sig: sigma1m(hist.slice(-61)) };
+}
+
+// =====================================================================
+// MODEL — this is the part to keep improving.
+// Base: probability price finishes above target, from distance to target
+// divided by expected remaining move (volatility × √minutes left).
+// Each factor returns score -1..+1 (+ = above). score × weight is added
+// to the base log-odds. Add a factor by adding an object to FACTORS.
+// =====================================================================
+const signed$ = d => (d >= 0 ? '+' : '−') + '$' + fmt(Math.abs(d));
+const FACTORS = [
+  { key: 'mom', label: () => 'Momentum (3m)', w: 0.35, run: c => {
+      const n = c.closes.length; if (n < 4) return null;
+      const d = c.closes[n - 1] - c.closes[n - 4];
+      return { score: Math.tanh(d / (c.sig * Math.sqrt(3))), text: signed$(d) };
+  } },
+  { key: 'vwap', label: () => 'Price vs AVWAP', w: 0.30, run: c => {
+      if (!c.win.length) return null;
+      return { score: Math.tanh((c.price - c.avwap) / c.sig), text: signed$(c.price - c.avwap) };
+  } },
+  { key: 'ema', label: () => 'EMA 9 / 21', w: 0.25, run: c => {
+      if (c.closes.length < 21) return null;
+      const d = ema(c.closes, 9) - ema(c.closes, 21);
+      return { score: Math.tanh(d / c.sig), text: d >= 0 ? '9 over 21' : '9 under 21' };
+  } },
+  { key: 'rsi', label: () => 'RSI 14 stretch', w: 0.20, run: c => {
+      const r = rsi(c.closes);
+      const s = r > 70 ? -(r - 70) / 30 : r < 30 ? (30 - r) / 30 : 0;   // fades extremes only
+      return { score: s, text: r.toFixed(0) };
+  } },
+  { key: 'flow', label: () => 'Order flow', w: 0.30, run: c => {
+      if (!c.flow) return null;
+      const tot = c.flow.buy + c.flow.sell; if (!tot) return null;
+      return { score: (c.flow.buy - c.flow.sell) / tot, text: Math.round(c.flow.buy / tot * 100) + '% buys' };
+  } },
+  { key: 'conf', label: () => conf.split('-')[0] + ' cross-check', w: 0.45, run: c => {
+      if (!c.conf) return null;
+      const z = (c.conf.price - c.conf.target) / (c.conf.sig * Math.sqrt(c.minsLeft));
+      return { score: Math.tanh(z), text: (Phi(z) * 100).toFixed(0) + '% above' };
+  } },
+];
+
+function predict(c) {
+  const z = (c.price - c.target) / (c.sig * Math.sqrt(c.minsLeft));
+  const core = clamp(Phi(z), 0.001, 0.999);
+  let x = logit(core);
+  const rows = FACTORS.map(f => {
+    const r = f.run(c);
+    const w = weights[f.key] ?? f.w;
+    const contrib = r ? r.score * w : 0;
+    x += contrib;
+    return { f, r, w, contrib };
+  });
+  const p = clamp(sigm(x), 0.001, 0.999);
+  const edge = Math.abs(p - 0.5);
+  const grade = edge >= 0.35 && c.flips <= 2 ? 'A' : edge >= 0.2 ? 'B' : 'C';
+  return { p, core, z, rows, grade, side: p >= 0.5 ? 'ABOVE' : 'BELOW' };
+}
+// ========================= end of MODEL ==============================
+
+// replay the model at the lock minute over every finished window in history
+function backtest(pid) {
+  const cs = series(pid).candles, cc = series(confOf(pid)).candles;
+  const curW = winStart(nowSec());
+  let n = 0, hit = 0, nA = 0, hitA = 0;
+  for (let i = 0; i < cs.length; i++) {
+    const k = cs[i];
+    if (k.t % WINDOW) continue;
+    const w = k.t; if (w >= curW) break;
+    const end = cs.findIndex(q => q.t === w + WINDOW - 60); if (end < 0) continue;
+    const lockT = w + lockMin * 60;
+    let j = i; while (j + 1 < cs.length && cs[j + 1].t < lockT) j++;
+    const hist = cs.slice(Math.max(0, j - 90), j + 1); if (hist.length < 25) continue;
+    const c = makeCtx(hist, w, lockT, k.o, null, confCtxFrom(cc, w, lockT, false));
+    const pr = predict(c);
+    const ok = (pr.p >= 0.5) === (cs[end].c > k.o);
+    n++; if (ok) hit++;
+    if (pr.grade === 'A') { nA++; if (ok) hitA++; }
+  }
+  return { n, hit, nA, hitA };
+}
 
 // ---------- scene ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -103,14 +370,13 @@ scene.background = new THREE.Color(0x05060a);
 scene.fog = new THREE.Fog(0x05060a, 70, 170);
 
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 500);
-camera.position.set(35, 22, 70);
+camera.position.set(24, 12, 48);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.autoRotate = true;
-controls.autoRotateSpeed = 0.35;
 controls.maxDistance = 160;
 controls.minDistance = 15;
+controls.target.set(0, 0, 0);
 
 scene.add(new THREE.AmbientLight(0xffffff, 0.4));
 const sun = new THREE.DirectionalLight(0xffffff, 1.2);
@@ -124,6 +390,17 @@ const grid = new THREE.GridHelper(220, 88, 0x1f2638, 0x0f131d);
 grid.position.y = FLOOR;
 scene.add(grid);
 
+// starfield for the outer-space feel
+{
+  const g = new THREE.BufferGeometry(), pts = [];
+  for (let i = 0; i < 1400; i++) {
+    const r = 180 + Math.random() * 120, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+    pts.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th));
+  }
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9fb2ff, size: 0.7, fog: false, transparent: true, opacity: .7 })));
+}
+
 const chart = new THREE.Group();
 scene.add(chart);
 
@@ -133,34 +410,96 @@ const wickGeo = new THREE.CylinderGeometry(0.06, 0.06, 1, 6);
 const mat = (hex, glow) => new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: glow, metalness: .3, roughness: .35 });
 const upMat = mat(0x22e39b, .35), downMat = mat(0xff4d6d, .35);
 const upLast = mat(0x22e39b, .9),  downLast = mat(0xff4d6d, .9);
+const upDim = mat(0x22e39b, .12), downDim = mat(0xff4d6d, .12);
 const volMat = hex => new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: .16 });
 const upVol = volMat(0x22e39b), downVol = volMat(0xff4d6d);
 const closeMat = new THREE.MeshBasicMaterial({ color: 0x8fb4ff });
 const pulseMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
 const priceLineMat = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: .6, gapSize: .4, transparent: true, opacity: .45 });
+const targetMat = new THREE.MeshBasicMaterial({ color: 0xffd166 });
+const vwapMat = new THREE.LineBasicMaterial({ color: 0xc084fc });
+const pastLineMat = new THREE.LineBasicMaterial({ color: 0x2a3350, transparent: true, opacity: .8 });
+const startLineMat = new THREE.LineBasicMaterial({ color: 0x5b8cff });
+const endLineMat = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: .5, gapSize: .35 });
+const zoneUp = new THREE.MeshBasicMaterial({ color: 0x22e39b, transparent: true, opacity: .06, side: THREE.DoubleSide, depthWrite: false });
+const zoneDn = new THREE.MeshBasicMaterial({ color: 0xff4d6d, transparent: true, opacity: .06, side: THREE.DoubleSide, depthWrite: false });
+const cone1 = new THREE.MeshBasicMaterial({ color: 0x8fb4ff, transparent: true, opacity: .14, side: THREE.DoubleSide, depthWrite: false });
+const cone2 = new THREE.MeshBasicMaterial({ color: 0x8fb4ff, transparent: true, opacity: .06, side: THREE.DoubleSide, depthWrite: false });
 
 const y = p => ((p - lo) / (hi - lo) - 0.5) * HEIGHT;
-const xAt = (i, n) => (i - (n - 1) / 2) * SPACING;
+const TOP = HEIGHT / 2 + 1;
+
+function addLine(a, b, material, dashed) {
+  const g = new THREE.BufferGeometry().setFromPoints([a, b]);
+  const l = new THREE.Line(g, material);
+  if (dashed) l.computeLineDistances();
+  l.userData.own = true;
+  chart.add(l);
+}
+function addRect(x0, x1, y0, y1, z, material) {
+  if (Math.abs(y1 - y0) < 0.01) return;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, Math.abs(y1 - y0)), material);
+  m.position.set((x0 + x1) / 2, (y0 + y1) / 2, z);
+  m.userData.own = true;
+  chart.add(m);
+}
+function addTri(ax, ay, bx, by, cx, cy, z, material) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([ax, ay, z, bx, by, z, cx, cy, z], 3));
+  const m = new THREE.Mesh(g, material);
+  m.userData.own = true;
+  chart.add(m);
+}
+function addLabel(text, color, x, yy, z = 0, scale = 1) {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d');
+  const fs = 44, font = `600 ${fs}px ui-sans-serif, system-ui, sans-serif`;
+  g.font = font;
+  cv.width = Math.ceil(g.measureText(text).width) + 24; cv.height = fs + 18;
+  g.font = font; g.fillStyle = color; g.textBaseline = 'middle';
+  g.shadowColor = color; g.shadowBlur = 10;
+  g.fillText(text, 12, cv.height / 2);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
+  const h = 1.05 * scale;
+  sp.scale.set(h * cv.width / cv.height, h, 1);
+  sp.position.set(x, yy, z);
+  sp.userData.tex = true;
+  chart.add(sp);
+}
+const hm = t => new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
 // ---------- build the 3D chart ----------
 function build() {
-  chart.children.forEach(o => { if (o.userData.own) o.geometry.dispose(); });
+  chart.children.forEach(o => {
+    if (o.userData.own) o.geometry.dispose();
+    if (o.userData.tex) { o.material.map.dispose(); o.material.dispose(); }
+  });
   chart.clear();
-  bodies = [];
-  const view = candles.slice(-VISIBLE);
-  if (!view.length) return;
+  bodies = []; pulse = null;
+  const c = lastCtx, pr = lastPred;
+  if (!c) return;
 
-  lo = Math.min(...view.map(k => k.l));
-  hi = Math.max(...view.map(k => k.h));
+  const cs = series(product).candles;
+  const w = c.w, endT = w + WINDOW - 60;
+  const view = cs.filter(k => k.t >= w - PAST_WINDOWS * WINDOW);
+  if (!view.length) return;
+  const xT = t => END_X - ((endT - t) / 60) * SPACING;
+
+  const s1 = c.sig * Math.sqrt(c.minsLeft);
+  lo = Math.min(...view.map(k => k.l), c.target, c.price - s1);
+  hi = Math.max(...view.map(k => k.h), c.target, c.price + s1);
   const pad = (hi - lo) * 0.08 || 1;
   lo -= pad; hi += pad;
-  maxVol = Math.max(...view.map(k => k.v)) || 1;
+  const maxVol = Math.max(...view.map(k => k.v)) || 1;
 
+  // candles + volume (finished windows are dimmer)
   view.forEach((k, i) => {
-    const x = xAt(i, view.length);
+    const x = xT(k.t);
     const isLast = i === view.length - 1;
+    const inWin = k.t >= w;
     const up = k.c >= k.o;
-    const m = isLast ? (up ? upLast : downLast) : (up ? upMat : downMat);
+    const m = isLast ? (up ? upLast : downLast) : inWin ? (up ? upMat : downMat) : (up ? upDim : downDim);
 
     const top = y(Math.max(k.o, k.c)), bot = y(Math.min(k.o, k.c));
     const body = new THREE.Mesh(boxGeo, m);
@@ -182,9 +521,39 @@ function build() {
     chart.add(vol);
   });
 
+  // window boundaries: past starts, live start, live end
+  for (let ws = w - PAST_WINDOWS * WINDOW; ws < w; ws += WINDOW) {
+    const x = xT(ws) - SPACING / 2;
+    addLine(new THREE.Vector3(x, FLOOR, 0), new THREE.Vector3(x, TOP, 0), pastLineMat);
+  }
+  const xs = xT(w) - SPACING / 2, xe = xT(endT) + SPACING / 2;
+  addLine(new THREE.Vector3(xs, FLOOR, 0), new THREE.Vector3(xs, TOP, 0), startLineMat);
+  addLine(new THREE.Vector3(xe, FLOOR, 0), new THREE.Vector3(xe, TOP, 0), endLineMat, true);
+  addLabel('START ' + hm(w), '#8fb4ff', xs, TOP + 1, 0, .8);
+  addLabel('END ' + hm(w + WINDOW), '#ffffff', xe, TOP + 1, 0, .8);
+
+  // above / below zones inside the live window
+  const ty = y(c.target);
+  addRect(xs, xe, ty, TOP, -2, zoneUp);
+  addRect(xs, xe, FLOOR, ty, -2, zoneDn);
+
+  // target line
+  const tl = new THREE.Mesh(boxGeo, targetMat);
+  tl.scale.set(xe - xs + 3, .09, .09);
+  tl.position.set((xs + xe + 3) / 2, ty, 0.6);
+  chart.add(tl);
+  addLabel('TARGET $' + fmt(c.target), '#ffd166', xe + 6.5, ty, 0.6, .9);
+
+  // window AVWAP
+  if (c.vwapPts.length > 1) {
+    const pts = c.win.map((k, i) => new THREE.Vector3(xT(k.t), y(c.vwapPts[i]), 1.1));
+    const g = new THREE.BufferGeometry().setFromPoints(pts);
+    const l = new THREE.Line(g, vwapMat); l.userData.own = true; chart.add(l);
+  }
+
   // glowing tube through the closes
   if (view.length > 1) {
-    const pts = view.map((k, i) => new THREE.Vector3(xAt(i, view.length), y(k.c), 1.3));
+    const pts = view.map(k => new THREE.Vector3(xT(k.t), y(k.c), 1.3));
     const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), view.length * 4, .07, 6, false), closeMat);
     tube.userData.own = true;
     chart.add(tube);
@@ -192,31 +561,46 @@ function build() {
 
   // current price: dashed line + pulsing dot
   const last = view[view.length - 1];
-  const py = y(last.c), half = (view.length * SPACING) / 2 + 2;
-  const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-half, py, 0), new THREE.Vector3(half + 4, py, 0)]);
-  const priceLine = new THREE.Line(lineGeo, priceLineMat);
-  priceLine.computeLineDistances();
-  priceLine.userData.own = true;
-  chart.add(priceLine);
-
+  const py = y(c.price), xNow = xT(last.t) + .9;
+  addLine(new THREE.Vector3(xT(view[0].t) - 2, py, 0), new THREE.Vector3(xe + 4, py, 0), priceLineMat, true);
   pulse = new THREE.Mesh(new THREE.SphereGeometry(.35, 16, 16), pulseMat);
   pulse.userData.own = true;
-  pulse.position.set(xAt(view.length - 1, view.length) + 1.2, py, 1.3);
+  pulse.position.set(xNow, py, 1.3);
   chart.add(pulse);
+
+  // expected range cone to the window end (1σ bright, 2σ faint)
+  if (xe - xNow > .2) {
+    const s2 = s1 * 2;
+    addTri(xNow, py, xe, y(c.price + s2), xe, y(c.price - s2), 1.2, cone2);
+    addTri(xNow, py, xe, y(c.price + s1), xe, y(c.price - s1), 1.25, cone1);
+  }
+
+  // floating call above the live window
+  if (pr) {
+    const pct = Math.round(Math.max(pr.p, 1 - pr.p) * 100);
+    addLabel(`${pr.side} ${pct}% · ${pr.grade}`, pr.side === 'ABOVE' ? '#22e39b' : '#ff4d6d', (xs + xe) / 2, TOP + 3, 0, 1.4);
+  }
 }
 
 // ---------- HUD ----------
 const fmt = p => p.toLocaleString('en-US', { minimumFractionDigits: p < 10 ? 4 : 2, maximumFractionDigits: p < 10 ? 4 : 2 });
-function updateHud() {
-  const last = candles[candles.length - 1];
+const mmss = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+
+function updateHud(c) {
+  const cs = series(product).candles, last = cs[cs.length - 1];
   if (!last) return;
   $('price').textContent = '$' + fmt(last.c);
-  const ref = open24 ?? candles[Math.max(0, candles.length - VISIBLE)].o;
+  const open24 = series(product).open24;
+  const ref = open24 ?? cs[0].o;
   const pct = ((last.c - ref) / ref) * 100;
   const el = $('change');
   el.textContent = `${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(2)}% ${open24 ? '24h' : 'on screen'}`;
   el.className = 'change ' + (pct >= 0 ? 'up' : 'down');
-  document.title = `${fmt(last.c)} ${product} · Market in 3D`;
+  if (c) {
+    const d = c.price - c.target;
+    $('win').innerHTML = `Window ${hm(c.w)}–${hm(c.w + WINDOW)} · <b>${mmss(c.w + WINDOW - c.t)}</b> left · <span class="${d > 0 ? 'up' : 'down'}">${d > 0 ? 'above' : 'below'} target ${signed$(d)}</span>`;
+  }
+  document.title = `${fmt(last.c)} ${product} · 15m Hub`;
 }
 function setStatus(text, isLive) {
   live = isLive;
@@ -224,32 +608,169 @@ function setStatus(text, isLive) {
   $('dot').className = 'dot' + (isLive ? ' live' : '');
 }
 
-// ---------- data (Coinbase, same feed as TradingView's COINBASE: charts) ----------
-async function loadHistory() {
-  const r = await fetch(`https://api.exchange.coinbase.com/products/${product}/candles?granularity=${gran}`);
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  const rows = await r.json(); // [time, low, high, open, close, volume], newest first
-  candles = rows.map(([t, l, h, o, c, v]) => ({ t, o, h, l, c, v })).sort((a, b) => a.t - b.t);
-  dirty = true;
-  updateHud();
+// ---------- panel ----------
+function buildPanel() {
+  const body = $('fBody');
+  body.innerHTML = `<tr><td>Distance ÷ volatility <span class="tag">base</span></td><td class="r" id="f_core_t">—</td><td class="r"><div class="vote" id="f_core_v"><i></i></div></td><td class="r muted">base</td></tr>` +
+    FACTORS.map(f => `<tr><td id="f_${f.key}_l">${f.label()}</td><td class="r" id="f_${f.key}_t">—</td><td class="r"><div class="vote" id="f_${f.key}_v"><i></i></div></td><td class="r"><input class="w" type="number" step="0.05" id="f_${f.key}_w" value="${weights[f.key] ?? f.w}"></td></tr>`).join('');
+  FACTORS.forEach(f => {
+    $('f_' + f.key + '_w').oninput = e => {
+      const v = parseFloat(e.target.value);
+      if (isFinite(v)) { weights[f.key] = v; store.set('weights', weights); bt = backtest(product); }
+    };
+  });
+  $('lockIn').value = lockMin;
+}
+function voteBar(el, s) {
+  const i = el.firstChild, wp = Math.min(Math.abs(s), 1) * 50;
+  i.style.width = wp + '%';
+  i.style.left = (s >= 0 ? 50 : 50 - wp) + '%';
+  i.style.background = s >= 0 ? 'var(--up)' : 'var(--down)';
+}
+function renderPanel(c, pr, auto) {
+  const up = pr.p >= 0.5, fav = Math.max(pr.p, 1 - pr.p);
+  $('callSide').textContent = pr.side;
+  $('callSide').className = 'big ' + (up ? 'up' : 'down');
+  $('grade').textContent = 'Grade ' + pr.grade;
+  $('grade').className = 'badge ' + pr.grade;
+  $('barUp').style.width = (pr.p * 100).toFixed(1) + '%';
+  $('pUp').textContent = (pr.p * 100).toFixed(0) + '%';
+  $('pDn').textContent = ((1 - pr.p) * 100).toFixed(0) + '%';
+
+  const locked = log.find(e => e.pid === product && e.w === c.w);
+  const elapsed = (c.t - c.w) / 60;
+  $('lockTxt').innerHTML = locked
+    ? `Locked at min ${lockMin}: <b class="${locked.side === 'ABOVE' ? 'up' : 'down'}">${locked.side}</b> · ${Math.round(Math.max(locked.p, 1 - locked.p) * 100)}% · grade ${locked.grade}`
+    : `Call locks in ${mmss((lockMin - elapsed) * 60)} (minute ${lockMin})`;
+
+  $('tgtIn').placeholder = fmt(auto);
+  $('tgtTag').textContent = manualTarget != null ? 'manual' : 'auto';
+  $('tgtTag').className = 'tag' + (manualTarget != null ? ' man' : '');
+  $('sPrice').textContent = '$' + fmt(c.price);
+  const d = c.price - c.target;
+  $('sDist').innerHTML = `<span class="${d > 0 ? 'up' : 'down'}">${signed$(d)}</span> <span class="muted">(${pr.z >= 0 ? '+' : ''}${pr.z.toFixed(2)}σ)</span>`;
+  $('sLeft').textContent = mmss(c.w + WINDOW - c.t);
+  $('sFlips').textContent = c.flips;
+  $('sVwap').textContent = '$' + fmt(c.avwap);
+  $('sFair').innerHTML = `<b class="${up ? 'up' : 'down'}">${Math.round(fav * 100)}¢</b> <span class="muted">${up ? 'YES above' : 'YES below'}</span>`;
+
+  $('f_core_t').textContent = (pr.core * 100).toFixed(0) + '% above';
+  voteBar($('f_core_v'), (pr.core - 0.5) * 2);
+  pr.rows.forEach(r => {
+    $('f_' + r.f.key + '_l').textContent = r.f.label();
+    $('f_' + r.f.key + '_t').textContent = r.r ? r.r.text : '—';
+    const v = $('f_' + r.f.key + '_v');
+    voteBar(v, r.r ? r.r.score : 0);
+    v.title = r.r ? `adds ${r.contrib >= 0 ? '+' : ''}${r.contrib.toFixed(2)} log-odds` : 'no data';
+  });
+
+  // checklist, adapted from the 4 entry rules
+  const confP = c.conf ? Phi((c.conf.price - c.conf.target) / (c.conf.sig * Math.sqrt(c.minsLeft))) : null;
+  const confSide = confP == null ? null : (up ? confP : 1 - confP);
+  const ask = parseFloat($('askIn').value);
+  const rules = [
+    ['Model leans 60%+', fav >= 0.6],
+    [`${conf.split('-')[0]} agrees 65%+`, confSide == null ? null : confSide >= 0.65],
+    ['Grade A', pr.grade === 'A'],
+    ['Entry under 85¢', isFinite(ask) ? ask < 85 : null],
+  ];
+  $('rules').innerHTML = rules.map(([t, ok]) =>
+    `<div class="rule"><span>${t}</span><b class="${ok == null ? 'muted' : ok ? 'up' : 'down'}">${ok == null ? (t.startsWith('Entry') ? 'enter ask' : 'n/a') : ok ? '✓' : '✗'}</b></div>`).join('');
+  const go = rules.every(r => r[1] === true);
+  $('go').textContent = go ? `GO · ${pr.side}` : 'NO-GO';
+  $('go').className = 'go ' + (go ? 'yes' : 'no');
+
+  // track record
+  const mine = log.filter(e => e.pid === product);
+  const done = mine.filter(e => e.result);
+  const wins = done.filter(e => e.result === 'W').length;
+  const byG = g => { const x = done.filter(e => e.grade === g); return x.length ? `${g} ${Math.round(x.filter(e => e.result === 'W').length / x.length * 100)}% (${x.length})` : `${g} –`; };
+  $('rec').innerHTML = done.length
+    ? `Live: <b class="${wins / done.length >= .5 ? 'up' : 'down'}">${Math.round(wins / done.length * 100)}%</b> of ${done.length} · ${['A', 'B', 'C'].map(byG).join(' · ')}`
+    : 'No resolved live calls yet.';
+  $('dots').innerHTML = mine.slice(-24).map(e => `<span class="${e.result || ''}" title="${hm(e.w)} ${e.side} ${e.grade}"></span>`).join('');
+  $('bt').textContent = bt && bt.n
+    ? `Backtest on loaded history (min ${lockMin}): ${Math.round(bt.hit / bt.n * 100)}% of ${bt.n}` + (bt.nA ? ` · A ${Math.round(bt.hitA / bt.nA * 100)}% of ${bt.nA}` : '')
+    : '';
 }
 
-function onTick(price, time, size) {
+// lock a call once per window, resolve calls from finished windows
+function lockAndResolve(c, pr) {
+  let changed = false;
+  if ((c.t - c.w) / 60 >= lockMin && !log.some(e => e.pid === product && e.w === c.w)) {
+    log.push({ pid: product, w: c.w, side: pr.side, p: pr.p, grade: pr.grade, target: c.target, result: null });
+    changed = true;
+  }
+  const cs = series(product).candles;
+  for (const e of log) {
+    if (e.pid !== product || e.result || c.w < e.w + WINDOW) continue;
+    const inWin = cs.filter(k => k.t >= e.w && k.t < e.w + WINDOW);
+    const after = cs.some(k => k.t >= e.w + WINDOW);
+    if (inWin.length && after) {
+      const above = inWin[inWin.length - 1].c > e.target;
+      e.result = above === (e.side === 'ABOVE') ? 'W' : 'L';
+      changed = true;
+    } else if (cs.length && e.w + WINDOW < cs[0].t) { e.result = 'X'; changed = true; }  // window no longer in data
+  }
+  if (changed) {
+    log = log.filter(e => e.result !== 'X').slice(-300);
+    store.set('log', log);
+  }
+}
+
+// ---------- refresh loop (4x per second) ----------
+function refresh() {
+  const cs = series(product).candles;
+  if (cs.length < 2) return;
+  const t = nowSec(), w = winStart(t);
+  if (w !== lastW) {
+    if (lastW !== null) { manualTarget = null; manualFor = null; $('tgtIn').value = ''; $('askIn').value = ''; }
+    lastW = w;
+    bt = backtest(product);
+    dirty = true;
+  }
+  if (flow.w !== w) flow = { w, buy: 0, sell: 0 };
+  const auto = autoTarget(cs, w) ?? cs[cs.length - 1].c;
+  const target = manualTarget ?? auto;
+  const c = makeCtx(cs.slice(-90), w, t, target, flow, confCtxFrom(series(conf).candles, w, t, true));
+  const pr = predict(c);
+  lastCtx = c; lastPred = pr;
+  lockAndResolve(c, pr);
+  renderPanel(c, pr, auto);
+  updateHud(c);
+}
+setInterval(refresh, 250);
+setInterval(() => { dirty = true; }, 1000);   // cone shrinks as time runs out
+
+// ---------- data (Coinbase, same feed as TradingView's COINBASE: charts) ----------
+async function loadHistory(pid) {
+  const r = await fetch(`https://api.exchange.coinbase.com/products/${pid}/candles?granularity=60`);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const rows = await r.json(); // [time, low, high, open, close, volume], newest first
+  series(pid).candles = rows.map(([t, l, h, o, c, v]) => ({ t, o, h, l, c, v })).sort((a, b) => a.t - b.t);
+  dirty = true;
+}
+
+function onTick(pid, price, time, size, side) {
+  const s = series(pid), cs = s.candles;
   const t = Math.floor(Date.parse(time) / 1000);
-  const bucket = t - (t % gran);
-  let last = candles[candles.length - 1];
+  const bucket = t - (t % 60);
+  let last = cs[cs.length - 1];
   if (!last || bucket < last.t) return;
   if (bucket > last.t) {
     last = { t: bucket, o: price, h: price, l: price, c: price, v: 0 };
-    candles.push(last);
-    if (candles.length > 300) candles.shift();
+    cs.push(last);
+    if (cs.length > 400) cs.shift();
   }
   last.c = price;
   last.h = Math.max(last.h, price);
   last.l = Math.min(last.l, price);
   last.v += size || 0;
-  dirty = true;
-  updateHud();
+  // ticker "side" is the taker side: buy = aggressive buyer
+  if (pid === product && winStart(t) === flow.w && size) {
+    if (side === 'buy') flow.buy += size; else if (side === 'sell') flow.sell += size;
+  }
+  if (pid === product) dirty = true;
 }
 
 function connect() {
@@ -257,14 +778,14 @@ function connect() {
   if (ws) { ws.onclose = null; ws.close(); }
   ws = new WebSocket('wss://ws-feed.exchange.coinbase.com');
   ws.onopen = () => {
-    ws.send(JSON.stringify({ type: 'subscribe', product_ids: [product], channels: ['ticker'] }));
+    ws.send(JSON.stringify({ type: 'subscribe', product_ids: [product, conf], channels: ['ticker'] }));
     setStatus('Live · Coinbase feed', true);
   };
   ws.onmessage = e => {
     const m = JSON.parse(e.data);
-    if (m.type === 'ticker' && m.product_id === product) {
-      if (m.open_24h) open24 = +m.open_24h;
-      onTick(+m.price, m.time, +m.last_size);
+    if (m.type === 'ticker' && (m.product_id === product || m.product_id === conf)) {
+      if (m.open_24h) series(m.product_id).open24 = +m.open_24h;
+      onTick(m.product_id, +m.price, m.time, +m.last_size, m.side);
     }
   };
   ws.onclose = () => {
@@ -275,15 +796,20 @@ function connect() {
 }
 
 // backup: if the live socket is down, refresh candles every 15s
-setInterval(() => { if (!live) loadHistory().catch(() => {}); }, 15000);
+setInterval(() => { if (!live) { loadHistory(product).catch(() => {}); loadHistory(conf).catch(() => {}); } }, 15000);
 
 async function start() {
-  open24 = null;
-  $('sym').textContent = `${product} · ${$('gran').selectedOptions[0].text}`;
+  conf = confOf(product);
+  manualTarget = null; manualFor = null; lastW = null; lastCtx = null; lastPred = null;
+  $('tgtIn').value = ''; $('askIn').value = '';
+  $('sym').textContent = `${product} · 1m · 15m windows`;
+  buildPanel();
   setStatus('Loading…', false);
   try {
-    await loadHistory();
+    await loadHistory(product);
+    await loadHistory(conf).catch(() => {});   // cross-check is optional
     connect();
+    refresh();
   } catch (err) {
     setStatus("Couldn't load market data, retrying…", false);
     setTimeout(start, 5000);
@@ -298,25 +824,38 @@ function loadTV() {
   if (!window.TradingView) return;
   new TradingView.widget({
     container_id: 'tvw', autosize: true, theme: 'dark', style: '1', locale: 'en',
-    symbol: 'COINBASE:' + product.replace('-', ''),
-    interval: { 60: '1', 300: '5', 900: '15', 3600: '60' }[gran],
+    symbol: 'COINBASE:' + product.replace('-', ''), interval: '1',
     hide_side_toolbar: true, allow_symbol_change: false, toolbar_bg: '#0b0d14'
   });
 }
 
 // ---------- controls ----------
 $('product').onchange = e => { product = e.target.value; start(); };
-$('gran').onchange = e => { gran = +e.target.value; start(); };
-$('spin').onclick = () => {
-  controls.autoRotate = !controls.autoRotate;
-  $('spin').textContent = controls.autoRotate ? 'Pause spin' : 'Spin';
-};
 $('tvBtn').onclick = () => {
   const box = $('tv');
   box.classList.toggle('open');
-  $('tvBtn').textContent = box.classList.contains('open') ? 'Hide TradingView' : 'TradingView chart';
-  if (box.classList.contains('open')) loadTV(); else box.innerHTML = '';
+  const open = box.classList.contains('open');
+  document.body.classList.toggle('tv-open', open);
+  $('tvBtn').textContent = open ? 'Hide TradingView' : 'TradingView chart';
+  if (open) loadTV(); else box.innerHTML = '';
 };
+$('panelBtn').onclick = () => {
+  const p = $('panel'); p.classList.toggle('min');
+  $('panelBtn').textContent = p.classList.contains('min') ? 'Show' : 'Hide';
+};
+$('tgtIn').oninput = e => {
+  const v = parseFloat(e.target.value.replace(/[$,]/g, ''));
+  if (isFinite(v) && v > 0) { manualTarget = v; manualFor = lastW; } else { manualTarget = null; manualFor = null; }
+  dirty = true;
+};
+$('lockIn').onchange = e => {
+  lockMin = clamp(Math.round(+e.target.value) || 10, 1, 14);
+  e.target.value = lockMin;
+  store.set('lockMin', lockMin);
+  bt = backtest(product);
+};
+$('resetW').onclick = () => { weights = {}; store.set('weights', weights); buildPanel(); bt = backtest(product); };
+$('clearLog').onclick = () => { log = log.filter(e => e.pid !== product); store.set('log', log); };
 
 // hover tooltip
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('tip');
