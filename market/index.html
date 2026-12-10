@@ -122,6 +122,7 @@
       <option value="DOGE-USD">DOGE</option>
     </select>
     <button id="tvBtn">TradingView chart</button>
+    <button id="viewBtn">3D view</button>
   </div>
   <div class="status"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></div>
   <div class="legend">
@@ -210,7 +211,7 @@
 </aside>
 
 <div class="tip" id="tip"></div>
-<div class="hint">Drag to rotate · scroll to zoom · hover a candle</div>
+<div class="hint" id="hint">Drag to rotate · scroll to zoom · hover a candle</div>
 <div id="tv"></div>
 
 <script src="https://s3.tradingview.com/tv.js"></script>
@@ -226,7 +227,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 // ---------- settings ----------
 const WINDOW = 900;        // 15-minute window, in seconds
-const PAST_WINDOWS = 5;    // finished windows drawn behind the live one
+const PAST_WINDOWS = 5;    // finished windows drawn behind the live one (3D view)
+const FLAT_PAST = 2;       // finished windows shown in flat view
 const SPACING = 1.2;       // gap between 1-minute candles
 const HEIGHT  = 30;        // vertical size of the price range
 const FLOOR   = -HEIGHT / 2 - 2;
@@ -257,6 +259,7 @@ const store = {
 let weights = store.get('weights', {});
 let lockMin = store.get('lockMin', 10);
 let log = store.get('log', []);   // {pid, w, side, p, grade, target, result:'W'|'L'|null}
+let flat = store.get('flat', true);   // true = flat 2D view (default)
 
 // ---------- math ----------
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -433,6 +436,7 @@ grid.position.y = FLOOR;
 scene.add(grid);
 
 // starfield for the outer-space feel
+let stars;
 {
   const g = new THREE.BufferGeometry(), pts = [];
   for (let i = 0; i < 1400; i++) {
@@ -440,7 +444,8 @@ scene.add(grid);
     pts.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th));
   }
   g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9fb2ff, size: 0.7, fog: false, transparent: true, opacity: .7 })));
+  stars = new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9fb2ff, size: 0.7, fog: false, transparent: true, opacity: .7 }));
+  scene.add(stars);
 }
 
 const chart = new THREE.Group();
@@ -463,6 +468,7 @@ const vwapMat = new THREE.LineBasicMaterial({ color: 0xc084fc });
 const pastLineMat = new THREE.LineBasicMaterial({ color: 0x2a3350, transparent: true, opacity: .8 });
 const startLineMat = new THREE.LineBasicMaterial({ color: 0x5b8cff });
 const endLineMat = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: .5, gapSize: .35 });
+const gridLineMat = new THREE.LineBasicMaterial({ color: 0x1c2333 });
 const zoneUp = new THREE.MeshBasicMaterial({ color: 0x22e39b, transparent: true, opacity: .06, side: THREE.DoubleSide, depthWrite: false });
 const zoneDn = new THREE.MeshBasicMaterial({ color: 0xff4d6d, transparent: true, opacity: .06, side: THREE.DoubleSide, depthWrite: false });
 const cone1 = new THREE.MeshBasicMaterial({ color: 0x8fb4ff, transparent: true, opacity: .14, side: THREE.DoubleSide, depthWrite: false });
@@ -470,6 +476,50 @@ const cone2 = new THREE.MeshBasicMaterial({ color: 0x8fb4ff, transparent: true, 
 
 const y = p => ((p - lo) / (hi - lo) - 0.5) * HEIGHT;
 const TOP = HEIGHT / 2 + 1;
+
+// ---------- flat (2D) view ----------
+const fog = scene.fog;
+const flatCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 500);
+const flatControls = new OrbitControls(flatCam, renderer.domElement);
+flatControls.enableRotate = false;
+flatControls.enableDamping = true;
+flatControls.mouseButtons = { LEFT: THREE.MOUSE.PAN, MIDDLE: THREE.MOUSE.DOLLY, RIGHT: THREE.MOUSE.PAN };
+flatControls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_PAN };
+flatControls.enabled = false;
+let cam = camera;
+
+// fit the chart into the open space next to the panel and HUD
+function fitFlat() {
+  const mob = innerWidth <= 760;
+  const padL = 20, padR = mob ? 20 : 410, padT = mob ? 190 : 250, padB = mob ? innerHeight * 0.46 + 10 : 40;
+  const xMin = -50, xMax = 22, yMin = FLOOR - 0.5, yMax = TOP + 4;
+  const aw = Math.max(innerWidth - padL - padR, 100), ah = Math.max(innerHeight - padT - padB, 100);
+  const s = Math.max((xMax - xMin) / aw, (yMax - yMin) / ah);   // world units per pixel
+  const left = xMin - (padL + (aw - (xMax - xMin) / s) / 2) * s;
+  const top  = yMax + (padT + (ah - (yMax - yMin) / s) / 2) * s;
+  Object.assign(flatCam, { left, right: left + innerWidth * s, top, bottom: top - innerHeight * s, zoom: 1 });
+  flatCam.position.set(0, 0, 100);
+  flatControls.target.set(0, 0, 0);
+  flatCam.updateProjectionMatrix();
+}
+function setFlat(on) {
+  flat = on; store.set('flat', on);
+  cam = on ? flatCam : camera;
+  controls.enabled = !on; flatControls.enabled = on;
+  scene.fog = on ? null : fog;
+  stars.visible = !on; grid.visible = !on;
+  if (on) fitFlat();
+  $('viewBtn').textContent = on ? '3D view' : 'Flat view';
+  $('hint').textContent = on ? 'Drag to pan · scroll to zoom · double-click to reset · hover a candle'
+                             : 'Drag to rotate · scroll to zoom · hover a candle';
+  dirty = true;
+}
+$('viewBtn').onclick = () => setFlat(!flat);
+renderer.domElement.addEventListener('dblclick', () => { if (flat) fitFlat(); });
+function niceStep(range, n = 6) {
+  const raw = range / n, p = 10 ** Math.floor(Math.log10(raw)), m = raw / p;
+  return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+}
 
 function addLine(a, b, material, dashed) {
   const g = new THREE.BufferGeometry().setFromPoints([a, b]);
@@ -511,7 +561,7 @@ function addLabel(text, color, x, yy, z = 0, scale = 1) {
 }
 const hm = t => new Date(t * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 
-// ---------- build the 3D chart ----------
+// ---------- build the chart ----------
 function build() {
   chart.children.forEach(o => {
     if (o.userData.own) o.geometry.dispose();
@@ -524,7 +574,8 @@ function build() {
 
   const cs = series(product).candles;
   const w = c.w, endT = w + WINDOW - 60;
-  const view = cs.filter(k => k.t >= w - PAST_WINDOWS * WINDOW);
+  const past = flat ? FLAT_PAST : PAST_WINDOWS;
+  const view = cs.filter(k => k.t >= w - past * WINDOW);
   if (!view.length) return;
   const xT = t => END_X - ((endT - t) / 60) * SPACING;
 
@@ -556,15 +607,23 @@ function build() {
     wick.position.set(x, (wt + wb) / 2, 0);
     chart.add(wick);
 
-    const vh = Math.max((k.v / maxVol) * 9, .02);
+    const vh = Math.max((k.v / maxVol) * (flat ? 4 : 9), .02);
     const vol = new THREE.Mesh(boxGeo, up ? upVol : downVol);
     vol.scale.set(.8, vh, .8);
     vol.position.set(x, FLOOR + vh / 2, -5);
     chart.add(vol);
   });
 
+  // price grid + labels
+  const step = niceStep(hi - lo);
+  const gx0 = xT(view[0].t) - 1.5, gx1 = xT(endT) + SPACING / 2;
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+    addLine(new THREE.Vector3(gx0, y(v), -3), new THREE.Vector3(gx1, y(v), -3), gridLineMat);
+    addLabel(fmt(v), '#7c8598', gx0 - 3.2, y(v), -3, .65);
+  }
+
   // window boundaries: past starts, live start, live end
-  for (let ws = w - PAST_WINDOWS * WINDOW; ws < w; ws += WINDOW) {
+  for (let ws = w - past * WINDOW; ws < w; ws += WINDOW) {
     const x = xT(ws) - SPACING / 2;
     addLine(new THREE.Vector3(x, FLOOR, 0), new THREE.Vector3(x, TOP, 0), pastLineMat);
   }
@@ -1053,7 +1112,7 @@ $('clearLog').onclick = () => { log = log.filter(e => e.pid !== product); store.
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('tip');
 renderer.domElement.addEventListener('pointermove', e => {
   mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
-  ray.setFromCamera(mouse, camera);
+  ray.setFromCamera(mouse, cam);
   const hit = ray.intersectObjects(bodies)[0];
   if (!hit) { tip.style.display = 'none'; return; }
   const k = hit.object.userData.k;
@@ -1070,6 +1129,7 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  if (flat) fitFlat();
 });
 
 // ---------- render loop ----------
@@ -1078,10 +1138,11 @@ function loop(now) {
   requestAnimationFrame(loop);
   if (dirty && now - lastBuild > 250) { build(); dirty = false; lastBuild = now; }
   if (pulse) pulse.scale.setScalar(1 + .4 * Math.sin(now / 220));
-  controls.update();
-  renderer.render(scene, camera);
+  (flat ? flatControls : controls).update();
+  renderer.render(scene, cam);
 }
 requestAnimationFrame(loop);
+setFlat(flat);
 start();
 </script>
 </body>
