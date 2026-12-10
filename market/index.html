@@ -182,6 +182,15 @@
         <button class="kbtn down" id="kBelow">Buy BELOW</button>
       </div>
       <div class="kres" id="kRes"></div>
+      <div id="botBox" style="display:none;flex-direction:column;gap:8px">
+        <div class="sec" style="margin:4px 0 0">Auto-trade bot</div>
+        <div class="row">
+          <select id="botMode"><option value="flip">Quick flip</option><option value="grade">Grade A</option></select>
+          <button class="kbtn" id="botBtn" style="flex:1">Bot: OFF</button>
+        </div>
+        <div class="kstat" id="botRules"></div>
+        <div id="botStat" style="line-height:1.6"></div>
+      </div>
     </div>
 
     <div class="sec">Track record</div>
@@ -806,7 +815,7 @@ async function kConnect() {
     K.on = true; K.env = s.env; K.max = s.maxStake;
     if (!$('kStake').value) $('kStake').value = Math.min(5, s.maxStake);
     $('kStake').max = s.maxStake;
-    await Promise.all([kMarket(), kBalance()]);
+    await Promise.all([kMarket(), kBalance(), botPoll()]);
   } catch (e) {
     K.on = false;
     $('kStat').textContent = e.message === 'Failed to fetch'
@@ -826,7 +835,49 @@ async function kBalance() {
 setInterval(() => { if (K.on) kMarket(); }, 2000);
 setInterval(() => { if (K.on) kBalance(); }, 15000);
 
+// ---------- auto-trade bot (runs inside the helper) ----------
+let BOTS = null, botArm = 0;
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+async function botPoll() { if (!K.on) return; try { BOTS = await helper('/bot'); } catch {} }
+setInterval(botPoll, 2000);
+function renderBot() {
+  $('botBox').style.display = K.on && BOTS ? 'flex' : 'none';
+  if (!K.on || !BOTS) return;
+  const b = BOTS, C = b.config, on = b.on, armed = Date.now() < botArm;
+  const btn = $('botBtn');
+  btn.textContent = on ? 'Bot ON · tap to stop' : armed ? 'Tap again to start · real money' : 'Bot OFF · tap to start';
+  btn.className = 'kbtn' + (on ? ' up' : '') + (armed ? ' confirm' : '');
+  if (on) $('botMode').value = b.mode;
+  $('botMode').disabled = on;
+  const mode = on ? b.mode : $('botMode').value;
+  $('botRules').textContent = mode === 'flip'
+    ? `Buys $${C.STAKE} when the model leans ${Math.round(C.FLIP_MIN_PROB * 100)}%+ (ask ≤ ${C.MAX_ENTRY}¢, spread ≤ ${C.MAX_SPREAD}¢). Sells once it's up ${C.FLIP_PROFIT_CENTS}¢ after fees, at a ${C.FLIP_STOP_CENTS}¢ drop, or ${C.FLIP_EXIT_SECONDS_LEFT}s before the close. Up to ${C.FLIP_MAX_PER_WINDOW} trades per window.`
+    : `Buys $${C.STAKE} on a Grade A call (ask ≤ ${C.MAX_ENTRY}¢), once per window. Sells at ${C.TAKE_PROFIT}¢, otherwise holds to settlement.`;
+  const pos = b.pos ? `${b.pos.count} ${b.pos.side === 'yes' ? 'ABOVE' : 'BELOW'} @ ${Math.round(b.pos.paidEach * 100)}¢` : 'none';
+  $('botStat').innerHTML =
+    `<div>${on ? '<b class="up">Running</b>' : '<span class="muted">Stopped</span>'} · ${esc(b.product.split('-')[0])} · position: ${pos}${b.settling ? ` · ${b.settling} settling` : ''}</div>` +
+    `<div>Today: ${b.trades} trades · ${b.wins}W / ${b.losses}L · <b class="${b.pnl >= 0 ? 'up' : 'down'}">${b.pnl >= 0 ? '+' : '−'}$${Math.abs(b.pnl).toFixed(2)}</b> <span class="muted">(stops at −$${C.DAILY_LOSS_LIMIT})</span></div>` +
+    `<div class="muted">${esc(b.last)}</div>`;
+}
+$('botMode').onchange = renderBot;
+$('botBtn').onclick = async () => {
+  if (!BOTS) return;
+  try {
+    if (BOTS.on) {
+      BOTS = await helper('/bot', { method: 'POST', body: JSON.stringify({ on: false }) });
+    } else if (Date.now() < botArm) {
+      botArm = 0;
+      const w = Object.fromEntries(FACTORS.map(f => [f.key, weights[f.key] ?? f.w]));
+      BOTS = await helper('/bot', { method: 'POST', body: JSON.stringify({ on: true, mode: $('botMode').value, product, weights: w }) });
+    } else {
+      botArm = Date.now() + 4000;            // first tap arms, second tap starts
+    }
+  } catch (e) { $('kRes').innerHTML = `<span class="down">${esc(e.message)}</span>`; }
+  renderBot();
+};
+
 function renderKalshi(c, pr) {
+  renderBot();
   const show = (id, on) => { $(id).style.display = on ? '' : 'none'; };
   show('kInfo', K.on); show('kTrade', K.on); show('kBtns', K.on);
   if (!K.on) return;
@@ -834,13 +885,14 @@ function renderKalshi(c, pr) {
   $('kStat').innerHTML = `Connected <span class="env ${K.env === 'prod' ? 'prod' : 'demo'}">${K.env === 'prod' ? 'LIVE' : 'DEMO'}</span> <span class="muted">· max $${K.max} per order</span>`;
   $('kTicker').textContent = m ? m.ticker : (K.market ? 'waiting for this window…' : 'no open market');
   $('kTarget').textContent = m && m.target != null ? '$' + fmt(+m.target) : '—';
-  $('kAsks').innerHTML = m ? `<span class="up">${m.yesAsk ?? '–'}¢</span> / <span class="down">${m.noAsk ?? '–'}¢</span>` : '—';
+  const askTxt = a => (a && a < 100) ? a + '¢' : 'no sellers';
+  $('kAsks').innerHTML = m ? `<span class="up">${askTxt(m.yesAsk)}</span> / <span class="down">${askTxt(m.noAsk)}</span>` : '—';
   $('kBal').textContent = K.balance != null ? '$' + (K.balance / 100).toFixed(2) : '—';
 
   if (K.pending && Date.now() > K.pending.until) K.pending = null;
   const label = (side, ask) => {
     if (K.pending && K.pending.side === side) return `Tap to confirm · $${K.pending.stake}`;
-    return `Buy ${side}${ask ? ' @ ' + ask + '¢' : ''}`;
+    return ask && ask < 100 ? `Buy ${side} @ ${ask}¢` : `${side}: no sellers`;
   };
   const a = $('kAbove'), b = $('kBelow');
   a.textContent = label('ABOVE', m && m.yesAsk); b.textContent = label('BELOW', m && m.noAsk);
