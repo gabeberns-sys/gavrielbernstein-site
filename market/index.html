@@ -84,6 +84,18 @@
   .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .row input { width:52px; }
   .foot { color:var(--muted); font-size:11px; line-height:1.5; }
+  .kstat { color:var(--muted); line-height:1.5; }
+  .env { font-size:10px; font-weight:700; letter-spacing:.08em; border-radius:6px; padding:2px 6px; margin-left:6px; }
+  .env.demo { color:var(--gold); border:1px solid var(--gold); }
+  .env.prod { color:var(--down); border:1px solid var(--down); box-shadow:0 0 10px rgba(255,77,109,.35); }
+  .kbtns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .kbtn { padding:10px 8px; font-weight:700; font-size:13px; }
+  .kbtn.up { color:var(--up); border-color:rgba(34,227,155,.5); }
+  .kbtn.down { color:var(--down); border-color:rgba(255,77,109,.5); }
+  .kbtn.confirm { background:rgba(255,255,255,.14); animation:pulse .8s infinite alternate; }
+  .kbtn:disabled { opacity:.4; cursor:not-allowed; }
+  @keyframes pulse { from { box-shadow:0 0 0 rgba(255,255,255,0); } to { box-shadow:0 0 14px rgba(255,255,255,.35); } }
+  .kres { line-height:1.5; min-height:1em; }
 
   @media (max-width:760px) {
     .price { font-size:32px; } .hint, .legend { display:none; }
@@ -151,6 +163,27 @@
     <div id="rules"></div>
     <div class="go" id="go">—</div>
 
+    <div class="sec">Kalshi</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="row"><input id="kToken" placeholder="Paste helper token" style="flex:1;width:auto"><button class="mini" id="kConnect">Connect</button></div>
+      <div class="kstat" id="kStat">Not connected. Start the helper on your computer, then paste its token.</div>
+      <table id="kInfo" style="display:none">
+        <tr><td>Market</td><td class="r" id="kTicker">—</td></tr>
+        <tr><td>Kalshi target</td><td class="r" id="kTarget">—</td></tr>
+        <tr><td>Ask YES / NO</td><td class="r" id="kAsks">—</td></tr>
+        <tr><td>Balance</td><td class="r" id="kBal">—</td></tr>
+      </table>
+      <div class="row" id="kTrade" style="display:none">
+        <span class="muted">Stake $</span><input id="kStake" type="number" min="1" step="1">
+        <span class="muted">Max ¢</span><input id="kMax" type="number" min="1" max="99" placeholder="auto">
+      </div>
+      <div class="kbtns" id="kBtns" style="display:none">
+        <button class="kbtn up" id="kAbove">Buy ABOVE</button>
+        <button class="kbtn down" id="kBelow">Buy BELOW</button>
+      </div>
+      <div class="kres" id="kRes"></div>
+    </div>
+
     <div class="sec">Track record</div>
     <div>
       <div id="rec" class="muted">No locked calls yet.</div>
@@ -163,7 +196,7 @@
       <button class="mini" id="resetW">Reset weights</button>
       <button class="mini" id="clearLog">Clear log</button>
     </div>
-    <div class="foot">Target defaults to the Coinbase price at the window open. Kalshi settles on its own index, so paste their exact target when it differs. To add a factor, add an entry to FACTORS in the MODEL section of the code.</div>
+    <div class="foot">Target comes from Kalshi when the helper is connected, otherwise from the Coinbase price at the window open. Typing a target overrides both. A tie at the close counts as ABOVE, like Kalshi. To add a factor, add an entry to FACTORS in the MODEL section of the code.</div>
   </div>
 </aside>
 
@@ -268,7 +301,7 @@ function makeCtx(cs, w, t, target, flowObj, confCtx) {
   const vwapPts = win.map(k => { pv += (k.h + k.l + k.c) / 3 * k.v; vv += k.v; return vv ? pv / vv : k.c; });
   const avwap = vwapPts.length ? vwapPts[vwapPts.length - 1] : price;
   let flips = 0, side = null;
-  for (const k of win) { const s = k.c > target; if (side !== null && s !== side) flips++; side = s; }
+  for (const k of win) { const s = k.c >= target; if (side !== null && s !== side) flips++; side = s; }
   return { cs, w, t, price, target, sig, minsLeft, win, closes, avwap, vwapPts, flips, flow: flowObj, conf: confCtx };
 }
 function confCtxFrom(cc, w, t, isLive) {
@@ -352,7 +385,7 @@ function backtest(pid) {
     const hist = cs.slice(Math.max(0, j - 90), j + 1); if (hist.length < 25) continue;
     const c = makeCtx(hist, w, lockT, k.o, null, confCtxFrom(cc, w, lockT, false));
     const pr = predict(c);
-    const ok = (pr.p >= 0.5) === (cs[end].c > k.o);
+    const ok = (pr.p >= 0.5) === (cs[end].c >= k.o);
     n++; if (ok) hit++;
     if (pr.grade === 'A') { nA++; if (ok) hitA++; }
   }
@@ -643,9 +676,10 @@ function renderPanel(c, pr, auto) {
     ? `Locked at min ${lockMin}: <b class="${locked.side === 'ABOVE' ? 'up' : 'down'}">${locked.side}</b> · ${Math.round(Math.max(locked.p, 1 - locked.p) * 100)}% · grade ${locked.grade}`
     : `Call locks in ${mmss((lockMin - elapsed) * 60)} (minute ${lockMin})`;
 
-  $('tgtIn').placeholder = fmt(auto);
-  $('tgtTag').textContent = manualTarget != null ? 'manual' : 'auto';
-  $('tgtTag').className = 'tag' + (manualTarget != null ? ' man' : '');
+  const kt = kalshiTarget(c.w);
+  $('tgtIn').placeholder = fmt(kt ?? auto);
+  $('tgtTag').textContent = manualTarget != null ? 'manual' : kt != null ? 'kalshi' : 'auto';
+  $('tgtTag').className = 'tag' + (manualTarget != null ? ' man' : kt != null ? ' up' : '');
   $('sPrice').textContent = '$' + fmt(c.price);
   const d = c.price - c.target;
   $('sDist').innerHTML = `<span class="${d > 0 ? 'up' : 'down'}">${signed$(d)}</span> <span class="muted">(${pr.z >= 0 ? '+' : ''}${pr.z.toFixed(2)}σ)</span>`;
@@ -667,7 +701,10 @@ function renderPanel(c, pr, auto) {
   // checklist, adapted from the 4 entry rules
   const confP = c.conf ? Phi((c.conf.price - c.conf.target) / (c.conf.sig * Math.sqrt(c.minsLeft))) : null;
   const confSide = confP == null ? null : (up ? confP : 1 - confP);
-  const ask = parseFloat($('askIn').value);
+  const kAsk = kalshiAsk(c.w, up);
+  $('askIn').placeholder = kAsk != null ? String(kAsk) : 'e.g. 72';
+  const typed = parseFloat($('askIn').value);
+  const ask = isFinite(typed) ? typed : (kAsk ?? NaN);
   const rules = [
     ['Model leans 60%+', fav >= 0.6],
     [`${conf.split('-')[0]} agrees 65%+`, confSide == null ? null : confSide >= 0.65],
@@ -707,7 +744,7 @@ function lockAndResolve(c, pr) {
     const inWin = cs.filter(k => k.t >= e.w && k.t < e.w + WINDOW);
     const after = cs.some(k => k.t >= e.w + WINDOW);
     if (inWin.length && after) {
-      const above = inWin[inWin.length - 1].c > e.target;
+      const above = inWin[inWin.length - 1].c >= e.target;
       e.result = above === (e.side === 'ABOVE') ? 'W' : 'L';
       changed = true;
     } else if (cs.length && e.w + WINDOW < cs[0].t) { e.result = 'X'; changed = true; }  // window no longer in data
@@ -731,13 +768,111 @@ function refresh() {
   }
   if (flow.w !== w) flow = { w, buy: 0, sell: 0 };
   const auto = autoTarget(cs, w) ?? cs[cs.length - 1].c;
-  const target = manualTarget ?? auto;
+  const target = manualTarget ?? kalshiTarget(w) ?? auto;
   const c = makeCtx(cs.slice(-90), w, t, target, flow, confCtxFrom(series(conf).candles, w, t, true));
   const pr = predict(c);
   lastCtx = c; lastPred = pr;
   lockAndResolve(c, pr);
   renderPanel(c, pr, auto);
+  renderKalshi(c, pr);
   updateHud(c);
+}
+
+// ---------- Kalshi (through the helper running on your computer) ----------
+const HELPER = 'http://127.0.0.1:8787';
+const SERIES = { 'BTC-USD': 'KXBTC15M', 'ETH-USD': 'KXETH15M', 'SOL-USD': 'KXSOL15M', 'XRP-USD': 'KXXRP15M', 'DOGE-USD': 'KXDOGE15M' };
+const K = { on: false, env: null, max: null, token: store.get('ktoken', ''), market: null, balance: null, busy: false, pending: null, lastBal: 0 };
+
+async function helper(path, opts = {}) {
+  const r = await fetch(HELPER + path, { ...opts, headers: { 'Content-Type': 'application/json', 'X-Hub-Token': K.token } });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+  return j;
+}
+// the Kalshi market only counts if it closes at the end of the window on screen
+function liveMarket(w) {
+  const m = K.on && K.market;
+  return m && Math.abs(Date.parse(m.close) / 1000 - (w + WINDOW)) < 5 ? m : null;
+}
+function kalshiTarget(w) { const m = liveMarket(w); return m && m.target != null ? +m.target : null; }
+function kalshiAsk(w, up) { const m = liveMarket(w); const a = m && (up ? m.yesAsk : m.noAsk); return a && a < 100 ? a : null; }
+
+async function kConnect() {
+  K.token = $('kToken').value.trim() || K.token;
+  store.set('ktoken', K.token);
+  $('kStat').textContent = 'Connecting to helper…';
+  try {
+    const s = await helper('/status');
+    K.on = true; K.env = s.env; K.max = s.maxStake;
+    if (!$('kStake').value) $('kStake').value = Math.min(5, s.maxStake);
+    $('kStake').max = s.maxStake;
+    await Promise.all([kMarket(), kBalance()]);
+  } catch (e) {
+    K.on = false;
+    $('kStat').textContent = e.message === 'Failed to fetch'
+      ? "Can't reach the helper. Is it running? In Chrome, allow local network access if asked."
+      : 'Helper: ' + e.message;
+  }
+}
+async function kMarket() {
+  if (!K.on || !SERIES[product]) return;
+  try { K.market = (await helper('/market?series=' + SERIES[product])).market; }
+  catch (e) { K.market = null; $('kRes').textContent = e.message; }
+}
+async function kBalance() {
+  if (!K.on) return;
+  try { K.balance = (await helper('/balance')).balance; K.lastBal = Date.now(); } catch {}
+}
+setInterval(() => { if (K.on) kMarket(); }, 2000);
+setInterval(() => { if (K.on) kBalance(); }, 15000);
+
+function renderKalshi(c, pr) {
+  const show = (id, on) => { $(id).style.display = on ? '' : 'none'; };
+  show('kInfo', K.on); show('kTrade', K.on); show('kBtns', K.on);
+  if (!K.on) return;
+  const m = liveMarket(c.w);
+  $('kStat').innerHTML = `Connected <span class="env ${K.env === 'prod' ? 'prod' : 'demo'}">${K.env === 'prod' ? 'LIVE' : 'DEMO'}</span> <span class="muted">· max $${K.max} per order</span>`;
+  $('kTicker').textContent = m ? m.ticker : (K.market ? 'waiting for this window…' : 'no open market');
+  $('kTarget').textContent = m && m.target != null ? '$' + fmt(+m.target) : '—';
+  $('kAsks').innerHTML = m ? `<span class="up">${m.yesAsk ?? '–'}¢</span> / <span class="down">${m.noAsk ?? '–'}¢</span>` : '—';
+  $('kBal').textContent = K.balance != null ? '$' + (K.balance / 100).toFixed(2) : '—';
+
+  if (K.pending && Date.now() > K.pending.until) K.pending = null;
+  const label = (side, ask) => {
+    if (K.pending && K.pending.side === side) return `Tap to confirm · $${K.pending.stake}`;
+    return `Buy ${side}${ask ? ' @ ' + ask + '¢' : ''}`;
+  };
+  const a = $('kAbove'), b = $('kBelow');
+  a.textContent = label('ABOVE', m && m.yesAsk); b.textContent = label('BELOW', m && m.noAsk);
+  a.classList.toggle('confirm', K.pending?.side === 'ABOVE');
+  b.classList.toggle('confirm', K.pending?.side === 'BELOW');
+  a.disabled = b.disabled = !m || K.busy;
+}
+
+async function kBuy(side) {
+  const m = lastCtx && liveMarket(lastCtx.w);
+  if (!m || K.busy) return;
+  const stake = parseFloat($('kStake').value);
+  if (!(stake > 0)) { $('kRes').innerHTML = '<span class="down">Enter a stake first.</span>'; return; }
+  if (stake > K.max) { $('kRes').innerHTML = `<span class="down">Stake is over your max of $${K.max}.</span>`; return; }
+  // first tap arms the button, second tap within 4s sends the order
+  if (!K.pending || K.pending.side !== side) { K.pending = { side, stake, until: Date.now() + 4000 }; return; }
+  K.pending = null; K.busy = true;
+  $('kRes').textContent = 'Sending order…';
+  try {
+    const maxP = parseFloat($('kMax').value);
+    const o = await helper('/order', { method: 'POST', body: JSON.stringify({
+      ticker: m.ticker, side: side === 'ABOVE' ? 'yes' : 'no', stake, maxPrice: isFinite(maxP) ? maxP : undefined
+    }) });
+    const cls = side === 'ABOVE' ? 'up' : 'down';
+    $('kRes').innerHTML = o.filled
+      ? `<b class="${cls}">Filled ${o.filled} ${side}</b> of ${o.requested} at up to ${o.limit}¢` + (o.cost ? ` · cost $${(+o.cost).toFixed(2)}` : '') + (o.fees ? ` + $${(+o.fees).toFixed(2)} fees` : '')
+      : `<span class="muted">Nothing filled at ${o.limit}¢ or better. No order was left open.</span>`;
+  } catch (e) {
+    $('kRes').innerHTML = `<span class="down">${e.message}</span>`;
+  }
+  K.busy = false;
+  kBalance(); kMarket();
 }
 setInterval(refresh, 250);
 setInterval(() => { dirty = true; }, 1000);   // cone shrinks as time runs out
@@ -830,7 +965,12 @@ function loadTV() {
 }
 
 // ---------- controls ----------
-$('product').onchange = e => { product = e.target.value; start(); };
+$('product').onchange = e => { product = e.target.value; K.market = null; K.pending = null; $('kRes').textContent = ''; start(); kMarket(); };
+$('kToken').value = K.token;
+$('kConnect').onclick = kConnect;
+$('kAbove').onclick = () => kBuy('ABOVE');
+$('kBelow').onclick = () => kBuy('BELOW');
+if (K.token) kConnect();   // reconnect automatically if a token was saved
 $('tvBtn').onclick = () => {
   const box = $('tv');
   box.classList.toggle('open');
