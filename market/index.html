@@ -686,18 +686,264 @@ const grid = new THREE.GridHelper(220, 88, 0x1f2638, 0x0f131d);
 grid.position.y = FLOOR;
 scene.add(grid);
 
-// starfield for the outer-space feel
-let stars;
-{
-  const g = new THREE.BufferGeometry(), pts = [];
-  for (let i = 0; i < 1400; i++) {
-    const r = 180 + Math.random() * 120, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
-    pts.push(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph), r * Math.sin(ph) * Math.sin(th));
+// ---------- real night sky: twinkling stars, planets, Moon — placed for this exact moment ----------
+// Bright stars and the Milky Way band are at their real positions; faint filler stars are decorative.
+// Planets: JPL Keplerian elements (good to ~arcminutes for 1800–2050). Moon: low-precision lunar theory.
+const DEG = Math.PI / 180;
+const SKY_LOC = { lat: 39.394, lon: -76.609, name: 'Towson, MD' };   // default observer
+const STAR_R = 260, BODY_R = 175;
+const UP = new THREE.Vector3(0, 1, 0);
+const eqVec = (raRad, decRad) => new THREE.Vector3(Math.cos(decRad) * Math.cos(raRad), Math.cos(decRad) * Math.sin(raRad), Math.sin(decRad));
+
+// brightest stars: [RA hours, Dec °, magnitude, B−V colour]
+const BRIGHT = [
+  [6.752,-16.716,-1.46,0.00],[6.399,-52.696,-0.74,0.15],[14.261,19.182,-0.05,1.23],[14.660,-60.834,-0.27,0.71],
+  [18.616,38.784,0.03,0.00],[5.278,45.998,0.08,0.80],[5.242,-8.202,0.13,-0.03],[7.655,5.225,0.34,0.42],
+  [1.629,-57.237,0.46,-0.16],[5.919,7.407,0.50,1.85],[14.064,-60.373,0.61,-0.23],[19.846,8.868,0.77,0.22],
+  [12.443,-63.099,0.77,-0.24],[4.599,16.509,0.85,1.54],[16.490,-26.432,0.96,1.83],[13.420,-11.161,0.97,-0.23],
+  [7.755,28.026,1.14,1.00],[22.961,-29.622,1.16,0.09],[20.690,45.280,1.25,0.09],[12.795,-59.689,1.25,-0.24],
+  [10.140,11.967,1.35,-0.11],[6.977,-28.972,1.50,-0.21],[7.577,31.888,1.58,0.03],[17.560,-37.104,1.62,-0.22],
+  [12.519,-57.113,1.63,1.59],[5.419,6.350,1.64,-0.22],[5.438,28.608,1.65,-0.13],[9.220,-69.717,1.67,0.07],
+  [5.603,-1.202,1.69,-0.18],[22.137,-46.961,1.74,-0.13],[5.679,-1.943,1.77,-0.21],[12.900,55.960,1.77,-0.02],
+  [11.062,61.751,1.79,1.07],[3.405,49.861,1.79,0.48],[7.140,-26.393,1.83,0.68],[18.403,-34.385,1.85,-0.03],
+  [13.792,49.313,1.86,-0.10],[5.992,44.947,1.90,0.03],[6.629,16.399,1.93,0.00],[20.427,-56.735,1.94,-0.20],
+  [2.530,89.264,1.98,0.60],[6.378,-17.956,1.98,-0.23],[9.460,-8.659,1.98,1.44],[2.120,23.462,2.00,1.15],
+  [0.727,-17.987,2.04,1.02],[18.921,-26.297,2.05,-0.13],[5.796,-9.670,2.07,-0.17],[0.140,29.091,2.07,-0.11],
+  [1.162,35.621,2.07,1.58],[14.845,74.156,2.08,1.47],[17.582,12.560,2.08,0.15],[3.136,40.956,2.10,-0.05],
+  [2.065,42.330,2.10,1.37],[11.818,14.572,2.14,0.09],[0.945,60.717,2.20,-0.15],[0.675,56.537,2.24,1.17],
+  [0.153,59.150,2.28,0.34],[1.430,60.235,2.68,0.13],[1.907,63.670,3.35,-0.15],[5.533,-0.299,2.23,-0.22],
+  [11.031,56.382,2.37,-0.02],[11.897,53.695,2.44,0.00],[12.257,57.033,3.31,0.08],[13.399,54.925,2.23,0.02],
+  [15.578,26.715,2.23,0.03],[23.079,15.205,2.49,-0.04],[23.063,28.083,2.42,1.67],[0.221,15.184,2.83,-0.23],
+  [21.736,9.875,2.39,1.53],[20.370,40.257,2.23,0.67],[19.512,27.960,3.05,1.09],[17.943,51.489,2.24,1.52],
+  [3.791,24.105,2.87,-0.09],[3.038,4.090,2.54,1.64],
+];
+function bvRGB(bv) {           // star colour from its B−V index: blue-white → white → yellow → orange-red
+  const S = [[-0.3,[0.62,0.72,1]],[0,[0.85,0.9,1]],[0.4,[1,1,0.95]],[0.8,[1,0.92,0.75]],[1.4,[1,0.78,0.55]],[2,[1,0.62,0.42]]];
+  bv = clamp(bv, -0.3, 2);
+  for (let i = 1; i < S.length; i++) if (bv <= S[i][0]) {
+    const f = (bv - S[i - 1][0]) / (S[i][0] - S[i - 1][0]);
+    return S[i][1].map((c, j) => S[i - 1][1][j] + (S[i][1][j] - S[i - 1][1][j]) * f);
   }
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  stars = new THREE.Points(g, new THREE.PointsMaterial({ color: 0x9fb2ff, size: 0.7, fog: false, transparent: true, opacity: .7 }));
-  scene.add(stars);
+  return S[S.length - 1][1];
 }
+
+const sky = new THREE.Group(), celestial = new THREE.Group(), bodyGroup = new THREE.Group();
+sky.add(celestial, bodyGroup); scene.add(sky);
+const stars = sky;              // setFlat() hides this in flat view
+
+const starMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uPx: { value: renderer.getPixelRatio() } },
+  vertexShader: `
+    attribute float size; attribute float phase; attribute float speed; attribute vec3 tint;
+    uniform float uTime; uniform float uPx;
+    varying vec3 vColor; varying float vAlpha;
+    void main() {
+      vec4 wp = modelMatrix * vec4(position, 1.0);
+      float alt = normalize(wp.xyz).y;                                  // height above the horizon
+      float scint = mix(0.6, 0.2, clamp(alt * 2.0, 0.0, 1.0));          // twinkle hardest near the horizon
+      float tw = 1.0 - scint * (0.5 + 0.5 * sin(uTime * speed + phase) * sin(uTime * speed * 0.37 + phase * 1.7));
+      float horizon = smoothstep(-0.015, 0.04, alt);                    // below the horizon = hidden
+      float ext = mix(0.35, 1.0, smoothstep(0.0, 0.3, alt));            // dimmer low in the sky (more air)
+      vColor = tint; vAlpha = horizon * ext * tw;
+      gl_PointSize = size * uPx * (0.85 + 0.25 * tw);
+      gl_Position = projectionMatrix * viewMatrix * wp;
+    }`,
+  fragmentShader: `
+    varying vec3 vColor; varying float vAlpha;
+    void main() {
+      float r = length(gl_PointCoord - 0.5); if (r > 0.5) discard;
+      float a = smoothstep(0.5, 0.0, r); a *= a;
+      gl_FragColor = vec4(vColor, a * vAlpha);
+    }`,
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+{
+  const pos = [], tint = [], size = [], phase = [], speed = [];
+  const add = (v, px, bv) => {
+    pos.push(v.x * STAR_R, v.y * STAR_R, v.z * STAR_R);
+    tint.push(...bvRGB(bv)); size.push(px);
+    phase.push(Math.random() * 6.283); speed.push(1.2 + Math.random() * 2.8);
+  };
+  for (const [h, d, m, bv] of BRIGHT) add(eqVec(h * 15 * DEG, d * DEG), clamp(7.2 - 1.45 * m, 2, 9), bv);
+  // faint stars: some spread evenly, more concentrated along the real Milky Way (galactic plane)
+  const gp = eqVec(192.859 * DEG, 27.128 * DEG);
+  const e1 = new THREE.Vector3(0, 0, 1).cross(gp).normalize(), e2 = gp.clone().cross(e1);
+  const gauss = () => Math.random() + Math.random() + Math.random() - 1.5;
+  for (let i = 0; i < 2600; i++) {
+    let v;
+    if (i < 1200) { const u = Math.random() * 6.283; v = e1.clone().multiplyScalar(Math.cos(u)).addScaledVector(e2, Math.sin(u)).addScaledVector(gp, gauss() * 0.3).normalize(); }
+    else { const z = 2 * Math.random() - 1, a = Math.random() * 6.283, r = Math.sqrt(1 - z * z); v = new THREE.Vector3(r * Math.cos(a), r * Math.sin(a), z); }
+    add(v, 1 + Math.random() * 1.4, Math.random() * 1.4 - 0.2);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('tint', new THREE.Float32BufferAttribute(tint, 3));
+  g.setAttribute('size', new THREE.Float32BufferAttribute(size, 1));
+  g.setAttribute('phase', new THREE.Float32BufferAttribute(phase, 1));
+  g.setAttribute('speed', new THREE.Float32BufferAttribute(speed, 1));
+  const pts = new THREE.Points(g, starMat); pts.frustumCulled = false;
+  celestial.add(pts);
+}
+
+// ----- planets -----
+// a, e, I, L, ϖ, Ω at J2000 and their rates per century (JPL approximate elements, 1800–2050)
+const ELEM = {
+  mercury: [[0.38709927,0.20563593,7.00497902,252.25032350,77.45779628,48.33076593],[0.00000037,0.00001906,-0.00594749,149472.67411175,0.16047689,-0.12534081]],
+  venus:   [[0.72333566,0.00677672,3.39467605,181.97909950,131.60246718,76.67984255],[0.00000390,-0.00004107,-0.00078890,58517.81538729,0.00268329,-0.27769418]],
+  earth:   [[1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0],[0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0]],
+  mars:    [[1.52371034,0.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891],[0.00001847,0.00007882,-0.00813131,19140.30268499,0.44441088,-0.29257343]],
+  jupiter: [[5.20288700,0.04838624,1.30439695,34.39644051,14.72847983,100.47390909],[-0.00011607,-0.00013253,-0.00183714,3034.74612775,0.21252668,0.20469106]],
+  saturn:  [[9.53667594,0.05386179,2.48599187,49.95424423,92.59887831,113.66242448],[-0.00125060,-0.00050991,0.00193609,1222.49362201,-0.41897216,-0.28867794]],
+  uranus:  [[19.18916464,0.04725744,0.77263783,313.23810451,170.95427630,74.01692503],[-0.00196176,-0.00004397,-0.00242939,428.48202785,0.40805281,0.04240589]],
+  neptune: [[30.06992276,0.00859048,1.77004347,-55.12002969,44.96476227,131.78422574],[0.00026291,0.00005105,0.00035372,218.45945325,-0.32241464,-0.00508664]],
+};
+function helio(k, T) {             // heliocentric ecliptic position, AU
+  const [e0, r] = ELEM[k], [a, e, I, L, wb, O] = e0.map((v, i) => v + r[i] * T);
+  const w = (wb - O) * DEG, Om = O * DEG, inc = I * DEG, M = ((L - wb) % 360) * DEG;
+  let E = M + e * Math.sin(M);
+  for (let i = 0; i < 8; i++) E -= (E - e * Math.sin(E) - M) / (1 - e * Math.cos(E));
+  const xp = a * (Math.cos(E) - e), yp = a * Math.sqrt(1 - e * e) * Math.sin(E);
+  const cw = Math.cos(w), sw = Math.sin(w), cO = Math.cos(Om), sO = Math.sin(Om), cI = Math.cos(inc), sI = Math.sin(inc);
+  return new THREE.Vector3(
+    (cw * cO - sw * sO * cI) * xp + (-sw * cO - cw * sO * cI) * yp,
+    (cw * sO + sw * cO * cI) * xp + (-sw * sO + cw * cO * cI) * yp,
+    sw * sI * xp + cw * sI * yp);
+}
+const eclToEq = (v, T) => { const e = (23.43928 - 0.0130042 * T) * DEG, c = Math.cos(e), s = Math.sin(e); return new THREE.Vector3(v.x, v.y * c - v.z * s, v.y * s + v.z * c); };
+function moonGeo(T) {              // geocentric ecliptic Moon, AU (low-precision theory, ~0.3°)
+  const s = d => Math.sin(d * DEG), c = d => Math.cos(d * DEG);
+  const lam = 218.32 + 481267.881 * T + 6.29 * s(135.0 + 477198.87 * T) - 1.27 * s(259.3 - 413335.36 * T) + 0.66 * s(235.7 + 890534.22 * T)
+            + 0.21 * s(269.9 + 954397.74 * T) - 0.19 * s(357.5 + 35999.05 * T) - 0.11 * s(186.5 + 966404.03 * T);
+  const bet = 5.13 * s(93.3 + 483202.02 * T) + 0.28 * s(228.2 + 960400.89 * T) - 0.28 * s(318.3 + 6003.15 * T) - 0.17 * s(217.6 - 407332.21 * T);
+  const par = 0.9508 + 0.0518 * c(135.0 + 477198.87 * T) + 0.0095 * c(259.3 - 413335.36 * T) + 0.0078 * c(235.7 + 890534.22 * T) + 0.0028 * c(269.9 + 954397.74 * T);
+  const r = 4.2635e-5 / Math.sin(par * DEG), L = lam * DEG, B = bet * DEG;
+  return new THREE.Vector3(r * Math.cos(B) * Math.cos(L), r * Math.cos(B) * Math.sin(L), r * Math.sin(B));
+}
+
+// lit by the real Sun direction, so the Moon and Venus show their true phase
+const bodyMat = (col, col2 = col, band = 0, mare = 0) => new THREE.ShaderMaterial({
+  uniforms: { uSun: { value: new THREE.Vector3(1, 0, 0) }, uCol: { value: new THREE.Color(col) }, uCol2: { value: new THREE.Color(col2) },
+              uBand: { value: band }, uMare: { value: mare } },
+  vertexShader: `varying vec3 vN; varying vec3 vP;
+    void main() { vN = normalize(mat3(modelMatrix) * normal); vP = position; gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `uniform vec3 uSun, uCol, uCol2; uniform float uBand, uMare; varying vec3 vN; varying vec3 vP;
+    void main() {
+      vec3 p = normalize(vP); vec3 c = uCol;
+      if (uBand > 0.0) c = mix(uCol, uCol2, 0.6 * (0.5 + 0.5 * sin(p.y * uBand + sin(p.y * 7.0) * 0.8)));
+      if (uMare > 0.0) c = mix(c, uCol2, smoothstep(0.1, 0.4, sin(p.x * 3.1 + 1.3) * sin(p.y * 2.7) * sin(p.z * 3.7 + 0.4)));
+      float l = max(dot(normalize(vN), uSun), 0.0);
+      gl_FragColor = vec4(c * (0.03 + 1.05 * l), 1.0);
+    }`,
+});
+function glowTex(rgb) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+  const g = cv.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(0.25, `rgba(${rgb},.45)`); gr.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  return new THREE.CanvasTexture(cv);
+}
+function skyTag(text, color) {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), font = '600 40px ui-sans-serif, system-ui, sans-serif';
+  g.font = font; cv.width = Math.ceil(g.measureText(text).width) + 20; cv.height = 56;
+  g.font = font; g.fillStyle = color; g.textBaseline = 'middle'; g.shadowColor = '#000'; g.shadowBlur = 8; g.fillText(text, 10, 28);
+  const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, fog: false, opacity: .8 }));
+  sp.scale.set(2.6 * cv.width / cv.height, 2.6, 1);
+  return sp;
+}
+const BODIES = [
+  { key: 'sun',     name: 'Sun',     r: 6,   col: 0xfff1c1 },
+  { key: 'moon',    name: 'Moon',    r: 4.2, col: 0xc9c6bd, col2: 0x7d7a73, mare: 1 },
+  { key: 'mercury', name: 'Mercury', r: 0.9, col: 0xa39b91 },
+  { key: 'venus',   name: 'Venus',   r: 1.7, col: 0xf6e7bd },
+  { key: 'mars',    name: 'Mars',    r: 1.2, col: 0xd5673c },
+  { key: 'jupiter', name: 'Jupiter', r: 2.4, col: 0xe8cfa6, col2: 0xa8724a, band: 22, pole: [268.057, 64.495] },
+  { key: 'saturn',  name: 'Saturn',  r: 2.0, col: 0xead6a0, col2: 0xb99a5c, band: 16, pole: [40.589, 83.537], ring: true },
+  { key: 'uranus',  name: 'Uranus',  r: 1.1, col: 0xa3e6ea, pole: [257.311, -15.175] },
+  { key: 'neptune', name: 'Neptune', r: 1.0, col: 0x5b7fff, pole: [299.36, 43.46] },
+];
+const SKY_PICK = [];
+for (const b of BODIES) {
+  b.obj = new THREE.Group(); bodyGroup.add(b.obj);
+  if (b.key === 'sun') {
+    b.mesh = new THREE.Mesh(new THREE.SphereGeometry(b.r, 32, 16), new THREE.MeshBasicMaterial({ color: b.col, fog: false }));
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex('255,220,150'), blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+    glow.scale.setScalar(b.r * 7); b.obj.add(glow);
+  } else {
+    b.mat = bodyMat(b.col, b.col2, b.band, b.mare);
+    b.mesh = new THREE.Mesh(new THREE.SphereGeometry(b.r, 48, 24), b.mat);
+  }
+  b.obj.add(b.mesh);
+  if (b.ring) {                    // Saturn's rings: C, B, Cassini gap, A
+    const rg = new THREE.RingGeometry(b.r * 1.24, b.r * 2.27, 96, 1); rg.rotateX(-Math.PI / 2);
+    const ring = new THREE.Mesh(rg, new THREE.ShaderMaterial({
+      uniforms: { uR: { value: b.r } },
+      vertexShader: `varying vec3 vP; void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `uniform float uR; varying vec3 vP;
+        void main() { float d = length(vP.xz) / uR;
+          float a = d < 1.53 ? 0.25 : d < 1.95 ? 0.85 : d < 2.03 ? 0.05 : 0.6;
+          gl_FragColor = vec4(vec3(0.86, 0.78, 0.6) * (0.85 + 0.15 * sin(d * 60.0)), a); }`,
+      transparent: true, side: THREE.DoubleSide, depthWrite: false,
+    }));
+    b.mesh.add(ring);
+  }
+  const tag = skyTag(b.name, b.key === 'sun' ? '#ffd166' : '#c9d3ea');
+  tag.position.y = -(b.r + 2.4); b.obj.add(tag);
+  b.mesh.userData.body = b; SKY_PICK.push(b.mesh);
+}
+
+// recompute the whole sky for right now (sky turns ~0.04°/10s, so every 10s is plenty)
+let skyLast = 0;
+function updateSky(force) {
+  const nowMs = Date.now();
+  if (!force && nowMs - skyLast < 10000) return;
+  skyLast = nowMs;
+  const jd = nowMs / 86400000 + 2440587.5, T = (jd - 2451545) / 36525;
+  const lst = (280.46061837 + 360.98564736629 * (jd - 2451545) + SKY_LOC.lon) * DEG, lat = SKY_LOC.lat * DEG;
+  // equatorial direction -> scene: up = +y, south = −z (the default camera faces south), east = −x
+  const toScene = v => {
+    const ra = Math.atan2(v.y, v.x), dec = Math.asin(clamp(v.z / v.length(), -1, 1)), H = lst - ra;
+    const alt = Math.asin(clamp(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H), -1, 1));
+    const az = Math.atan2(-Math.cos(dec) * Math.sin(H), Math.sin(dec) * Math.cos(lat) - Math.cos(dec) * Math.sin(lat) * Math.cos(H));
+    return new THREE.Vector3(-Math.cos(alt) * Math.sin(az), Math.sin(alt), Math.cos(alt) * Math.cos(az));
+  };
+  const m = new THREE.Matrix4().makeBasis(toScene(new THREE.Vector3(1, 0, 0)), toScene(new THREE.Vector3(0, 1, 0)), toScene(new THREE.Vector3(0, 0, 1)));
+  celestial.quaternion.setFromRotationMatrix(m);
+  const q = celestial.quaternion;
+  const earth = helio('earth', T), geo = { sun: eclToEq(earth.clone().negate(), T), moon: eclToEq(moonGeo(T), T) };
+  for (const k of ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune']) geo[k] = eclToEq(helio(k, T).sub(earth), T);
+  for (const b of BODIES) {
+    const v = geo[b.key], dir = v.clone().normalize().applyQuaternion(q);
+    b.obj.position.copy(dir).multiplyScalar(b.key === 'sun' ? BODY_R + 30 : b.key === 'moon' ? BODY_R - 15 : BODY_R);
+    b.obj.visible = dir.y > -0.01;                       // below the horizon = hidden
+    b.alt = Math.asin(clamp(dir.y, -1, 1)) / DEG;
+    b.az = (Math.atan2(-dir.x, dir.z) / DEG + 360) % 360;
+    b.dist = v.length();
+    if (b.mat) {
+      const L = geo.sun.clone().sub(v).normalize();        // direction from the body to the Sun
+      b.mat.uniforms.uSun.value.copy(L).applyQuaternion(q);
+      b.illum = (1 + L.dot(v.clone().normalize().negate())) / 2;
+    }
+    if (b.pole) b.mesh.quaternion.setFromUnitVectors(UP, eqVec(b.pole[0] * DEG, b.pole[1] * DEG).applyQuaternion(q));
+  }
+}
+const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+function skyTip(b) {
+  const where = `${b.alt.toFixed(0)}° up · ${COMPASS[Math.round(b.az / 45) % 8]} (${b.az.toFixed(0)}°)`;
+  const more = b.key === 'moon' ? `${Math.round(b.illum * 100)}% lit · ${Math.round(b.dist * 149597870.7).toLocaleString()} km away`
+             : b.key === 'sun' ? `${b.dist.toFixed(3)} AU away`
+             : `${b.dist.toFixed(2)} AU away · ${Math.round(b.illum * 100)}% lit`;
+  return `<b>${b.name}</b><br>${where}<br>${more}<br><span class="muted">sky over ${SKY_LOC.name}, right now</span>`;
+}
+updateSky(true);
+// if the visitor has already allowed location for this site, use their real sky (never prompts)
+try {
+  navigator.permissions?.query({ name: 'geolocation' }).then(s => {
+    if (s.state === 'granted') navigator.geolocation.getCurrentPosition(p => {
+      SKY_LOC.lat = p.coords.latitude; SKY_LOC.lon = p.coords.longitude; SKY_LOC.name = 'your location'; updateSky(true);
+    });
+  }).catch(() => {});
+} catch {}
 
 const chart = new THREE.Group();
 scene.add(chart);
@@ -765,7 +1011,7 @@ function setFlat(on) {
   if (on) fitFlat();
   $('viewBtn').textContent = on ? '3D view' : 'Flat view';
   $('hint').textContent = on ? 'Drag to pan · scroll to zoom · double-click to reset · hover a candle · keys: 1–5 A B F R H T'
-                             : 'Drag to rotate · scroll to zoom · hover a candle · keys: 1–5 A B F R H T';
+                             : 'Drag to rotate · scroll to zoom · hover a candle or planet · keys: 1–5 A B F R H T';
   dirty = true;
 }
 $('viewBtn').onclick = () => setFlat(!flat);
@@ -1928,7 +2174,15 @@ renderer.domElement.addEventListener('pointermove', e => {
   mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(mouse, cam);
   const hit = ray.intersectObjects(bodies)[0];
-  if (!hit) { tip.style.display = 'none'; return; }
+  if (!hit) {
+    const ph = !flat && ray.intersectObjects(SKY_PICK.filter(m => m.parent.visible))[0];
+    if (!ph) { tip.style.display = 'none'; return; }
+    tip.innerHTML = skyTip(ph.object.userData.body);
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - 200) + 'px';
+    tip.style.top = (e.clientY + 14) + 'px';
+    tip.style.display = 'block';
+    return;
+  }
   const k = hit.object.userData.k;
   const time = new Date(k.t * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
   const cls = k.c >= k.o ? 'up' : 'down';
@@ -1952,6 +2206,8 @@ function loop(now) {
   requestAnimationFrame(loop);
   if (dirty && now - lastBuild > 250) { build(); dirty = false; lastBuild = now; }
   if (pulse) pulse.scale.setScalar(1 + .4 * Math.sin(now / 220));
+  starMat.uniforms.uTime.value = now / 1000;
+  if (!flat) updateSky();
   (flat ? flatControls : controls).update();
   renderer.render(scene, cam);
 }
