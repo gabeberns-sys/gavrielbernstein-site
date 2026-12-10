@@ -18,6 +18,7 @@
   .change { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; }
   .win { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
   .win b { color:var(--text); font-weight:600; }
+  .win b.vw { color:var(--vwap); }
   .up { color:var(--up); } .down { color:var(--down); } .muted { color:var(--muted); }
   .controls { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
   select, button { background:rgba(255,255,255,.06); color:var(--text); border:1px solid var(--line);
@@ -66,7 +67,7 @@
   .sec { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:-6px; }
   input { background:rgba(255,255,255,.06); color:var(--text); border:1px solid var(--line); border-radius:6px;
     padding:4px 6px; font:inherit; font-size:12px; width:100%; }
-  input.w { width:52px; text-align:right; }
+  input.w { width:60px; text-align:right; }
   .tgtCell { display:flex; gap:6px; align-items:center; justify-content:flex-end; }
   .tgtCell input { width:110px; text-align:right; }
   .tag { font-size:10px; color:var(--muted); text-transform:uppercase; }
@@ -96,6 +97,10 @@
   .kbtn:disabled { opacity:.4; cursor:not-allowed; }
   @keyframes pulse { from { box-shadow:0 0 0 rgba(255,255,255,0); } to { box-shadow:0 0 14px rgba(255,255,255,.35); } }
   .kres { line-height:1.5; min-height:1em; }
+  #pSpark { width:100%; height:38px; display:block; margin-top:8px; }
+  .goRow { display:flex; gap:8px; align-items:stretch; }
+  .goRow .go { flex:1; }
+  #alertBtn.on { color:var(--gold); border-color:var(--gold); }
 
   @media (max-width:760px) {
     .price { font-size:32px; } .hint, .legend { display:none; }
@@ -129,6 +134,8 @@
     <span><i style="background:var(--gold)"></i>Target</span>
     <span><i style="background:var(--vwap)"></i>Window AVWAP</span>
     <span><i style="background:#8fb4ff"></i>Closes / range cone</span>
+    <span><i style="background:#5eead4"></i>EMA 9</span>
+    <span><i style="background:#fb923c"></i>EMA 21</span>
   </div>
 </div>
 
@@ -140,6 +147,7 @@
       <div class="callTop"><span class="big" id="callSide">—</span><span class="badge C" id="grade">–</span></div>
       <div class="bar"><div id="barUp"></div></div>
       <div class="barLbl"><span class="up">Above <b id="pUp">–</b></span><span class="down">Below <b id="pDn">–</b></span></div>
+      <canvas id="pSpark" title="Chance of ABOVE through this window (dashed = lock minute)"></canvas>
       <div class="lock" id="lockTxt">&nbsp;</div>
     </div>
 
@@ -148,6 +156,7 @@
       <tr><td>Price</td><td class="r" id="sPrice">—</td></tr>
       <tr><td>Distance</td><td class="r" id="sDist">—</td></tr>
       <tr><td>Time left</td><td class="r" id="sLeft">—</td></tr>
+      <tr><td>Settle estimate</td><td class="r" id="sSettle" title="Where the final-minute average should land, ±1σ">—</td></tr>
       <tr><td>Flips this window</td><td class="r" id="sFlips">—</td></tr>
       <tr><td>Window AVWAP</td><td class="r" id="sVwap">—</td></tr>
       <tr><td>Fair price</td><td class="r" id="sFair">—</td></tr>
@@ -162,7 +171,7 @@
 
     <div class="sec">Checklist</div>
     <div id="rules"></div>
-    <div class="go" id="go">—</div>
+    <div class="goRow"><div class="go" id="go">—</div><button class="mini" id="alertBtn" title="Beep when the checklist turns GO">🔔 off</button></div>
 
     <div class="sec">Kalshi</div>
     <div style="display:flex;flex-direction:column;gap:8px">
@@ -173,6 +182,7 @@
         <tr><td>Kalshi target</td><td class="r" id="kTarget">—</td></tr>
         <tr><td>Ask YES / NO</td><td class="r" id="kAsks">—</td></tr>
         <tr><td>Balance</td><td class="r" id="kBal">—</td></tr>
+        <tr><td>CF − Coinbase gap</td><td class="r" id="kGap">—</td></tr>
       </table>
       <div class="row" id="kTrade" style="display:none">
         <span class="muted">Stake $</span><input id="kStake" type="number" min="1" step="1">
@@ -198,7 +208,17 @@
     <div>
       <div id="rec" class="muted">No locked calls yet.</div>
       <div class="dots" id="dots"></div>
-      <div id="bt" class="muted" style="margin-top:6px"></div>
+    </div>
+
+    <div class="sec">Backtest · same model replayed on past windows</div>
+    <div>
+      <div id="bt" class="kstat">&nbsp;</div>
+      <div class="row" style="margin-top:8px">
+        <button class="mini" id="fitBtn" title="Fit weights on older windows, test them on the newest 30%">Fit weights from history</button>
+        <button class="mini" id="fitApply" style="display:none">Apply</button>
+        <button class="mini" id="fitUndo" style="display:none">Undo</button>
+      </div>
+      <div id="fitRes" class="kstat" style="margin-top:6px"></div>
     </div>
 
     <div class="row">
@@ -206,7 +226,7 @@
       <button class="mini" id="resetW">Reset weights</button>
       <button class="mini" id="clearLog">Clear log</button>
     </div>
-    <div class="foot">Target comes from Kalshi when the helper is connected, otherwise from the Coinbase price at the window open. Typing a target overrides both. A tie at the close counts as ABOVE, like Kalshi. To add a factor, add an entry to FACTORS in the MODEL section of the code.</div>
+    <div class="foot">Kalshi settles on 60-second averages: the target is the average over the minute before the window opens, the result is the average over the final minute (a tie counts as ABOVE). The model runs on Coinbase, while Kalshi uses the CF index, so Kalshi's target (or one you type) is converted with the measured CF − Coinbase gap. With no helper, the target is Coinbase's average for the minute before the open. Past windows use (high+low)/2 as each minute's average. To add a factor, add an entry to FACTORS in the MODEL section of the code — the backtest and weight fit pick it up.</div>
   </div>
 </aside>
 
@@ -233,6 +253,8 @@ const SPACING = 1.2;       // gap between 1-minute candles
 const HEIGHT  = 30;        // vertical size of the price range
 const FLOOR   = -HEIGHT / 2 - 2;
 const END_X   = 10;        // x position of the live window's last minute
+const HISTORY_HOURS = 72;  // 1m history loaded for the backtest (Coinbase gives 300 candles per request)
+const MAX_CANDLES = HISTORY_HOURS * 60 + 120;
 
 let product = 'BTC-USD';
 const confOf = p => p === 'BTC-USD' ? 'ETH-USD' : 'BTC-USD';   // cross-check asset
@@ -245,7 +267,7 @@ let live = false, dirty = false, ws = null, connId = 0;
 let lo = 0, hi = 1, bodies = [], pulse = null;
 let manualTarget = null, manualFor = null;    // manual override, cleared each new window
 let flow = { w: 0, buy: 0, sell: 0 };          // taker buy/sell volume this window
-let lastCtx = null, lastPred = null, lastW = null, bt = null;
+let lastCtx = null, lastPred = null, lastW = null, bt = null, histLoading = false;
 
 const $ = id => document.getElementById(id);
 const nowSec = () => Date.now() / 1000;
@@ -260,6 +282,7 @@ let weights = store.get('weights', {});
 let lockMin = store.get('lockMin', 10);
 let log = store.get('log', []);   // {pid, w, side, p, grade, target, result:'W'|'L'|null}
 let flat = store.get('flat', true);   // true = flat 2D view (default)
+let BASIS = store.get('basis', {});   // per coin: CF index minus Coinbase, learned from Kalshi's target
 
 // ---------- math ----------
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -281,6 +304,7 @@ function sigma1m(cs) {
   const m = s / n;
   return Math.sqrt(Math.max(s2 / n - m * m, 1e-12)) * cs[cs.length - 1].c;
 }
+function emaSeries(vals, len) { const a = 2 / (len + 1); let e = vals[0]; return vals.map(v => (e = a * v + (1 - a) * e)); }
 function ema(vals, len) { const a = 2 / (len + 1); let e = vals[0]; for (const v of vals) e = a * v + (1 - a) * e; return e; }
 function rsi(vals, len = 14) {
   if (vals.length < len + 1) return 50;
@@ -295,12 +319,53 @@ function rsi(vals, len = 14) {
   return l === 0 ? 100 : 100 - 100 / (1 + g / l);
 }
 
+// ---------- Kalshi settlement ----------
+// Kalshi's 15m crypto markets settle on the 60-second AVERAGE of the CF index:
+// the target is the average over the minute before the window opens, the result
+// is the average over the window's final minute (a tie counts as ABOVE).
+
+// time-weighted average price of a 1m candle up to time upTo (default: whole minute).
+// Candles built live from ticks carry exact running sums. History candles fall back to
+// (high+low)/2 — in simulation it tracks a minute's true average ~1/3 closer than OHLC4.
+function avgOf(k, upTo) {
+  if (k.sw != null) {
+    const end = Math.min(upTo ?? k.t + 60, k.t + 60), span = end - k.t;
+    if (span > 0.5) return (k.sw + k.sp * Math.max(0, end - k.st)) / span;
+  }
+  return (k.h + k.l) / 2;
+}
+// where the settlement average should land (mu) and how uncertain it is (sd), at time t.
+// Before the final minute: price + random walk to the last minute + the averaged
+// last minute → variance = sig² × (minutes until last minute + 1/3).
+// Inside the final minute part of the average is already fixed (partial).
+function settleDist(price, sig, t, w, partial) {
+  const lastMin = w + WINDOW - 60;
+  if (t < lastMin) return { mu: price, sd: sig * Math.sqrt((lastMin - t) / 60 + 1 / 3) };
+  const s = clamp((w + WINDOW - t) / 60, 0, 1);          // share of the final minute still to come
+  const mu = (partial ?? price) * (1 - s) + price * s;
+  return { mu, sd: Math.max(sig * Math.sqrt(s * s * s / 3), sig * 0.002) };
+}
+// settlement value of a finished window, or null if its final minute isn't loaded
+function settleOf(cs, w) {
+  const k = cs.find(q => q.t === w + WINDOW - 60);
+  return k ? avgOf(k) : null;
+}
+
 // ---------- window context ----------
 function autoTarget(cs, w) {
+  const pre = cs.find(q => q.t === w - 60);            // the minute Kalshi averages for the target
+  if (pre) return avgOf(pre);
   const k = cs.find(q => q.t === w);
   if (k) return k.o;
   const prev = cs.filter(q => q.t < w);
   return prev.length ? prev[prev.length - 1].c : null;
+}
+// index of the first candle with k.t >= t (binary search; candles are sorted)
+function before(cs, t) { let lo = 0, hi = cs.length; while (lo < hi) { const m = (lo + hi) >> 1; if (cs[m].t < t) lo = m + 1; else hi = m; } return lo; }
+function partialAvg(cs, w, t) {
+  if (t < w + WINDOW - 60) return null;
+  const k = cs.find(q => q.t === w + WINDOW - 60);
+  return k ? avgOf(k, t) : null;
 }
 // everything the model needs at time t inside window w
 function makeCtx(cs, w, t, target, flowObj, confCtx) {
@@ -314,24 +379,30 @@ function makeCtx(cs, w, t, target, flowObj, confCtx) {
   const avwap = vwapPts.length ? vwapPts[vwapPts.length - 1] : price;
   let flips = 0, side = null;
   for (const k of win) { const s = k.c >= target; if (side !== null && s !== side) flips++; side = s; }
-  return { cs, w, t, price, target, sig, minsLeft, win, closes, avwap, vwapPts, flips, flow: flowObj, conf: confCtx };
+  const { mu, sd } = settleDist(price, sig, t, w, partialAvg(cs, w, t));
+  return { cs, w, t, price, target, sig, mu, sd, minsLeft, win, closes, avwap, vwapPts, flips, flow: flowObj, conf: confCtx };
 }
 function confCtxFrom(cc, w, t, isLive) {
-  const hist = isLive ? cc : cc.filter(k => k.t < t);
-  if (hist.length < 10) return null;
-  const first = cc.find(k => k.t === w);
-  if (!first) return null;
-  return { price: hist[hist.length - 1].c, target: first.o, sig: sigma1m(hist.slice(-61)) };
+  const hist = isLive ? cc : cc.slice(Math.max(0, before(cc, t) - 70), before(cc, t));
+  if (hist.length < 10 || !cc.some(k => k.t === w - 60 || k.t === w)) return null;
+  const target = autoTarget(cc, w);
+  const price = hist[hist.length - 1].c, sig = sigma1m(hist.slice(-61));
+  const d = settleDist(price, sig, t, w, isLive ? partialAvg(cc, w, t) : null);
+  return { price, target, sig, z: (d.mu - target) / d.sd };
 }
 
 // =====================================================================
 // MODEL — this is the part to keep improving.
-// Base: probability price finishes above target, from distance to target
-// divided by expected remaining move (volatility × √minutes left).
+// Base: probability the settlement average finishes at/above target, from
+// distance to target divided by the expected remaining move (see settleDist).
 // Each factor returns score -1..+1 (+ = above). score × weight is added
-// to the base log-odds. Add a factor by adding an object to FACTORS.
+// to the base log-odds (times the base scale, weight "base", default 1).
+// Add a factor by adding an object to FACTORS; the backtest and the weight
+// fit pick it up automatically.
 // =====================================================================
-const signed$ = d => (d >= 0 ? '+' : '−') + '$' + fmt(Math.abs(d));
+// dollar differences use the coin's price precision, not their own size
+const signed$ = d => (d >= 0 ? '+' : '−') + '$' + Math.abs(d).toLocaleString('en-US', { minimumFractionDigits: dp(), maximumFractionDigits: dp() });
+const dp = () => (series(product).candles.at(-1)?.c ?? 100) < 10 ? 4 : 2;
 const FACTORS = [
   { key: 'mom', label: () => 'Momentum (3m)', w: 0.35, run: c => {
       const n = c.closes.length; if (n < 4) return null;
@@ -359,15 +430,15 @@ const FACTORS = [
   } },
   { key: 'conf', label: () => conf.split('-')[0] + ' cross-check', w: 0.45, run: c => {
       if (!c.conf) return null;
-      const z = (c.conf.price - c.conf.target) / (c.conf.sig * Math.sqrt(c.minsLeft));
+      const z = c.conf.z;
       return { score: Math.tanh(z), text: (Phi(z) * 100).toFixed(0) + '% above' };
   } },
 ];
 
 function predict(c) {
-  const z = (c.price - c.target) / (c.sig * Math.sqrt(c.minsLeft));
+  const z = (c.mu - c.target) / c.sd;
   const core = clamp(Phi(z), 0.001, 0.999);
-  let x = logit(core);
+  let x = (weights.base ?? 1) * logit(core);   // base scale: >1 trusts distance more, <1 less
   const rows = FACTORS.map(f => {
     const r = f.run(c);
     const w = weights[f.key] ?? f.w;
@@ -376,32 +447,104 @@ function predict(c) {
     return { f, r, w, contrib };
   });
   const p = clamp(sigm(x), 0.001, 0.999);
-  const edge = Math.abs(p - 0.5);
-  const grade = edge >= 0.35 && c.flips <= 2 ? 'A' : edge >= 0.2 ? 'B' : 'C';
-  return { p, core, z, rows, grade, side: p >= 0.5 ? 'ABOVE' : 'BELOW' };
+  return { p, core, z, rows, grade: gradeOf(p, c.flips), side: p >= 0.5 ? 'ABOVE' : 'BELOW' };
 }
+function gradeOf(p, flips) { const edge = Math.abs(p - 0.5); return edge >= 0.35 && flips <= 2 ? 'A' : edge >= 0.2 ? 'B' : 'C'; }
 // ========================= end of MODEL ==============================
 
-// replay the model at the lock minute over every finished window in history
-function backtest(pid) {
+// ---------- backtest ----------
+// Replays the model at the lock minute over every finished window in history.
+// Each row keeps what the model saw (base log-odds + every factor's score) and
+// the real outcome, so changing weights only re-scores the rows.
+let btCache = { key: null, rows: [] };
+function backtestRows(pid) {
   const cs = series(pid).candles, cc = series(confOf(pid)).candles;
   const curW = winStart(nowSec());
-  let n = 0, hit = 0, nA = 0, hitA = 0;
+  const nb = before(cs, curW), nc = before(cc, curW);
+  const key = [pid, lockMin, curW, cs.length && cs[0].t, nb, nc, nb && cs[nb - 1].c, nc && cc[nc - 1].c].join('|');
+  if (btCache.key === key) return btCache.rows;
+  const at = new Map(cs.map((q, i) => [q.t, i]));
+  const rows = [];
   for (let i = 0; i < cs.length; i++) {
     const k = cs[i];
     if (k.t % WINDOW) continue;
     const w = k.t; if (w >= curW) break;
-    const end = cs.findIndex(q => q.t === w + WINDOW - 60); if (end < 0) continue;
+    const end = at.get(w + WINDOW - 60); if (end == null) continue;
     const lockT = w + lockMin * 60;
     let j = i; while (j + 1 < cs.length && cs[j + 1].t < lockT) j++;
     const hist = cs.slice(Math.max(0, j - 90), j + 1); if (hist.length < 25) continue;
-    const c = makeCtx(hist, w, lockT, k.o, null, confCtxFrom(cc, w, lockT, false));
-    const pr = predict(c);
-    const ok = (pr.p >= 0.5) === (cs[end].c >= k.o);
-    n++; if (ok) hit++;
-    if (pr.grade === 'A') { nA++; if (ok) hitA++; }
+    const target = autoTarget(cs, w);
+    const c = makeCtx(hist, w, lockT, target, null, confCtxFrom(cc, w, lockT, false));
+    const base = logit(clamp(Phi((c.mu - c.target) / c.sd), 0.001, 0.999));
+    const sc = FACTORS.map(f => { const r = f.run(c); return r ? r.score : 0; });
+    rows.push({ w, base, sc, flips: c.flips, y: avgOf(cs[end]) >= target ? 1 : 0 });
   }
-  return { n, hit, nA, hitA };
+  btCache = { key, rows };
+  return rows;
+}
+const weightVec = () => FACTORS.map(f => weights[f.key] ?? f.w);
+// score rows with a weight vector; skip = index of a factor to leave out
+function scoreRows(rows, wv, baseScale, skip = -1) {
+  let n = 0, hit = 0, nA = 0, hitA = 0, brier = 0, ll = 0;
+  const cal = [0, 1, 2, 3, 4].map(i => ({ lo: 50 + i * 10, n: 0, win: 0 }));
+  for (const r of rows) {
+    let x = baseScale * r.base;
+    for (let j = 0; j < r.sc.length; j++) if (j !== skip) x += r.sc[j] * wv[j];
+    const p = clamp(sigm(x), 0.001, 0.999), ok = (p >= 0.5) === (r.y === 1);
+    n++; hit += ok; brier += (p - r.y) ** 2; ll -= Math.log(r.y ? p : 1 - p);
+    if (gradeOf(p, r.flips) === 'A') { nA++; hitA += ok; }
+    const b = cal[Math.min(4, Math.floor((Math.max(p, 1 - p) - 0.5) * 10))]; b.n++; b.win += ok;
+  }
+  return { n, hit, nA, hitA, brier: brier / n, ll: ll / n, cal };
+}
+function backtest(pid) {
+  const rows = backtestRows(pid);
+  if (!rows.length) return { n: 0 };
+  const wv = weightVec(), bs = weights.base ?? 1;
+  const m = scoreRows(rows, wv, bs);
+  m.baseOnly = scoreRows(rows, wv.map(() => 0), 1);
+  // how much worse the log loss gets without each factor (+ = the factor helps)
+  m.value = FACTORS.map((f, j) => ({ f, d: scoreRows(rows, wv, bs, j).ll - m.ll, used: rows.some(r => r.sc[j] !== 0) }));
+  return m;
+}
+
+// Fit the base scale + factor weights by logistic regression on the first 70%
+// of history, then check them on the last 30% (windows the fit never saw).
+// Order flow has no history, so it keeps its weight.
+function solve(A, b) {
+  const n = b.length, M = A.map((r, i) => [...r, b[i]]);
+  for (let c = 0; c < n; c++) {
+    let p = c; for (let r = c + 1; r < n; r++) if (Math.abs(M[r][c]) > Math.abs(M[p][c])) p = r;
+    [M[c], M[p]] = [M[p], M[c]];
+    if (Math.abs(M[c][c]) < 1e-12) return null;
+    for (let r = 0; r < n; r++) if (r !== c) { const f = M[r][c] / M[c][c]; for (let k = c; k <= n; k++) M[r][k] -= f * M[c][k]; }
+  }
+  return M.map((r, i) => r[n] / r[i]);
+}
+function fitWeights(rows) {
+  const cut = Math.floor(rows.length * 0.7), train = rows.slice(0, cut), test = rows.slice(cut);
+  if (train.length < 60 || test.length < 25) return { error: `Need more finished windows to fit (have ${rows.length}, need ~120).` };
+  const cur = weightVec(), J = FACTORS.map((f, j) => j).filter(j => FACTORS[j].key !== 'flow' && train.some(r => r.sc[j] !== 0));
+  const LAM = 0.05;                                   // pull toward base 1 / weight 0 — samples are small (~290 windows)
+  const prior = [1, ...J.map(() => 0)];
+  let th = [weights.base ?? 1, ...J.map(j => cur[j])];
+  const feat = r => [r.base, ...J.map(j => r.sc[j])];
+  for (let it = 0; it < 40; it++) {
+    const k = th.length, g = Array(k).fill(0), H = Array.from({ length: k }, () => Array(k).fill(0));
+    for (const r of train) {
+      const x = feat(r), p = sigm(x.reduce((a, v, i) => a + v * th[i], 0)), e = p - r.y, q = p * (1 - p);
+      for (let i = 0; i < k; i++) { g[i] += e * x[i] / train.length; for (let m = 0; m < k; m++) H[i][m] += q * x[i] * x[m] / train.length; }
+    }
+    for (let i = 0; i < k; i++) { g[i] += 2 * LAM * (th[i] - prior[i]); H[i][i] += 2 * LAM; }
+    const step = solve(H, g); if (!step) break;
+    th = th.map((v, i) => v - step[i]);
+    if (Math.max(...step.map(Math.abs)) < 1e-7) break;
+  }
+  const sugg = { base: +clamp(th[0], 0.3, 3).toFixed(2) };
+  J.forEach((j, i) => { sugg[FACTORS[j].key] = +clamp(th[i + 1], -2, 3).toFixed(2); });
+  const wvS = FACTORS.map((f, j) => sugg[f.key] ?? cur[j]);
+  return { sugg, nTrain: train.length, nTest: test.length,
+    now: scoreRows(test, cur, weights.base ?? 1), fit: scoreRows(test, wvS, sugg.base) };
 }
 
 // ---------- scene ----------
@@ -466,6 +609,9 @@ const priceLineMat = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: .
 const targetMat = new THREE.MeshBasicMaterial({ color: 0xffd166 });
 const vwapMat = new THREE.LineBasicMaterial({ color: 0xc084fc });
 const pastLineMat = new THREE.LineBasicMaterial({ color: 0x2a3350, transparent: true, opacity: .8 });
+const pastTgtMat = new THREE.LineBasicMaterial({ color: 0xffd166, transparent: true, opacity: .4 });
+const ema9Mat = new THREE.LineBasicMaterial({ color: 0x5eead4, transparent: true, opacity: .85 });
+const ema21Mat = new THREE.LineBasicMaterial({ color: 0xfb923c, transparent: true, opacity: .85 });
 const startLineMat = new THREE.LineBasicMaterial({ color: 0x5b8cff });
 const endLineMat = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: .5, gapSize: .35 });
 const gridLineMat = new THREE.LineBasicMaterial({ color: 0x1c2333 });
@@ -579,9 +725,9 @@ function build() {
   if (!view.length) return;
   const xT = t => END_X - ((endT - t) / 60) * SPACING;
 
-  const s1 = c.sig * Math.sqrt(c.minsLeft);
-  lo = Math.min(...view.map(k => k.l), c.target, c.price - s1);
-  hi = Math.max(...view.map(k => k.h), c.target, c.price + s1);
+  const s1 = c.sd;
+  lo = Math.min(...view.map(k => k.l), c.target, c.mu - s1);
+  hi = Math.max(...view.map(k => k.h), c.target, c.mu + s1);
   const pad = (hi - lo) * 0.08 || 1;
   lo -= pad; hi += pad;
   const maxVol = Math.max(...view.map(k => k.v)) || 1;
@@ -624,8 +770,16 @@ function build() {
 
   // window boundaries: past starts, live start, live end
   for (let ws = w - past * WINDOW; ws < w; ws += WINDOW) {
-    const x = xT(ws) - SPACING / 2;
+    const x = xT(ws) - SPACING / 2, x2 = xT(ws + WINDOW - 60) + SPACING / 2;
     addLine(new THREE.Vector3(x, FLOOR, 0), new THREE.Vector3(x, TOP, 0), pastLineMat);
+    // each finished window: its target, how it settled, and whether the locked call won
+    const call = log.find(e => e.pid === product && e.w === ws);
+    const pt = call ? call.target : autoTarget(cs, ws), st = settleOf(cs, ws);
+    if (pt == null) continue;
+    if (pt >= lo && pt <= hi) addLine(new THREE.Vector3(x, y(pt), 0.5), new THREE.Vector3(x2, y(pt), 0.5), pastTgtMat);
+    if (st == null) continue;
+    const up = st >= pt, mark = call && call.result ? (call.result === 'W' ? '  ✓' : '  ✗') : '';
+    addLabel((up ? '▲ ABOVE' : '▼ BELOW') + mark, up ? '#22e39b' : '#ff4d6d', (x + x2) / 2, TOP + 1, 0, .7);
   }
   const xs = xT(w) - SPACING / 2, xe = xT(endT) + SPACING / 2;
   addLine(new THREE.Vector3(xs, FLOOR, 0), new THREE.Vector3(xs, TOP, 0), startLineMat);
@@ -652,6 +806,17 @@ function build() {
     const l = new THREE.Line(g, vwapMat); l.userData.own = true; chart.add(l);
   }
 
+  // EMA 9 / 21 (same as the model's factor), warmed up on earlier candles
+  {
+    const i0 = Math.max(0, cs.length - view.length - 60), src = cs.slice(i0);
+    const e9 = emaSeries(src.map(k => k.c), 9), e21 = emaSeries(src.map(k => k.c), 21);
+    const off = src.length - view.length;
+    for (const [es, m] of [[e9, ema9Mat], [e21, ema21Mat]]) {
+      const pts = view.map((k, i) => new THREE.Vector3(xT(k.t), y(clamp(es[off + i], lo, hi)), 0.9));
+      const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), m); l.userData.own = true; chart.add(l);
+    }
+  }
+
   // glowing tube through the closes
   if (view.length > 1) {
     const pts = view.map(k => new THREE.Vector3(xT(k.t), y(k.c), 1.3));
@@ -672,19 +837,20 @@ function build() {
   // expected range cone to the window end (1σ bright, 2σ faint)
   if (xe - xNow > .2) {
     const s2 = s1 * 2;
-    addTri(xNow, py, xe, y(c.price + s2), xe, y(c.price - s2), 1.2, cone2);
-    addTri(xNow, py, xe, y(c.price + s1), xe, y(c.price - s1), 1.25, cone1);
+    addTri(xNow, py, xe, y(c.mu + s2), xe, y(c.mu - s2), 1.2, cone2);
+    addTri(xNow, py, xe, y(c.mu + s1), xe, y(c.mu - s1), 1.25, cone1);
   }
 
   // floating call above the live window
   if (pr) {
-    const pct = Math.round(Math.max(pr.p, 1 - pr.p) * 100);
-    addLabel(`${pr.side} ${pct}% · ${pr.grade}`, pr.side === 'ABOVE' ? '#22e39b' : '#ff4d6d', (xs + xe) / 2, TOP + 3, 0, 1.4);
+    addLabel(`${pr.side} ${pct(Math.max(pr.p, 1 - pr.p))} · ${pr.grade}`, pr.side === 'ABOVE' ? '#22e39b' : '#ff4d6d', (xs + xe) / 2, TOP + 3, 0, 1.4);
   }
 }
 
 // ---------- HUD ----------
 const fmt = p => p.toLocaleString('en-US', { minimumFractionDigits: p < 10 ? 4 : 2, maximumFractionDigits: p < 10 ? 4 : 2 });
+// never show 0% / 100% — the model is never certain
+const pct = p => p >= 0.995 ? '>99%' : p <= 0.005 ? '<1%' : Math.round(p * 100) + '%';
 const mmss = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 
 function updateHud(c) {
@@ -699,7 +865,8 @@ function updateHud(c) {
   el.className = 'change ' + (pct >= 0 ? 'up' : 'down');
   if (c) {
     const d = c.price - c.target;
-    $('win').innerHTML = `Window ${hm(c.w)}–${hm(c.w + WINDOW)} · <b>${mmss(c.w + WINDOW - c.t)}</b> left · <span class="${d > 0 ? 'up' : 'down'}">${d > 0 ? 'above' : 'below'} target ${signed$(d)}</span>`;
+    const settling = c.t >= c.w + WINDOW - 60 ? ' · <b class="vw">settling: final-minute average running</b>' : '';
+    $('win').innerHTML = `Window ${hm(c.w)}–${hm(c.w + WINDOW)} · <b>${mmss(c.w + WINDOW - c.t)}</b> left · <span class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? 'above' : 'below'} target ${signed$(d)}</span>${settling}`;
   }
   document.title = `${fmt(last.c)} ${product} · 15m Hub`;
 }
@@ -712,9 +879,9 @@ function setStatus(text, isLive) {
 // ---------- panel ----------
 function buildPanel() {
   const body = $('fBody');
-  body.innerHTML = `<tr><td>Distance ÷ volatility <span class="tag">base</span></td><td class="r" id="f_core_t">—</td><td class="r"><div class="vote" id="f_core_v"><i></i></div></td><td class="r muted">base</td></tr>` +
+  body.innerHTML = `<tr><td>Distance ÷ volatility <span class="tag">base</span></td><td class="r" id="f_core_t">—</td><td class="r"><div class="vote" id="f_core_v"><i></i></div></td><td class="r"><input class="w" type="number" step="0.05" id="f_base_w" value="${weights.base ?? 1}" title="Base scale: 1 = trust distance ÷ volatility as is"></td></tr>` +
     FACTORS.map(f => `<tr><td id="f_${f.key}_l">${f.label()}</td><td class="r" id="f_${f.key}_t">—</td><td class="r"><div class="vote" id="f_${f.key}_v"><i></i></div></td><td class="r"><input class="w" type="number" step="0.05" id="f_${f.key}_w" value="${weights[f.key] ?? f.w}"></td></tr>`).join('');
-  FACTORS.forEach(f => {
+  [{ key: 'base' }, ...FACTORS].forEach(f => {
     $('f_' + f.key + '_w').oninput = e => {
       const v = parseFloat(e.target.value);
       if (isFinite(v)) { weights[f.key] = v; store.set('weights', weights); bt = backtest(product); }
@@ -735,26 +902,30 @@ function renderPanel(c, pr, auto) {
   $('grade').textContent = 'Grade ' + pr.grade;
   $('grade').className = 'badge ' + pr.grade;
   $('barUp').style.width = (pr.p * 100).toFixed(1) + '%';
-  $('pUp').textContent = (pr.p * 100).toFixed(0) + '%';
-  $('pDn').textContent = ((1 - pr.p) * 100).toFixed(0) + '%';
+  $('pUp').textContent = pct(pr.p);
+  $('pDn').textContent = pct(1 - pr.p);
 
   const locked = log.find(e => e.pid === product && e.w === c.w);
   const elapsed = (c.t - c.w) / 60;
   $('lockTxt').innerHTML = locked
     ? `Locked at min ${lockMin}: <b class="${locked.side === 'ABOVE' ? 'up' : 'down'}">${locked.side}</b> · ${Math.round(Math.max(locked.p, 1 - locked.p) * 100)}% · grade ${locked.grade}`
-    : `Call locks in ${mmss((lockMin - elapsed) * 60)} (minute ${lockMin})`;
+    : elapsed < lockMin ? `Call locks in ${mmss((lockMin - elapsed) * 60)} (minute ${lockMin})`
+    : elapsed < lockMin + 1 ? 'Locking…' : `No call this window (page wasn't open at minute ${lockMin})`;
 
   const kt = kalshiTarget(c.w);
-  $('tgtIn').placeholder = fmt(kt ?? auto);
+  $('tgtIn').placeholder = fmt(kt ?? (c.target + (BASIS[product] ?? 0)));
   $('tgtTag').textContent = manualTarget != null ? 'manual' : kt != null ? 'kalshi' : 'auto';
   $('tgtTag').className = 'tag' + (manualTarget != null ? ' man' : kt != null ? ' up' : '');
   $('sPrice').textContent = '$' + fmt(c.price);
   const d = c.price - c.target;
-  $('sDist').innerHTML = `<span class="${d > 0 ? 'up' : 'down'}">${signed$(d)}</span> <span class="muted">(${pr.z >= 0 ? '+' : ''}${pr.z.toFixed(2)}σ)</span>`;
+  $('sDist').innerHTML = `<span class="${d >= 0 ? 'up' : 'down'}">${signed$(d)}</span> <span class="muted">(${pr.z >= 0 ? '+' : ''}${pr.z.toFixed(2)}σ)</span>`;
   $('sLeft').textContent = mmss(c.w + WINDOW - c.t);
+  const pa = partialAvg(c.cs, c.w, c.t);
+  $('sSettle').innerHTML = `$${fmt(c.mu)} <span class="muted">± ${signed$(c.sd).slice(1)}${pa != null ? ' · avg so far $' + fmt(pa) : ''}</span>`;
+  trackP(c, pr);
   $('sFlips').textContent = c.flips;
   $('sVwap').textContent = '$' + fmt(c.avwap);
-  $('sFair').innerHTML = `<b class="${up ? 'up' : 'down'}">${Math.round(fav * 100)}¢</b> <span class="muted">${up ? 'YES above' : 'YES below'}</span>`;
+  $('sFair').innerHTML = `<b class="${up ? 'up' : 'down'}">${Math.round(fav * 100)}¢</b> <span class="muted">${up ? 'ABOVE (yes)' : 'BELOW (no)'}</span>`;
 
   $('f_core_t').textContent = (pr.core * 100).toFixed(0) + '% above';
   voteBar($('f_core_v'), (pr.core - 0.5) * 2);
@@ -767,7 +938,7 @@ function renderPanel(c, pr, auto) {
   });
 
   // checklist, adapted from the 4 entry rules
-  const confP = c.conf ? Phi((c.conf.price - c.conf.target) / (c.conf.sig * Math.sqrt(c.minsLeft))) : null;
+  const confP = c.conf ? Phi(c.conf.z) : null;
   const confSide = confP == null ? null : (up ? confP : 1 - confP);
   const kAsk = kalshiAsk(c.w, up);
   $('askIn').placeholder = kAsk != null ? String(kAsk) : 'e.g. 72';
@@ -782,6 +953,7 @@ function renderPanel(c, pr, auto) {
   $('rules').innerHTML = rules.map(([t, ok]) =>
     `<div class="rule"><span>${t}</span><b class="${ok == null ? 'muted' : ok ? 'up' : 'down'}">${ok == null ? (t.startsWith('Entry') ? 'enter ask' : 'n/a') : ok ? '✓' : '✗'}</b></div>`).join('');
   const go = rules.every(r => r[1] === true);
+  goAlert(go, c.w);
   $('go').textContent = go ? `GO · ${pr.side}` : 'NO-GO';
   $('go').className = 'go ' + (go ? 'yes' : 'no');
 
@@ -794,15 +966,109 @@ function renderPanel(c, pr, auto) {
     ? `Live: <b class="${wins / done.length >= .5 ? 'up' : 'down'}">${Math.round(wins / done.length * 100)}%</b> of ${done.length} · ${['A', 'B', 'C'].map(byG).join(' · ')}`
     : 'No resolved live calls yet.';
   $('dots').innerHTML = mine.slice(-24).map(e => `<span class="${e.result || ''}" title="${hm(e.w)} ${e.side} ${e.grade}"></span>`).join('');
-  $('bt').textContent = bt && bt.n
-    ? `Backtest on loaded history (min ${lockMin}): ${Math.round(bt.hit / bt.n * 100)}% of ${bt.n}` + (bt.nA ? ` · A ${Math.round(bt.hitA / bt.nA * 100)}% of ${bt.nA}` : '')
-    : '';
+  renderBacktest();
+}
+// ---------- probability sparkline ----------
+let pHist = [];
+function trackP(c, pr) {
+  if (pHist.length && (pHist[0].w !== c.w || pHist[0].pid !== product)) pHist = [];
+  if (!pHist.length || c.t - pHist[pHist.length - 1].t >= 1) { pHist.push({ w: c.w, pid: product, t: c.t, p: pr.p }); drawSpark(c); }
+}
+function drawSpark(c) {
+  const cv = $('pSpark'), W = cv.clientWidth, H = cv.clientHeight;
+  if (!W) return;
+  const r = Math.min(devicePixelRatio, 2);
+  if (cv.width !== W * r) { cv.width = W * r; cv.height = H * r; }
+  const g = cv.getContext('2d'); g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H);
+  const X = t => (t - c.w) / WINDOW * W, Y = p => (1 - p) * (H - 4) + 2;
+  g.strokeStyle = 'rgba(255,255,255,.18)'; g.setLineDash([]); g.beginPath(); g.moveTo(0, Y(.5)); g.lineTo(W, Y(.5)); g.stroke();
+  g.setLineDash([3, 3]); g.beginPath(); g.moveTo(X(c.w + lockMin * 60), 0); g.lineTo(X(c.w + lockMin * 60), H); g.stroke(); g.setLineDash([]);
+  g.lineWidth = 1.6;
+  for (let i = 1; i < pHist.length; i++) {
+    const a = pHist[i - 1], b = pHist[i];
+    g.strokeStyle = b.p >= .5 ? '#22e39b' : '#ff4d6d';
+    g.beginPath(); g.moveTo(X(a.t), Y(a.p)); g.lineTo(X(b.t), Y(b.p)); g.stroke();
+  }
+}
+
+// ---------- GO alert ----------
+let alertOn = store.get('alertOn', false), wasGo = false, audio = null, goWin = null;
+function beep() {
+  try {
+    audio ??= new (window.AudioContext || window.webkitAudioContext)();
+    [0, .18].forEach((d, i) => {
+      const o = audio.createOscillator(), v = audio.createGain();
+      o.frequency.value = i ? 1175 : 880; o.connect(v); v.connect(audio.destination);
+      const t = audio.currentTime + d; v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(.25, t + .02); v.gain.exponentialRampToValueAtTime(.0001, t + .16);
+      o.start(t); o.stop(t + .17);
+    });
+  } catch {}
+}
+function goAlert(go, w) {
+  if (go && !wasGo && alertOn && goWin !== w) { beep(); goWin = w; }   // once per window
+  wasGo = go;
+}
+function renderAlertBtn() { $('alertBtn').textContent = alertOn ? '🔔 on' : '🔔 off'; $('alertBtn').classList.toggle('on', alertOn); }
+$('alertBtn').onclick = () => { alertOn = !alertOn; store.set('alertOn', alertOn); if (alertOn) beep(); renderAlertBtn(); };
+renderAlertBtn();
+
+let btShown = null;
+function renderBacktest() {
+  if (bt === btShown) return;                     // only redraw when the backtest changes
+  btShown = bt;
+  const pc = x => Math.round(x * 100) + '%';
+  if (!bt || !bt.n) { $('bt').textContent = histLoading ? `Loading ${HISTORY_HOURS}h of history…` : 'Not enough history yet.'; return; }
+  const helps = bt.ll < bt.baseOnly.ll;
+  const val = bt.value.filter(v => v.used).sort((a, b) => b.d - a.d)
+    .map(v => `<span class="${v.d > 0.0005 ? 'up' : v.d < -0.0005 ? 'down' : 'muted'}">${esc(v.f.label().replace(/ \(.*|\s+stretch| cross-check/g, ''))} ${v.d >= 0 ? '+' : '−'}${Math.abs(v.d * 100).toFixed(1)}</span>`).join(' · ');
+  const cal = bt.cal.filter(b => b.n).map(b =>
+    `<tr><td>${b.lo}–${b.lo + 10}%</td><td class="r ${b.win / b.n >= b.lo / 100 ? 'up' : 'down'}">${pc(b.win / b.n)}</td><td class="r muted">${b.n}</td></tr>`).join('');
+  $('bt').innerHTML =
+    `<div>${bt.n} windows${histLoading ? ' (still loading)' : ''} · call at min ${lockMin} · right <b class="${bt.hit / bt.n >= .5 ? 'up' : 'down'}">${pc(bt.hit / bt.n)}</b>` +
+    (bt.nA ? ` · Grade A <b>${pc(bt.hitA / bt.nA)}</b> of ${bt.nA}` : '') + `</div>` +
+    `<div>Log loss <b>${bt.ll.toFixed(3)}</b> vs base only ${bt.baseOnly.ll.toFixed(3)} · <span class="${helps ? 'up' : 'down'}">factors ${helps ? 'help' : 'hurt'}</span> <span class="muted">(lower is better)</span></div>` +
+    `<table style="margin-top:4px"><tr><th>Model said</th><th class="r">Was right</th><th class="r">n</th></tr>${cal}</table>` +
+    `<div style="margin-top:4px">Value of each factor <span class="muted">(log-loss pts lost without it)</span>:<br>${val || '—'}</div>`;
+}
+
+// ---------- weight fitting ----------
+let fitSugg = null, fitPrev = null;
+$('fitBtn').onclick = () => {
+  const r = fitWeights(backtestRows(product));
+  $('fitApply').style.display = 'none';
+  if (r.error) { $('fitRes').textContent = r.error; return; }
+  const better = r.fit.ll < r.now.ll - 0.002;
+  fitSugg = better ? r.sugg : null;
+  const list = Object.entries(r.sugg).map(([k, v]) => `${k} ${v}`).join(' · ');
+  $('fitRes').innerHTML =
+    `Fit on ${r.nTrain} older windows, tested on the newest ${r.nTest}:<br>` +
+    `log loss <b>${r.fit.ll.toFixed(3)}</b> fitted vs ${r.now.ll.toFixed(3)} yours · right ${Math.round(r.fit.hit / r.fit.n * 100)}% vs ${Math.round(r.now.hit / r.now.n * 100)}%<br>` +
+    `<span class="muted">${list}</span><br>` +
+    (better ? '<b class="up">Fitted weights did better on unseen windows.</b>' : '<span class="muted">Not clearly better on unseen windows — keeping yours.</span>');
+  $('fitApply').style.display = better ? '' : 'none';
+};
+$('fitApply').onclick = () => {
+  if (!fitSugg) return;
+  fitPrev = { ...weights };
+  weights = { ...weights, ...fitSugg };
+  store.set('weights', weights); buildPanel(); bt = backtest(product);
+  $('fitApply').style.display = 'none'; $('fitUndo').style.display = '';
+  $('fitRes').innerHTML += '<br>Applied.';
+};
+$('fitUndo').onclick = () => {
+  if (!fitPrev) return;
+  weights = fitPrev; fitPrev = null;
+  store.set('weights', weights); buildPanel(); bt = backtest(product);
+  $('fitUndo').style.display = 'none'; $('fitRes').textContent = 'Weights restored.';
 }
 
 // lock a call once per window, resolve calls from finished windows
 function lockAndResolve(c, pr) {
   let changed = false;
-  if ((c.t - c.w) / 60 >= lockMin && !log.some(e => e.pid === product && e.w === c.w)) {
+  // lock only during the lock minute itself — opening the page late must not create
+  // a "minute 10" call made with minute-14 information (that would inflate the record)
+  const el = (c.t - c.w) / 60;
+  if (el >= lockMin && el < lockMin + 1 && !log.some(e => e.pid === product && e.w === c.w)) {
     log.push({ pid: product, w: c.w, side: pr.side, p: pr.p, grade: pr.grade, target: c.target, result: null });
     changed = true;
   }
@@ -812,7 +1078,8 @@ function lockAndResolve(c, pr) {
     const inWin = cs.filter(k => k.t >= e.w && k.t < e.w + WINDOW);
     const after = cs.some(k => k.t >= e.w + WINDOW);
     if (inWin.length && after) {
-      const above = inWin[inWin.length - 1].c >= e.target;
+      const settle = settleOf(cs, e.w) ?? inWin[inWin.length - 1].c;   // 60s average, like Kalshi
+      const above = settle >= e.target;
       e.result = above === (e.side === 'ABOVE') ? 'W' : 'L';
       changed = true;
     } else if (cs.length && e.w + WINDOW < cs[0].t) { e.result = 'X'; changed = true; }  // window no longer in data
@@ -836,7 +1103,16 @@ function refresh() {
   }
   if (flow.w !== w) flow = { w, buy: 0, sell: 0 };
   const auto = autoTarget(cs, w) ?? cs[cs.length - 1].c;
-  const target = manualTarget ?? kalshiTarget(w) ?? auto;
+  // Kalshi's target is on the CF index, the model runs on Coinbase: never mix them.
+  // Learn the gap from the pre-open minute (only when we watched it live = exact average).
+  const kt = kalshiTarget(w), pre = cs.find(q => q.t === w - 60);
+  if (kt != null && pre && pre.sw != null) {
+    const g = kt - avgOf(pre);
+    if (BASIS[product] !== g) { BASIS[product] = g; store.set('basis', BASIS); }
+  }
+  const gap = BASIS[product] ?? 0;
+  const target = manualTarget != null ? manualTarget - gap                 // typed Kalshi number -> Coinbase terms
+               : kt != null && BASIS[product] != null ? kt - gap : auto;
   const c = makeCtx(cs.slice(-90), w, t, target, flow, confCtxFrom(series(conf).candles, w, t, true));
   const pr = predict(c);
   lastCtx = c; lastPred = pr;
@@ -926,7 +1202,7 @@ $('botBtn').onclick = async () => {
       BOTS = await helper('/bot', { method: 'POST', body: JSON.stringify({ on: false }) });
     } else if (Date.now() < botArm) {
       botArm = 0;
-      const w = Object.fromEntries(FACTORS.map(f => [f.key, weights[f.key] ?? f.w]));
+      const w = { base: weights.base ?? 1, ...Object.fromEntries(FACTORS.map(f => [f.key, weights[f.key] ?? f.w])) };   // helper must apply base (see notes)
       BOTS = await helper('/bot', { method: 'POST', body: JSON.stringify({ on: true, mode: $('botMode').value, product, weights: w }) });
     } else {
       botArm = Date.now() + 4000;            // first tap arms, second tap starts
@@ -947,6 +1223,7 @@ function renderKalshi(c, pr) {
   const askTxt = a => (a && a < 100) ? a + '¢' : 'no sellers';
   $('kAsks').innerHTML = m ? `<span class="up">${askTxt(m.yesAsk)}</span> / <span class="down">${askTxt(m.noAsk)}</span>` : '—';
   $('kBal').textContent = K.balance != null ? '$' + (K.balance / 100).toFixed(2) : '—';
+  $('kGap').textContent = BASIS[product] == null ? 'learning…' : signed$(BASIS[product]);
 
   if (K.pending && Date.now() > K.pending.until) K.pending = null;
   const label = (side, ask) => {
@@ -980,7 +1257,7 @@ async function kBuy(side) {
       ? `<b class="${cls}">Filled ${o.filled} ${side}</b> of ${o.requested} at up to ${o.limit}¢` + (o.cost ? ` · cost $${(+o.cost).toFixed(2)}` : '') + (o.fees ? ` + $${(+o.fees).toFixed(2)} fees` : '')
       : `<span class="muted">Nothing filled at ${o.limit}¢ or better. No order was left open.</span>`;
   } catch (e) {
-    $('kRes').innerHTML = `<span class="down">${e.message}</span>`;
+    $('kRes').innerHTML = `<span class="down">${esc(e.message)}</span>`;
   }
   K.busy = false;
   kBalance(); kMarket();
@@ -993,20 +1270,56 @@ async function loadHistory(pid) {
   const r = await fetch(`https://api.exchange.coinbase.com/products/${pid}/candles?granularity=60`);
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const rows = await r.json(); // [time, low, high, open, close, volume], newest first
-  series(pid).candles = rows.map(([t, l, h, o, c, v]) => ({ t, o, h, l, c, v })).sort((a, b) => a.t - b.t);
+  mergeCandles(pid, rows.map(([t, l, h, o, c, v]) => ({ t, o, h, l, c, v })));
   dirty = true;
+}
+// page backwards through Coinbase until HISTORY_HOURS are loaded (runs in the background)
+async function loadDeepHistory(pid) {
+  const pages = Math.ceil(HISTORY_HOURS * 60 / 300);
+  let end = Math.floor(nowSec() / 60) * 60 - 300 * 60;      // the newest 300 are already loaded
+  for (let i = 1; i < pages; i++) {
+    const start = end - 299 * 60;
+    const iso = t => new Date(t * 1000).toISOString();
+    try {
+      const r = await fetch(`https://api.exchange.coinbase.com/products/${pid}/candles?granularity=60&start=${iso(start)}&end=${iso(end)}`);
+      if (!r.ok) break;
+      const rows = await r.json();
+      if (!rows.length) break;
+      mergeCandles(pid, rows.map(([t, l, h, o, c, v]) => ({ t, o, h, l, c, v })));
+    } catch { break; }
+    end = start - 60;
+    await new Promise(res => setTimeout(res, 150));          // stay well under Coinbase's rate limit
+  }
+}
+// add history without losing live-built candles (or their exact averages)
+function mergeCandles(pid, fresh) {
+  const s = series(pid), old = new Map(s.candles.map(k => [k.t, k]));
+  const lastT = s.candles.length ? s.candles[s.candles.length - 1].t : -1;
+  for (const k of fresh) {
+    const o = old.get(k.t);
+    if (o && (o.t >= lastT || o.sw != null)) continue;   // keep the live current minute and tracked minutes
+    old.set(k.t, k);
+  }
+  s.candles = [...old.values()].sort((a, b) => a.t - b.t).slice(-MAX_CANDLES);
 }
 
 function onTick(pid, price, time, size, side) {
   const s = series(pid), cs = s.candles;
-  const t = Math.floor(Date.parse(time) / 1000);
+  const tf = Date.parse(time) / 1000, t = Math.floor(tf);
   const bucket = t - (t % 60);
   let last = cs[cs.length - 1];
-  if (!last || bucket < last.t) return;
-  if (bucket > last.t) {
+  if (last && bucket < last.t) return;
+  if (!last || bucket > last.t) {
+    const prev = last;
     last = { t: bucket, o: price, h: price, l: price, c: price, v: 0 };
+    // seen from its first second → keep an exact time-weighted average (see avgOf)
+    if (prev && bucket - prev.t === 60) { last.sw = 0; last.st = bucket; last.sp = prev.c; }
     cs.push(last);
-    if (cs.length > 400) cs.shift();
+    if (cs.length > MAX_CANDLES) cs.shift();
+  }
+  if (last.sw != null) {
+    if (tf > last.st) { last.sw += last.sp * (tf - last.st); last.st = tf; }
+    last.sp = price;
   }
   last.c = price;
   last.h = Math.max(last.h, price);
@@ -1047,6 +1360,7 @@ setInterval(() => { if (!live) { loadHistory(product).catch(() => {}); loadHisto
 async function start() {
   conf = confOf(product);
   manualTarget = null; manualFor = null; lastW = null; lastCtx = null; lastPred = null;
+  flow = { w: 0, buy: 0, sell: 0 };   // don't mix order flow from the previous coin
   $('tgtIn').value = ''; $('askIn').value = '';
   $('sym').textContent = `${product} · 1m · 15m windows`;
   buildPanel();
@@ -1056,6 +1370,11 @@ async function start() {
     await loadHistory(conf).catch(() => {});   // cross-check is optional
     connect();
     refresh();
+    const me = product;
+    histLoading = true;
+    Promise.all([loadDeepHistory(me), loadDeepHistory(confOf(me))]).then(() => {
+      if (product === me) { histLoading = false; bt = backtest(product); dirty = true; }
+    });
   } catch (err) {
     setStatus("Couldn't load market data, retrying…", false);
     setTimeout(start, 5000);
