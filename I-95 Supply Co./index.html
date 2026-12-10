@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I-95 Supply Co. | Made Between Exits</title>
+<meta name="description" content="I-95 Supply Co. East Coast apparel made between exits, from NYC to Baltimore.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#0F5B3A; --yellow:#F2C230; --asphalt:#141414;
+    --white:#F6F3EC; --sand:#E9E5DC; --muted:#4D4A43;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Inter,sans-serif;background:var(--sand);color:var(--asphalt);line-height:1.6}
+  a{color:inherit}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
+  .display{font-family:Oswald,sans-serif;text-transform:uppercase;letter-spacing:2px;line-height:1.05}
+
+  /* Road stripe */
+  .stripe{height:8px;background:repeating-linear-gradient(90deg,var(--yellow) 0 40px,transparent 40px 70px);background-color:var(--asphalt)}
+
+  /* Nav */
+  nav{background:var(--asphalt);color:#fff;position:sticky;top:0;z-index:10}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:68px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+  .brand span{font-family:Oswald,sans-serif;font-weight:700;font-size:22px;letter-spacing:2px}
+  nav ul{list-style:none;display:flex;gap:24px;margin:0;padding:0;flex-wrap:wrap}
+  nav ul a{text-decoration:none;font-family:Oswald,sans-serif;letter-spacing:2px;font-size:15px}
+  nav ul a:hover{color:var(--yellow)}
+
+  /* Hero */
+  .hero{background:var(--asphalt);color:#fff;padding:80px 0 96px}
+  .hero .wrap{display:flex;align-items:center;gap:56px;flex-wrap:wrap}
+  .hero-text{flex:1 1 420px}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:4px;color:var(--yellow);margin:0 0 16px}
+  .hero h1{font-size:clamp(48px,8vw,96px);margin:0 0 20px}
+  .hero p{font-size:18px;color:#CFCAC0;max-width:520px;margin:0 0 32px}
+  .hero-logo{flex:0 1 320px;display:flex;justify-content:center}
+  .btn{display:inline-block;font-family:Oswald,sans-serif;letter-spacing:2px;text-transform:uppercase;text-decoration:none;font-size:16px;padding:14px 28px;border-radius:8px;border:2px solid var(--yellow);min-height:44px}
+  .btn-primary{background:var(--yellow);color:var(--asphalt)}
+  .btn-primary:hover{background:#ffd24a}
+  .btn-ghost{color:#fff;margin-left:12px}
+  .btn-ghost:hover{background:rgba(242,194,48,.12)}
+
+  /* Sections */
+  section{padding:88px 0}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:40px}
+  .section-head h2{font-size:clamp(36px,5vw,56px);margin:0}
+  .section-head p{margin:0;color:var(--muted)}
+
+  /* Products */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:24px}
+  .card{background:var(--white);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+  .card .art{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+  .card .info{padding:18px 20px 22px;display:flex;flex-direction:column;gap:4px;flex:1}
+  .card h3{font-family:Oswald,sans-serif;font-weight:600;font-size:20px;letter-spacing:1px;margin:0;text-transform:uppercase}
+  .card .desc{font-size:14px;color:var(--muted);margin:0 0 12px}
+  .card .row{margin-top:auto;display:flex;justify-content:space-between;align-items:center}
+  .price{font-weight:600}
+  .tag{font-size:12px;font-weight:600;letter-spacing:2px;background:var(--asphalt);color:var(--yellow);padding:4px 10px;border-radius:999px}
+
+  /* Story */
+  .story{background:var(--green);color:#fff}
+  .story .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:56px;align-items:center}
+  .story h2{font-size:clamp(36px,5vw,56px);margin:0 0 20px}
+  .story p{color:#DCEBE2;font-size:17px;margin:0 0 16px}
+  .mile{display:flex;flex-direction:column;gap:16px}
+  .mile div{display:flex;align-items:center;gap:16px;border-left:4px solid var(--yellow);padding-left:16px}
+  .mile b{font-family:Oswald,sans-serif;font-size:28px;letter-spacing:2px;min-width:110px}
+
+  /* Signup */
+  .signup{text-align:center}
+  .signup h2{font-size:clamp(36px,5vw,56px);margin:0 0 12px}
+  .signup p{color:var(--muted);margin:0 0 28px}
+  form{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  label.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  input[type=email]{font:inherit;padding:14px 18px;border-radius:8px;border:2px solid var(--asphalt);min-width:280px;min-height:48px;background:#fff}
+  button{font-family:Oswald,sans-serif;letter-spacing:2px;text-transform:uppercase;font-size:16px;padding:14px 28px;border-radius:8px;border:2px solid var(--asphalt);background:var(--asphalt);color:var(--yellow);cursor:pointer;min-height:48px}
+  button:hover{background:#2a2a2a}
+
+  /* Footer */
+  footer{background:var(--asphalt);color:#A9A49A;padding:48px 0;font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
+  footer a{text-decoration:none}
+  footer a:hover{color:var(--yellow)}
+  footer .links{display:flex;gap:20px;flex-wrap:wrap}
+
+  @media (max-width:600px){
+    .btn-ghost{margin:12px 0 0}
+    nav ul{gap:16px}
+  }
+</style>
+</head>
+<body>
+
+<!-- Reusable shield logo -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <path id="shieldPath" d="M14 28 Q57 6 100 24 Q143 6 186 28 L186 112 Q186 176 100 202 Q14 176 14 112 Z"/>
+    <clipPath id="shieldClip"><use href="#shieldPath"/></clipPath>
+    <symbol id="shield" viewBox="0 0 200 210">
+      <use href="#shieldPath" fill="#0F5B3A" stroke="#141414" stroke-width="12"/>
+      <rect x="0" y="0" width="200" height="70" fill="#141414" clip-path="url(#shieldClip)"/>
+      <line x1="14" y1="70" x2="186" y2="70" stroke="#fff" stroke-width="4"/>
+      <use href="#shieldPath" fill="none" stroke="#fff" stroke-width="5"/>
+      <text x="100" y="57" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="600" font-size="20" letter-spacing="3" fill="#F2C230">SUPPLY CO.</text>
+      <text x="100" y="164" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-size="90" fill="#fff">95</text>
+    </symbol>
+  </defs>
+</svg>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="I-95 Supply Co. home">
+      <svg width="40" height="42" aria-hidden="true"><use href="#shield"/></svg>
+      <span>I-95 SUPPLY CO.</span>
+    </a>
+    <ul>
+      <li><a href="#drop">Drop 001</a></li>
+      <li><a href="#story">Story</a></li>
+      <li><a href="#signup">Get Notified</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <div class="hero-text">
+      <p class="eyebrow">DROP 001 · COMING SOON</p>
+      <h1 class="display">Made Between Exits</h1>
+      <p>East Coast apparel for the in-between: the early shifts, the late drives, and everything that happens between NYC and Baltimore.</p>
+      <a class="btn btn-primary" href="#drop">See the Drop</a>
+      <a class="btn btn-ghost" href="#signup">Get Notified</a>
+    </div>
+    <div class="hero-logo">
+      <svg width="300" height="315" role="img" aria-label="I-95 Supply Co. shield logo"><use href="#shield"/></svg>
+    </div>
+  </div>
+</header>
+<div class="stripe" aria-hidden="true"></div>
+
+<section id="drop">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 class="display">Drop 001</h2>
+      <p>Five pieces. Limited run. No restocks.</p>
+    </div>
+    <div class="grid">
+
+      <article class="card">
+        <div class="art" style="background:#141414">
+          <svg width="130" height="137" aria-hidden="true"><use href="#shield"/></svg>
+        </div>
+        <div class="info">
+          <h3>Shield Logo Tee</h3>
+          <p class="desc">The staple. Heavyweight cotton, chest print.</p>
+          <div class="row"><span class="price">[PRICE]</span><span class="tag">BLACK / CREAM</span></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="art" style="background:#2B2B2B">
+          <div style="background:#0F5B3A;border:3px solid #fff;border-radius:10px;padding:14px 18px;text-align:center;color:#fff;font-family:Oswald,sans-serif;letter-spacing:2px">
+            <div style="color:#F2C230;font-size:13px">EXIT 51</div>
+            <div style="font-size:22px;font-weight:700">BALTIMORE</div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Exit Hoodie</h3>
+          <p class="desc">Exit-sign back print. Built for cold mornings.</p>
+          <div class="row"><span class="price">[PRICE]</span><span class="tag">HOODIE</span></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="art" style="background:#E9E5DC">
+          <div style="background:#0F5B3A;color:#fff;border:3px solid #fff;outline:3px solid #0F5B3A;border-radius:6px;width:70px;padding:10px 0;text-align:center;font-family:Oswald,sans-serif">
+            <div style="font-size:12px;letter-spacing:2px">MILE</div>
+            <div style="font-size:30px;font-weight:700;line-height:1">95</div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Mile Marker Crew</h3>
+          <p class="desc">Small chest marker. Quiet, heavy fleece.</p>
+          <div class="row"><span class="price">[PRICE]</span><span class="tag">CREWNECK</span></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="art" style="background:#0F5B3A">
+          <svg width="110" height="116" viewBox="0 0 200 210" aria-hidden="true">
+            <use href="#shieldPath" fill="none" stroke="#fff" stroke-width="7"/>
+            <line x1="14" y1="70" x2="186" y2="70" stroke="#fff" stroke-width="5"/>
+            <text x="100" y="57" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="600" font-size="20" letter-spacing="3" fill="#fff">SUPPLY CO.</text>
+            <text x="100" y="164" text-anchor="middle" font-family="Oswald, sans-serif" font-weight="700" font-size="90" fill="#fff">95</text>
+          </svg>
+        </div>
+        <div class="info">
+          <h3>Shield Dad Hat</h3>
+          <p class="desc">One-color embroidered shield. Adjustable strap.</p>
+          <div class="row"><span class="price">[PRICE]</span><span class="tag">HAT</span></div>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="art" style="background:#F6F3EC">
+          <div style="background:#fff;border:2px dashed #141414;padding:14px 18px;font-family:Oswald,sans-serif;letter-spacing:2px;font-size:13px;line-height:1.7;text-align:left">
+            <div style="font-weight:700;font-size:16px">TOLL TICKET · I-95</div>
+            <div>ENTER: NEW YORK</div>
+            <div>EXIT: BALTIMORE</div>
+            <div style="color:#0F5B3A">PAID IN FULL</div>
+          </div>
+        </div>
+        <div class="info">
+          <h3>Toll Ticket Tee</h3>
+          <p class="desc">Back print styled like an old toll receipt.</p>
+          <div class="row"><span class="price">[PRICE]</span><span class="tag">TEE</span></div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section class="story" id="story">
+  <div class="wrap">
+    <div>
+      <h2 class="display">The Road Between</h2>
+      <p>I-95 Supply Co. started on the highway between two cities: four years in New York, then a new chapter in Baltimore.</p>
+      <p>It's for people who are still in motion. You work the opening shift, make things on the side, and figure it out as you go. Nothing here is finished, and that's the point.</p>
+    </div>
+    <div class="mile">
+      <div><b>NYC</b><span>Where it started</span></div>
+      <div><b>I-95</b><span>Where the ideas happen</span></div>
+      <div><b>BMORE</b><span>Where it's made</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="signup" id="signup">
+  <div class="wrap">
+    <h2 class="display">Don't Miss Your Exit</h2>
+    <p>Drop 001 is limited. Get an email the moment it goes live.</p>
+    <!-- Replace YOUR_FORM_ID with a free Formspree form ID (formspree.io) to collect emails -->
+    <form action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+      <label class="sr" for="email">Email address</label>
+      <input id="email" type="email" name="email" placeholder="you@email.com" required>
+      <button type="submit">Notify Me</button>
+    </form>
+  </div>
+</section>
+
+<div class="stripe" aria-hidden="true"></div>
+<footer>
+  <div class="wrap">
+    <div>© <span id="yr"></span> I-95 Supply Co. · Made Between Exits</div>
+    <div class="links">
+      <a href="https://instagram.com/" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://tiktok.com/" target="_blank" rel="noopener">TikTok</a>
+      <a href="mailto:hello@i95supply.co">Contact</a>
+    </div>
+  </div>
+</footer>
+
+<script>document.getElementById('yr').textContent = new Date().getFullYear();</script>
+</body>
+</html>
