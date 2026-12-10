@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Market in 3D · Gavriel Bernstein</title>
+<style>
+  :root { --bg:#05060a; --up:#22e39b; --down:#ff4d6d; --text:#e8ecf4; --muted:#7c8598; --line:rgba(255,255,255,.14); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html, body { height:100%; background:var(--bg); color:var(--text); overflow:hidden;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  #scene { position:fixed; inset:0; }
+  .hud { position:fixed; top:20px; left:20px; z-index:2; display:flex; flex-direction:column; gap:10px; }
+  .back { color:var(--muted); text-decoration:none; font-size:13px; }
+  .back:hover { color:var(--text); }
+  .sym { font-size:14px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; }
+  .price { font-size:44px; font-weight:700; letter-spacing:-1px; font-variant-numeric:tabular-nums; line-height:1; }
+  .change { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .up { color:var(--up); } .down { color:var(--down); }
+  .controls { display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+  select, button { background:rgba(255,255,255,.06); color:var(--text); border:1px solid var(--line);
+    border-radius:8px; padding:7px 11px; font:inherit; font-size:13px; cursor:pointer; backdrop-filter:blur(6px); }
+  select:hover, button:hover { background:rgba(255,255,255,.12); }
+  option { background:#11141c; }
+  .status { font-size:12px; color:var(--muted); display:flex; align-items:center; gap:7px; }
+  .dot { width:8px; height:8px; border-radius:50%; background:#666; }
+  .dot.live { background:var(--up); box-shadow:0 0 10px var(--up); }
+  .tip { position:fixed; z-index:3; pointer-events:none; display:none; background:rgba(12,14,22,.92);
+    border:1px solid var(--line); border-radius:8px; padding:8px 10px; font-size:12px; line-height:1.6;
+    font-variant-numeric:tabular-nums; }
+  .hint { position:fixed; bottom:16px; left:20px; z-index:2; font-size:12px; color:var(--muted); }
+  #tv { position:fixed; right:20px; bottom:20px; z-index:2; width:min(540px, calc(100vw - 40px)); height:340px;
+    border-radius:12px; overflow:hidden; border:1px solid var(--line); display:none; background:#0b0d14; }
+  #tv.open { display:block; }
+  @media (max-width:600px) { .price { font-size:32px; } #tv { height:260px; } .hint { display:none; } }
+</style>
+</head>
+<body>
+<div id="scene"></div>
+
+<div class="hud">
+  <a class="back" href="/">← gavrielbernstein.com</a>
+  <div class="sym" id="sym">BTC-USD · 1m</div>
+  <div class="price" id="price">—</div>
+  <div class="change" id="change">&nbsp;</div>
+  <div class="controls">
+    <select id="product">
+      <option value="BTC-USD">BTC</option>
+      <option value="ETH-USD">ETH</option>
+      <option value="SOL-USD">SOL</option>
+      <option value="XRP-USD">XRP</option>
+      <option value="DOGE-USD">DOGE</option>
+    </select>
+    <select id="gran">
+      <option value="60">1m</option>
+      <option value="300">5m</option>
+      <option value="900">15m</option>
+      <option value="3600">1h</option>
+    </select>
+    <button id="spin">Pause spin</button>
+    <button id="tvBtn">TradingView chart</button>
+  </div>
+  <div class="status"><span class="dot" id="dot"></span><span id="statusText">Connecting…</span></div>
+</div>
+
+<div class="tip" id="tip"></div>
+<div class="hint">Drag to rotate · scroll to zoom · hover a candle</div>
+<div id="tv"></div>
+
+<script src="https://s3.tradingview.com/tv.js"></script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- settings ----------
+const VISIBLE = 80;      // candles shown
+const SPACING = 1.2;     // gap between candles
+const HEIGHT  = 30;      // vertical size of the price range
+const FLOOR   = -HEIGHT / 2 - 2;
+
+let product = 'BTC-USD', gran = 60;
+let candles = [];        // oldest -> newest: {t,o,h,l,c,v}
+let open24 = null, live = false, dirty = false;
+let ws = null, connId = 0;
+let lo = 0, hi = 1, maxVol = 1, bodies = [], pulse = null;
+
+const $ = id => document.getElementById(id);
+
+// ---------- scene ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+$('scene').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05060a);
+scene.fog = new THREE.Fog(0x05060a, 70, 170);
+
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.1, 500);
+camera.position.set(35, 22, 70);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 0.35;
+controls.maxDistance = 160;
+controls.minDistance = 15;
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+const sun = new THREE.DirectionalLight(0xffffff, 1.2);
+sun.position.set(20, 40, 30);
+scene.add(sun);
+const rim = new THREE.PointLight(0x5b8cff, 1.5, 0, 0);
+rim.position.set(-40, 10, -30);
+scene.add(rim);
+
+const grid = new THREE.GridHelper(220, 88, 0x1f2638, 0x0f131d);
+grid.position.y = FLOOR;
+scene.add(grid);
+
+const chart = new THREE.Group();
+scene.add(chart);
+
+// shared shapes + materials
+const boxGeo  = new THREE.BoxGeometry(1, 1, 1);
+const wickGeo = new THREE.CylinderGeometry(0.06, 0.06, 1, 6);
+const mat = (hex, glow) => new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: glow, metalness: .3, roughness: .35 });
+const upMat = mat(0x22e39b, .35), downMat = mat(0xff4d6d, .35);
+const upLast = mat(0x22e39b, .9),  downLast = mat(0xff4d6d, .9);
+const volMat = hex => new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: .16 });
+const upVol = volMat(0x22e39b), downVol = volMat(0xff4d6d);
+const closeMat = new THREE.MeshBasicMaterial({ color: 0x8fb4ff });
+const pulseMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+const priceLineMat = new THREE.LineDashedMaterial({ color: 0xffffff, dashSize: .6, gapSize: .4, transparent: true, opacity: .45 });
+
+const y = p => ((p - lo) / (hi - lo) - 0.5) * HEIGHT;
+const xAt = (i, n) => (i - (n - 1) / 2) * SPACING;
+
+// ---------- build the 3D chart ----------
+function build() {
+  chart.children.forEach(o => { if (o.userData.own) o.geometry.dispose(); });
+  chart.clear();
+  bodies = [];
+  const view = candles.slice(-VISIBLE);
+  if (!view.length) return;
+
+  lo = Math.min(...view.map(k => k.l));
+  hi = Math.max(...view.map(k => k.h));
+  const pad = (hi - lo) * 0.08 || 1;
+  lo -= pad; hi += pad;
+  maxVol = Math.max(...view.map(k => k.v)) || 1;
+
+  view.forEach((k, i) => {
+    const x = xAt(i, view.length);
+    const isLast = i === view.length - 1;
+    const up = k.c >= k.o;
+    const m = isLast ? (up ? upLast : downLast) : (up ? upMat : downMat);
+
+    const top = y(Math.max(k.o, k.c)), bot = y(Math.min(k.o, k.c));
+    const body = new THREE.Mesh(boxGeo, m);
+    body.scale.set(.8, Math.max(top - bot, .08), .8);
+    body.position.set(x, (top + bot) / 2, 0);
+    body.userData = { k };
+    chart.add(body); bodies.push(body);
+
+    const wt = y(k.h), wb = y(k.l);
+    const wick = new THREE.Mesh(wickGeo, m);
+    wick.scale.y = Math.max(wt - wb, .01);
+    wick.position.set(x, (wt + wb) / 2, 0);
+    chart.add(wick);
+
+    const vh = Math.max((k.v / maxVol) * 9, .02);
+    const vol = new THREE.Mesh(boxGeo, up ? upVol : downVol);
+    vol.scale.set(.8, vh, .8);
+    vol.position.set(x, FLOOR + vh / 2, -5);
+    chart.add(vol);
+  });
+
+  // glowing tube through the closes
+  if (view.length > 1) {
+    const pts = view.map((k, i) => new THREE.Vector3(xAt(i, view.length), y(k.c), 1.3));
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), view.length * 4, .07, 6, false), closeMat);
+    tube.userData.own = true;
+    chart.add(tube);
+  }
+
+  // current price: dashed line + pulsing dot
+  const last = view[view.length - 1];
+  const py = y(last.c), half = (view.length * SPACING) / 2 + 2;
+  const lineGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-half, py, 0), new THREE.Vector3(half + 4, py, 0)]);
+  const priceLine = new THREE.Line(lineGeo, priceLineMat);
+  priceLine.computeLineDistances();
+  priceLine.userData.own = true;
+  chart.add(priceLine);
+
+  pulse = new THREE.Mesh(new THREE.SphereGeometry(.35, 16, 16), pulseMat);
+  pulse.userData.own = true;
+  pulse.position.set(xAt(view.length - 1, view.length) + 1.2, py, 1.3);
+  chart.add(pulse);
+}
+
+// ---------- HUD ----------
+const fmt = p => p.toLocaleString('en-US', { minimumFractionDigits: p < 10 ? 4 : 2, maximumFractionDigits: p < 10 ? 4 : 2 });
+function updateHud() {
+  const last = candles[candles.length - 1];
+  if (!last) return;
+  $('price').textContent = '$' + fmt(last.c);
+  const ref = open24 ?? candles[Math.max(0, candles.length - VISIBLE)].o;
+  const pct = ((last.c - ref) / ref) * 100;
+  const el = $('change');
+  el.textContent = `${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(2)}% ${open24 ? '24h' : 'on screen'}`;
+  el.className = 'change ' + (pct >= 0 ? 'up' : 'down');
+  document.title = `${fmt(last.c)} ${product} · Market in 3D`;
+}
+function setStatus(text, isLive) {
+  live = isLive;
+  $('statusText').textContent = text;
+  $('dot').className = 'dot' + (isLive ? ' live' : '');
+}
+
+// ---------- data (Coinbase, same feed as TradingView's COINBASE: charts) ----------
+async function loadHistory() {
+  const r = await fetch(`https://api.exchange.coinbase.com/products/${product}/candles?granularity=${gran}`);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const rows = await r.json(); // [time, low, high, open, close, volume], newest first
+  candles = rows.map(([t, l, h, o, c, v]) => ({ t, o, h, l, c, v })).sort((a, b) => a.t - b.t);
+  dirty = true;
+  updateHud();
+}
+
+function onTick(price, time, size) {
+  const t = Math.floor(Date.parse(time) / 1000);
+  const bucket = t - (t % gran);
+  let last = candles[candles.length - 1];
+  if (!last || bucket < last.t) return;
+  if (bucket > last.t) {
+    last = { t: bucket, o: price, h: price, l: price, c: price, v: 0 };
+    candles.push(last);
+    if (candles.length > 300) candles.shift();
+  }
+  last.c = price;
+  last.h = Math.max(last.h, price);
+  last.l = Math.min(last.l, price);
+  last.v += size || 0;
+  dirty = true;
+  updateHud();
+}
+
+function connect() {
+  const id = ++connId;
+  if (ws) { ws.onclose = null; ws.close(); }
+  ws = new WebSocket('wss://ws-feed.exchange.coinbase.com');
+  ws.onopen = () => {
+    ws.send(JSON.stringify({ type: 'subscribe', product_ids: [product], channels: ['ticker'] }));
+    setStatus('Live · Coinbase feed', true);
+  };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.type === 'ticker' && m.product_id === product) {
+      if (m.open_24h) open24 = +m.open_24h;
+      onTick(+m.price, m.time, +m.last_size);
+    }
+  };
+  ws.onclose = () => {
+    if (id !== connId) return;
+    setStatus('Reconnecting…', false);
+    setTimeout(() => { if (id === connId) connect(); }, 3000);
+  };
+}
+
+// backup: if the live socket is down, refresh candles every 15s
+setInterval(() => { if (!live) loadHistory().catch(() => {}); }, 15000);
+
+async function start() {
+  open24 = null;
+  $('sym').textContent = `${product} · ${$('gran').selectedOptions[0].text}`;
+  setStatus('Loading…', false);
+  try {
+    await loadHistory();
+    connect();
+  } catch (err) {
+    setStatus("Couldn't load market data, retrying…", false);
+    setTimeout(start, 5000);
+  }
+  if ($('tv').classList.contains('open')) loadTV();
+}
+
+// ---------- TradingView panel ----------
+function loadTV() {
+  const box = $('tv');
+  box.innerHTML = '<div id="tvw" style="height:100%"></div>';
+  if (!window.TradingView) return;
+  new TradingView.widget({
+    container_id: 'tvw', autosize: true, theme: 'dark', style: '1', locale: 'en',
+    symbol: 'COINBASE:' + product.replace('-', ''),
+    interval: { 60: '1', 300: '5', 900: '15', 3600: '60' }[gran],
+    hide_side_toolbar: true, allow_symbol_change: false, toolbar_bg: '#0b0d14'
+  });
+}
+
+// ---------- controls ----------
+$('product').onchange = e => { product = e.target.value; start(); };
+$('gran').onchange = e => { gran = +e.target.value; start(); };
+$('spin').onclick = () => {
+  controls.autoRotate = !controls.autoRotate;
+  $('spin').textContent = controls.autoRotate ? 'Pause spin' : 'Spin';
+};
+$('tvBtn').onclick = () => {
+  const box = $('tv');
+  box.classList.toggle('open');
+  $('tvBtn').textContent = box.classList.contains('open') ? 'Hide TradingView' : 'TradingView chart';
+  if (box.classList.contains('open')) loadTV(); else box.innerHTML = '';
+};
+
+// hover tooltip
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('tip');
+renderer.domElement.addEventListener('pointermove', e => {
+  mouse.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(bodies)[0];
+  if (!hit) { tip.style.display = 'none'; return; }
+  const k = hit.object.userData.k;
+  const time = new Date(k.t * 1000).toLocaleString([], { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const cls = k.c >= k.o ? 'up' : 'down';
+  tip.innerHTML = `<b>${time}</b><br>O ${fmt(k.o)}<br>H ${fmt(k.h)}<br>L ${fmt(k.l)}<br>C <span class="${cls}">${fmt(k.c)}</span><br>Vol ${k.v.toFixed(2)}`;
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - 160) + 'px';
+  tip.style.top = (e.clientY + 14) + 'px';
+  tip.style.display = 'block';
+});
+renderer.domElement.addEventListener('pointerleave', () => tip.style.display = 'none');
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+// ---------- render loop ----------
+let lastBuild = 0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (dirty && now - lastBuild > 250) { build(); dirty = false; lastBuild = now; }
+  if (pulse) pulse.scale.setScalar(1 + .4 * Math.sin(now / 220));
+  controls.update();
+  renderer.render(scene, camera);
+}
+requestAnimationFrame(loop);
+start();
+</script>
+</body>
+</html>
