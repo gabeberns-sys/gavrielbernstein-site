@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>15m Window Hub · Gavriel Bernstein</title>
 <style>
   :root { --bg:#05060a; --up:#22e39b; --down:#ff4d6d; --gold:#ffd166; --vwap:#c084fc; --text:#e8ecf4; --muted:#7c8598; --line:rgba(255,255,255,.14);
@@ -148,14 +148,45 @@
   body.tv-open #zoom { left:auto; right:410px; transform:none; }
   .jt td { padding:3px 2px; font-size:11.5px; }
 
+  .phCall { margin-left:auto; margin-right:10px; font-weight:700; letter-spacing:0; text-transform:none; color:var(--text); }
+
   @media (max-width:760px) {
-    .price { font-size:32px; } .hint, .legend { display:none; }
-    .panel { top:auto; bottom:0; left:0; right:0; width:auto; max-height:46vh; border-radius:12px 12px 0 0; }
-    #tv { height:260px; bottom:auto; top:20px; }
-    #zoom { width:calc(100vw - 40px); bottom:calc(46vh + 10px); }
-    body.tv-open #zoom { right:20px; }
-    #replay { bottom:calc(46vh + 10px); }
+    html, body { height:100dvh; }
+    .hud { top:calc(8px + env(safe-area-inset-top)); left:10px; right:10px; gap:6px;
+      flex-direction:row; flex-wrap:wrap; align-items:center; }
+    .hud > * { flex:1 1 100%; }
+    .back, .sym, .legend, .hint, #statusText { display:none; }
+    .price { order:1; flex:0 0 auto; font-size:30px; }
+    .change { order:2; flex:1 1 auto; font-size:13px; }
+    .status { order:3; flex:0 0 auto; }
+    .prog { order:4; width:auto; }
+    .win { order:5; font-size:12px; line-height:1.35; }
+    .liveHud { order:6; flex:0 1 auto; }
+    .controls { order:7; flex-wrap:nowrap; overflow-x:auto; margin:0; scrollbar-width:none; }
+    .scan { order:8; flex-wrap:nowrap; overflow-x:auto; max-width:none; scrollbar-width:none; }
+    .controls::-webkit-scrollbar, .scan::-webkit-scrollbar { display:none; }
+    .controls > *, .chip { flex:0 0 auto; }
+    select, button { padding:6px 10px; white-space:nowrap; }
+    select, input { font-size:16px; }   /* under 16px makes iPhone zoom in on tap */
+    input.w { width:64px; }
+    .tgtCell input { width:100px; }
+
+    .panel { top:auto; bottom:0; left:0; right:0; width:auto; max-height:62dvh;
+      border-radius:14px 14px 0 0; border-bottom:none; padding-bottom:env(safe-area-inset-bottom); }
+    .ph { cursor:pointer; padding:16px 14px 12px; }
+    .ph::before { content:""; position:absolute; top:5px; left:50%; width:36px; height:4px; margin-left:-18px;
+      border-radius:2px; background:rgba(255,255,255,.25); }
+    .ph > span:first-child { display:none; }
+    .phCall { margin-left:0; font-size:14px; }
+
+    #tv { top:var(--hud-h, 220px); bottom:calc(var(--sheet-h, 60px) + 8px); left:10px; right:10px; width:auto; height:auto; }
+    #zoom, body.tv-open #zoom { left:10px; right:auto; transform:none; width:calc(100vw - 20px); height:120px;
+      bottom:calc(var(--sheet-h, 60px) + 8px); }
+    #replay { left:10px; right:10px; transform:none; max-width:none; justify-content:center;
+      bottom:calc(var(--sheet-h, 60px) + 8px); }
+    #rpMin { order:9; flex:1 1 100%; }
   }
+  @media (hover:none) { .tip { display:none !important; } }
 </style>
 </head>
 <body>
@@ -194,7 +225,7 @@
 
 <!-- ---------- prediction panel ---------- -->
 <aside class="panel" id="panel">
-  <div class="ph"><span>15m Window Predictor</span><button class="mini" id="panelBtn">Hide</button></div>
+  <div class="ph" id="ph"><span>15m Window Predictor</span><span class="phCall" id="phCall"></span><button class="mini" id="panelBtn">Hide</button></div>
   <div class="pb">
     <div>
       <div class="callTop"><span class="big" id="callSide">—</span><span class="badge C" id="grade">–</span></div>
@@ -1035,9 +1066,10 @@ let cam = camera;
 
 // fit the chart into the open space next to the panel and HUD
 function fitFlat() {
-  const mob = innerWidth <= 760;
-  const padL = 20, padR = mob ? 20 : 410, padT = mob ? 200 : 265, padB = mob ? innerHeight * 0.46 + 10 : 40;
-  const xMin = -50, xMax = 22, yMin = FLOOR - 0.5, yMax = TOP + 4;
+  const mob = isMob();
+  const padL = mob ? 10 : 20, padR = mob ? 10 : 410;
+  const padT = mob ? (lay.hud || 220) : 265, padB = mob ? (lay.sheet || 60) + 8 : 40;
+  const xMin = mob ? -33 : -50, xMax = 22, yMin = FLOOR - 0.5, yMax = TOP + 4;
   const aw = Math.max(innerWidth - padL - padR, 100), ah = Math.max(innerHeight - padT - padB, 100);
   const s = Math.max((xMax - xMin) / aw, (yMax - yMin) / ah);   // world units per pixel
   const left = xMin - (padL + (aw - (xMax - xMin) / s) / 2) * s;
@@ -1047,6 +1079,22 @@ function fitFlat() {
   flatControls.target.set(0, 0, 0);
   flatCam.updateProjectionMatrix();
 }
+// ---------- mobile layout: measure the HUD and the bottom sheet, fit the chart between ----------
+const hudEl = document.querySelector('.hud'), panelEl = $('panel');
+const isMob = () => innerWidth <= 760;
+let lay = { hud: 0, sheet: 0 };
+function layout(force) {
+  const hud = Math.round(hudEl.getBoundingClientRect().bottom + 8);
+  const sheet = isMob() ? Math.round(Math.max(0, innerHeight - panelEl.getBoundingClientRect().top)) : 0;
+  if (!force && Math.abs(hud - lay.hud) < 6 && Math.abs(sheet - lay.sheet) < 6) return;
+  lay = { hud, sheet };
+  const r = document.documentElement.style;
+  r.setProperty('--hud-h', hud + 'px'); r.setProperty('--sheet-h', sheet + 'px');
+  if (flat) fitFlat();
+  dirty = true;
+}
+new ResizeObserver(() => layout()).observe(hudEl);
+new ResizeObserver(() => layout()).observe(panelEl);
 function setFlat(on) {
   flat = on; store.set('flat', on);
   cam = on ? flatCam : camera;
@@ -1124,7 +1172,7 @@ function build() {
 
   const cs = c.all ?? series(product).candles;     // in replay: only candles closed by the replay time
   const w = c.w, endT = w + WINDOW - 60;
-  const past = flat ? FLAT_PAST : PAST_WINDOWS;
+  const past = flat ? (isMob() ? 1 : FLAT_PAST) : PAST_WINDOWS;
   const view = cs.filter(k => k.t >= w - past * WINDOW);
   if (!view.length) return;
   const xT = t => END_X - ((endT - t) / 60) * SPACING;
@@ -1319,6 +1367,7 @@ function renderPanel(c, pr, isReplay = false) {
   $('barUp').style.width = (pr.p * 100).toFixed(1) + '%';
   $('pUp').textContent = pct(pr.p);
   $('pDn').textContent = pct(1 - pr.p);
+  $('phCall').innerHTML = `<span class="${up ? 'up' : 'down'}">${pr.side} ${pct(fav)}</span> · ${pr.grade} · ${mmss(c.w + WINDOW - c.t)}`;
 
   const locked = log.find(e => e.pid === product && e.w === c.w);
   const elapsed = (c.t - c.w) / 60;
@@ -2264,10 +2313,10 @@ $('tvBtn').onclick = () => {
   $('tvBtn').textContent = open ? 'Hide TradingView' : 'TradingView chart';
   if (open) loadTV(); else box.innerHTML = '';
 };
-$('panelBtn').onclick = () => {
-  const p = $('panel'); p.classList.toggle('min');
-  $('panelBtn').textContent = p.classList.contains('min') ? 'Show' : 'Hide';
-};
+const setPanelMin = on => { $('panel').classList.toggle('min', on); $('panelBtn').textContent = on ? 'Show' : 'Hide'; store.set('panelMin', on); };
+$('panelBtn').onclick = e => { e.stopPropagation(); setPanelMin(!$('panel').classList.contains('min')); };
+$('ph').onclick = () => { if (isMob()) setPanelMin(!$('panel').classList.contains('min')); };
+setPanelMin(store.get('panelMin', isMob()));   // phones start folded so the chart gets the room
 $('tgtIn').oninput = e => {
   const v = parseFloat(e.target.value.replace(/[$,]/g, ''));
   if (isFinite(v) && v > 0) { manualTarget = v; manualFor = lastW; } else { manualTarget = null; manualFor = null; }
@@ -2324,7 +2373,7 @@ addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   composer.setSize(innerWidth, innerHeight);
-  if (flat) fitFlat();
+  layout(true);
 });
 
 // =====================================================================
