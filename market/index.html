@@ -2256,6 +2256,7 @@ addEventListener('resize', () => {
   composer.setSize(innerWidth, innerHeight);
   if (flat) fitFlat();
 });
+
 // =====================================================================
 // WINDOW PLANET — the live 15m window as a spinning world (3D view only)
 //  • Clock: it turns once per window. The price path is terrain around the
@@ -2468,6 +2469,8 @@ function updatePlanet(now) {
     const word = WEATHER.find(([lim]) => PL.storm < lim)[1];
     drawPlanetLabel(`${product.split('-')[0]} · ${mmss(w + WINDOW - t)} left · ${word}`, above ? '#22e39b' : '#ff4d6d');
   }
+}
+
 // ---------- render loop ----------
 let lastBuild = 0;
 function loop(now) {
@@ -2477,6 +2480,7 @@ function loop(now) {
   starMat.uniforms.uTime.value = now / 1000;
   if (!flat) updateSky();
   (flat ? flatControls : controls).update();
+  updatePlanet(now);
   if (flat) renderer.render(scene, cam); else composer.render();   // bloom only in 3D
 }
 requestAnimationFrame(loop);
