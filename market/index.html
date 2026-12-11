@@ -285,7 +285,7 @@
       <div id="botBox" style="display:none;flex-direction:column;gap:8px">
         <div class="sec" style="margin:4px 0 0">Auto-trade bot</div>
         <div class="row">
-          <select id="botMode"><option value="flip">Quick flip</option><option value="grade">Grade A</option></select>
+          <select id="botMode"><option value="flip">Quick flip</option><option value="grade">Grade A</option><option value="sp">Simple Patterns</option></select>
           <button class="kbtn" id="botBtn" style="flex:1">Bot: OFF</button>
         </div>
         <div class="kstat" id="botRules"></div>
@@ -1851,32 +1851,41 @@ setInterval(botPoll, 2000);
 function renderBot() {
   $('botBox').style.display = K.on && BOTS ? 'flex' : 'none';
   if (!K.on || !BOTS) return;
-  const b = BOTS, C = b.config, on = b.on, armed = Date.now() < botArm;
+  const b = BOTS, C = b.config, armed = Date.now() < botArm;
+  const NAMES = { flip: 'Quick flip', grade: 'Grade A', sp: 'Simple Patterns', copy: 'Copycat', arb: 'Arbitrage' };
+  const running = b.modes || (b.on && b.mode ? [b.mode] : []);
+  const mode = $('botMode').value, on = running.includes(mode);
   const btn = $('botBtn');
-  btn.textContent = on ? 'Bot ON · tap to stop' : armed ? 'Tap again to start · real money' : 'Bot OFF · tap to start';
+  btn.textContent = on ? `${NAMES[mode]} ON · tap to stop` : armed ? 'Tap again to start · real money' : `${NAMES[mode]} OFF · tap to start`;
   btn.className = 'kbtn' + (on ? ' up' : '') + (armed ? ' confirm' : '');
-  if (on) $('botMode').value = b.mode;
-  $('botMode').disabled = on;
-  const mode = on ? b.mode : $('botMode').value;
+  const S1 = (C.LR_SIGNALS && C.LR_SIGNALS[0]) || { start: 10, end: 14, minScore: 6 };
   $('botRules').textContent = mode === 'flip'
     ? `Buys $${C.STAKE} when the model leans ${Math.round(C.FLIP_MIN_PROB * 100)}%+ (ask ≤ ${C.MAX_ENTRY}¢, spread ≤ ${C.MAX_SPREAD}¢). Sells once it's up ${C.FLIP_PROFIT_CENTS}¢ after fees, at a ${C.FLIP_STOP_CENTS}¢ drop, or ${C.FLIP_EXIT_SECONDS_LEFT}s before the close. Up to ${C.FLIP_MAX_PER_WINDOW} trades per window.`
-    : `Buys $${C.STAKE} on a Grade A call (ask ≤ ${C.MAX_ENTRY}¢), once per window. Sells at ${C.TAKE_PROFIT}¢, otherwise holds to settlement.`;
-  const pos = b.pos ? `${b.pos.count} ${b.pos.side === 'yes' ? 'ABOVE' : 'BELOW'} @ ${Math.round(b.pos.paidEach * 100)}¢` : 'none';
+    : mode === 'grade'
+    ? `Market-buys $${C.STAKE} when Last Responder scores ±${S1.minScore} or more between minutes ${S1.start} and ${S1.end}, once per window, then holds to settlement.`
+    : `Buys $${C.STAKE} on the side that's leading late in the window when it matches a pattern from the BTC/ETH study (for example minute 12+ and 6bp+ past the target won about 92%). Only buys if the ask is at least ${C.SP_MIN_EDGE_CENTS}¢ under that win % after the fee, never above ${C.SP_MAX_ENTRY}¢. One bet per coin per window, holds to settlement.`;
+  const pos = (b.positions || []).filter(x => x.count > 0)
+    .map(x => `${esc(String(x.product).split('-')[0])} ${x.side === 'yes' ? 'ABOVE' : 'BELOW'} ${x.count} @ ${Math.round(x.paidEach * 100)}¢ <span class="tag">${esc(NAMES[x.mode] || x.mode)}</span>`).join(' · ') || 'none';
+  const notes = (b.perCoin || []).map(pc => pc.notes && pc.notes[mode]
+    ? `<div class="muted">${esc(pc.product.split('-')[0])}: ${esc(pc.notes[mode])}</div>` : '').join('');
   $('botStat').innerHTML =
-    `<div>${on ? '<b class="up">Running</b>' : '<span class="muted">Stopped</span>'} · ${esc(b.product.split('-')[0])} · position: ${pos}${b.settling ? ` · ${b.settling} settling` : ''}</div>` +
+    `<div>Running: ${running.length ? running.map(m => `<b class="up">${esc(NAMES[m] || m)}</b>`).join(', ') : '<span class="muted">none</span>'}</div>` +
+    `<div>Positions: ${pos}${b.settling ? ` · ${b.settling} settling` : ''}</div>` +
     `<div>Today: ${b.trades} trades · ${b.wins}W / ${b.losses}L · <b class="${b.pnl >= 0 ? 'up' : 'down'}">${b.pnl >= 0 ? '+' : '−'}$${Math.abs(b.pnl).toFixed(2)}</b> <span class="muted">(stops at −$${C.DAILY_LOSS_LIMIT})</span></div>` +
-    `<div class="muted">${esc(b.last)}</div>`;
+    (notes || `<div class="muted">${esc(b.last)}</div>`);
 }
-$('botMode').onchange = renderBot;
+$('botMode').onchange = () => { botArm = 0; renderBot(); };
 $('botBtn').onclick = async () => {
   if (!BOTS) return;
+  const mode = $('botMode').value;
+  const running = BOTS.modes || (BOTS.on && BOTS.mode ? [BOTS.mode] : []);
   try {
-    if (BOTS.on) {
-      BOTS = await helper('/bot', { method: 'POST', body: JSON.stringify({ on: false }) });
+    if (running.includes(mode)) {
+      BOTS = await helper('/bot', { method: 'POST', body: JSON.stringify({ on: false, mode }) });   // stops only this bot
     } else if (Date.now() < botArm) {
       botArm = 0;
-      const w = { base: weights.base ?? 1, ...Object.fromEntries(FACTORS.map(f => [f.key, weights[f.key] ?? f.w])) };   // helper must apply base (see notes)
-      BOTS = await helper('/bot', { method: 'POST', body: JSON.stringify({ on: true, mode: $('botMode').value, product, weights: w }) });
+      const w = { base: weights.base ?? 1, ...Object.fromEntries(FACTORS.map(f => [f.key, weights[f.key] ?? f.w])) };
+      BOTS = await helper('/bot', { method: 'POST', body: JSON.stringify({ on: true, mode, weights: w }) });
     } else {
       botArm = Date.now() + 4000;            // first tap arms, second tap starts
     }
@@ -2072,10 +2081,12 @@ const sd$ = (d, ref) => (d >= 0 ? '+' : '−') + '$' + Math.abs(d).toFixed(ref <
 function livePositions() {
   const t = nowSec(), w = winStart(t);
   const L = jPositions().filter(r => r.status === 'open' && r.held > 0);
-  const b = K.on && BOTS && BOTS.pos;
-  if (b && b.count > 0 && !L.some(r => r.pid === BOTS.product && r.w === w && r.side === b.side)) {
-    L.push({ pid: BOTS.product, w, side: b.side, held: b.count, bought: b.count, avgPrice: b.paidEach * 100,
-             cost: b.count * b.paidEach, fees: 0, proceeds: 0, bot: true });
+  for (const b of (K.on && BOTS && BOTS.positions) || []) {
+    if (!(b.count > 0) || !COINS.includes(b.product)) continue;
+    const bw = b.close ? Math.round(Date.parse(b.close) / 1000) - WINDOW : w;
+    if (L.some(r => r.pid === b.product && r.w === bw && r.side === b.side)) continue;
+    L.push({ pid: b.product, w: bw, side: b.side, held: b.count, bought: b.count, avgPrice: b.paidEach * 100,
+             cost: b.count * b.paidEach, fees: b.fees || 0, proceeds: 0, bot: true });
   }
   return L.map(r => {
     const out = { ...r, live: r.w === w, left: r.w + WINDOW - t, winning: null, pSide: null, dist: null, ref: null };
