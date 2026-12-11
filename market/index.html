@@ -2256,7 +2256,218 @@ addEventListener('resize', () => {
   composer.setSize(innerWidth, innerHeight);
   if (flat) fitFlat();
 });
+// =====================================================================
+// WINDOW PLANET — the live 15m window as a spinning world (3D view only)
+//  • Clock: it turns once per window. The price path is terrain around the
+//    equator: mountains = above target, valleys = below. Gold ring = target,
+//    white seam + pin = now (always faces you), gold slice = final minute.
+//  • Weather = volatility: clouds thicken, darken and spin faster when the
+//    last 10 minutes move more than the last hour. Lightning in storms and
+//    on sudden spikes (>1.2σ in 10 seconds).
+//  • Halo = which side price is on (green above, red below); pulses in the final minute.
+// =====================================================================
+const PLANET_POS = new THREE.Vector3(8, 24, -45);   // move it here
+const PR = 7;                                        // radius
+const SLOTS = 180;                                   // one price sample per 5 seconds
+const PL = { key: null, px: new Float32Array(SLOTS).fill(NaN), live: new Uint8Array(SLOTS),
+             storm: 0, flash: 0, cloudRot: 0, lastT: null, lastLabel: 0, nextBolt: 0, spikeCool: 0 };
+const PL_LIGHT = new THREE.Vector3(-0.45, 0.5, 0.75).normalize();   // lit from upper-left, in front
 
+const planet = new THREE.Group(); planet.position.copy(PLANET_POS); scene.add(planet);
+const tilt = new THREE.Group(); tilt.rotation.set(0.12, 0, 0.32); planet.add(tilt);
+const spin = new THREE.Group(); tilt.add(spin);
+
+// terrain texture: R = height (128 = on target), G = has data
+const terrData = new Uint8Array(SLOTS * 4);
+const terrTex = new THREE.DataTexture(terrData, SLOTS, 1, THREE.RGBAFormat);
+terrTex.wrapS = THREE.RepeatWrapping; terrTex.magFilter = THREE.LinearFilter; terrTex.minFilter = THREE.LinearFilter;
+terrTex.needsUpdate = true;
+
+const surfMat = new THREE.ShaderMaterial({
+  uniforms: { uTerr: { value: terrTex }, uNow: { value: 0 }, uAmp: { value: PR * 0.22 }, uLight: { value: PL_LIGHT } },
+  vertexShader: `
+    uniform sampler2D uTerr; uniform float uAmp;
+    varying float vH; varying float vBand; varying vec3 vN; varying vec3 vP;
+    const float TAU = 6.28318530718;
+    void main() {
+      vec3 p = normalize(position);
+      float lon = atan(p.z, p.x); if (lon < 0.0) lon += TAU;
+      float lat = asin(clamp(p.y, -1.0, 1.0));
+      vec4 s = texture2D(uTerr, vec2(lon / TAU, 0.5));
+      float h = (s.r - 0.5) * 2.0;
+      float band = exp(-lat * lat / 0.06) * s.g;          // terrain lives near the equator
+      vH = h * s.g; vBand = band; vP = p;
+      vN = normalize(normalMatrix * normal);
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position + p * h * band * uAmp, 1.0);
+    }`,
+  fragmentShader: `
+    uniform float uNow; uniform vec3 uLight;
+    varying float vH; varying float vBand; varying vec3 vN; varying vec3 vP;
+    const float TAU = 6.28318530718;
+    void main() {
+      vec3 p = normalize(vP);
+      float lon = atan(p.z, p.x); if (lon < 0.0) lon += TAU;
+      float lat = asin(clamp(p.y, -1.0, 1.0));
+      vec3 col = mix(vec3(0.05, 0.07, 0.12), vec3(0.09, 0.12, 0.2), 0.5 + 0.5 * sin(lat * 9.0));
+      float mag = clamp(abs(vH), 0.0, 1.0);
+      vec3 side = vH >= 0.0 ? vec3(0.13, 0.89, 0.61) : vec3(1.0, 0.3, 0.43);
+      col = mix(col, mix(vec3(0.2, 0.22, 0.3), side, 0.35 + 0.65 * mag), smoothstep(0.05, 0.45, vBand));
+      float m = lon / TAU * 15.0;                          // minute of the window
+      float eq = 1.0 - smoothstep(0.35, 0.6, abs(lat));
+      col += vec3(0.25, 0.3, 0.45) * (1.0 - smoothstep(0.0, 0.03, abs(fract(m + 0.5) - 0.5))) * 0.35 * eq;   // minute lines
+      col += vec3(0.32, 0.24, 0.06) * step(14.0, m) * eq;                                                    // final minute
+      float dn = abs(lon - uNow); dn = min(dn, TAU - dn);
+      col += vec3(0.9) * (1.0 - smoothstep(0.0, 0.02, dn)) * eq;                                             // now
+      float l = max(dot(normalize(vN), uLight), 0.0);
+      col *= 0.22 + 0.95 * l;
+      gl_FragColor = vec4(col, 1.0);
+    }`,
+});
+const surface = new THREE.Mesh(new THREE.SphereGeometry(PR, 256, 96), surfMat);
+spin.add(surface);
+
+// gold target ring + white "now" pin
+const ring = new THREE.Mesh(new THREE.TorusGeometry(PR * 1.005, 0.06, 8, 200),
+  new THREE.MeshBasicMaterial({ color: 0xffd166, transparent: true, opacity: .85, fog: false }));
+ring.rotation.x = Math.PI / 2; tilt.add(ring);
+const pin = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }));
+spin.add(pin);
+
+// weather layer
+const cloudMat = new THREE.ShaderMaterial({
+  uniforms: { uTime: { value: 0 }, uCover: { value: .32 }, uDark: { value: 0 }, uFlash: { value: 0 },
+              uBolt: { value: new THREE.Vector3(0, 0, 1) }, uLight: { value: PL_LIGHT } },
+  vertexShader: `varying vec3 vP; varying vec3 vN;
+    void main() { vP = position; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `
+    uniform float uTime, uCover, uDark, uFlash; uniform vec3 uBolt, uLight;
+    varying vec3 vP; varying vec3 vN;
+    float hash(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
+    float noise(vec3 x) {
+      vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+      return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+                 mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z);
+    }
+    float fbm(vec3 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; } return s; }
+    void main() {
+      vec3 p = normalize(vP);
+      vec3 q = p * 2.6 + vec3(uTime * 0.02, 0.0, uTime * 0.015);
+      float n = fbm(q + 0.6 * fbm(q * 1.7 + uTime * 0.03));          // warped noise = swirls
+      float cov = smoothstep(1.0 - uCover, 1.0 - uCover + 0.22, n);
+      cov *= mix(0.35, 1.0, smoothstep(0.12, 0.45, abs(p.y)));      // thinner over the price band
+      vec3 col = mix(vec3(0.66, 0.7, 0.78), vec3(0.14, 0.15, 0.2), uDark * smoothstep(0.35, 0.85, n));
+      float l = max(dot(normalize(vN), uLight), 0.0);
+      col *= 0.28 + 0.8 * l;
+      float bolt = uFlash * exp(-14.0 * (1.0 - max(dot(p, uBolt), 0.0)));
+      col += vec3(0.8, 0.85, 1.0) * bolt * 3.0;
+      gl_FragColor = vec4(col, clamp(cov * 0.7 + bolt * 0.6, 0.0, 1.0));
+    }`,
+  transparent: true, depthWrite: false,
+});
+const clouds = new THREE.Mesh(new THREE.SphereGeometry(PR * 1.1, 96, 48), cloudMat);
+tilt.add(clouds);
+
+// halo: green above target, red below
+const haloMat = new THREE.ShaderMaterial({
+  uniforms: { uCol: { value: new THREE.Color(0x8fb4ff) }, uStr: { value: .5 } },
+  vertexShader: `varying vec3 vN; varying vec3 vV;
+    void main() { vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position, 1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`,
+  fragmentShader: `uniform vec3 uCol; uniform float uStr; varying vec3 vN; varying vec3 vV;
+    void main() { float d = dot(normalize(vN), normalize(vV)); float f = pow(clamp(-d / 0.6, 0.0, 1.0), 2.0); gl_FragColor = vec4(uCol, f * uStr); }`,
+  side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+});
+const halo = new THREE.Mesh(new THREE.SphereGeometry(PR * 1.25, 64, 32), haloMat);
+planet.add(halo);
+
+// label under the planet
+const plCv = document.createElement('canvas'); plCv.width = 1024; plCv.height = 96;
+const plTex = new THREE.CanvasTexture(plCv); plTex.colorSpace = THREE.SRGBColorSpace;
+const plLabel = new THREE.Sprite(new THREE.SpriteMaterial({ map: plTex, transparent: true, depthWrite: false, fog: false }));
+plLabel.scale.set(16, 1.5, 1); plLabel.position.y = -(PR * 1.3 + 1.2); planet.add(plLabel);
+function drawPlanetLabel(text, color) {
+  const g = plCv.getContext('2d');
+  g.clearRect(0, 0, plCv.width, plCv.height);
+  g.font = '600 50px ui-monospace, Menlo, monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.shadowColor = '#000'; g.shadowBlur = 10; g.fillStyle = color;
+  g.fillText(text, plCv.width / 2, plCv.height / 2);
+  plTex.needsUpdate = true;
+}
+const WEATHER = [[0.15, 'CLEAR'], [0.35, 'BREEZY'], [0.6, 'CLOUDY'], [0.8, 'STORMY'], [2, 'THUNDERSTORM']];
+
+// volatility of the last 10 minutes vs the last hour: 0 = calm, 1 = storm
+function stormLevel(cs) {
+  if (cs.length < 40) return 0;
+  const sd = n => { let s = 0, s2 = 0; for (let i = cs.length - n; i < cs.length; i++) { const r = Math.log(cs[i].c / cs[i - 1].c); s += r; s2 += r * r; } const m = s / n; return Math.sqrt(Math.max(s2 / n - m * m, 1e-14)); };
+  return clamp((sd(10) / sd(Math.min(60, cs.length - 1)) - 0.8) / 1.4, 0, 1);
+}
+// lightning somewhere on the side facing you
+function bolt() {
+  const dir = clouds.worldToLocal(camera.position.clone()).normalize();
+  dir.add(new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(1.6)).normalize();
+  cloudMat.uniforms.uBolt.value.copy(dir);
+  PL.flash = 1;
+}
+
+function updatePlanet(now) {
+  planet.visible = !flat;
+  const dt = PL.lastT == null ? 0 : Math.min(0.1, (now - PL.lastT) / 1000); PL.lastT = now;
+  if (flat) return;
+  const t = nowSec(), w = winStart(t), cs = series(product).candles, c = liveCtx;
+  if (!c || c.w !== w || !cs.length) return;
+  const key = product + '|' + w;
+  if (PL.key !== key) { PL.key = key; PL.px.fill(NaN); PL.live.fill(0); }
+
+  // price path: 1m candles fill minutes from before the page was open (open→close); live samples win
+  for (let i = Math.max(0, cs.length - 20); i < cs.length; i++) {
+    const k = cs[i]; if (k.t < w || k.t >= w + WINDOW) continue;
+    const s0 = ((k.t - w) / 60) * 12;
+    for (let j = 0; j < 12; j++) if (!PL.live[s0 + j] && k.t + j * 5 <= t) PL.px[s0 + j] = k.o + (k.c - k.o) * j / 11;
+  }
+  const sNow = Math.min(SLOTS - 1, Math.floor((t - w) / 5));
+  PL.px[sNow] = c.price; PL.live[sNow] = 1;
+
+  // terrain heights, scaled so the window's biggest move reaches full height
+  let maxDev = c.sig * 2;
+  for (let s = 0; s < SLOTS; s++) if (isFinite(PL.px[s])) maxDev = Math.max(maxDev, Math.abs(PL.px[s] - c.target) * 1.05);
+  for (let s = 0; s < SLOTS; s++) {
+    const p = PL.px[s], ok = isFinite(p);
+    terrData[s * 4] = ok ? Math.round((clamp((p - c.target) / maxDev, -1, 1) * 0.5 + 0.5) * 255) : 128;
+    terrData[s * 4 + 1] = ok ? 255 : 0;
+  }
+  terrTex.needsUpdate = true;
+
+  // one turn per window, with "now" always facing the camera
+  const Lnow = (t - w) / WINDOW * Math.PI * 2;
+  surfMat.uniforms.uNow.value = Lnow;
+  const camL = tilt.worldToLocal(camera.position.clone());
+  spin.rotation.y = Lnow - Math.atan2(camL.z, camL.x);
+  const hNow = clamp((c.price - c.target) / maxDev, -1, 1);
+  pin.position.set(Math.cos(Lnow), 0, Math.sin(Lnow)).multiplyScalar(PR + hNow * PR * 0.22 + 0.35);
+
+  // weather
+  PL.storm += (stormLevel(cs) - PL.storm) * Math.min(1, dt * 0.5);
+  PL.cloudRot += dt * (0.03 + 0.4 * PL.storm);
+  clouds.rotation.y = PL.cloudRot;
+  const u = cloudMat.uniforms;
+  u.uTime.value = now / 1000; u.uCover.value = 0.32 + 0.48 * PL.storm; u.uDark.value = PL.storm;
+  if (PL.storm > 0.4 && now > PL.nextBolt) { bolt(); PL.nextBolt = now + (300 + Math.random() * 2500) / PL.storm; }
+  if (TICKS.length > 2 && now > PL.spikeCool) {          // sudden spike: > 1.2σ in 10 seconds
+    const last = TICKS[TICKS.length - 1];
+    let p10 = null; for (let i = TICKS.length - 1; i >= 0; i--) if (TICKS[i].t <= last.t - 10) { p10 = TICKS[i].p; break; }
+    if (p10 != null && Math.abs(last.p - p10) > c.sig * 1.2) { bolt(); PL.spikeCool = now + 2500; }
+  }
+  PL.flash *= Math.exp(-dt * 7);
+  u.uFlash.value = PL.flash * (0.6 + 0.4 * Math.random());
+
+  // halo + label
+  const above = c.price >= c.target, fin = t >= w + WINDOW - 60;
+  haloMat.uniforms.uCol.value.set(above ? 0x22e39b : 0xff4d6d);
+  haloMat.uniforms.uStr.value = 0.5 + (fin ? 0.4 * (0.5 + 0.5 * Math.sin(now / 160)) : 0);
+  if (now - PL.lastLabel > 1000) {
+    PL.lastLabel = now;
+    const word = WEATHER.find(([lim]) => PL.storm < lim)[1];
+    drawPlanetLabel(`${product.split('-')[0]} · ${mmss(w + WINDOW - t)} left · ${word}`, above ? '#22e39b' : '#ff4d6d');
+  }
 // ---------- render loop ----------
 let lastBuild = 0;
 function loop(now) {
