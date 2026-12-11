@@ -46,6 +46,19 @@
   #tv.open { display:block; }
   body.tv-open .hint { display:none; }
 
+  /* ---------- live bets ---------- */
+  .liveHud { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-family:var(--mono); font-size:12px;
+    padding:5px 9px; border:1px solid rgba(255,209,102,.45); border-radius:8px; background:rgba(12,14,22,.6); width:fit-content; }
+  .liveHud:empty { display:none; }
+  .ldot { width:8px; height:8px; border-radius:50%; background:var(--gold); box-shadow:0 0 8px var(--gold); animation:blink 1.2s infinite; }
+  @keyframes blink { 50% { opacity:.3; } }
+  .lb { display:grid; grid-template-columns:1fr auto; gap:3px 10px; padding:7px 9px; border:1px solid var(--line); border-radius:8px; cursor:pointer; }
+  .lb + .lb { margin-top:6px; }
+  .lb:hover { background:rgba(255,255,255,.05); }
+  .lb.win { border-color:rgba(34,227,155,.55); background:rgba(34,227,155,.05); }
+  .lb.lose { border-color:rgba(255,77,109,.55); background:rgba(255,77,109,.05); }
+  .lb .r { text-align:right; }
+
   /* ---------- prediction panel ---------- */
   .panel { position:fixed; top:20px; right:20px; z-index:3; width:370px; max-height:calc(100vh - 40px); overflow:auto;
     background:rgba(12,14,22,.72); border:1px solid var(--line); border-radius:12px; backdrop-filter:blur(10px);
@@ -155,6 +168,7 @@
   <div class="change" id="change">&nbsp;</div>
   <div class="prog"><div id="progFill"></div></div>
   <div class="win" id="win">&nbsp;</div>
+  <div class="liveHud" id="liveHud"></div>
   <div class="controls">
     <select id="product">
       <option value="BTC-USD">BTC</option>
@@ -189,6 +203,9 @@
       <canvas id="pSpark" title="Chance of ABOVE through this window (dashed = lock minute)"></canvas>
       <div class="lock" id="lockTxt">&nbsp;</div>
     </div>
+
+    <div class="sec">Live bets</div>
+    <div id="liveBets"><div class="kstat">No open bets right now.</div></div>
 
     <table>
       <tr><td>Target</td><td class="r"><div class="tgtCell"><span class="tag" id="tgtTag">auto</span><input id="tgtIn" inputmode="decimal" placeholder="—" title="Paste Kalshi's exact target to override"></div></td></tr>
@@ -1520,7 +1537,7 @@ function targetFor(pid, w, cs) {
   return kt != null && BASIS[pid] != null ? kt - gap : auto;
 }
 
-let lastScan = 0, lastJournal = 0;
+let lastScan = 0, lastJournal = 0, lastLive = 0;
 function refresh() {
   const cs = series(product).candles;
   if (cs.length < 2) return;
@@ -1540,6 +1557,7 @@ function refresh() {
   lockAndResolve(c, pr);                        // keeps locking live calls even while you replay
   if (t - lastScan >= 1) { lastScan = t; runScanner(t, w); }
   if (t - lastJournal >= 5) { lastJournal = t; renderJournal(); }
+  if (t - lastLive >= 1) { lastLive = t; renderLive(); }
   drawZoom(c);
   if (RP.on) {
     const r = replayCtx();
@@ -1886,7 +1904,7 @@ async function kBuy(side) {
 // Source of truth is the helper's GET /fills (Kalshi's /portfolio/fills, which includes the bot's trades).
 // If the helper doesn't have that route yet, it logs the buys made from this page.
 // Outcomes are estimated from Coinbase + the learned CF gap ("est."), then kept.
-function jAdd(e) { J.push(e); J = J.slice(-1000); store.set('journal', J); renderJournal(); }
+function jAdd(e) { J.push(e); J = J.slice(-1000); store.set('journal', J); renderJournal(); renderLive(); }
 function modelAt(pid, ts) {         // model's chance of ABOVE closest to ts (within 5s), from the scanner log
   const L = PLOG[pid]; if (!L || !L.length) return null;
   let lo = 0, hi = L.length - 1;
@@ -1930,8 +1948,9 @@ async function jSync(manual) {
     return renderJournal(true);
   }
   renderJournal();
+  renderLive();
 }
-setInterval(() => { if (K.on) jSync(false); }, 30000);
+setInterval(() => { if (K.on) jSync(false); }, 10000);
 function jOutcome(P) {              // did this side win? kept once known
   const k = P.ticker + '|' + P.side;
   if (JRES[k] != null) return JRES[k];
@@ -1998,6 +2017,57 @@ function renderJournal(keepSrc) {
       `<td class="r">${r.bought}@${Math.round(r.avgPrice)}¢</td><td class="r muted">${r.model == null ? '—' : pct(r.model)}</td><td class="r">${res}</td></tr>`;
   }).join('');
 }
+
+// ---------- live bets: every open position right now (journal fills + the bot's current position) ----------
+const sd$ = (d, ref) => (d >= 0 ? '+' : '−') + '$' + Math.abs(d).toFixed(ref < 10 ? 4 : 2);
+function livePositions() {
+  const t = nowSec(), w = winStart(t);
+  const L = jPositions().filter(r => r.status === 'open' && r.held > 0);
+  const b = K.on && BOTS && BOTS.pos;
+  if (b && b.count > 0 && !L.some(r => r.pid === BOTS.product && r.w === w && r.side === b.side)) {
+    L.push({ pid: BOTS.product, w, side: b.side, held: b.count, bought: b.count, avgPrice: b.paidEach * 100,
+             cost: b.count * b.paidEach, fees: 0, proceeds: 0, bot: true });
+  }
+  return L.map(r => {
+    const out = { ...r, live: r.w === w, left: r.w + WINDOW - t, winning: null, pSide: null, dist: null, ref: null };
+    const cs = series(r.pid).candles;
+    if (out.live && cs.length) {
+      const own = r.pid === product && liveCtx && liveCtx.w === w;
+      const price = own ? liveCtx.price : cs[cs.length - 1].c;
+      const tgt = own ? liveCtx.target : targetFor(r.pid, w, cs);
+      out.dist = price - tgt; out.ref = price;
+      out.winning = r.side === 'yes' ? out.dist >= 0 : out.dist < 0;
+      const s = SCAN[r.pid];
+      if (s) { const pUp = s.side === 'ABOVE' ? s.fav : 1 - s.fav; out.pSide = r.side === 'yes' ? pUp : 1 - pUp; }
+    }
+    out.ev = out.pSide == null ? null : r.held * out.pSide + r.proceeds - r.cost - r.fees;   // expected P&L at settlement
+    return out;
+  }).sort((a, b) => b.live - a.live || a.left - b.left);
+}
+function renderLive() {
+  const L = livePositions(), box = $('liveBets'), hud = $('liveHud');
+  if (!L.length) {
+    box.innerHTML = `<div class="kstat">${K.on ? 'No open bets right now.' : "No open bets. Connect the helper to see every bet, including the bot's."}</div>`;
+    hud.innerHTML = ''; return;
+  }
+  box.innerHTML = L.map(r => {
+    const side = r.side === 'yes' ? 'ABOVE' : 'BELOW', cls = r.side === 'yes' ? 'up' : 'down', coin = r.pid.split('-')[0];
+    const state = !r.live ? '<span class="muted">settling…</span>' : r.winning ? '<b class="up">winning</b>' : '<b class="down">losing</b>';
+    return `<div class="lb ${r.live ? (r.winning ? 'win' : 'lose') : ''}" data-pid="${r.pid}" title="Click to switch to ${coin}">` +
+      `<b>${coin} <span class="${cls}">${r.side === 'yes' ? '▲' : '▼'} ${side}</span>${r.bot ? ' <span class="tag">bot</span>' : ''}</b>` +
+      `<span class="r muted">${r.live ? mmss(r.left) + ' left' : hm(r.w)}</span>` +
+      `<span class="muted">${r.held} @ ${Math.round(r.avgPrice)}¢ · pays $${(+r.held).toFixed(2)}</span>` +
+      `<span class="r">${state}</span>` +
+      `<span class="muted">${r.dist == null ? '' : `price ${sd$(r.dist, r.ref)} vs target`}</span>` +
+      `<span class="r">${r.ev == null ? '' : `<b class="${r.ev >= 0 ? 'up' : 'down'}">${money(r.ev)}</b> <span class="muted">exp.</span>`}</span></div>`;
+  }).join('');
+  const ev = L.reduce((s, r) => s + (r.ev ?? 0), 0), hasEv = L.some(r => r.ev != null);
+  hud.innerHTML = `<span class="ldot"></span><span>${L.length} live bet${L.length > 1 ? 's' : ''}</span>` +
+    L.map(r => `<span class="${r.winning == null ? 'muted' : r.winning ? 'up' : 'down'}">${r.pid.split('-')[0]} ${r.side === 'yes' ? '▲' : '▼'}</span>`).join('') +
+    (hasEv ? `<span class="muted">· exp.</span><b class="${ev >= 0 ? 'up' : 'down'}">${money(ev)}</b>` : '');
+}
+$('liveBets').onclick = e => { const el = e.target.closest('.lb'); if (el) switchTo(el.dataset.pid); };
+
 $('jSync').onclick = () => jSync(true);
 $('jCsv').onclick = () => {
   const rows = jPositions();
