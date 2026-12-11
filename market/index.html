@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>15m Window Hub · Gavriel Bernstein</title>
 <style>
-  :root { --bg:#05060a; --up:#22e39b; --down:#ff4d6d; --gold:#ffd166; --vwap:#c084fc; --text:#e8ecf4; --muted:#7c8598; --line:rgba(255,255,255,.14); }
+  :root { --bg:#05060a; --up:#22e39b; --down:#ff4d6d; --gold:#ffd166; --vwap:#c084fc; --text:#e8ecf4; --muted:#7c8598; --line:rgba(255,255,255,.14);
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
   * { box-sizing:border-box; margin:0; padding:0; }
   html, body { height:100%; background:var(--bg); color:var(--text); overflow:hidden;
     font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
@@ -14,8 +15,14 @@
   .back { color:var(--muted); text-decoration:none; font-size:13px; }
   .back:hover { color:var(--text); }
   .sym { font-size:14px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase; }
-  .price { font-size:44px; font-weight:700; letter-spacing:-1px; font-variant-numeric:tabular-nums; line-height:1; }
+  .price { font-family:var(--mono); font-size:44px; font-weight:700; letter-spacing:-1px; font-variant-numeric:tabular-nums; line-height:1; color:var(--text); }
+  @keyframes fu { from { color:var(--up); } to { color:var(--text); } }
+  @keyframes fd { from { color:var(--down); } to { color:var(--text); } }
+  .price.fu { animation:fu .6s ease-out; } .price.fd { animation:fd .6s ease-out; }
   .change { font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .prog { width:260px; height:4px; border-radius:3px; background:rgba(255,255,255,.08); overflow:hidden; }
+  .prog > div { height:100%; width:0; background:#8fb4ff; transition:width .25s linear, background .3s; }
+  .prog.final > div { background:var(--gold); box-shadow:0 0 10px var(--gold); }
   .win { font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
   .win b { color:var(--text); font-weight:600; }
   .win b.vw { color:var(--vwap); }
@@ -42,7 +49,7 @@
   /* ---------- prediction panel ---------- */
   .panel { position:fixed; top:20px; right:20px; z-index:3; width:370px; max-height:calc(100vh - 40px); overflow:auto;
     background:rgba(12,14,22,.72); border:1px solid var(--line); border-radius:12px; backdrop-filter:blur(10px);
-    font-size:12.5px; font-variant-numeric:tabular-nums; scrollbar-width:thin; }
+    font-family:var(--mono); font-size:12px; font-variant-numeric:tabular-nums; scrollbar-width:thin; }
   .ph { display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border-bottom:1px solid var(--line);
     font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); position:sticky; top:0;
     background:rgba(12,14,22,.92); }
@@ -55,8 +62,8 @@
   .badge.A { color:var(--up); border-color:var(--up); box-shadow:0 0 12px rgba(34,227,155,.35); }
   .badge.B { color:var(--gold); border-color:var(--gold); }
   .badge.C { color:var(--muted); }
-  .bar { height:8px; border-radius:6px; background:var(--down); overflow:hidden; margin-top:8px; box-shadow:0 0 12px rgba(255,77,109,.25); }
-  .bar > div { height:100%; width:50%; background:var(--up); box-shadow:0 0 12px var(--up); transition:width .25s; }
+  .bar { height:8px; border-radius:6px; background:var(--down); overflow:hidden; margin-top:8px; }
+  .bar > div { height:100%; width:50%; background:var(--up); transition:width .25s; }
   .barLbl { display:flex; justify-content:space-between; margin-top:6px; }
   .lock { margin-top:6px; color:var(--muted); }
   .lock b { color:var(--text); }
@@ -65,6 +72,11 @@
   th { color:var(--muted); font-weight:500; font-size:11px; text-transform:uppercase; letter-spacing:.06em; }
   td.r, th.r { text-align:right; }
   .sec { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:-6px; }
+  .pb > .sec { cursor:pointer; user-select:none; padding-top:10px; border-top:1px solid var(--line); margin-bottom:0; }
+  .pb > .sec:hover { color:var(--text); }
+  .pb > .sec::before { content:"▾ "; opacity:.6; }
+  .pb > .sec.shut::before { content:"▸ "; }
+  .pb > .sec.shut + * { display:none !important; }
   input { background:rgba(255,255,255,.06); color:var(--text); border:1px solid var(--line); border-radius:6px;
     padding:4px 6px; font:inherit; font-size:12px; width:100%; }
   input.w { width:60px; text-align:right; }
@@ -81,14 +93,14 @@
   .go.no { color:var(--down); border-color:rgba(255,77,109,.5); }
   .dots { display:flex; gap:4px; flex-wrap:wrap; margin-top:6px; }
   .dots span { width:10px; height:10px; border-radius:50%; background:#3a4152; }
-  .dots .W { background:var(--up); box-shadow:0 0 6px var(--up); } .dots .L { background:var(--down); }
+  .dots .W { background:var(--up); } .dots .L { background:var(--down); }
   .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .row input { width:52px; }
   .foot { color:var(--muted); font-size:11px; line-height:1.5; }
   .kstat { color:var(--muted); line-height:1.5; }
   .env { font-size:10px; font-weight:700; letter-spacing:.08em; border-radius:6px; padding:2px 6px; margin-left:6px; }
   .env.demo { color:var(--gold); border:1px solid var(--gold); }
-  .env.prod { color:var(--down); border:1px solid var(--down); box-shadow:0 0 10px rgba(255,77,109,.35); }
+  .env.prod { color:var(--down); border:1px solid var(--down); }
   .kbtns { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
   .kbtn { padding:10px 8px; font-weight:700; font-size:13px; }
   .kbtn.up { color:var(--up); border-color:rgba(34,227,155,.5); }
@@ -105,10 +117,10 @@
   /* ---------- scanner strip ---------- */
   .scan { display:flex; gap:6px; flex-wrap:wrap; max-width:440px; }
   .chip { display:flex; flex-direction:column; gap:1px; min-width:66px; padding:5px 8px; border:1px solid var(--line); border-radius:8px;
-    background:rgba(255,255,255,.04); font-size:11px; line-height:1.3; cursor:pointer; font-variant-numeric:tabular-nums; backdrop-filter:blur(6px); }
+    background:rgba(255,255,255,.04); font-family:var(--mono); font-size:11px; line-height:1.3; cursor:pointer; font-variant-numeric:tabular-nums; backdrop-filter:blur(6px); }
   .chip:hover { background:rgba(255,255,255,.1); }
   .chip.cur { border-color:rgba(255,255,255,.6); }
-  .chip.best { border-color:var(--gold); box-shadow:0 0 10px rgba(255,209,102,.4); }
+  .chip.best { border-color:var(--gold); }
   .chip b { font-size:12px; }
 
   /* ---------- replay bar + final-minute zoom ---------- */
@@ -120,6 +132,7 @@
   #rpMin { width:150px; padding:0; accent-color:var(--gold); }
   #zoom { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:4; width:380px; height:150px; display:none;
     border:1px solid var(--vwap); border-radius:12px; background:rgba(12,14,22,.92); box-shadow:0 0 18px rgba(192,132,252,.25); }
+  body.tv-open #zoom { left:auto; right:410px; transform:none; }
   .jt td { padding:3px 2px; font-size:11.5px; }
 
   @media (max-width:760px) {
@@ -127,6 +140,7 @@
     .panel { top:auto; bottom:0; left:0; right:0; width:auto; max-height:46vh; border-radius:12px 12px 0 0; }
     #tv { height:260px; bottom:auto; top:20px; }
     #zoom { width:calc(100vw - 40px); bottom:calc(46vh + 10px); }
+    body.tv-open #zoom { right:20px; }
     #replay { bottom:calc(46vh + 10px); }
   }
 </style>
@@ -139,6 +153,7 @@
   <div class="sym" id="sym">BTC-USD · 1m · 15m windows</div>
   <div class="price" id="price">—</div>
   <div class="change" id="change">&nbsp;</div>
+  <div class="prog"><div id="progFill"></div></div>
   <div class="win" id="win">&nbsp;</div>
   <div class="controls">
     <select id="product">
@@ -197,7 +212,7 @@
 
     <div class="sec">Checklist</div>
     <div id="rules"></div>
-    <div class="goRow"><div class="go" id="go">—</div><button class="mini" id="alertBtn" title="Beep when the checklist turns GO">🔔 off</button></div>
+    <div class="goRow"><div class="go" id="go">—</div><button class="mini" id="alertBtn" title="Beep when the checklist turns GO">Alert off</button></div>
 
     <div class="sec">Kalshi</div>
     <div style="display:flex;flex-direction:column;gap:8px">
@@ -295,6 +310,10 @@
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 // ---------- settings ----------
 const WINDOW = 900;        // 15-minute window, in seconds
@@ -674,13 +693,20 @@ controls.maxDistance = 160;
 controls.minDistance = 15;
 controls.target.set(0, 0, 0);
 
-scene.add(new THREE.AmbientLight(0xffffff, 0.4));
+const amb = new THREE.AmbientLight(0xffffff, 0.4);
+scene.add(amb);
 const sun = new THREE.DirectionalLight(0xffffff, 1.2);
 sun.position.set(20, 40, 30);
 scene.add(sun);
 const rim = new THREE.PointLight(0x5b8cff, 1.5, 0, 0);
 rim.position.set(-40, 10, -30);
 scene.add(rim);
+
+// bloom for the 3D view (flat view renders directly, no bloom)
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.8, 0.4, 0.35));
+composer.addPass(new OutputPass());
 
 const grid = new THREE.GridHelper(220, 88, 0x1f2638, 0x0f131d);
 grid.position.y = FLOOR;
@@ -952,9 +978,11 @@ scene.add(chart);
 const boxGeo  = new THREE.BoxGeometry(1, 1, 1);
 const wickGeo = new THREE.CylinderGeometry(0.06, 0.06, 1, 6);
 const mat = (hex, glow) => new THREE.MeshStandardMaterial({ color: hex, emissive: hex, emissiveIntensity: glow, metalness: .3, roughness: .35 });
-const upMat = mat(0x22e39b, .35), downMat = mat(0xff4d6d, .35);
-const upLast = mat(0x22e39b, .9),  downLast = mat(0xff4d6d, .9);
-const upDim = mat(0x22e39b, .12), downDim = mat(0xff4d6d, .12);
+const upMat = mat(0x22e39b, .15), downMat = mat(0xff4d6d, .15);
+const upLast = mat(0x22e39b, .5),  downLast = mat(0xff4d6d, .5);
+const upDim = mat(0x22e39b, .06), downDim = mat(0xff4d6d, .06);
+// [material, glow in 3D (bloom on), glow in flat view (lights off → this IS the colour)]
+const CANDLE_MATS = [[upMat, .15, .8], [downMat, .15, .8], [upLast, .5, 1], [downLast, .5, 1], [upDim, .06, .35], [downDim, .06, .35]];
 const volMat = hex => new THREE.MeshBasicMaterial({ color: hex, transparent: true, opacity: .16 });
 const upVol = volMat(0x22e39b), downVol = volMat(0xff4d6d);
 const closeMat = new THREE.MeshBasicMaterial({ color: 0x8fb4ff });
@@ -991,7 +1019,7 @@ let cam = camera;
 // fit the chart into the open space next to the panel and HUD
 function fitFlat() {
   const mob = innerWidth <= 760;
-  const padL = 20, padR = mob ? 20 : 410, padT = mob ? 190 : 250, padB = mob ? innerHeight * 0.46 + 10 : 40;
+  const padL = 20, padR = mob ? 20 : 410, padT = mob ? 200 : 265, padB = mob ? innerHeight * 0.46 + 10 : 40;
   const xMin = -50, xMax = 22, yMin = FLOOR - 0.5, yMax = TOP + 4;
   const aw = Math.max(innerWidth - padL - padR, 100), ah = Math.max(innerHeight - padT - padB, 100);
   const s = Math.max((xMax - xMin) / aw, (yMax - yMin) / ah);   // world units per pixel
@@ -1008,6 +1036,9 @@ function setFlat(on) {
   controls.enabled = !on; flatControls.enabled = on;
   scene.fog = on ? null : fog;
   stars.visible = !on; grid.visible = !on;
+  // flat view: lights off, so each candle is its own solid colour (crisp, no shading)
+  [amb, sun, rim].forEach(l => l.visible = !on);
+  for (const [m, g3d, gFlat] of CANDLE_MATS) m.emissiveIntensity = on ? gFlat : g3d;
   if (on) fitFlat();
   $('viewBtn').textContent = on ? '3D view' : 'Flat view';
   $('hint').textContent = on ? 'Drag to pan · scroll to zoom · double-click to reset · hover a candle · keys: 1–5 A B F R H T'
@@ -1042,16 +1073,18 @@ function addTri(ax, ay, bx, by, cx, cy, z, material) {
   m.userData.own = true;
   chart.add(m);
 }
+const MAX_ANISO = renderer.capabilities.getMaxAnisotropy();
 function addLabel(text, color, x, yy, z = 0, scale = 1) {
   const cv = document.createElement('canvas'), g = cv.getContext('2d');
-  const fs = 44, font = `600 ${fs}px ui-sans-serif, system-ui, sans-serif`;
+  const fs = 96, font = `600 ${fs}px ui-sans-serif, system-ui, sans-serif`;   // drawn large, shown small = crisp
   g.font = font;
-  cv.width = Math.ceil(g.measureText(text).width) + 24; cv.height = fs + 18;
+  cv.width = Math.ceil(g.measureText(text).width) + 52; cv.height = fs + 38;
   g.font = font; g.fillStyle = color; g.textBaseline = 'middle';
-  g.shadowColor = color; g.shadowBlur = 10;
-  g.fillText(text, 12, cv.height / 2);
+  g.shadowColor = color; g.shadowBlur = 20;
+  g.fillText(text, 26, cv.height / 2);
   const tex = new THREE.CanvasTexture(cv);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = MAX_ANISO;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
   const h = 1.05 * scale;
   sp.scale.set(h * cv.width / cv.height, h, 1);
@@ -1210,7 +1243,14 @@ const mmss = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + 
 function updateHud(c) {
   const cs = series(product).candles, last = cs[cs.length - 1];
   if (!last) return;
-  $('price').textContent = '$' + fmt(c ? c.price : last.c);
+  // price, flashing green/red on each change
+  const shown = c ? c.price : last.c, pe = $('price');
+  if (pe._last != null && shown !== pe._last) {
+    pe.classList.remove('fu', 'fd'); void pe.offsetWidth;
+    pe.classList.add(shown > pe._last ? 'fu' : 'fd');
+  }
+  pe._last = shown;
+  pe.textContent = '$' + fmt(shown);
   const open24 = series(product).open24;
   const ref = open24 ?? cs[0].o;
   const pct = ((last.c - ref) / ref) * 100;
@@ -1218,6 +1258,10 @@ function updateHud(c) {
   el.textContent = `${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(2)}% ${open24 ? '24h' : 'on screen'}`;
   el.className = 'change ' + (pct >= 0 ? 'up' : 'down');
   if (c) {
+    // window countdown bar (gold in the final minute)
+    const frac = clamp((c.t - c.w) / WINDOW, 0, 1);
+    $('progFill').style.width = (frac * 100) + '%';
+    $('progFill').parentElement.classList.toggle('final', c.t >= c.w + WINDOW - 60);
     const d = c.price - c.target;
     const settling = c.t >= c.w + WINDOW - 60 ? ' · <b class="vw">settling: final-minute average running</b>' : '';
     $('win').innerHTML = (RP.on ? '<b style="color:var(--gold)">REPLAY</b> · ' : '') + `Window ${hm(c.w)}–${hm(c.w + WINDOW)} · <b>${mmss(c.w + WINDOW - c.t)}</b> left · <span class="${d >= 0 ? 'up' : 'down'}">${d >= 0 ? 'above' : 'below'} target ${signed$(d)}</span>${settling}`;
@@ -1378,7 +1422,7 @@ function goAlert(go, w) {
   if (go && !wasGo && alertOn && goWin !== w) { beep(); goWin = w; }   // once per window
   wasGo = go;
 }
-function renderAlertBtn() { $('alertBtn').textContent = alertOn ? '🔔 on' : '🔔 off'; $('alertBtn').classList.toggle('on', alertOn); }
+function renderAlertBtn() { $('alertBtn').textContent = alertOn ? 'Alert on' : 'Alert off'; $('alertBtn').classList.toggle('on', alertOn); }
 $('alertBtn').onclick = () => { alertOn = !alertOn; store.set('alertOn', alertOn); if (alertOn) beep(); renderAlertBtn(); };
 renderAlertBtn();
 
@@ -1658,7 +1702,7 @@ function drawZoom(c) {
   avg.forEach((q, i) => i ? g.lineTo(X(q.t), Y(q.a)) : g.moveTo(X(q.t), Y(q.a))); g.stroke();
   // text
   const a = avg.length ? avg[avg.length - 1].a : p0, d = a - target, upA = d >= 0, done = t >= s1;
-  g.font = '600 11px ui-sans-serif, system-ui, sans-serif'; g.textBaseline = 'middle';
+  g.font = '600 11px ui-monospace, Menlo, monospace'; g.textBaseline = 'middle';
   g.fillStyle = '#7c8598'; g.fillText(done ? 'FINAL MINUTE · CLOSED' : `FINAL MINUTE · ${Math.max(0, Math.ceil(s1 - t))}s left`, 10, 12);
   g.fillStyle = upA ? '#22e39b' : '#ff4d6d';
   const msg = `${done ? 'settled (est.)' : 'avg'} ${upA ? 'ABOVE' : 'BELOW'} ${signed$(d)}`;
@@ -2168,6 +2212,18 @@ $('lockIn').onchange = e => {
 $('resetW').onclick = () => { weights = {}; store.set('weights', weights); buildPanel(); bt = backtest(product); };
 $('clearLog').onclick = () => { log = log.filter(e => e.pid !== product); store.set('log', log); };
 
+// ---------- collapsible panel sections (remembered) ----------
+const shut = store.get('shut', ['Backtest', 'Trade journal']);
+document.querySelectorAll('.pb > .sec').forEach(s => {
+  const name = s.textContent.split('·')[0].trim();
+  if (shut.includes(name)) s.classList.add('shut');
+  s.onclick = () => {
+    s.classList.toggle('shut');
+    const i = shut.indexOf(name); i >= 0 ? shut.splice(i, 1) : shut.push(name);
+    store.set('shut', shut);
+  };
+});
+
 // hover tooltip
 const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = $('tip');
 renderer.domElement.addEventListener('pointermove', e => {
@@ -2197,6 +2253,7 @@ addEventListener('resize', () => {
   camera.aspect = innerWidth / innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
+  composer.setSize(innerWidth, innerHeight);
   if (flat) fitFlat();
 });
 
@@ -2209,7 +2266,7 @@ function loop(now) {
   starMat.uniforms.uTime.value = now / 1000;
   if (!flat) updateSky();
   (flat ? flatControls : controls).update();
-  renderer.render(scene, cam);
+  if (flat) renderer.render(scene, cam); else composer.render();   // bloom only in 3D
 }
 requestAnimationFrame(loop);
 setFlat(flat);
