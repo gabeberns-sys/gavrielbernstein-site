@@ -1,1 +1,279 @@
-///
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gabe Bernstein · Discs</title>
+<style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-mono@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-mono@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/instrument-serif@5/index.css">
+<style>
+:root{--ink:#e9e6d6;--dim:#a9a690;--tint:#9fb07a;--panel:rgba(14,15,12,.72);--cover:min(46vh,34vw)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0c0a;color:var(--ink);font-family:"Space Mono",ui-monospace,monospace;overflow:hidden}
+canvas#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
+.grain{position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65))}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:22px 4vw;font-size:13px;letter-spacing:.18em;text-transform:uppercase}
+header a{color:var(--dim);text-decoration:none}header a:hover{color:var(--ink)}
+.brand b{color:var(--ink)}
+.stage{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4vw;padding:80px 4vw 120px}
+.deck{position:relative;width:calc(var(--cover) * 1.55);height:calc(var(--cover) * 1.45)}
+.disc{position:absolute;left:4%;bottom:0;width:calc(var(--cover)*.94);height:calc(var(--cover)*.94);margin:calc(var(--cover)*.03);
+  transition:transform .9s cubic-bezier(.2,.8,.2,1);z-index:1}
+.disc.out{transform:translateX(52%)}
+.disc .spin{width:100%;height:100%;border-radius:50%;position:relative;
+  background:conic-gradient(from 20deg,#d9d7c0,#f6f1d0,#b7c98a,#6f8f45,#e8f0c9,#fffbe6,#a7b97a,#d9d7c0);
+  box-shadow:0 0 0 2px rgba(255,255,255,.25) inset,0 20px 60px rgba(0,0,0,.6)}
+.disc .spin::before{content:"";position:absolute;inset:30%;border-radius:50%;background:radial-gradient(circle,#0b0c0a 0 18%,#d8d6c6 19% 46%,rgba(255,255,255,.55) 47% 49%,#cfcdbd 50%);box-shadow:0 0 0 1px rgba(0,0,0,.2)}
+.disc .spin::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,rgba(0,0,0,.04) 0 1px,transparent 1px 4px)}
+.disc.playing .spin{animation:spin 2.4s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.card{position:absolute;left:0;bottom:0;width:var(--cover);height:var(--cover);border-radius:14px;overflow:hidden;cursor:pointer;
+  transform-origin:50% 0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s;box-shadow:0 18px 50px rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.08)}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.gen{width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:8%;font-weight:700;text-transform:uppercase}
+.gen small{font-size:clamp(9px,1.1vw,13px);letter-spacing:.2em;opacity:.8}
+.gen span{font-family:"Instrument Serif",serif;font-weight:400;text-transform:none;font-size:clamp(28px,4.4vw,64px);line-height:.95}
+.side{display:flex;flex-direction:column;gap:3vh;align-items:flex-end;min-width:0}
+.box{width:min(560px,100%);background:var(--panel);backdrop-filter:blur(6px);border-radius:16px;padding:22px 26px}
+.info{border:3px solid rgba(233,230,214,.75);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 30px rgba(233,230,214,.08)}
+.info h1{font-size:clamp(20px,2.2vw,30px);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info p{color:var(--dim);font-size:clamp(13px,1.3vw,18px);margin-top:4px}
+.hint{display:flex;gap:28px;margin-top:18px;color:var(--dim);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+.menu .now{display:flex;gap:18px;align-items:baseline;font-weight:700;font-size:clamp(16px,1.7vw,24px);text-transform:uppercase}
+.menu .sub{color:var(--dim);margin-top:4px;font-size:14px}
+.ask{font-family:"Instrument Serif",serif;font-size:clamp(48px,6vw,92px);line-height:1;margin:14px 0 6px}
+.list{max-height:24vh;overflow:auto;margin:10px 0 4px;scrollbar-width:thin}
+.list li{list-style:none;display:flex;gap:14px;padding:7px 10px;border-radius:8px;cursor:pointer;color:var(--dim);font-size:14px}
+.list li.sel{background:rgba(233,230,214,.12);color:var(--ink)}
+.list li.on::after{content:"♪";margin-left:auto;color:var(--tint)}
+.keys{display:flex;flex-wrap:wrap;gap:22px;font-family:"Instrument Serif",serif;font-size:clamp(22px,2.2vw,34px)}
+.keys button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px}
+.keys kbd{font-family:"Space Mono",monospace;font-size:11px;border:1.5px solid currentColor;border-radius:6px;padding:1px 5px;opacity:.85}
+.bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:5;width:min(720px,92vw);background:var(--panel);backdrop-filter:blur(8px);border-radius:18px;padding:12px 22px 14px;text-align:center}
+.bar .t{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.ctrl{display:flex;justify-content:center;gap:26px;margin:6px 0}
+.ctrl button{all:unset;cursor:pointer;font-size:20px;line-height:1;padding:2px 6px}
+.prog{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--dim)}
+.prog input{flex:1;accent-color:var(--ink);height:3px}
+.toast{position:fixed;top:70px;left:50%;transform:translate(-50%,-20px);opacity:0;z-index:9;background:#e9e6d6;color:#0b0c0a;padding:8px 16px;border-radius:10px;font-size:12px;transition:.3s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media (max-width:820px){
+  :root{--cover:min(62vw,40vh)}
+  html,body{overflow:auto}
+  header{position:absolute;font-size:10px;letter-spacing:.1em;padding:18px 5vw}
+  .stage{grid-template-columns:1fr;justify-items:center;gap:22px;padding:110px 5vw 150px;height:auto;min-height:100%}
+  .deck{width:calc(var(--cover)*1.45)}
+  .side{align-items:stretch;width:100%}.box{width:100%}
+}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas><div class="grain"></div>
+<header><div class="brand"><b>Gabe Bernstein</b> · Discs</div><nav><a href="/">Home</a> &nbsp; <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Spotify ↗</a></nav></header>
+
+<main class="stage">
+  <div class="deck" id="deck"><div class="disc" id="disc"><div class="spin"></div></div></div>
+  <div class="side">
+    <section class="box info">
+      <h1 id="aTitle"></h1>
+      <p id="aMeta"></p>
+      <div class="hint"><span>↑↓ <span id="hintA">Album</span></span><span>→ <span id="hintB">Tracks</span></span></div>
+    </section>
+    <section class="box menu">
+      <div class="now"><span id="tNum"></span><span id="tTitle"></span></div>
+      <div class="sub" id="tSub"></div>
+      <ul class="list" id="list" hidden></ul>
+      <div class="ask" id="ask">OPEN?</div>
+      <div class="keys">
+        <button id="kSel"><kbd>⏎</kbd>Select</button>
+        <button id="kBack"><kbd>esc</kbd>Back</button>
+        <button id="kNext">→ <span id="kNextLbl">Tracks</span></button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="bar">
+  <div class="t" id="nowLine">Nothing playing — pick a disc</div>
+  <div class="ctrl"><button id="bPrev" aria-label="Previous">⏮</button><button id="bPlay" aria-label="Play">▶</button><button id="bNext" aria-label="Next">⏭</button></div>
+  <div class="prog"><span id="cur">0:00</span><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Seek"><span id="dur">0:00</span></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= YOUR MUSIC =================
+   Put MP3s in /mp3/audio/ and covers in /mp3/covers/.
+   cover: image path, or "" for a generated cover.
+   color: tints the background and generated cover.
+   file:  "" plays a demo tone (handy for previewing). */
+const ARTIST = "Gabe Bernstein";
+const ALBUMS = [
+  { title:"Album One", year:2026, color:"#9fb07a", cover:"",
+    tracks:[ {title:"First Song", file:""}, {title:"Second Song", file:""}, {title:"Third Song", file:""} ] },
+  { title:"Night Drive", year:2025, color:"#7a9bd1", cover:"",
+    tracks:[ {title:"I-95", file:""}, {title:"Exit Ramp", file:""} ] },
+  { title:"Flatiron", year:2025, color:"#d19a6a", cover:"",
+    tracks:[ {title:"Morning Line", file:""}, {title:"Levain", file:""}, {title:"Last Train", file:""} ] },
+  { title:"Single", year:2024, color:"#c27ab8", cover:"",
+    tracks:[ {title:"Single", file:""} ] }
+];
+/* ============================================== */
+
+const $ = id => document.getElementById(id);
+const deck=$("deck"), disc=$("disc"), list=$("list");
+let ai=0, ti=0, mode="browse";
+let pa=-1, pt=-1, playing=false;
+const audio=new Audio(); audio.preload="metadata";
+let actx, analyser, freq, demo=null;
+
+const cards = ALBUMS.map((a,k)=>{
+  const c=document.createElement("div"); c.className="card";
+  c.innerHTML = a.cover ? `<img src="${a.cover}" alt="${a.title} cover">`
+    : `<div class="gen" style="background:linear-gradient(150deg,${a.color},#111 85%)"><small>${ARTIST}</small><span>${a.title}</span><small>${a.year}</small></div>`;
+  c.onclick=()=>{ if(k===ai) open(); else go(k); };
+  deck.appendChild(c); return c;
+});
+function layout(){
+  const n=ALBUMS.length;
+  cards.forEach((c,k)=>{
+    const r=((k-ai)%n+n)%n;
+    if(r===0){c.style.transform="none";c.style.opacity=1;c.style.zIndex=20;c.style.filter="none"}
+    else if(r<=3){c.style.transform=`translateY(${-r*15}%) scale(${1-r*.12})`;c.style.opacity=1;c.style.zIndex=20-r;c.style.filter=`brightness(${1-r*.18})`}
+    else if(r===n-1){c.style.transform="translateY(30%) scale(1.05)";c.style.opacity=0;c.style.zIndex=21}
+    else {c.style.transform="translateY(-50%) scale(.6)";c.style.opacity=0;c.style.zIndex=0}
+  });
+}
+
+const fmt=s=>!isFinite(s)?"0:00":`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+function render(){
+  const a=ALBUMS[ai];
+  $("aTitle").textContent=a.title;
+  $("aMeta").innerHTML=`${ARTIST}<br>${a.year} · ${a.tracks.length} track${a.tracks.length>1?"s":""} · ${String(ai+1).padStart(2,"0")}/${String(ALBUMS.length).padStart(2,"0")}`;
+  document.documentElement.style.setProperty("--tint",a.color);
+  if(mode==="browse"){
+    $("tNum").textContent=String(ai+1).padStart(2,"0"); $("tTitle").textContent=a.title;
+    $("tSub").textContent=`${ARTIST} · ${a.tracks.length} tracks`; $("ask").textContent="OPEN?";
+    list.hidden=true; $("hintA").textContent="Album"; $("hintB").textContent="Tracks"; $("kNextLbl").textContent="Tracks";
+  } else {
+    const t=a.tracks[ti];
+    $("tNum").textContent=String(ti+1).padStart(2,"0"); $("tTitle").textContent=t.title;
+    $("tSub").textContent=`${ARTIST} · ${ti+1}/${a.tracks.length}`;
+    $("ask").textContent=(pa===ai&&pt===ti&&playing)?"PAUSE?":"PLAY?";
+    list.hidden=false; $("hintA").textContent="Song"; $("hintB").textContent="Next album"; $("kNextLbl").textContent="Next album";
+    list.innerHTML=a.tracks.map((x,k)=>`<li class="${k===ti?"sel":""} ${pa===ai&&pt===k?"on":""}" data-k="${k}"><span>${String(k+1).padStart(2,"0")}</span>${x.title}</li>`).join("");
+    list.querySelector(".sel")?.scrollIntoView({block:"nearest"});
+  }
+  disc.classList.toggle("out", mode==="tracks" || pa===ai);
+  disc.classList.toggle("playing", playing && pa===ai);
+  layout();
+}
+list.onclick=e=>{const li=e.target.closest("li"); if(!li)return; const k=+li.dataset.k; if(k===ti) select(); else {ti=k; render();}};
+
+function go(k){ ai=(k+ALBUMS.length)%ALBUMS.length; ti=0; mode="browse"; render(); }
+function open(){ mode="tracks"; ti=(pa===ai&&pt>=0)?pt:0; render(); }
+function back(){ if(mode==="tracks"){mode="browse";render();} }
+function select(){ if(mode==="browse") return open(); if(pa===ai&&pt===ti) togglePlay(); else play(ai,ti); }
+function move(d){ if(mode==="browse") go(ai+d); else { ti=Math.max(0,Math.min(ALBUMS[ai].tracks.length-1,ti+d)); render(); } }
+
+function ensureCtx(){
+  if(actx) return; actx=new (window.AudioContext||window.webkitAudioContext)();
+  analyser=actx.createAnalyser(); analyser.fftSize=256; freq=new Uint8Array(analyser.frequencyBinCount);
+  try{ actx.createMediaElementSource(audio).connect(analyser); }catch(e){}
+  analyser.connect(actx.destination);
+}
+function stopDemo(){ if(demo){ demo.nodes.forEach(o=>{try{o.stop()}catch(e){}}); demo=null; } }
+function startDemo(seed){
+  stopDemo(); const g=actx.createGain(); g.gain.value=0; g.gain.linearRampToValueAtTime(.08,actx.currentTime+.6); g.connect(analyser);
+  const base=[110,130.8,146.8,164.8][seed%4], nodes=[];
+  [1,1.25,1.5,2].forEach((m,i)=>{const o=actx.createOscillator(); o.type=i%2?"triangle":"sine"; o.frequency.value=base*m; o.detune.value=(i-1.5)*6; o.connect(g); o.start(); nodes.push(o);});
+  const lfo=actx.createOscillator(), lg=actx.createGain(); lfo.frequency.value=.25; lg.gain.value=.04; lfo.connect(lg).connect(g.gain); lfo.start(); nodes.push(lfo);
+  demo={nodes,gain:g,t0:actx.currentTime,len:30,off:0};
+}
+function play(a,t){
+  ensureCtx(); actx.resume(); pa=a; pt=t; const tr=ALBUMS[a].tracks[t];
+  audio.pause(); stopDemo();
+  if(tr.file){ audio.src=tr.file; audio.play().then(()=>{playing=true;render()}).catch(()=>{playing=false;render();updateNow();toast("Couldn't play "+tr.file)}); }
+  else { startDemo(a*7+t); playing=true; toast("Demo tone — add an mp3 path for this song"); }
+  playing=true; ti=t; updateNow(); render(); media();
+}
+function togglePlay(){
+  if(pa<0) return play(ai, mode==="tracks"?ti:0);
+  const tr=ALBUMS[pa].tracks[pt];
+  if(playing){ tr.file?audio.pause():actx.suspend(); playing=false; }
+  else { actx.resume(); if(tr.file) audio.play(); playing=true; }
+  render(); updateNow();
+}
+function skip(d){ if(pa<0) return; const n=ALBUMS[pa].tracks.length; let t=pt+d, a=pa;
+  if(t>=n){a=(pa+1)%ALBUMS.length;t=0} if(t<0){t=0}
+  play(a,t); if(ai!==a){ai=a;mode="tracks";} render(); }
+audio.onended=()=>skip(1);
+function updateNow(){
+  $("bPlay").textContent=playing?"⏸":"▶";
+  $("nowLine").textContent = pa<0 ? "Nothing playing — pick a disc" : `${ALBUMS[pa].tracks[pt].title} · ${ARTIST} — ${ALBUMS[pa].title}`;
+}
+function times(){
+  if(pa<0) return [0,0]; const tr=ALBUMS[pa].tracks[pt];
+  if(tr.file) return [audio.currentTime, audio.duration||0];
+  if(!demo) return [0,30]; return [Math.min(demo.len, actx.currentTime-demo.t0+demo.off), demo.len];
+}
+let seeking=false; const seek=$("seek");
+seek.oninput=()=>{seeking=true}; seek.onchange=()=>{ seeking=false; if(pa<0)return; const [,d]=times(), s=seek.value/1000*d;
+  if(ALBUMS[pa].tracks[pt].file) audio.currentTime=s; else if(demo){demo.t0=actx.currentTime;demo.off=s;} };
+function media(){
+  if(!("mediaSession" in navigator)||pa<0) return; const A=ALBUMS[pa];
+  navigator.mediaSession.metadata=new MediaMetadata({title:A.tracks[pt].title,artist:ARTIST,album:A.title,artwork:A.cover?[{src:A.cover,sizes:"512x512"}]:[]});
+  navigator.mediaSession.setActionHandler("play",togglePlay); navigator.mediaSession.setActionHandler("pause",togglePlay);
+  navigator.mediaSession.setActionHandler("nexttrack",()=>skip(1)); navigator.mediaSession.setActionHandler("previoustrack",()=>skip(-1));
+}
+
+$("bPlay").onclick=togglePlay; $("bNext").onclick=()=>skip(1);
+$("bPrev").onclick=()=>{ const [c]=times(); if(c>3&&pa>=0) play(pa,pt); else skip(-1); };
+$("kSel").onclick=select; $("kBack").onclick=back; $("kNext").onclick=()=>mode==="browse"?open():go(ai+1);
+addEventListener("keydown",e=>{
+  const k=e.key; if(e.target.tagName==="INPUT"&&k!=="Escape") return;
+  if(k==="ArrowUp"){move(-1);e.preventDefault()} else if(k==="ArrowDown"){move(1);e.preventDefault()}
+  else if(k==="ArrowRight"){mode==="browse"?open():go(ai+1)} else if(k==="ArrowLeft"||k==="Escape"||k==="Backspace"){back()}
+  else if(k==="Enter"){select()} else if(k===" "){togglePlay();e.preventDefault()}
+});
+let wheelLock=0; deck.addEventListener("wheel",e=>{e.preventDefault(); const now=Date.now(); if(now-wheelLock<350)return; wheelLock=now; go(ai+(e.deltaY>0?1:-1));},{passive:false});
+let ty=null; deck.addEventListener("touchstart",e=>{ty=e.touches[0].clientY},{passive:true});
+deck.addEventListener("touchend",e=>{ if(ty===null)return; const d=e.changedTouches[0].clientY-ty; if(Math.abs(d)>40) go(ai+(d>0?-1:1)); ty=null;});
+let tt; function toast(m){const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),2400);}
+
+const cv=$("bg"), cx=cv.getContext("2d"); let W,H,DPR;
+function size(){DPR=Math.min(devicePixelRatio||1,2); W=cv.width=innerWidth*DPR; H=cv.height=innerHeight*DPR;}
+addEventListener("resize",size); size();
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+let col=hex(ALBUMS[0].color), level=0;
+function frame(t){
+  t/=1000;
+  const target=hex(ALBUMS[ai].color); col=col.map((c,i)=>c+(target[i]-c)*.04);
+  if(analyser&&playing){ analyser.getByteFrequencyData(freq); let s=0; for(let i=0;i<12;i++) s+=freq[i]; level+=((s/12/255)-level)*.2; } else level*=.95;
+  const tint=col.map(c=>Math.round(c*.55+120)), cell=10*DPR;
+  cx.fillStyle="#0b0c0a"; cx.fillRect(0,0,W,H);
+  cx.fillStyle=`rgb(${tint})`; cx.beginPath();
+  const sp=playing?1:.35;
+  for(let y=cell/2;y<H;y+=cell){
+    const ny=y/H;
+    const streak=.55*Math.exp(-((ny-.42-.06*Math.sin(t*.3*sp))**2)/.004) + .35*Math.exp(-((ny-.68+.04*Math.cos(t*.23*sp))**2)/.002) + .25*Math.exp(-((ny-.18)**2)/.001);
+    for(let x=cell/2;x<W;x+=cell){
+      const nx=x/W;
+      let v = streak*(.55+.45*Math.sin(nx*6+t*.8*sp+ny*3)) * (.6+.4*Math.sin(nx*17-t*1.7*sp));
+      v += .5*Math.exp(-(((nx-.62-.1*Math.sin(t*.2))**2)+((ny-.5)**2)*1.6)/.05);
+      v *= .8+level*1.2;
+      const r=Math.min(cell*.62, Math.max(0,v)*cell*.6);
+      if(r>.5){cx.moveTo(x+r,y);cx.arc(x,y,r,0,6.283);}
+    }
+  }
+  cx.fill();
+  const [c,d]=times(); $("cur").textContent=fmt(c); $("dur").textContent=fmt(d); if(!seeking) seek.value=d?c/d*1000:0;
+  if(pa>=0 && !ALBUMS[pa].tracks[pt].file && demo && playing && c>=d) skip(1);
+  requestAnimationFrame(frame);
+}
+render(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>
