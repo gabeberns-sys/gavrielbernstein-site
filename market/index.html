@@ -127,7 +127,7 @@
   <div class="sec">Factors</div>
   <table id="fTab"></table>
 
-  <div class="sec">Kalshi helper · trading</div>
+  <div class="sec">Kalshi helper · trading + bot</div>
   <div style="display:flex;flex-direction:column;gap:8px">
     <div class="row"><input id="kToken" placeholder="Paste helper token" style="flex:1;width:auto"><button id="kConnect">Connect</button></div>
     <div class="kstat" id="kStat">Not connected. Start the helper on your computer, then paste its token.</div>
@@ -136,10 +136,7 @@
       <div class="row"><span class="muted">Stake $</span><input id="kStake" type="number" min="1" step="1"><span class="muted">Max ¢</span><input id="kMax" type="number" min="1" max="99" placeholder="auto"></div>
       <div class="kbtns"><button class="kbtn up" id="kAbove">Buy ABOVE</button><button class="kbtn down" id="kBelow">Buy BELOW</button></div>
       <div class="kstat" id="kRes"></div>
-      <div class="row">
-        <select id="botMode"><option value="grade">Grade A</option><option value="sp">Simple Patterns</option><option value="flip">Quick flip</option></select>
-        <button class="kbtn" id="botBtn" style="flex:1">Bot</button>
-      </div>
+      <button class="kbtn" id="botBtn">Grade A bot</button>
       <div class="kstat" id="botRules"></div>
       <div id="botStat" style="line-height:1.6"></div>
     </div>
@@ -408,7 +405,7 @@ setInterval(() => {
   renderKX(); renderLR(); renderLive();
 }, 1000);
 
-// ---------- Kalshi helper (runs on your computer; places orders, runs the bots) ----------
+// ---------- Kalshi helper (runs on your computer; places orders, runs the bot) ----------
 const HELPER = 'http://127.0.0.1:8787';
 const K = { on: false, env: null, max: null, token: store.get('ktoken', ''), mk: {}, balance: null, busy: false, pending: null };
 async function helper(path, opts = {}) {
@@ -484,39 +481,28 @@ function renderKalshi() {
   renderBot();
 }
 
-// ---------- auto-trade bots (run inside the helper) ----------
+// ---------- the Grade A bot (runs inside the helper) ----------
+// bets the moment Last Responder S2 fires in a window where S1 already fired the same way
 let BOTS = null, botArm = 0;
-const NAMES = { flip: 'Quick flip', grade: 'Grade A', sp: 'Simple Patterns', copy: 'Copycat', arb: 'Arbitrage' };
 async function botPoll() { if (!K.on) return; try { BOTS = await helper('/bot'); } catch {} }
 setInterval(botPoll, 2000);
 function renderBot() {
   if (!BOTS) { $('botRules').textContent = ''; $('botStat').innerHTML = ''; return; }
-  const b = BOTS, C = b.config, running = b.modes || [], mode = $('botMode').value, on = running.includes(mode), armed = Date.now() < botArm;
-  $('botBtn').textContent = on ? `${NAMES[mode]} ON · tap to stop` : armed ? 'Tap again to start · real money' : `${NAMES[mode]} OFF · tap to start`;
+  const b = BOTS, C = b.config, on = b.on, armed = Date.now() < botArm;
+  $('botBtn').textContent = on ? 'Grade A bot ON · tap to stop' : armed ? 'Tap again to start · real money' : 'Grade A bot OFF · tap to start';
   $('botBtn').className = 'kbtn' + (on ? ' up' : '') + (armed ? ' confirm' : '');
-  const S1 = (C.LR_SIGNALS && C.LR_SIGNALS[0]) || { start: 10, end: 14, minScore: 6 };
-  $('botRules').textContent = mode === 'grade'
-    ? `Market-buys $${C.STAKE} when Last Responder scores ±${S1.minScore}+ in minutes ${S1.start}–${S1.end}, once per window, holds to settlement.`
-    : mode === 'sp'
-    ? `Simple Patterns v2 (${C.SP_WATCH_ONLY ? 'PRACTICE, no real orders' : 'LIVE, real orders'}): minutes 8–14, needs 80%+ confidence and 4¢+ edge after fees, holds to settlement.`
-    : `Buys $${C.STAKE} when the model leans ${Math.round(C.FLIP_MIN_PROB * 100)}%+ (ask ≤ ${C.MAX_ENTRY}¢). Sells at +${C.FLIP_PROFIT_CENTS}¢ after fees, a ${C.FLIP_STOP_CENTS}¢ drop, or ${C.FLIP_EXIT_SECONDS_LEFT}s before the close.`;
-  const notes = (b.perCoin || []).map(pc => pc.notes?.[mode] ? `<div class="muted">${esc(pc.product.split('-')[0])}: ${esc(pc.notes[mode])}</div>` : '').join('');
+  $('botRules').textContent = `Market-buys $${C.STAKE} the moment Last Responder S2 fires in a window where S1 already fired the same way. Once per window, holds to settlement. BTC and ETH only.`;
+  const notes = (b.perCoin || []).map(pc => pc.notes?.grade ? `<div class="muted">${esc(pc.product.split('-')[0])}: ${esc(pc.notes.grade)}</div>` : '').join('');
   $('botStat').innerHTML =
-    `<div>Running: ${running.length ? running.map(m => `<b class="up">${esc(NAMES[m] || m)}</b>`).join(', ') : '<span class="muted">none</span>'}</div>` +
-    `<div>Today: ${b.trades} trades · ${b.wins}W / ${b.losses}L · <b class="${b.pnl >= 0 ? 'up' : 'down'}">${money(b.pnl)}</b> <span class="muted">(stops at −$${C.DAILY_LOSS_LIMIT})</span></div>` +
+    `<div>Today: ${b.trades} bets · ${b.wins}W / ${b.losses}L · <b class="${b.pnl >= 0 ? 'up' : 'down'}">${money(b.pnl)}</b> <span class="muted">(stops at −$${C.DAILY_LOSS_LIMIT})</span></div>` +
     (notes || `<div class="muted">${esc(b.last)}</div>`);
 }
-$('botMode').onchange = () => { botArm = 0; renderBot(); };
 $('botBtn').onclick = async () => {
   if (!BOTS) return;
-  const mode = $('botMode').value;
   try {
-    if ((BOTS.modes || []).includes(mode)) BOTS = await helper('/bot', { method: 'POST', body: JSON.stringify({ on: false, mode }) });
-    else if (Date.now() < botArm) {
-      botArm = 0;
-      const weights = { base: 1, ...Object.fromEntries(FACTORS.map(f => [f.key, f.w])) };
-      BOTS = await helper('/bot', { method: 'POST', body: JSON.stringify({ on: true, mode, weights }) });
-    } else botArm = Date.now() + 4000;
+    if (BOTS.on) BOTS = await helper('/bot', { method: 'POST', body: JSON.stringify({ on: false }) });
+    else if (Date.now() < botArm) { botArm = 0; BOTS = await helper('/bot', { method: 'POST', body: JSON.stringify({ on: true }) }); }
+    else botArm = Date.now() + 4000;            // first tap arms, second tap starts
   } catch (e) { $('kRes').innerHTML = `<span class="down">${esc(e.message)}</span>`; }
   renderBot();
 };
@@ -594,15 +580,29 @@ function lrRun(cs, pid, tNow, isLive) {
   if (WR) out.wins.push(WR);
   return out;
 }
+// with the helper connected, the chart shows the HELPER's signals: the exact ones the Grade A bot trades on
+let HLR = null;
+const lrSeen = new Set();
+setInterval(async () => {
+  if (!K.on || !['BTC-USD', 'ETH-USD'].includes(product)) { HLR = null; return; }
+  try { const j = await helper('/lr?coin=' + product); HLR = j.wins ? { ...j, pid: product, got: nowSec() } : null; } catch { HLR = null; }
+}, 1000);
 function lrTick() {
   const cs = series(product).candles;
   if (cs.length < 80) { LRV = null; return; }
-  LRV = lrRun(cs.slice(-400), product, nowSec(), true);
-  if (LRV.fresh) {
+  const local = lrRun(cs.slice(-400), product, nowSec(), true);
+  if (local.fresh) {
     for (const k of Object.keys(LR_LIVE)) if (+k.split('|')[1] < nowSec() - 4 * 86400) delete LR_LIVE[k];
     store.set('lrLive', LR_LIVE);
-    if (alertOn) beep();
   }
+  const h = HLR && HLR.pid === product && nowSec() - HLR.got < 5 ? HLR : null;
+  LRV = h ? { wins: h.wins, live: h.live, src: 'helper' } : { ...local, src: 'page' };
+  const W = LRV.wins.at(-1);                                   // beep once per new call
+  if (W) W.calls.forEach((q, s) => {
+    if (!q) return;
+    const k = product + '|' + W.w + '|' + s;
+    if (!lrSeen.has(k)) { lrSeen.add(k); if (alertOn && nowSec() - q.t < 120) beep(); }
+  });
 }
 function lrStats() {
   const cs = series(product).candles;
@@ -645,6 +645,8 @@ function renderLR() {
     h += `<table style="margin-top:6px"><tr><th></th>${LR_SIGS.map(S => `<th class="r">${S.name}</th>`).join('')}</tr>` +
       rows.map(([lbl, f]) => `<tr><td class="muted">${lbl}</td>${LR_SIGS.map((S, s) => `<td class="r">${f(s)}</td>`).join('')}</tr>`).join('') + '</table>';
   }
+  const both = cur && cur.w === winStart(nowSec()) && cur.calls[0] && cur.calls[1] && cur.calls[0].dir === cur.calls[1].dir;
+  h += `<div class="foot" style="margin-top:6px">${both ? '<b style="color:var(--gold)">S1 + S2 fired: Grade A bets here.</b> ' : ''}Signals from ${LRV.src === 'helper' ? 'your helper, the same ones the Grade A bot trades on' : 'this page (connect the helper for BTC/ETH to see the bot\'s signals)'}.</div>`;
   $('lrBox').innerHTML = h;
 }
 const lrBtnTxt = () => { $('lrBtn').textContent = lrOn ? 'LR signals: on' : 'LR signals: off'; $('lrBtn').style.color = lrOn ? LR_CREAM : ''; };
@@ -741,7 +743,7 @@ function renderKX() {
   $('kxBox').innerHTML = h + resHtml + `<div class="muted" style="margin-top:6px">Data ${KX.src}</div>`;
 }
 
-// ---------- live bets: your buys from this page + the bots' positions ----------
+// ---------- live bets: your buys from this page + the bot's bets ----------
 let MY = store.get('mybets', []).filter(b => b.w > nowSec() - 7200);
 function renderLive() {
   const t = nowSec(), w = winStart(t);
@@ -749,7 +751,7 @@ function renderLive() {
   for (const b of (K.on && BOTS?.positions) || []) {
     if (!(b.count > 0)) continue;
     const bw = b.close ? Math.round(Date.parse(b.close) / 1000) - WINDOW : w;
-    if (!L.some(r => r.ticker === b.ticker && r.side === b.side)) L.push({ pid: b.product, ticker: b.ticker, w: bw, side: b.side, count: b.count, paid: b.paidEach * 100, fees: b.fees || 0, bot: NAMES[b.mode] || b.mode });
+    if (!L.some(r => r.ticker === b.ticker && r.side === b.side)) L.push({ pid: b.product, ticker: b.ticker, w: bw, side: b.side, count: b.count, paid: b.paidEach * 100, fees: b.fees || 0, bot: 'Grade A' });
   }
   if (!L.length) { $('liveBets').innerHTML = `<div class="kstat">No open bets.</div>`; return; }
   $('liveBets').innerHTML = L.map(r => {
