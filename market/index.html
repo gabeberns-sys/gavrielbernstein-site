@@ -61,7 +61,9 @@
   .kbtn:disabled { opacity:.4; cursor:not-allowed; }
   .lb { display:grid; grid-template-columns:1fr auto; gap:3px 10px; padding:7px 9px; border:1px solid var(--line); border-radius:8px; }
   .lb + .lb { margin-top:6px; }
-  .lb.win { border-color:rgba(34,227,155,.55); } .lb.lose { border-color:rgba(255,77,109,.55); }
+  .lb.won { border-color:rgba(34,227,155,.55); } .lb.lost { border-color:rgba(255,77,109,.55); }
+  .warn { color:var(--down); border:1px solid rgba(255,77,109,.5); border-radius:8px; padding:6px 8px; line-height:1.5; }
+  .mob { display:none; }
   .foot { color:var(--muted); font-size:11px; line-height:1.5; }
   #alertBtn.on { color:var(--gold); border-color:var(--gold); }
 
@@ -71,6 +73,13 @@
     #chart { height:55vh; flex:none; }
     .panel { height:auto; border-left:none; border-top:1px solid var(--line); }
     select, input { font-size:16px; }
+    .keys { display:none; }
+    body { padding-bottom:52px; }
+    .mob { display:flex; position:fixed; left:0; right:0; bottom:0; z-index:5; gap:10px; align-items:center; justify-content:space-between;
+      padding:8px 12px calc(8px + env(safe-area-inset-bottom)); background:rgba(5,6,10,.94); border-top:1px solid var(--line);
+      font-family:var(--mono); font-size:13px; font-variant-numeric:tabular-nums; }
+    .mob b { font-size:15px; }
+    .kbtn { padding:12px 8px; }
   }
 </style>
 </head>
@@ -104,7 +113,7 @@
     <tr><td>Distance</td><td class="r" id="sDist">—</td></tr>
     <tr><td>Time left</td><td class="r" id="sLeft">—</td></tr>
     <tr><td>Settle estimate</td><td class="r" id="sSettle">—</td></tr>
-    <tr><td>Fair price</td><td class="r" id="sFair">—</td></tr>
+    <tr><td>Fair price <span class="muted">(calibrated)</span></td><td class="r" id="sFair">—</td></tr>
     <tr><td>Track record</td><td class="r" id="sTrack">—</td></tr>
     <tr><td>Kalshi ask</td><td class="r" id="sAsk">—</td></tr>
     <tr><td>Edge after fee</td><td class="r" id="sEdge">—</td></tr>
@@ -140,6 +149,7 @@
       <div class="row"><span class="muted">Stake $</span><input id="kStake" type="number" min="1" step="1"><span class="muted">Max ¢</span><input id="kMax" type="number" min="1" max="99" placeholder="auto"></div>
       <div class="kbtns"><button class="kbtn up" id="kAbove">Buy ABOVE</button><button class="kbtn down" id="kBelow">Buy BELOW</button></div>
       <div class="kstat" id="kRes"></div>
+      <div class="row"><span class="muted">Bot max ¢</span><input id="botMax" type="number" min="1" max="99"><span class="muted" style="flex:1">sent when you start the bot</span></div>
       <button class="kbtn" id="botBtn">Grade A bot</button>
       <div class="kstat" id="botRules"></div>
       <div id="botStat" style="line-height:1.6"></div>
@@ -147,8 +157,9 @@
   </div>
 
   <div class="foot">Kalshi settles on 60-second averages of the CF index: the target is the minute before the window opens, the result is the final minute (a tie counts as ABOVE). The chart runs on Coinbase, so Kalshi's target is converted with the measured CF − Coinbase gap.<br><br>
-    Keys: 1–5 coin · A / B buy ABOVE / BELOW (press twice) · L Last Responder signals · Esc cancel</div>
+    <span class="keys">Keys: 1–5 coin · A / B buy ABOVE / BELOW (press twice) · L Last Responder signals · Esc cancel</span></div>
 </aside>
+<div class="mob" id="mob"></div>
 
 <script>
 // ---------- settings + state ----------
@@ -169,9 +180,14 @@ let product = COINS.includes(store.get('product')) ? store.get('product') : 'BTC
 let conf = confOf(product);
 const S = {};
 const series = pid => (S[pid] ??= { candles: [], open24: null });
-const FLOWS = {};                           // taker buy/sell volume this window (what this page has seen)
-const flowOf = (pid, w) => { const f = FLOWS[pid]; return f && f.w === w ? f : (FLOWS[pid] = { w, buy: 0, sell: 0 }); };
-let BASIS = store.get('basis', {});         // CF index minus Coinbase, per coin
+const FLOWS = {};                           // taker buy/sell volume this window (what this page has seen), and since when
+const flowOf = (pid, w) => { const f = FLOWS[pid]; return f && f.w === w ? f : (FLOWS[pid] = { w, buy: 0, sell: 0, since: nowSec() }); };
+// CF index minus Coinbase, per coin. BASIS_T says when and how each gap was measured, so an old one isn't trusted forever.
+let BASIS = store.get('basis', {}), BASIS_T = store.get('basisT', {});
+const BASIS_MAX_AGE = 3 * 3600;             // older than this → treat as unknown and fall back to the Coinbase estimate
+const basisAge = pid => BASIS_T[pid]?.t ? nowSec() - BASIS_T[pid].t : Infinity;
+const basisOk = pid => BASIS[pid] != null && basisAge(pid) < BASIS_MAX_AGE;
+function setBasis(pid, g, how) { BASIS[pid] = g; BASIS_T[pid] = { t: nowSec(), how }; store.set('basis', BASIS); store.set('basisT', BASIS_T); }
 let liveCtx = null, livePred = null, live = false, ws = null, connId = 0;
 
 // ---------- math ----------
@@ -273,17 +289,25 @@ const FACTORS = [
       const r = rsi(c.closes);
       return { score: r > 70 ? -(r - 70) / 30 : r < 30 ? (30 - r) / 30 : 0, text: r.toFixed(0) }; } },
   { key: 'flow', label: 'Order flow', w: 0.30, run: c => {
+      // only counts trades this page has seen; if it loaded mid-window, scale the vote down by how much of the window it saw
       const tot = c.flow ? c.flow.buy + c.flow.sell : 0; if (!tot) return null;
-      return { score: (c.flow.buy - c.flow.sell) / tot, text: Math.round(c.flow.buy / tot * 100) + '% buys' }; } },
+      const el = c.t - c.w, cov = c.flow.since - c.w < 2 ? 1 : el > 0 ? clamp((c.t - c.flow.since) / el, 0, 1) : 0;
+      if (cov < 0.3) return null;
+      return { score: (c.flow.buy - c.flow.sell) / tot * cov, text: Math.round(c.flow.buy / tot * 100) + '% buys' + (cov < 0.95 ? ` · saw ${Math.round(cov * 100)}%` : '') }; } },
   { key: 'conf', label: 'Cross-check coin', w: 0.45, run: c => c.conf ? { score: Math.tanh(c.conf.z), text: (Phi(c.conf.z) * 100).toFixed(0) + '% above' } : null },
 ];
 const gradeOf = (p, flips) => { const e = Math.abs(p - 0.5); return e >= 0.35 && flips <= 2 ? 'A' : e >= 0.2 ? 'B' : 'C'; };
-function predict(c) {
-  const z = (c.mu - c.target) / c.sd;
-  let x = logit(clamp(Phi(z), 0.001, 0.999));
-  const rows = FACTORS.map(f => { const r = f.run(c); if (r) x += r.score * f.w; return { f, r }; });
-  const p = clamp(sigm(x), 0.001, 0.999);
-  return { p, z, rows, grade: gradeOf(p, c.flips), side: p >= 0.5 ? 'ABOVE' : 'BELOW' };
+// a weight set: a = how much to trust the distance-vs-volatility base (1 = as is, under 1 = it was overconfident), w = factor weights
+const HAND = { a: 1, w: Object.fromEntries(FACTORS.map(f => [f.key, f.w])), src: 'hand' };
+let MODEL = HAND;                           // swapped for fitted weights only if they beat these on held-out windows
+let HAIR = 0;                               // overconfidence haircut (pts) still measured at min 10 with the active weights; only ever lowers fair price
+let useFit = store.get('useFit', true);
+function predict(c, M = MODEL) {
+  const z = (c.mu - c.target) / c.sd, base = logit(clamp(Phi(z), 0.001, 0.999));
+  let x = M.a * base;
+  const rows = FACTORS.map(f => { const r = f.run(c); if (r) x += r.score * (M.w[f.key] ?? f.w); return { f, r }; });
+  const p = clamp(sigm(x), 0.001, 0.999), fav = Math.max(p, 1 - p);
+  return { p, z, base, rows, fav, fair: Math.max(0.5, fav - HAIR / 100), grade: gradeOf(p, c.flips), side: p >= 0.5 ? 'ABOVE' : 'BELOW' };
 }
 
 // =====================================================================
@@ -346,7 +370,7 @@ function simFill(bk, up, stake) {   // walk the book with your stake
     n += take; cost += take * p; fees += take * kFee(p); left -= take * per; worst = p;
     if (take < q) break;
   }
-  return n ? { n, avg: cost / n, worst, spend: (cost + fees) / 100 } : null;
+  return n ? { n, avg: cost / n, worst, spend: (cost + Math.ceil(fees - 1e-9)) / 100 } : null;   // Kalshi rounds the fee up to the cent per order
 }
 async function kxTrades(ticker) {
   try {
@@ -387,12 +411,14 @@ async function kxSettled(pid) {     // Kalshi's real results for finished window
     if (map.size) { KX.res[pid] = map; learnBasis(pid); }
   } catch {}
 }
-function learnBasis(pid) {          // CF − Coinbase gap from settled windows, until a live-measured one exists
-  if (BASIS[pid] != null || !KX.res[pid]) return;
+function learnBasis(pid) {          // CF − Coinbase gap from the most recent settled windows (median of the last 12)
+  if (!KX.res[pid]) return;
+  if (BASIS_T[pid]?.how === 'live' && basisAge(pid) < 20 * 60) return;   // a fresh live measurement beats this
   const at = new Map(series(pid).candles.map(k => [k.t, k])), gaps = [];
-  for (const r of KX.res[pid].values()) { const pre = at.get(r.w - 60); if (pre && r.target != null) gaps.push(r.target - avgOf(pre)); }
+  const recent = [...KX.res[pid].values()].sort((a, b) => b.w - a.w);
+  for (const r of recent) { const pre = at.get(r.w - 60); if (pre && r.target != null) gaps.push(r.target - avgOf(pre)); if (gaps.length >= 12) break; }
   if (gaps.length < 5) return;
-  gaps.sort((a, b) => a - b); BASIS[pid] = gaps[gaps.length >> 1]; store.set('basis', BASIS);
+  gaps.sort((a, b) => a - b); setBasis(pid, gaps[gaps.length >> 1], 'settled');
 }
 let kxN = 0;
 const kxBusy = {};
@@ -410,8 +436,7 @@ setInterval(() => {
   }
   renderKX(); renderLR(); renderLive(); renderMT();
 }, 1000);
-
-// ---------- Kalshi helper (runs on your computer; places orders, runs the bot) ----------
+  // ---------- Kalshi helper (runs on your computer; places orders, runs the bot) ----------
 const HELPER = 'http://127.0.0.1:8787';
 const K = { on: false, env: null, max: null, token: store.get('ktoken', ''), mk: {}, balance: null, busy: false, pending: null };
 async function helper(path, opts = {}) {
@@ -460,9 +485,11 @@ setInterval(async () => {
     try { await helper('/status'); K.fails = 0; }
     catch {
       if (++K.fails < 2) return;
+      const botWasOn = !!BOTS?.on;
       K.on = false; K.pending = null; BOTS = null; HLR = null;
       renderKalshi();
-      $('kStat').innerHTML = '<b class="down">Lost the helper.</b> Is it still running on your computer? Reconnecting by itself every 10s.';
+      $('kStat').innerHTML = '<b class="down">Lost the helper.</b> Is it still running on your computer? Reconnecting by itself every 10s.' +
+        (botWasOn ? '<div class="warn" style="margin-top:6px">The Grade A bot was ON. It runs inside the helper, so it may still be trading. This page can\'t see or stop it until the helper answers again.</div>' : '');
     }
   } else if (K.wasOn && !K.retrying) {
     K.retrying = true;
@@ -476,9 +503,15 @@ async function kBuy(side) {
   const stake = parseFloat($('kStake').value);
   if (!(stake > 0)) { $('kRes').innerHTML = '<span class="down">Enter a stake first.</span>'; return; }
   if (stake > K.max) { $('kRes').innerHTML = `<span class="down">Stake is over your max of $${K.max}.</span>`; return; }
-  if (!K.pending || K.pending.side !== side) {     // first tap arms, second tap within 4s sends
-    K.pending = { side, stake, until: Date.now() + 4000 };
-    $('kRes').textContent = `Tap again (or press ${side === 'ABOVE' ? 'A' : 'B'}) within 4s to buy ${side} · $${stake}`;
+  const left = Math.round(Date.parse(m.close) / 1000) - nowSec();
+  if (left < 5) { K.pending = null; $('kRes').innerHTML = '<span class="down">Under 5s left in this window. No order sent.</span>'; return; }
+  const maxRaw = $('kMax').value;
+  // second tap only sends if it's the SAME side, stake, max price and market that the first tap showed you
+  const same = K.pending && K.pending.side === side && K.pending.stake === stake && K.pending.ticker === m.ticker && K.pending.max === maxRaw && Date.now() <= K.pending.until;
+  if (!same) {                                     // first tap arms, second tap within 4s sends
+    const changed = K.pending && K.pending.side === side;
+    K.pending = { side, stake, ticker: m.ticker, max: maxRaw, until: Date.now() + 4000 };
+    $('kRes').textContent = (changed ? 'Something changed (stake, max or window), so it re-armed. ' : '') + `Tap again (or press ${side === 'ABOVE' ? 'A' : 'B'}) within 4s to buy ${side} · $${stake}`;
     return;
   }
   K.pending = null; K.busy = true; $('kRes').textContent = 'Sending order…';
@@ -500,9 +533,16 @@ function renderKalshi() {
   if (!K.on) return;
   const m = liveCtx && liveMarket(liveCtx.w);
   $('kStat').innerHTML = `Connected <span class="env ${K.env === 'prod' ? 'down' : 'up'}">${K.env === 'prod' ? 'LIVE' : 'DEMO'}</span> <span class="muted">· max $${K.max} per order</span>`;
-  $('kInfo').innerHTML = `${m ? esc(m.ticker) : 'no open market'} · balance ${K.balance != null ? '$' + (K.balance / 100).toFixed(2) : '—'} · CF gap ${BASIS[product] == null ? 'learning…' : signed$(BASIS[product])}`;
+  $('kInfo').innerHTML = `${m ? esc(m.ticker) : 'no open market'} · balance ${K.balance != null ? '$' + (K.balance / 100).toFixed(2) : '—'} · CF gap ${!basisOk(product) ? (BASIS[product] == null ? 'learning…' : 'too old, re-learning…') : signed$(BASIS[product]) + ` <span class="muted">(${BASIS_T[product]?.how === 'live' ? 'measured live' : 'from settled windows'}, ${Math.round(basisAge(product) / 60)}m ago)</span>`}`;
   if (K.pending && Date.now() > K.pending.until) K.pending = null;
-  const label = (side, ask) => K.pending?.side === side ? `Tap to confirm · $${K.pending.stake}` : ask && ask < 100 ? `Buy ${side} @ ${ask}¢` : `${side}: no sellers`;
+  // button shows the ask and the edge against the calibrated fair price, so a negative-edge buy is visible before you tap
+  const edgeTxt = (side, ask) => {
+    if (!livePred || !ask) return '';
+    const sideP = side === 'ABOVE' ? livePred.p : 1 - livePred.p, fair = sideP >= 0.5 ? livePred.fair : sideP;
+    const e = fair * 100 - ask - kFee(ask);
+    return ` · ${e >= 0 ? '+' : '−'}${Math.abs(e).toFixed(0)}¢`;
+  };
+  const label = (side, ask) => K.pending?.side === side ? `Tap to confirm · $${K.pending.stake}` : ask && ask < 100 ? `Buy ${side} @ ${ask}¢${edgeTxt(side, ask)}` : `${side}: no sellers`;
   $('kAbove').textContent = label('ABOVE', m && kalshiAsk(liveCtx.w, true)); $('kBelow').textContent = label('BELOW', m && kalshiAsk(liveCtx.w, false));
   $('kAbove').classList.toggle('confirm', K.pending?.side === 'ABOVE'); $('kBelow').classList.toggle('confirm', K.pending?.side === 'BELOW');
   $('kAbove').disabled = $('kBelow').disabled = !m || K.busy;
@@ -510,16 +550,23 @@ function renderKalshi() {
 }
 
 // ---------- the Grade A bot (runs inside the helper) ----------
-// Market-buys $10 the moment Last Responder S1 fires. Once per window, holds to settlement. BTC and ETH only.
+// Buys $10 the moment Last Responder S1 fires. Once per window, holds to settlement. BTC and ETH only.
+// The page now sends a max entry price when you start it. Only the helper can enforce it: the page shows whether it does.
 let BOTS = null, botArm = 0;
+const botMaxEl = $('botMax');
+botMaxEl.value = store.get('botMax', 80);
+botMaxEl.onchange = () => { const v = Math.round(clamp(+botMaxEl.value || 80, 1, 99)); botMaxEl.value = v; store.set('botMax', v); };
+const botCap = () => { const C = BOTS?.config || {}; const v = C.MAX_PRICE ?? C.maxPrice ?? C.max_price; return v != null && isFinite(+v) ? +v : null; };
 async function botPoll() { if (!K.on) return; try { BOTS = await helper('/bot'); } catch {} }
 setInterval(botPoll, 2000);
 function renderBot() {
   if (!BOTS) { $('botRules').textContent = ''; $('botStat').innerHTML = ''; return; }
-  const b = BOTS, C = b.config, on = b.on, armed = Date.now() < botArm;
-  $('botBtn').textContent = on ? 'Grade A bot ON · tap to stop' : armed ? 'Tap again to start · real money' : 'Grade A bot OFF · tap to start';
+  const b = BOTS, C = b.config || {}, on = b.on, armed = Date.now() < botArm, cap = botCap();
+  $('botBtn').textContent = on ? 'Grade A bot ON · tap to stop' : armed ? (cap == null ? 'No price cap · tap again to start anyway' : 'Tap again to start · real money') : 'Grade A bot OFF · tap to start';
   $('botBtn').className = 'kbtn' + (on ? ' up' : '') + (armed ? ' confirm' : '');
-  $('botRules').textContent = `Market-buys $${C.STAKE} the moment Last Responder S1 fires. Once per window, holds to settlement. BTC and ETH only.`;
+  $('botRules').innerHTML = `Buys $${esc(C.STAKE)} the moment Last Responder S1 fires. Once per window, holds to settlement. BTC and ETH only.` +
+    (cap != null ? `<div class="up" style="margin-top:4px">Your helper caps bot entries at ${cap}¢ (skips the bet if the price is higher).</div>`
+      : `<div class="warn" style="margin-top:6px">Your helper doesn't report a price cap, so the bot buys at any price, even 95¢+. Update the helper to read <b>maxPrice</b> (see notes).</div>`);
   const notes = (b.perCoin || []).map(pc => pc.notes?.grade ? `<div class="muted">${esc(pc.product.split('-')[0])}: ${esc(pc.notes.grade)}</div>` : '').join('');
   $('botStat').innerHTML =
     `<div>Today: ${b.trades} bets · ${b.wins}W / ${b.losses}L · <b class="${b.pnl >= 0 ? 'up' : 'down'}">${money(b.pnl)}</b> <span class="muted">(stops at −$${C.DAILY_LOSS_LIMIT})</span></div>` +
@@ -529,7 +576,7 @@ $('botBtn').onclick = async () => {
   if (!BOTS) return;
   try {
     if (BOTS.on) BOTS = await helper('/bot', { method: 'POST', body: JSON.stringify({ on: false }) });
-    else if (Date.now() < botArm) { botArm = 0; BOTS = await helper('/bot', { method: 'POST', body: JSON.stringify({ on: true }) }); }
+    else if (Date.now() < botArm) { botArm = 0; BOTS = await helper('/bot', { method: 'POST', body: JSON.stringify({ on: true, maxPrice: Math.round(clamp(+botMaxEl.value || 80, 1, 99)) }) }); }
     else botArm = Date.now() + 4000;            // first tap arms, second tap starts
   } catch (e) { $('kRes').innerHTML = `<span class="down">${esc(e.message)}</span>`; }
   renderBot();
@@ -539,19 +586,25 @@ $('botBtn').onclick = async () => {
 function targetFor(pid, w, cs) {
   const auto = autoTarget(cs, w) ?? cs.at(-1).c;
   const kt = kalshiTarget(w, pid), pre = candleAt(cs, w - 60);
-  if (kt != null && pre && pre.sw != null) {               // watched the pre-open minute live = exact gap
+  if (kt != null && pre && pre.sw != null) {   // watched the whole pre-open minute live = exact gap
     const g = kt - avgOf(pre);
-    if (BASIS[pid] !== g) { BASIS[pid] = g; store.set('basis', BASIS); }
+    if (BASIS[pid] !== g || BASIS_T[pid]?.how !== 'live' || basisAge(pid) > 600) setBasis(pid, g, 'live');
   }
-  return kt != null && BASIS[pid] != null ? kt - BASIS[pid] : auto;
+  return kt != null && basisOk(pid) ? kt - BASIS[pid] : auto;
 }
 
 // =====================================================================
 // LAST RESPONDER — the Pine indicator, same score (−7..+7):
 // distance vs volatility (±2), window VWAP, EMA 5/13, EMA 60, RSI 14, up vs down candles.
 // S1 calls in minutes 10–14, S2 in 12–14, both need |score| ≥ 6. A call fired mid-candle is held.
-// Scored like the Pine script: last 1m close vs the 15m open.
+// Calls fire like the Pine script (last 1m close vs the 15m open). Stats are scored by Kalshi's rule (see kalshiUp).
 // =====================================================================
+// did a finished window settle ABOVE by Kalshi's rule? real result if known, else Coinbase final-minute avg vs pre-open-minute avg
+function kalshiUp(pid, w) {
+  const kr = kxRes(pid, w); if (kr) return kr.up;
+  const cs = series(pid).candles, st = settleOf(cs, w), tg = autoTarget(cs, w);
+  return st == null || tg == null ? null : st >= tg;
+}
 const LR_SIGS = [{ name: 'S1', start: 10, end: 14, min: 6 }, { name: 'S2', start: 12, end: 14, min: 6 }];
 const LR_G = ['A', 'B', 'C', 'D'];
 const LR_UP = '#8fae6b', LR_DN = '#c4573a', LR_CREAM = '#e6dac4';
@@ -638,14 +691,21 @@ function lrStats() {
   const key = [product, cs.length, cs.at(-1).t, Object.keys(LR_LIVE).length, KX.res[product]?.size || 0].join('|');
   if (lrStatCache.key === key) return lrStatCache.st;
   const r = lrRun(cs, product, nowSec(), false), t = nowSec();
+  // Kalshi rule: Kalshi's real result when known, else the final-minute average vs the pre-open-minute average (Coinbase).
+  // The Pine rule (last close vs 15m open) can disagree with that, mostly in close windows.
+  const kUp = w => kalshiUp(product, w);
   const st = LR_SIGS.map((S, s) => {
-    const calls = r.wins.filter(W => W.done).map(W => W.calls[s]).filter(Boolean);
+    const all = r.wins.filter(W => W.done).map(W => W.calls[s]).filter(Boolean);
+    for (const q of all) { const u = kUp(q.w); q.kwon = u == null ? null : u === (q.dir === 1); }
+    const calls = all.filter(q => q.kwon != null);
     const n = calls.length, d24 = calls.filter(q => q.w >= t - 86400), kk = calls.filter(q => kxRes(product, q.w));
     let streak = 0;
-    for (let i = n - 1; i >= 0; i--) { const v = calls[i].won ? 1 : -1; if (!streak || Math.sign(streak) === v) streak += v; else break; }
-    return { n, W: calls.filter(q => q.won).length, n24: d24.length, w24: d24.filter(q => q.won).length, streak,
-      last5: calls.slice(-5).map(q => q.won), avgE: n ? calls.reduce((a, q) => a + q.entry, 0) / n : null,
-      kn: kk.length, kw: kk.filter(q => kxRes(product, q.w).up === (q.dir === 1)).length };
+    for (let i = n - 1; i >= 0; i--) { const v = calls[i].kwon ? 1 : -1; if (!streak || Math.sign(streak) === v) streak += v; else break; }
+    const W = calls.filter(q => q.kwon).length, avgE = n ? calls.reduce((a, q) => a + q.entry, 0) / n : null;
+    return { n, W, pn: all.length, pW: all.filter(q => q.won).length, n24: d24.length, w24: d24.filter(q => q.kwon).length, streak,
+      last5: calls.slice(-5).map(q => q.kwon), avgE, ev: n ? W / n * 100 - avgE - kFee(avgE) : null,
+      disagree: calls.filter(q => q.kwon !== q.won).length,
+      kn: kk.length, kw: kk.filter(q => q.kwon).length };
   });
   lrStatCache = { key, st };
   return st;
@@ -664,61 +724,101 @@ function renderLR() {
   if (st) {
     const pc = (w, n) => n ? `<span style="color:${w * 2 >= n ? LR_UP : LR_DN}">${Math.round(w / n * 100)}%</span> <span class="muted">(${w}/${n})</span>` : '—';
     const rows = [
-      ['Win rate (loaded)', s => pc(st[s].W, st[s].n)], ['Win rate (24h)', s => pc(st[s].w24, st[s].n24)],
-      ['Vs Kalshi result', s => pc(st[s].kw, st[s].kn)],
+      ['Win rate · Kalshi rule', s => pc(st[s].W, st[s].n)], ['Win rate (24h)', s => pc(st[s].w24, st[s].n24)],
+      ['Only real Kalshi results', s => pc(st[s].kw, st[s].kn)],
+      ['Pine rule <span class="muted">(close vs open)</span>', s => pc(st[s].pW, st[s].pn)],
+      ['Rules disagree on', s => st[s].n ? st[s].disagree + (st[s].disagree === 1 ? ' call' : ' calls') : '—'],
       ['Streak', s => st[s].streak ? `<span style="color:${st[s].streak > 0 ? LR_UP : LR_DN}">${st[s].streak > 0 ? 'W' : 'L'}${Math.abs(st[s].streak)}</span>` : '—'],
       ['Last 5', s => st[s].last5.map(v => v ? '✓' : '✗').join(' ') || '—'],
-      ['Avg entry', s => st[s].avgE == null ? '—' : st[s].avgE.toFixed(1) + '¢'],
+      ['Avg entry <span class="muted">(est.)</span>', s => st[s].avgE == null ? '—' : st[s].avgE.toFixed(1) + '¢'],
+      ['Profit per $1 contract <span class="muted">(est.)</span>', s => st[s].ev == null ? '—' : `<span style="color:${st[s].ev >= 0 ? LR_UP : LR_DN}">${st[s].ev >= 0 ? '+' : '−'}${Math.abs(st[s].ev).toFixed(1)}¢</span>`],
     ];
     h += `<table style="margin-top:6px"><tr><th></th>${LR_SIGS.map(S => `<th class="r">${S.name}</th>`).join('')}</tr>` +
       rows.map(([lbl, f]) => `<tr><td class="muted">${lbl}</td>${LR_SIGS.map((S, s) => `<td class="r">${f(s)}</td>`).join('')}</tr>`).join('') + '</table>';
   }
   const both = cur && cur.w === winStart(nowSec()) && cur.calls[0] && cur.calls[1] && cur.calls[0].dir === cur.calls[1].dir;
-  h += `<div class="foot" style="margin-top:6px">${both ? '<b style="color:var(--gold)">S1 and S2 agree this window.</b> ' : ''}Signals from ${LRV.src === 'helper' ? 'your helper, the same ones the Grade A bot trades on' : 'this page (connect the helper for BTC/ETH to see the bot\'s signals)'}.</div>`;
+  h += `<div class="foot" style="margin-top:6px">${both ? '<b style="color:var(--gold)">S1 and S2 agree this window.</b> ' : ''}Signals from ${LRV.src === 'helper' ? 'your helper, the same ones the Grade A bot trades on' : 'this page (connect the helper for BTC/ETH to see the bot\'s signals)'}. Entry prices here are a model guess, not real Kalshi asks, so the profit line is a rough guide only.</div>`;
   $('lrBox').innerHTML = h;
 }
-// =====================================================================
+  // =====================================================================
 // MODEL TRACK RECORD — replays the model on past windows at minutes 5, 10 and 13
 // (Coinbase 1m candles; no order flow, since that's only seen live). Outcome = Kalshi's
 // real result when known, else the Coinbase estimate.
+// It also FITS the factor weights to that history (logistic regression, pulled toward the
+// hand-picked weights). Fitted weights are used only if they beat the hand-picked ones on the
+// newest 30% of windows, which the fit never saw.
 // =====================================================================
 const MT_MIN = [5, 10, 13];
+const FIT_KEYS = FACTORS.filter(f => f.key !== 'flow').map(f => f.key);   // flow isn't in the replay, so its weight can't be fitted
 let mtCache = { key: null, r: null };
+const pOf = (s, M) => clamp(sigm(M.a * s.b + FIT_KEYS.reduce((x, k) => x + (M.w[k] ?? 0) * s.s[k], 0)), 0.001, 0.999);
+const logLoss = (ss, M) => ss.reduce((a, s) => { const p = pOf(s, M); return a - (s.up ? Math.log(p) : Math.log(1 - p)); }, 0) / ss.length;
+function fitWeights(ss) {
+  const lam = 0.03, lr = 0.05, n = ss.length;
+  let a = 1; const w = { ...HAND.w };
+  for (let it = 0; it < 600; it++) {
+    let ga = 0; const gw = Object.fromEntries(FIT_KEYS.map(k => [k, 0]));
+    for (const s of ss) { const e = pOf(s, { a, w }) - s.up; ga += e * s.b; for (const k of FIT_KEYS) gw[k] += e * s.s[k]; }
+    a = clamp(a - lr * (ga / n + 2 * lam * (a - 1)), 0.3, 1.5);
+    for (const k of FIT_KEYS) w[k] = clamp(w[k] - lr * (gw[k] / n + 2 * lam * (w[k] - HAND.w[k])), -0.5, 1.5);
+  }
+  return { a, w, src: 'fitted' };
+}
+function scoreRows(ss, M) {
+  const rows = MT_MIN.map(m => ({ m, n: 0, ok: 0, conf: 0, An: 0, Aok: 0, Hn: 0, Hok: 0, brier: 0 }));
+  for (const s of ss) {
+    const R = rows[MT_MIN.indexOf(s.m)], p = pOf(s, M), right = (p >= 0.5) === !!s.up, fav = Math.max(p, 1 - p);
+    R.n++; R.ok += right; R.conf += fav; R.brier += (p - s.up) ** 2;
+    if (gradeOf(p, s.flips) === 'A') { R.An++; R.Aok += right; }
+    if (fav >= 0.8) { R.Hn++; R.Hok += right; }
+  }
+  return rows;
+}
 function modelReplay() {
   const cs = series(product).candles, cc = series(conf).candles;
   if (cs.length < 200) return null;
-  const key = [product, cs.length, cs.at(-1).t, cc.length, KX.res[product]?.size || 0, BASIS[product]].join('|');
+  const key = [product, cs.length, cs.at(-1).t, cc.length, KX.res[product]?.size || 0, basisOk(product) ? BASIS[product] : 'x', useFit].join('|');
   if (mtCache.key === key) return mtCache.r;
   const idx = new Map(cs.map((k, i) => [k.t, i])), cidx = new Map(cc.map((k, i) => [k.t, i]));
-  const rows = MT_MIN.map(m => ({ m, n: 0, ok: 0, conf: 0, An: 0, Aok: 0, Hn: 0, Hok: 0, brier: 0 }));
+  const ss = [];
   let wins = 0, real = 0;
   const wNow = winStart(nowSec());
   for (let w = winStart(cs[0].t) + WINDOW; w < wNow; w += WINDOW) {
     if (idx.get(w + WINDOW - 60) == null) continue;
     const kr = kxRes(product, w);
     let target, up;
-    if (kr && kr.target != null && BASIS[product] != null) { target = kr.target - BASIS[product]; up = kr.up; }
+    if (kr && kr.target != null && basisOk(product)) { target = kr.target - BASIS[product]; up = kr.up; }
     else {
       target = autoTarget(cs, w); const st = settleOf(cs, w);
       if (target == null || st == null) continue;
       up = kr ? kr.up : st >= target;
     }
     let used = false;
-    for (const R of rows) {
-      const t = w + R.m * 60, iEnd = idx.get(t - 60);
+    for (const m of MT_MIN) {
+      const t = w + m * 60, iEnd = idx.get(t - 60);
       if (iEnd == null || iEnd < 89) continue;
       const ci = cidx.get(t - 60);
       const cf = ci != null && ci >= 60 ? confCtx(cc.slice(ci - 120 < 0 ? 0 : ci - 120, ci + 1), w, t) : null;
-      const pr = predict(makeCtx(cs.slice(iEnd - 89, iEnd + 1), w, t, target, null, cf));
-      const right = (pr.p >= 0.5) === up, fav = Math.max(pr.p, 1 - pr.p);
-      R.n++; R.ok += right; R.conf += fav; R.brier += (pr.p - (up ? 1 : 0)) ** 2;
-      if (pr.grade === 'A') { R.An++; R.Aok += right; }
-      if (fav >= 0.8) { R.Hn++; R.Hok += right; }
+      const c = makeCtx(cs.slice(iEnd - 89, iEnd + 1), w, t, target, null, cf), pr = predict(c, HAND);
+      const sc = {}; for (const r of pr.rows) if (r.f.key !== 'flow') sc[r.f.key] = r.r ? r.r.score : 0;
+      ss.push({ w, m, b: pr.base, s: sc, flips: c.flips, up: up ? 1 : 0 });
       used = true;
     }
     if (used) { wins++; if (kr) real++; }
   }
-  mtCache = { key, r: { rows, wins, real } };
+  // fit on the oldest 70%, test on the newest 30%
+  let fit = null;
+  if (ss.length >= 150) {
+    const cut = Math.floor(ss.length * 0.7), train = ss.slice(0, cut), test = ss.slice(cut);
+    const mT = fitWeights(train), llHand = logLoss(test, HAND), llFit = logLoss(test, mT);
+    const pass = test.length >= 45 && llFit < llHand - 0.002;
+    fit = { n: ss.length, nTest: test.length, llHand, llFit, pass, model: pass ? fitWeights(ss) : null };
+  }
+  MODEL = useFit && fit?.pass ? fit.model : HAND;
+  const rows = scoreRows(ss, MODEL), R10 = rows[1];
+  HAIR = R10.n >= 30 ? Math.max(0, Math.round((R10.conf - R10.ok) / R10.n * 100)) : 0;
+  renderWeights();
+  mtCache = { key, r: { rows, wins, real, fit } };
   return mtCache.r;
 }
 function renderMT() {
@@ -732,58 +832,76 @@ function renderMT() {
     line('80%+ calls right', R => pc(R.Hok, R.Hn)) +
     line('Avg confidence', R => R.n ? Math.round(R.conf / R.n * 100) + '%' : '—') +
     line('Brier <span class="muted">(lower=better)</span>', R => R.n ? (R.brier / R.n).toFixed(3) : '—') + '</table>';
-  // overconfidence check at minute 10: if it says 80% but wins 70%, its fair prices (and edges) run high
+  // weights: fitted or hand-picked, and the fair test that decided it
+  const F = r.fit, M = MODEL;
+  h += `<div style="margin-top:8px" class="rule"><span>Weights: <b>${M.src === 'fitted' ? 'fitted to history' : 'hand-picked'}</b></span><button id="fitBtn">${useFit ? 'Fitting on' : 'Fitting off'}</button></div>`;
+  if (!F) h += `<div class="muted">Fitting needs 150+ replayed checkpoints (has ${r.rows.reduce((a, R) => a + R.n, 0)}). Using hand-picked weights.</div>`;
+  else {
+    h += `<div class="muted">Test on the newest ${F.nTest} checkpoints (not used to fit): log loss <b class="${F.pass ? 'up' : 'muted'}">${F.llFit.toFixed(3)}</b> fitted vs ${F.llHand.toFixed(3)} hand-picked (lower=better). ` +
+      (F.pass ? (useFit ? 'Fitted weights won, so they are live.' : 'Fitted weights won, but fitting is switched off.') : "Fitted weights didn't clearly win, so the hand-picked ones stay.") + '</div>';
+    if (M.src === 'fitted') h += `<div class="muted">Base trust ×${M.a.toFixed(2)}${M.a < 0.95 ? ' (it was overconfident, so it gets toned down)' : M.a > 1.05 ? ' (it was underconfident)' : ''}. Order flow keeps its hand weight: the replay can't see it.</div>`;
+  }
   const R = r.rows[1];
   if (R.n >= 10) {
     const gap = Math.round((R.conf / R.n - R.ok / R.n) * 100);
-    h += `<div class="muted" style="margin-top:6px">${Math.abs(gap) < 4 ? 'At min 10 its confidence matches how often it\'s right, so fair prices are trustworthy.' :
-      gap > 0 ? `<b class="down">Overconfident</b> by ~${gap} pts at min 10: take ${gap}¢ off its fair price before trusting an edge.` :
-      `Underconfident by ~${-gap} pts at min 10: its edges are, if anything, understated.`}</div>`;
+    h += `<div class="muted" style="margin-top:6px">${Math.abs(gap) < 4 ? 'At min 10 its confidence matches how often it\'s right.' :
+      gap > 0 ? `<b class="down">Still overconfident</b> by ~${gap} pts at min 10${HAIR ? `, so ${HAIR}¢ is taken off every fair price and edge automatically` : ''}.` :
+      `Underconfident by ~${-gap} pts at min 10. Fair prices are not raised for this (only ever lowered).`}</div>`;
   }
-  h += `<div class="foot" style="margin-top:6px">${r.wins} past windows replayed, ${r.real} checked against Kalshi's real result. No order flow in the replay.</div>`;
+  h += `<div class="foot" style="margin-top:6px">${r.wins} past windows replayed, ${r.real} checked against Kalshi's real result. No order flow in the replay.${M.src === 'fitted' ? ' The table above uses the fitted weights on the same windows they were fitted to, so it flatters them; the newest-30% test is the fair one.' : ''} About a day of history: a few hundred calls is enough to spot big problems, not to prove an edge.</div>`;
   $('mtBox').innerHTML = h;
+  $('fitBtn').onclick = e => { e.stopPropagation(); useFit = !useFit; store.set('useFit', useFit); mtCache.key = null; renderMT(); };
 }
+function renderWeights() { for (const f of FACTORS) { const el = $('fw_' + f.key); if (el) el.textContent = '×' + (MODEL.w[f.key] ?? f.w).toFixed(2); } }
 
 const lrBtnTxt = () => { $('lrBtn').textContent = lrOn ? 'LR signals: on' : 'LR signals: off'; $('lrBtn').style.color = lrOn ? LR_CREAM : ''; };
 $('lrBtn').onclick = () => { lrOn = !lrOn; store.set('lrOn', lrOn); lrBtnTxt(); };
 lrBtnTxt();
 
 // ---------- panel ----------
-$('fTab').innerHTML = FACTORS.map(f => `<tr><td>${f.label}</td><td class="r" id="f_${f.key}">—</td></tr>`).join('');
+$('fTab').innerHTML = FACTORS.map(f => `<tr><td>${f.label} <span class="muted" id="fw_${f.key}">×${f.w.toFixed(2)}</span></td><td class="r" id="f_${f.key}">—</td></tr>`).join('');
 function renderPanel(c, pr) {
   const up = pr.p >= 0.5, fav = Math.max(pr.p, 1 - pr.p);
   $('callSide').textContent = pr.side; $('callSide').className = 'big ' + (up ? 'up' : 'down');
   $('grade').textContent = 'Grade ' + pr.grade; $('grade').className = 'badge ' + pr.grade;
   $('barUp').style.width = (pr.p * 100).toFixed(1) + '%';
   $('pUp').textContent = pct(pr.p); $('pDn').textContent = pct(1 - pr.p);
-  const kt = BASIS[product] != null ? kalshiTarget(c.w) : null, d = c.price - c.target;
+  const kt = basisOk(product) ? kalshiTarget(c.w) : null, d = c.price - c.target;
   $('sTarget').innerHTML = `$${fmt(kt ?? c.target)} <span class="muted">${kt != null ? 'Kalshi' : 'est.'}</span>`;
   $('sDist').innerHTML = `<span class="${d >= 0 ? 'up' : 'down'}">${signed$(d)}</span> <span class="muted">(${pr.z >= 0 ? '+' : ''}${pr.z.toFixed(2)}σ)</span>`;
   $('sLeft').textContent = mmss(c.w + WINDOW - c.t);
   $('sSettle').innerHTML = `$${fmt(c.mu)} <span class="muted">± ${signed$(c.sd).slice(1)}</span>`;
-  $('sFair').innerHTML = `<b class="${up ? 'up' : 'down'}">${Math.round(fav * 100)}¢</b> <span class="muted">${pr.side}</span>`;
+  $('sFair').innerHTML = `<b class="${up ? 'up' : 'down'}">${Math.round(pr.fair * 100)}¢</b> <span class="muted">${pr.side}${HAIR ? ` (−${HAIR}¢ haircut)` : ''}</span>`;
   // how calls like this one did in the replay: same grade, nearest checkpoint at or before now
   const mr = mtCache.r, mins = (c.t - c.w) / 60, row = mr && [...mr.rows].reverse().find(R => R.m <= mins);
   if (row) {
     const A = pr.grade === 'A', n = A ? row.An : row.n, k = A ? row.Aok : row.ok;
     $('sTrack').innerHTML = n ? `<b class="${k / n >= fav ? 'up' : 'down'}">${Math.round(k / n * 100)}%</b> <span class="muted">${A ? 'Grade A' : 'all'} at min ${row.m} (${n})</span>` : '<span class="muted">—</span>';
   } else $('sTrack').innerHTML = '<span class="muted">from min 5</span>';
-  const ask = kalshiAsk(c.w, up), edge = ask == null ? null : fav * 100 - ask - kFee(ask);
+  const ask = kalshiAsk(c.w, up), edge = ask == null ? null : pr.fair * 100 - ask - kFee(ask);
   $('sAsk').textContent = ask == null ? '—' : ask + '¢';
   $('sEdge').innerHTML = edge == null ? '<span class="muted">needs Kalshi</span>' : `<b class="${edge >= 0 ? 'up' : 'down'}">${edge >= 0 ? '+' : '−'}${Math.abs(edge).toFixed(1)}¢</b>`;
   pr.rows.forEach(r => { $('f_' + r.f.key).innerHTML = r.r ? `<span class="${r.r.score >= 0 ? 'up' : 'down'}">${esc(r.r.text)}</span>` : '<span class="muted">—</span>'; });
   const confSide = c.conf ? (up ? Phi(c.conf.z) : 1 - Phi(c.conf.z)) : null;
+  // "Live data": prices streaming, Kalshi's own target (fresh CF gap), and a Kalshi quote for this window
+  const dataOk = live && kt != null && ask != null;
   const rules = [
-    ['Model leans 60%+', fav >= 0.6],
+    ['Model leans 60%+', pr.fair >= 0.6],
     [`${conf.split('-')[0]} agrees 65%+`, confSide == null ? null : confSide >= 0.65],
     ['Grade A', pr.grade === 'A'],
     ['Entry under 85¢', ask == null ? null : ask < 85],
+    ['Edge after fee +2¢ or more', edge == null ? null : edge >= 2],
+    ['Live data + Kalshi target', dataOk],
   ];
   $('rules').innerHTML = rules.map(([t, ok]) => `<div class="rule"><span>${t}</span><b class="${ok == null ? 'muted' : ok ? 'up' : 'down'}">${ok == null ? 'n/a' : ok ? '✓' : '✗'}</b></div>`).join('');
   const go = rules.every(r => r[1] === true);
   if (go && !wasGo && alertOn && goWin !== c.w) { beep(); goWin = c.w; }
   wasGo = go;
   $('go').textContent = go ? `GO · ${pr.side}` : 'NO-GO'; $('go').className = 'go ' + (go ? 'yes' : 'no');
+  // phone bar: the call, time left, edge and GO at a glance while scrolling the panel
+  $('mob').innerHTML = `<b class="${up ? 'up' : 'down'}">${pr.side} ${pct(fav)}</b><span class="muted">${pr.grade} · ${mmss(c.w + WINDOW - c.t)}</span>` +
+    `<span>${edge == null ? '<span class="muted">edge —</span>' : `edge <b class="${edge >= 0 ? 'up' : 'down'}" style="font-size:13px">${edge >= 0 ? '+' : '−'}${Math.abs(edge).toFixed(1)}¢</b>`}</span>` +
+    `<b class="${go ? 'up' : 'down'}" style="font-size:13px">${go ? 'GO' : 'NO-GO'}</b>`;
 }
 function updateHud(c) {
   const cs = series(product).candles, last = cs.at(-1);
@@ -830,10 +948,11 @@ function renderKX() {
     const row = up => {
       const f = simFill(bk, up, stake), nm = up ? 'ABOVE' : 'BELOW';
       if (!f) return `<div class="rule"><span class="${up ? 'up' : 'down'}">${nm}</span><span class="muted">no sellers</span></div>`;
-      const e = (up ? pr.p : 1 - pr.p) * 100 - f.spend * 100 / f.n;
+      const sideP = up ? pr.p : 1 - pr.p, fairSide = sideP >= 0.5 ? pr.fair : sideP;   // haircut only on the favoured side
+      const e = fairSide * 100 - f.spend * 100 / f.n;
       return `<div class="rule"><span class="${up ? 'up' : 'down'}">${nm}</span><span>${f.n} @ ${f.avg.toFixed(1)}¢ <span class="muted">(worst ${Math.round(f.worst)}¢)</span> · edge <b class="${e >= 0 ? 'up' : 'down'}">${e >= 0 ? '+' : '−'}${Math.abs(e).toFixed(1)}¢</b></span></div>`;
     };
-    h += `<div style="margin-top:8px">Real fill for $${stake} <span class="muted">(after fees)</span></div>` + row(pr.p >= .5) + row(pr.p < .5);
+    h += `<div style="margin-top:8px">Real fill for $${stake} <span class="muted">(after fees, vs calibrated fair)</span></div>` + row(pr.p >= .5) + row(pr.p < .5);
     const rest = rows => rows.slice(0, 10).reduce((s, [p, n]) => s + p * n / 100, 0), yU = rest(bk.yes), nU = rest(bk.no);
     if (yU + nU > 0) h += `<div class="muted">Money waiting to buy: <span class="up">${Math.round(yU / (yU + nU) * 100)}% ABOVE</span> (${k$(yU)} vs ${k$(nU)})</div>`;
   }
@@ -867,12 +986,12 @@ function renderLive() {
     const upSide = r.side === 'yes', coin = String(r.pid).split('-')[0], isLive = r.w === w;
     let state = '<span class="muted">settling…</span>', cls = '', extra = '';
     const real = KX.resT[r.ticker] ?? (r.won != null ? { up: r.won === upSide } : null);
-    if (real) { const won = real.up === upSide; state = `<b class="${won ? 'up' : 'down'}">${won ? 'won' : 'lost'} ${money((won ? r.count : 0) - r.count * r.paid / 100 - r.fees)}</b>`; cls = won ? 'win' : 'lose'; }
+    if (real) { const won = real.up === upSide; state = `<b class="${won ? 'up' : 'down'}">${won ? 'won' : 'lost'} ${money((won ? r.count : 0) - r.count * r.paid / 100 - r.fees)}</b>`; cls = won ? 'won' : 'lost'; }
     else if (isLive && r.pid === product && liveCtx) {
       const est = liveCtx.mu;   // where the settlement average is heading (blends in the final-minute average)
       const winning = upSide ? est >= liveCtx.target : est < liveCtx.target;
       const pSide = upSide ? livePred.p : 1 - livePred.p;
-      state = winning ? '<b class="up">winning</b>' : '<b class="down">losing</b>'; cls = winning ? 'win' : 'lose';
+      state = winning ? '<b class="up">winning</b>' : '<b class="down">losing</b>'; cls = winning ? 'won' : 'lost';
       extra = `exp. <b class="${pSide * r.count - r.count * r.paid / 100 - r.fees >= 0 ? 'up' : 'down'}">${money(pSide * r.count - r.count * r.paid / 100 - r.fees)}</b>`;
     } else if (isLive) state = '<span class="muted">open</span>';
     return `<div class="lb ${cls}"><b>${coin} <span class="${upSide ? 'up' : 'down'}">${upSide ? '▲ ABOVE' : '▼ BELOW'}</span>${r.bot ? ` <span class="muted">${esc(r.bot)}</span>` : ''}</b>` +
@@ -900,7 +1019,7 @@ function draw() {
   const padL = 6, padR = narrow ? 74 : 84, padT = 44, padB = 20, cw = (W - padL - padR) / cols;
   const X = t => padL + ((t - vs) / 60 + 0.5) * cw;
   const prevReal = kxRes(product, w0);
-  const prevT = prevReal && prevReal.target != null && BASIS[product] != null ? prevReal.target - BASIS[product] : autoTarget(cs, w0);
+  const prevT = prevReal && prevReal.target != null && basisOk(product) ? prevReal.target - BASIS[product] : autoTarget(cs, w0);
   let lo = Math.min(...view.map(k => k.l), c.target, c.mu - c.sd), hi = Math.max(...view.map(k => k.h), c.target, c.mu + c.sd);
   const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
   const Y = p => padT + (hi - p) / (hi - lo) * (H - padT - padB);
@@ -933,8 +1052,9 @@ function draw() {
     const byT = new Map(); for (const q of calls) byT.set(q.t, [...(byT.get(q.t) || []), q]);
     for (const [t, qs] of byT) { const k = candleAt(view, t); if (k) lrLabels.push({ k, qs }); }
     if (Wn.done && !(narrow && Wn.w < w)) {
-      const allW = calls.every(q => q.won), allL = calls.every(q => !q.won);
-      text(calls.map(q => `${LR_SIGS[q.s].name} ${q.won ? '✓ WIN' : '✗ LOSS'}`).join('  '), (x0 + x1) / 2, padT + 8, allW ? LR_UP : allL ? LR_DN : LR_CREAM, 'center');
+      const u = kalshiUp(product, Wn.w), won = q => u == null ? q.won : u === (q.dir === 1);   // Kalshi rule, Pine rule only as a fallback
+      const allW = calls.every(won), allL = calls.every(q => !won(q));
+      text(calls.map(q => `${LR_SIGS[q.s].name} ${won(q) ? '✓ WIN' : '✗ LOSS'}`).join('  '), (x0 + x1) / 2, padT + 8, allW ? LR_UP : allL ? LR_DN : LR_CREAM, 'center');
     }
   }
 
@@ -1092,7 +1212,7 @@ async function start() {
 function switchTo(pid) {
   if (!COINS.includes(pid) || pid === product) return;
   product = pid; store.set('product', pid);
-  K.pending = null; KX.book = null; KX.trades = []; LRV = null; lrStatCache.key = null; mtCache.key = null;
+  K.pending = null; KX.book = null; KX.trades = []; LRV = null; lrStatCache.key = null; mtCache.key = null; MODEL = HAND; HAIR = 0; renderWeights();
   liveCtx = livePred = null; wasGo = false;
   $('kRes').textContent = ''; $('price').textContent = '—'; $('change').textContent = ''; $('win').innerHTML = '&nbsp;';
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
