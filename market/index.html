@@ -545,7 +545,7 @@ async function kConnect() {
   try {
     const s = await helper('/status');
     K.on = true; K.wasOn = true; K.fails = 0; K.env = s.env; K.max = s.maxStake;
-    if (!$('kStake').value) $('kStake').value = Math.min(10, s.maxStake);
+    if (!$('kStake').value) $('kStake').value = Math.min(20, s.maxStake);
     await Promise.all([kMarket(), kBalance(), botPoll()]);
   } catch (e) {
     K.on = false;
@@ -633,7 +633,7 @@ let BOTS = null, botArm = 0;
 const botMaxEl = $('botMax');
 botMaxEl.value = store.get('botMax', 80);
 botMaxEl.onchange = () => { const v = Math.round(clamp(+botMaxEl.value || 80, 1, 99)); botMaxEl.value = v; store.set('botMax', v); };
-const botCap = () => { const C = BOTS?.config || {}; const v = C.MAX_PRICE ?? C.maxPrice ?? C.max_price; return v != null && isFinite(+v) ? +v : null; };
+const botCap = () => { const C = BOTS?.config || {}; const v = C.MAX_ENTRY_PRICE ?? C.MAX_PRICE ?? C.maxPrice ?? C.max_price; return v != null && isFinite(+v) ? +v : null; };
 async function botPoll() { if (!K.on) return; try { BOTS = await helper('/bot'); } catch {} }
 setInterval(botPoll, 2000);
 function renderBot() {
@@ -1021,7 +1021,7 @@ function renderKX() {
   h += `<div style="margin-top:8px">ABOVE <span class="up">${q(yb)} / ${q(ya)}¢</span> · BELOW <span class="down">${q(nb)} / ${q(na)}¢</span> <span class="muted">bid / ask</span></div>` +
     `<div class="muted">last ${m.last ? Math.round(m.last) + '¢' : '–'} · volume ${(+m.vol || 0).toLocaleString()} · open interest ${(+m.oi || 0).toLocaleString()}</div>`;
   if (bk && pr) {
-    const stake = parseFloat($('kStake').value) || 10;
+    const stake = parseFloat($('kStake').value) || 20;
     const row = up => {
       const f = simFill(bk, up, stake), nm = up ? 'ABOVE' : 'BELOW';
       if (!f) return `<div class="rule"><span class="${up ? 'up' : 'down'}">${nm}</span><span class="muted">no sellers</span></div>`;
