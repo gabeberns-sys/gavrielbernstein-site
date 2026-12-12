@@ -491,7 +491,7 @@ function renderBot() {
   const b = BOTS, C = b.config, on = b.on, armed = Date.now() < botArm;
   $('botBtn').textContent = on ? 'Grade A bot ON · tap to stop' : armed ? 'Tap again to start · real money' : 'Grade A bot OFF · tap to start';
   $('botBtn').className = 'kbtn' + (on ? ' up' : '') + (armed ? ' confirm' : '');
-  $('botRules').textContent = `Market-buys $${C.STAKE} the moment Last Responder S2 fires in a window where S1 already fired the same way. Once per window, holds to settlement. BTC and ETH only.`;
+  $('botRules').textContent = `Market-buys $${C.STAKE} the moment Last Responder S1 fires. Once per window, holds to settlement. BTC and ETH only.`;
   const notes = (b.perCoin || []).map(pc => pc.notes?.grade ? `<div class="muted">${esc(pc.product.split('-')[0])}: ${esc(pc.notes.grade)}</div>` : '').join('');
   $('botStat').innerHTML =
     `<div>Today: ${b.trades} bets · ${b.wins}W / ${b.losses}L · <b class="${b.pnl >= 0 ? 'up' : 'down'}">${money(b.pnl)}</b> <span class="muted">(stops at −$${C.DAILY_LOSS_LIMIT})</span></div>` +
