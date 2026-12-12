@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gabe Bernstein · Discs</title>
 <style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/space-mono@5/index.css">
@@ -15,8 +15,10 @@ html,body{height:100%;background:#0b0c0a;color:var(--ink);font-family:"Space Mon
 canvas#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0}
 .grain{position:fixed;inset:0;z-index:1;pointer-events:none;
   background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.65))}
-header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;padding:22px 4vw;font-size:13px;letter-spacing:.18em;text-transform:uppercase}
-header a{color:var(--dim);text-decoration:none}header a:hover{color:var(--ink)}
+header{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 4vw;font-size:13px;letter-spacing:.18em;text-transform:uppercase}
+header a,header button{all:unset;cursor:pointer;color:var(--dim)}header a:hover,header button:hover{color:var(--ink)}
+header nav{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+header button.on{color:var(--ink);text-decoration:underline;text-underline-offset:6px}
 .brand b{color:var(--ink)}
 .stage{position:relative;z-index:2;height:100%;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:4vw;padding:80px 4vw 120px}
 .deck{position:relative;width:calc(var(--cover) * 1.55);height:calc(var(--cover) * 1.45)}
@@ -30,7 +32,7 @@ header a{color:var(--dim);text-decoration:none}header a:hover{color:var(--ink)}
 .disc .spin::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,rgba(0,0,0,.04) 0 1px,transparent 1px 4px)}
 .disc.playing .spin{animation:spin 2.4s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.card{position:absolute;left:0;bottom:0;width:var(--cover);height:var(--cover);border-radius:14px;overflow:hidden;cursor:pointer;
+.card{position:absolute;left:0;bottom:0;width:var(--cover);height:var(--cover);border-radius:14px;overflow:hidden;cursor:pointer;background:#111;
   transform-origin:50% 0;transition:transform .55s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s;box-shadow:0 18px 50px rgba(0,0,0,.65);border:1px solid rgba(255,255,255,.08)}
 .card img{width:100%;height:100%;object-fit:cover;display:block}
 .gen{width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:8%;font-weight:700;text-transform:uppercase}
@@ -40,10 +42,11 @@ header a{color:var(--dim);text-decoration:none}header a:hover{color:var(--ink)}
 .box{width:min(560px,100%);background:var(--panel);backdrop-filter:blur(6px);border-radius:16px;padding:22px 26px}
 .info{border:3px solid rgba(233,230,214,.75);box-shadow:0 0 0 1px rgba(0,0,0,.5),0 0 30px rgba(233,230,214,.08)}
 .info h1{font-size:clamp(20px,2.2vw,30px);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.info p{color:var(--dim);font-size:clamp(13px,1.3vw,18px);margin-top:4px}
+.info p{color:var(--dim);font-size:clamp(13px,1.3vw,18px);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hint{display:flex;gap:28px;margin-top:18px;color:var(--dim);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
-.menu .now{display:flex;gap:18px;align-items:baseline;font-weight:700;font-size:clamp(16px,1.7vw,24px);text-transform:uppercase}
-.menu .sub{color:var(--dim);margin-top:4px;font-size:14px}
+.menu .now{display:flex;gap:18px;align-items:baseline;font-weight:700;font-size:clamp(16px,1.7vw,24px);text-transform:uppercase;min-width:0}
+.menu .now span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu .sub{color:var(--dim);margin-top:4px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ask{font-family:"Instrument Serif",serif;font-size:clamp(48px,6vw,92px);line-height:1;margin:14px 0 6px}
 .list{max-height:24vh;overflow:auto;margin:10px 0 4px;scrollbar-width:thin}
 .list li{list-style:none;display:flex;gap:14px;padding:7px 10px;border-radius:8px;cursor:pointer;color:var(--dim);font-size:14px}
@@ -58,7 +61,7 @@ header a{color:var(--dim);text-decoration:none}header a:hover{color:var(--ink)}
 .ctrl button{all:unset;cursor:pointer;font-size:20px;line-height:1;padding:2px 6px}
 .prog{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--dim)}
 .prog input{flex:1;accent-color:var(--ink);height:3px}
-.toast{position:fixed;top:70px;left:50%;transform:translate(-50%,-20px);opacity:0;z-index:9;background:#e9e6d6;color:#0b0c0a;padding:8px 16px;border-radius:10px;font-size:12px;transition:.3s;pointer-events:none}
+.toast{position:fixed;top:70px;left:50%;transform:translate(-50%,-20px);opacity:0;z-index:9;background:#e9e6d6;color:#0b0c0a;padding:8px 16px;border-radius:10px;font-size:12px;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 @media (max-width:820px){
   :root{--cover:min(62vw,40vh)}
@@ -72,13 +75,22 @@ header a{color:var(--dim);text-decoration:none}header a:hover{color:var(--ink)}
 </head>
 <body>
 <canvas id="bg"></canvas><div class="grain"></div>
-<header><div class="brand"><b>Gabe Bernstein</b> · Discs</div><nav><a href="/">Home</a> &nbsp; <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Spotify ↗</a></nav></header>
+<header>
+  <div class="brand"><b>Gabe Bernstein</b> · Discs</div>
+  <nav>
+    <button id="srcMine" class="on">My music</button>
+    <button id="srcSp">Connect Spotify</button>
+    <button id="spOut" hidden>Log out</button>
+    <a href="/">Home</a>
+  </nav>
+</header>
 
 <main class="stage">
   <div class="deck" id="deck"><div class="disc" id="disc"><div class="spin"></div></div></div>
   <div class="side">
     <section class="box info">
       <h1 id="aTitle"></h1>
+      <p id="aArtist"></p>
       <p id="aMeta"></p>
       <div class="hint"><span>↑↓ <span id="hintA">Album</span></span><span>→ <span id="hintB">Tracks</span></span></div>
     </section>
@@ -104,11 +116,15 @@ header a{color:var(--dim);text-decoration:none}header a:hover{color:var(--ink)}
 <div class="toast" id="toast"></div>
 
 <script>
-/* ================= YOUR MUSIC =================
+{
+/* ================= SETTINGS =================
+   SPOTIFY_CLIENT_ID: from developer.spotify.com/dashboard (your app's Client ID).
+   In that app, add this exact Redirect URI:  https://gavrielbernstein.com/mp3/  */
+const SPOTIFY_CLIENT_ID = "519c0dfbc26c4f6695bac540f1950af3";
+
+/* YOUR OWN MUSIC
    Put MP3s in /mp3/audio/ and covers in /mp3/covers/.
-   cover: image path, or "" for a generated cover.
-   color: tints the background and generated cover.
-   file:  "" plays a demo tone (handy for previewing). */
+   cover: image path, or "" for a generated cover.  file: "" plays a demo tone. */
 const ARTIST = "Gabe Bernstein";
 const ALBUMS = [
   { title:"Album One", year:2026, color:"#9fb07a", cover:"",
@@ -120,50 +136,65 @@ const ALBUMS = [
   { title:"Single", year:2024, color:"#c27ab8", cover:"",
     tracks:[ {title:"Single", file:""} ] }
 ];
-/* ============================================== */
+/* ============================================ */
 
-const $ = id => document.getElementById(id);
+ALBUMS.forEach(a=>{a.artist=a.artist||ARTIST});
+const PALETTE=["#9fb07a","#7a9bd1","#d19a6a","#c27ab8","#6fc2b0","#d1c46a","#b07a7a","#8a8fd1"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const deck=$("deck"), disc=$("disc"), list=$("list");
+
+let LIB=ALBUMS, SP=null;
 let ai=0, ti=0, mode="browse";
 let pa=-1, pt=-1, playing=false;
 const audio=new Audio(); audio.preload="metadata";
 let actx, analyser, freq, demo=null;
+let player=null, devId=null, spReady=null, spState=null;
+const isSp=()=>LIB===SP;
 
-const cards = ALBUMS.map((a,k)=>{
-  const c=document.createElement("div"); c.className="card";
-  c.innerHTML = a.cover ? `<img src="${a.cover}" alt="${a.title} cover">`
-    : `<div class="gen" style="background:linear-gradient(150deg,${a.color},#111 85%)"><small>${ARTIST}</small><span>${a.title}</span><small>${a.year}</small></div>`;
-  c.onclick=()=>{ if(k===ai) open(); else go(k); };
-  deck.appendChild(c); return c;
-});
+let cards=[];
+function buildCards(){
+  cards.forEach(c=>c.remove());
+  cards=LIB.map((a,k)=>{
+    const c=document.createElement("div"); c.className="card";
+    c.innerHTML = a.cover ? `<img src="${esc(a.cover)}" alt="${esc(a.title)} cover">`
+      : `<div class="gen" style="background:linear-gradient(150deg,${a.color},#111 85%)"><small>${esc(a.artist)}</small><span>${esc(a.title)}</span><small>${esc(a.year)}</small></div>`;
+    c.onclick=()=>{ if(k===ai) open(); else go(k); };
+    deck.appendChild(c); return c;
+  });
+}
 function layout(){
-  const n=ALBUMS.length;
+  const n=LIB.length;
   cards.forEach((c,k)=>{
     const r=((k-ai)%n+n)%n;
-    if(r===0){c.style.transform="none";c.style.opacity=1;c.style.zIndex=20;c.style.filter="none"}
-    else if(r<=3){c.style.transform=`translateY(${-r*15}%) scale(${1-r*.12})`;c.style.opacity=1;c.style.zIndex=20-r;c.style.filter=`brightness(${1-r*.18})`}
-    else if(r===n-1){c.style.transform="translateY(30%) scale(1.05)";c.style.opacity=0;c.style.zIndex=21}
-    else {c.style.transform="translateY(-50%) scale(.6)";c.style.opacity=0;c.style.zIndex=0}
+    if(r===0){c.style.transform="none";c.style.opacity=1;c.style.zIndex=20;c.style.filter="none";c.style.visibility="visible"}
+    else if(r<=3){c.style.transform=`translateY(${-r*15}%) scale(${1-r*.12})`;c.style.opacity=1;c.style.zIndex=20-r;c.style.filter=`brightness(${1-r*.18})`;c.style.visibility="visible"}
+    else if(r===n-1){c.style.transform="translateY(30%) scale(1.05)";c.style.opacity=0;c.style.zIndex=21;c.style.visibility="visible"}
+    else {c.style.transform="translateY(-50%) scale(.6)";c.style.opacity=0;c.style.zIndex=0;c.style.visibility="hidden"}
   });
 }
 
-const fmt=s=>!isFinite(s)?"0:00":`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+const fmt=s=>!isFinite(s)?"0:00":`${Math.floor(s/60)}:${pad(Math.floor(s%60))}`;
+const count=a=>a.tracks?a.tracks.length:(a.count||0);
 function render(){
-  const a=ALBUMS[ai];
+  const a=LIB[ai]; if(!a) return;
   $("aTitle").textContent=a.title;
-  $("aMeta").innerHTML=`${ARTIST}<br>${a.year} · ${a.tracks.length} track${a.tracks.length>1?"s":""} · ${String(ai+1).padStart(2,"0")}/${String(ALBUMS.length).padStart(2,"0")}`;
+  $("aArtist").textContent=a.artist;
+  $("aMeta").textContent=`${a.year?a.year+" · ":""}${count(a)} track${count(a)===1?"":"s"} · ${pad(ai+1)}/${pad(LIB.length)}`;
   document.documentElement.style.setProperty("--tint",a.color);
-  if(mode==="browse"){
-    $("tNum").textContent=String(ai+1).padStart(2,"0"); $("tTitle").textContent=a.title;
-    $("tSub").textContent=`${ARTIST} · ${a.tracks.length} tracks`; $("ask").textContent="OPEN?";
+  if(mode==="browse"||!a.tracks){
+    $("tNum").textContent=pad(ai+1); $("tTitle").textContent=a.title;
+    $("tSub").textContent=`${a.artist} · ${count(a)} tracks`; $("ask").textContent="OPEN?";
     list.hidden=true; $("hintA").textContent="Album"; $("hintB").textContent="Tracks"; $("kNextLbl").textContent="Tracks";
   } else {
-    const t=a.tracks[ti];
-    $("tNum").textContent=String(ti+1).padStart(2,"0"); $("tTitle").textContent=t.title;
-    $("tSub").textContent=`${ARTIST} · ${ti+1}/${a.tracks.length}`;
+    const t=a.tracks[ti]||{title:"No playable songs"};
+    $("tNum").textContent=pad(ti+1); $("tTitle").textContent=t.title;
+    $("tSub").textContent=`${t.artist||a.artist} · ${ti+1}/${a.tracks.length}`;
     $("ask").textContent=(pa===ai&&pt===ti&&playing)?"PAUSE?":"PLAY?";
     list.hidden=false; $("hintA").textContent="Song"; $("hintB").textContent="Next album"; $("kNextLbl").textContent="Next album";
-    list.innerHTML=a.tracks.map((x,k)=>`<li class="${k===ti?"sel":""} ${pa===ai&&pt===k?"on":""}" data-k="${k}"><span>${String(k+1).padStart(2,"0")}</span>${x.title}</li>`).join("");
+    list.innerHTML=a.tracks.map((x,k)=>`<li class="${k===ti?"sel":""} ${pa===ai&&pt===k?"on":""}" data-k="${k}"><span>${pad(k+1)}</span>${esc(x.title)}</li>`).join("");
     list.querySelector(".sel")?.scrollIntoView({block:"nearest"});
   }
   disc.classList.toggle("out", mode==="tracks" || pa===ai);
@@ -172,11 +203,16 @@ function render(){
 }
 list.onclick=e=>{const li=e.target.closest("li"); if(!li)return; const k=+li.dataset.k; if(k===ti) select(); else {ti=k; render();}};
 
-function go(k){ ai=(k+ALBUMS.length)%ALBUMS.length; ti=0; mode="browse"; render(); }
-function open(){ mode="tracks"; ti=(pa===ai&&pt>=0)?pt:0; render(); }
+function go(k){ ai=(k+LIB.length)%LIB.length; ti=0; mode="browse"; render(); }
+async function open(){
+  const a=LIB[ai];
+  if(!a.tracks){ $("ask").textContent="LOADING…"; try{ await loadPlaylist(a); }catch(e){ a.tracks=[]; toast(spErr(e)); } if(LIB[ai]!==a) return; }
+  if(!a.tracks.length){ render(); return toast("No playable songs here"); }
+  mode="tracks"; ti=(pa===ai&&pt>=0)?pt:0; render();
+}
 function back(){ if(mode==="tracks"){mode="browse";render();} }
-function select(){ if(mode==="browse") return open(); if(pa===ai&&pt===ti) togglePlay(); else play(ai,ti); }
-function move(d){ if(mode==="browse") go(ai+d); else { ti=Math.max(0,Math.min(ALBUMS[ai].tracks.length-1,ti+d)); render(); } }
+function select(){ if(mode==="browse") return open(); if(!LIB[ai].tracks?.length) return; if(pa===ai&&pt===ti) togglePlay(); else play(ai,ti); }
+function move(d){ if(mode==="browse") go(ai+d); else { ti=Math.max(0,Math.min(LIB[ai].tracks.length-1,ti+d)); render(); } }
 
 function ensureCtx(){
   if(actx) return; actx=new (window.AudioContext||window.webkitAudioContext)();
@@ -190,47 +226,191 @@ function startDemo(seed){
   const base=[110,130.8,146.8,164.8][seed%4], nodes=[];
   [1,1.25,1.5,2].forEach((m,i)=>{const o=actx.createOscillator(); o.type=i%2?"triangle":"sine"; o.frequency.value=base*m; o.detune.value=(i-1.5)*6; o.connect(g); o.start(); nodes.push(o);});
   const lfo=actx.createOscillator(), lg=actx.createGain(); lfo.frequency.value=.25; lg.gain.value=.04; lfo.connect(lg).connect(g.gain); lfo.start(); nodes.push(lfo);
-  demo={nodes,gain:g,t0:actx.currentTime,len:30,off:0};
+  demo={nodes,t0:actx.currentTime,len:30,off:0};
 }
+
 function play(a,t){
-  ensureCtx(); actx.resume(); pa=a; pt=t; const tr=ALBUMS[a].tracks[t];
-  audio.pause(); stopDemo();
+  const tr=LIB[a].tracks[t];
+  pa=a; pt=t; ti=t;
+  if(tr.uri){
+    try{ player?.activateElement?.(); }catch(e){}
+    spPlay(a,t).catch(e=>toast(spErr(e)));
+    render(); return;
+  }
+  ensureCtx(); actx.resume(); audio.pause(); stopDemo();
   if(tr.file){ audio.src=tr.file; audio.play().then(()=>{playing=true;render()}).catch(()=>{playing=false;render();updateNow();toast("Couldn't play "+tr.file)}); }
-  else { startDemo(a*7+t); playing=true; toast("Demo tone — add an mp3 path for this song"); }
-  playing=true; ti=t; updateNow(); render(); media();
+  else { startDemo(a*7+t); toast("Demo tone — add an mp3 path for this song"); }
+  playing=true; updateNow(); render(); media();
 }
 function togglePlay(){
-  if(pa<0) return play(ai, mode==="tracks"?ti:0);
-  const tr=ALBUMS[pa].tracks[pt];
+  if(pa<0){ const a=LIB[ai]; if(!a.tracks?.length) return open(); return play(ai, mode==="tracks"?ti:0); }
+  const tr=LIB[pa].tracks[pt];
+  if(tr.uri){ player?.togglePlay(); return; }
   if(playing){ tr.file?audio.pause():actx.suspend(); playing=false; }
   else { actx.resume(); if(tr.file) audio.play(); playing=true; }
   render(); updateNow();
 }
-function skip(d){ if(pa<0) return; const n=ALBUMS[pa].tracks.length; let t=pt+d, a=pa;
-  if(t>=n){a=(pa+1)%ALBUMS.length;t=0} if(t<0){t=0}
-  play(a,t); if(ai!==a){ai=a;mode="tracks";} render(); }
+function skip(d){
+  if(pa<0) return;
+  if(LIB[pa].tracks[pt]?.uri){ d>0?player?.nextTrack():player?.previousTrack(); return; }
+  const n=LIB[pa].tracks.length; let t=pt+d, a=pa;
+  if(t>=n){a=(pa+1)%LIB.length;t=0} if(t<0){t=0}
+  if(!LIB[a].tracks?.length) return;
+  play(a,t); if(ai!==a){ai=a;mode="tracks";} render();
+}
 audio.onended=()=>skip(1);
+function stopAll(){
+  audio.pause(); stopDemo(); if(actx) actx.suspend();
+  if(player) player.pause().catch(()=>{});
+  playing=false; pa=-1; pt=-1; spState=null; updateNow();
+}
 function updateNow(){
   $("bPlay").textContent=playing?"⏸":"▶";
-  $("nowLine").textContent = pa<0 ? "Nothing playing — pick a disc" : `${ALBUMS[pa].tracks[pt].title} · ${ARTIST} — ${ALBUMS[pa].title}`;
+  let line="Nothing playing — pick a disc";
+  if(isSp()&&spState) line=`${spState.name} · ${spState.artists} — ${spState.album} · on Spotify`;
+  else if(pa>=0){ const A=LIB[pa], T=A.tracks[pt]; line=`${T.title} · ${T.artist||A.artist} — ${A.title}`; }
+  $("nowLine").textContent=line;
 }
 function times(){
-  if(pa<0) return [0,0]; const tr=ALBUMS[pa].tracks[pt];
+  if(pa<0) return [0,0];
+  if(isSp()){ if(!spState) return [0,0]; const p=spState.paused?spState.pos:spState.pos+(performance.now()-spState.at); return [Math.min(p,spState.dur)/1000, spState.dur/1000]; }
+  const tr=LIB[pa].tracks[pt];
   if(tr.file) return [audio.currentTime, audio.duration||0];
   if(!demo) return [0,30]; return [Math.min(demo.len, actx.currentTime-demo.t0+demo.off), demo.len];
 }
 let seeking=false; const seek=$("seek");
-seek.oninput=()=>{seeking=true}; seek.onchange=()=>{ seeking=false; if(pa<0)return; const [,d]=times(), s=seek.value/1000*d;
-  if(ALBUMS[pa].tracks[pt].file) audio.currentTime=s; else if(demo){demo.t0=actx.currentTime;demo.off=s;} };
+seek.oninput=()=>{seeking=true};
+seek.onchange=()=>{ seeking=false; if(pa<0)return; const [,d]=times(), s=seek.value/1000*d;
+  if(isSp()){ player?.seek(Math.round(s*1000)); if(spState){spState.pos=s*1000;spState.at=performance.now();} }
+  else if(LIB[pa].tracks[pt].file) audio.currentTime=s; else if(demo){demo.t0=actx.currentTime;demo.off=s;} };
 function media(){
-  if(!("mediaSession" in navigator)||pa<0) return; const A=ALBUMS[pa];
-  navigator.mediaSession.metadata=new MediaMetadata({title:A.tracks[pt].title,artist:ARTIST,album:A.title,artwork:A.cover?[{src:A.cover,sizes:"512x512"}]:[]});
+  if(!("mediaSession" in navigator)||pa<0||isSp()) return; const A=LIB[pa];
+  navigator.mediaSession.metadata=new MediaMetadata({title:A.tracks[pt].title,artist:A.artist,album:A.title,artwork:A.cover?[{src:A.cover,sizes:"512x512"}]:[]});
   navigator.mediaSession.setActionHandler("play",togglePlay); navigator.mediaSession.setActionHandler("pause",togglePlay);
   navigator.mediaSession.setActionHandler("nexttrack",()=>skip(1)); navigator.mediaSession.setActionHandler("previoustrack",()=>skip(-1));
 }
 
+/* ---------- Spotify sign-in (PKCE, no server needed) ---------- */
+const REDIRECT=location.origin+location.pathname.replace(/index\.html$/,"");
+const SCOPES="streaming user-read-email user-read-private user-library-read playlist-read-private playlist-read-collaborative user-read-playback-state user-modify-playback-state";
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+let TOK=null; try{ TOK=JSON.parse(store.get("sp_tok")); }catch(e){}
+async function login(){
+  if(!SPOTIFY_CLIENT_ID||SPOTIFY_CLIENT_ID.startsWith("PASTE")) return toast("Add your Spotify Client ID at the top of the script first");
+  const v=b64u(crypto.getRandomValues(new Uint8Array(48))); store.set("sp_verifier",v);
+  const ch=b64u(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(v)));
+  location.href="https://accounts.spotify.com/authorize?"+new URLSearchParams({client_id:SPOTIFY_CLIENT_ID,response_type:"code",redirect_uri:REDIRECT,scope:SCOPES,code_challenge_method:"S256",code_challenge:ch});
+}
+async function tokenReq(params){
+  const r=await fetch("https://accounts.spotify.com/api/token",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams({client_id:SPOTIFY_CLIENT_ID,...params})});
+  if(!r.ok) throw new Error("sign-in failed ("+r.status+")");
+  const j=await r.json();
+  TOK={access:j.access_token, refresh:j.refresh_token||TOK?.refresh, exp:Date.now()+j.expires_in*1000};
+  store.set("sp_tok",JSON.stringify(TOK)); return TOK;
+}
+async function token(){
+  if(!TOK) throw new Error("not signed in");
+  if(Date.now()>TOK.exp-60000) await tokenReq({grant_type:"refresh_token",refresh_token:TOK.refresh});
+  return TOK.access;
+}
+async function handleRedirect(){
+  const p=new URLSearchParams(location.search);
+  if(p.get("code")){ history.replaceState(null,"",REDIRECT); await tokenReq({grant_type:"authorization_code",code:p.get("code"),redirect_uri:REDIRECT,code_verifier:store.get("sp_verifier")}); store.del("sp_verifier"); return true; }
+  if(p.get("error")){ history.replaceState(null,"",REDIRECT); toast("Spotify sign-in was cancelled"); }
+  return false;
+}
+async function api(path,opts={}){
+  const r=await fetch("https://api.spotify.com/v1"+path,{...opts,headers:{Authorization:"Bearer "+await token(),"Content-Type":"application/json"}});
+  if(r.status===204||r.status===202) return null;
+  const txt=await r.text(); if(!r.ok) throw new Error(r.status+" "+txt.slice(0,160));
+  return txt?JSON.parse(txt):null;
+}
+function spErr(e){
+  const m=String(e?.message||e);
+  if(/403/.test(m)&&/regist/i.test(m)) return "This Spotify account isn't on your app's user list (Dashboard → User Management)";
+  if(/premium/i.test(m)) return "Spotify Premium is needed to play songs here";
+  if(/404/.test(m)&&/device/i.test(m)) return "Spotify player isn't ready yet — try again in a second";
+  return "Spotify: "+m;
+}
+
+/* ---------- Spotify library ---------- */
+const spTrack=t=>({title:t.name, uri:t.uri, artist:(t.artists||[]).map(a=>a.name).join(", ")});
+async function loadSpotify(){
+  const [albums,pls,liked]=await Promise.all([api("/me/albums?limit=50"),api("/me/playlists?limit=50"),api("/me/tracks?limit=50")]);
+  const out=[];
+  const likedTracks=(liked?.items||[]).map(i=>i.track).filter(t=>t?.uri).map(spTrack);
+  if(likedTracks.length) out.push({title:"Liked Songs", artist:"Your library", year:"", cover:"", ctx:null, tracks:likedTracks});
+  (albums?.items||[]).forEach(({album})=>out.push({title:album.name, artist:album.artists.map(a=>a.name).join(", "), year:(album.release_date||"").slice(0,4),
+    cover:album.images?.[0]?.url||"", ctx:album.uri, tracks:(album.tracks?.items||[]).filter(t=>t?.uri).map(spTrack)}));
+  (pls?.items||[]).filter(Boolean).forEach(p=>out.push({title:p.name, artist:p.owner?.display_name||"Playlist", year:"Playlist",
+    cover:p.images?.[0]?.url||"", ctx:p.uri, pid:p.id, tracks:null, count:(p.items||p.tracks)?.total||0}));
+  out.forEach((a,i)=>a.color=PALETTE[i%PALETTE.length]);
+  if(!out.length) throw new Error("your Spotify library looks empty");
+  SP=out;
+}
+async function loadPlaylist(a){
+  const j=await api(`/playlists/${a.pid}/items?limit=100`);
+  a.tracks=(j?.items||[]).map(i=>i.item||i.track).filter(t=>t?.uri&&t.type!=="episode"&&!t.is_local).map(spTrack);
+}
+
+/* ---------- Spotify in-browser player (needs Premium) ---------- */
+function ensurePlayer(){
+  if(spReady) return spReady;
+  spReady=new Promise((res,rej)=>{
+    window.onSpotifyWebPlaybackSDKReady=()=>{
+      player=new Spotify.Player({name:"Gabe's Discs", getOAuthToken:cb=>token().then(cb).catch(()=>{}), volume:.8});
+      player.addListener("ready",({device_id})=>{devId=device_id;res()});
+      player.addListener("not_ready",()=>{devId=null});
+      player.addListener("initialization_error",({message})=>{toast("Spotify player: "+message);rej(new Error(message))});
+      player.addListener("authentication_error",({message})=>{toast("Spotify sign-in expired — connect again");rej(new Error(message))});
+      player.addListener("account_error",()=>{toast("Spotify Premium is needed to play songs here");rej(new Error("premium"))});
+      player.addListener("player_state_changed",onSpState);
+      player.connect();
+    };
+    const s=document.createElement("script"); s.src="https://sdk.scdn.co/spotify-player.js"; s.onerror=()=>rej(new Error("couldn't load Spotify's player")); document.head.appendChild(s);
+  });
+  spReady.catch(()=>{spReady=null});
+  return spReady;
+}
+async function spPlay(a,t){
+  await ensurePlayer();
+  const A=LIB[a], tr=A.tracks[t];
+  const body=A.ctx ? {context_uri:A.ctx, offset:{uri:tr.uri}} : {uris:A.tracks.slice(0,100).map(x=>x.uri), offset:{uri:tr.uri}};
+  await api(`/me/player/play?device_id=${devId}`,{method:"PUT",body:JSON.stringify(body)});
+}
+function onSpState(s){
+  if(!s||!isSp()) return;
+  const cur=s.track_window.current_track;
+  spState={pos:s.position,dur:s.duration,at:performance.now(),paused:s.paused,name:cur.name,artists:cur.artists.map(a=>a.name).join(", "),album:cur.album.name};
+  playing=!s.paused;
+  if(pa>=0&&LIB[pa].tracks){ const f=LIB[pa].tracks.findIndex(x=>x.uri===cur.uri||x.title===cur.name); if(f>=0){ if(mode==="tracks"&&ai===pa&&ti===pt) ti=f; pt=f; } }
+  updateNow(); render();
+}
+
+/* ---------- switching library ---------- */
+function showSrc(){
+  $("srcMine").classList.toggle("on",!isSp()); $("srcSp").classList.toggle("on",isSp());
+  $("srcSp").textContent=TOK?"Spotify":"Connect Spotify"; $("spOut").hidden=!TOK;
+}
+async function useSpotify(){
+  if(!TOK) return login();
+  if(!SP){ toast("Loading your Spotify library…"); await loadSpotify(); }
+  stopAll(); LIB=SP; ai=0; ti=0; mode="browse"; store.set("sp_src","sp");
+  buildCards(); render(); showSrc();
+  ensurePlayer().catch(()=>{});
+}
+function useMine(){
+  if(!isSp()) return;
+  stopAll(); LIB=ALBUMS; ai=0; ti=0; mode="browse"; store.set("sp_src","mine");
+  buildCards(); render(); showSrc();
+}
+$("srcSp").onclick=()=>useSpotify().catch(e=>toast(spErr(e)));
+$("srcMine").onclick=useMine;
+$("spOut").onclick=()=>{ useMine(); try{player?.disconnect()}catch(e){} player=null; spReady=null; TOK=null; SP=null; store.del("sp_tok"); store.del("sp_src"); showSrc(); toast("Logged out of Spotify"); };
+
+/* ---------- controls ---------- */
 $("bPlay").onclick=togglePlay; $("bNext").onclick=()=>skip(1);
-$("bPrev").onclick=()=>{ const [c]=times(); if(c>3&&pa>=0) play(pa,pt); else skip(-1); };
+$("bPrev").onclick=()=>{ if(pa<0) return; if(isSp()) return skip(-1); const [c]=times(); if(c>3) play(pa,pt); else skip(-1); };
 $("kSel").onclick=select; $("kBack").onclick=back; $("kNext").onclick=()=>mode==="browse"?open():go(ai+1);
 addEventListener("keydown",e=>{
   const k=e.key; if(e.target.tagName==="INPUT"&&k!=="Escape") return;
@@ -241,8 +421,9 @@ addEventListener("keydown",e=>{
 let wheelLock=0; deck.addEventListener("wheel",e=>{e.preventDefault(); const now=Date.now(); if(now-wheelLock<350)return; wheelLock=now; go(ai+(e.deltaY>0?1:-1));},{passive:false});
 let ty=null; deck.addEventListener("touchstart",e=>{ty=e.touches[0].clientY},{passive:true});
 deck.addEventListener("touchend",e=>{ if(ty===null)return; const d=e.changedTouches[0].clientY-ty; if(Math.abs(d)>40) go(ai+(d>0?-1:1)); ty=null;});
-let tt; function toast(m){const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),2400);}
+let tt; function toast(m){const t=$("toast"); t.textContent=m; t.classList.add("show"); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove("show"),3200);}
 
+/* ---------- halftone background ---------- */
 const cv=$("bg"), cx=cv.getContext("2d"); let W,H,DPR;
 function size(){DPR=Math.min(devicePixelRatio||1,2); W=cv.width=innerWidth*DPR; H=cv.height=innerHeight*DPR;}
 addEventListener("resize",size); size();
@@ -250,8 +431,10 @@ const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 let col=hex(ALBUMS[0].color), level=0;
 function frame(t){
   t/=1000;
-  const target=hex(ALBUMS[ai].color); col=col.map((c,i)=>c+(target[i]-c)*.04);
-  if(analyser&&playing){ analyser.getByteFrequencyData(freq); let s=0; for(let i=0;i<12;i++) s+=freq[i]; level+=((s/12/255)-level)*.2; } else level*=.95;
+  const target=hex(LIB[ai]?.color||"#9fb07a"); col=col.map((c,i)=>c+(target[i]-c)*.04);
+  if(isSp()&&playing){ level+=((.3+.25*Math.max(0,Math.sin(t*7.5)))-level)*.2; }
+  else if(analyser&&playing){ analyser.getByteFrequencyData(freq); let s=0; for(let i=0;i<12;i++) s+=freq[i]; level+=((s/12/255)-level)*.2; }
+  else level*=.95;
   const tint=col.map(c=>Math.round(c*.55+120)), cell=10*DPR;
   cx.fillStyle="#0b0c0a"; cx.fillRect(0,0,W,H);
   cx.fillStyle=`rgb(${tint})`; cx.beginPath();
@@ -270,10 +453,19 @@ function frame(t){
   }
   cx.fill();
   const [c,d]=times(); $("cur").textContent=fmt(c); $("dur").textContent=fmt(d); if(!seeking) seek.value=d?c/d*1000:0;
-  if(pa>=0 && !ALBUMS[pa].tracks[pt].file && demo && playing && c>=d) skip(1);
+  if(!isSp() && pa>=0 && !LIB[pa].tracks[pt].file && demo && playing && c>=d) skip(1);
   requestAnimationFrame(frame);
 }
-render(); requestAnimationFrame(frame);
+
+/* ---------- start ---------- */
+buildCards(); render(); showSrc(); requestAnimationFrame(frame);
+(async()=>{
+  try{
+    const fresh=await handleRedirect(); showSrc();
+    if(TOK && (fresh || store.get("sp_src")==="sp")) await useSpotify();
+  }catch(e){ toast(spErr(e)); }
+})();
+}
 </script>
 </body>
 </html>
