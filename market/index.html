@@ -482,7 +482,7 @@ function renderKalshi() {
 }
 
 // ---------- the Grade A bot (runs inside the helper) ----------
-// bets the moment Last Responder S2 fires in a window where S1 already fired the same way
+// Market-buys $10 the moment Last Responder S1 fires. Once per window, holds to settlement. BTC and ETH only.
 let BOTS = null, botArm = 0;
 async function botPoll() { if (!K.on) return; try { BOTS = await helper('/bot'); } catch {} }
 setInterval(botPoll, 2000);
