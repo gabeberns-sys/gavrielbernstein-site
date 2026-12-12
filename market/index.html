@@ -84,6 +84,84 @@
 </style>
 </head>
 <body>
+  <!-- ===== GB INTRO (paste right after <body>) ===== -->
+<div id="gb-intro">
+  <canvas id="gb-intro-cv"></canvas>
+  <div id="gb-intro-title">gavrielbernstein.com/market</div>
+  <div id="gb-intro-sub">gavrielbernstein.com</div>
+  <div id="gb-intro-bar"><span></span></div>
+  <div id="gb-intro-skip">tap to enter</div>
+</div>
+<style>
+#gb-intro{position:fixed;inset:0;z-index:99999;background:radial-gradient(ellipse at center,#141a2c 0%,#05070d 75%);overflow:hidden;cursor:pointer;transition:opacity .9s ease}
+#gb-intro.gb-out{opacity:0;pointer-events:none}
+#gb-intro-cv{position:absolute;inset:0;width:100%;height:100%}
+#gb-intro-title{position:absolute;left:0;right:0;top:41%;text-align:center;color:#fff;font:300 clamp(34px,8vw,92px)/1 -apple-system,"Helvetica Neue",Arial,sans-serif;letter-spacing:.01em;opacity:0;transform:translateY(10px);transition:opacity 1.2s ease,transform 1.2s ease;text-shadow:0 0 30px rgba(255,80,80,.35)}
+#gb-intro-sub{position:absolute;left:0;right:0;top:calc(41% + clamp(48px,10vw,110px));text-align:center;color:rgba(255,255,255,.55);font:400 12px/1 -apple-system,Arial,sans-serif;letter-spacing:.35em;text-transform:uppercase;opacity:0;transition:opacity 1s ease .3s}
+#gb-intro-bar{position:absolute;left:50%;bottom:16%;width:min(240px,50vw);height:2px;transform:translateX(-50%);background:rgba(255,255,255,.08);border-radius:2px;overflow:hidden;opacity:0;transition:opacity .6s}
+#gb-intro-bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,#4fd1c5,#ff5a5a)}
+#gb-intro-skip{position:absolute;left:0;right:0;bottom:9%;text-align:center;color:rgba(255,255,255,.35);font:400 11px -apple-system,Arial,sans-serif;letter-spacing:.3em;text-transform:uppercase;opacity:0;transition:opacity 1s}
+#gb-intro.gb-show #gb-intro-title{opacity:1;transform:none}
+#gb-intro.gb-show #gb-intro-sub,#gb-intro.gb-show #gb-intro-skip{opacity:1}
+#gb-intro.gb-show #gb-intro-bar{opacity:1}
+</style>
+<script>
+(function(){
+  var wrap=document.getElementById('gb-intro'),cv=document.getElementById('gb-intro-cv'),ctx=cv.getContext('2d');
+  var bar=document.querySelector('#gb-intro-bar span');
+  var DURATION=4800;               // ms before it auto-opens the page
+  var W,H,DPR,lines=[],t0=performance.now(),done=false;
+  var COLORS=['255,240,225','255,200,170','255,120,120','255,170,90','120,230,220','170,190,255','255,255,255'];
+  function rand(a,b){return a+Math.random()*(b-a)}
+  function build(){
+    DPR=Math.min(window.devicePixelRatio||1,2);
+    W=innerWidth;H=innerHeight;cv.width=W*DPR;cv.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);
+    var n=W<700?900:1600;lines=[];
+    for(var i=0;i<n;i++){
+      var side=i%2?1:-1;
+      var spread=Math.pow(Math.random(),0.8)*(Math.random()<.5?-1:1);
+      lines.push({side:side,y:spread*Math.min(H*1.15,W*0.6),x:side*rand(.55,.75)*W,
+        c:COLORS[(Math.random()*COLORS.length)|0],a:rand(.05,.22),w:rand(.4,1.1),
+        ph:rand(0,6.28),sp:rand(.3,1.1),delay:rand(0,.7)});
+    }
+  }
+  function frame(now){
+    if(done)return;
+    var t=(now-t0)/1000,cx=W/2,cy=H*0.47;
+    ctx.globalCompositeOperation='source-over';ctx.clearRect(0,0,W,H);
+    ctx.globalCompositeOperation='lighter';
+    var close=Math.max(0,(now-t0-(DURATION-900))/900);
+    for(var i=0;i<lines.length;i++){
+      var L=lines[i],g=Math.min(1,Math.max(0,(t-L.delay)/1.1));
+      if(g<=0)continue;g=1-Math.pow(1-g,3);
+      var sx=cx+L.x*(1+close*1.5),sy=cy+L.y*(1+close*1.5)+Math.sin(t*L.sp+L.ph)*H*0.012;
+      var ex=sx+(cx-sx)*g,ey=sy+(cy-sy)*g;
+      ctx.strokeStyle='rgba('+L.c+','+(L.a*(1-close))+')';ctx.lineWidth=L.w;
+      ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();
+    }
+    var pulse=1+Math.sin(t*2.2)*0.08,on=Math.min(1,t/1.2)*(1-close*0.6);
+    var r=Math.min(W,H)*0.34*pulse*(1+close*2);
+    var gr=ctx.createRadialGradient(cx,cy,0,cx,cy,r);
+    gr.addColorStop(0,'rgba(255,235,230,'+0.95*on+')');
+    gr.addColorStop(0.06,'rgba(255,90,80,'+0.85*on+')');
+    gr.addColorStop(0.35,'rgba(230,30,40,'+0.5*on+')');
+    gr.addColorStop(1,'rgba(120,0,20,0)');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.arc(cx,cy,r,0,6.283);ctx.fill();
+    bar.style.width=Math.min(100,(now-t0)/DURATION*100)+'%';
+    if(t>1.1)wrap.classList.add('gb-show');
+    if(now-t0>DURATION)return finish();
+    requestAnimationFrame(frame);
+  }
+  function finish(){
+    if(done)return;done=true;wrap.classList.add('gb-out');
+    setTimeout(function(){wrap.remove()},950);
+  }
+  wrap.addEventListener('click',finish);
+  addEventListener('resize',build);
+  build();requestAnimationFrame(frame);
+})();
+</script>
+<!-- ===== END GB INTRO ===== -->
 <div class="main">
   <div class="top">
     <a class="back" href="/">← gavrielbernstein.com</a>
