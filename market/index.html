@@ -619,10 +619,10 @@ function renderKalshi() {
     const e = fair * 100 - ask - kFee(ask);
     return ` · ${e >= 0 ? '+' : '−'}${Math.abs(e).toFixed(0)}¢`;
   };
-  const label = (side, ask) => K.pending?.side === side ? `Tap to confirm · $${K.pending.stake}` : ask && ask < 100 ? `Buy ${side} @ ${ask}¢${edgeTxt(side, ask)}` : `${side}: no sellers`;
+   const label = (side, ask) => product !== 'BTC-USD' ? `${side}: BTC only` : K.pending?.side === side ? `Tap to confirm · $${K.pending.stake}` : ask && ask < 100 ? `Buy ${side} @ ${ask}¢${edgeTxt(side, ask)}` : `${side}: no sellers`;
   $('kAbove').textContent = label('ABOVE', m && kalshiAsk(liveCtx.w, true)); $('kBelow').textContent = label('BELOW', m && kalshiAsk(liveCtx.w, false));
   $('kAbove').classList.toggle('confirm', K.pending?.side === 'ABOVE'); $('kBelow').classList.toggle('confirm', K.pending?.side === 'BELOW');
-  $('kAbove').disabled = $('kBelow').disabled = !m || K.busy;
+  $('kAbove').disabled = $('kBelow').disabled = !m || K.busy || product !== 'BTC-USD';
   renderBot();
 }
 
@@ -641,7 +641,11 @@ function renderBot() {
   const b = BOTS, C = b.config || {}, on = b.on, armed = Date.now() < botArm, cap = botCap();
   $('botBtn').textContent = on ? 'Grade A bot ON · tap to stop' : armed ? (cap == null ? 'No price cap · tap again to start anyway' : 'Tap again to start · real money') : 'Grade A bot OFF · tap to start';
   $('botBtn').className = 'kbtn' + (on ? ' up' : '') + (armed ? ' confirm' : '');
-  $('botRules').innerHTML = `Buys $${esc(C.STAKE)} the moment Last Responder S1 fires. Once per window, holds to settlement. BTC only.` +
+    const E = b.edgeNow;
+  $('botRules').innerHTML = `After ${esc((C.TRADE_SIGNALS || ['S1']).join('/'))} picks a side, buys $${esc(C.STAKE)}–$${esc(C.STAKE_MAX ?? C.STAKE)} only if Kalshi's price is ${esc(C.MIN_EDGE_CENTS)}¢+ under the odds after fees (odds = ${Math.round((C.MODEL_WEIGHT ?? 1) * 100)}% model, rest Kalshi mid). Once per window, holds to settlement. BTC only.` +
+    (E ? `<div class="muted" style="margin-top:4px">Bot odds now: ABOVE ${esc(E.fairAbove)}% · ${esc(E.secsLeft)}s left</div>` : '') +
+    (!b.ready ? `<div class="warn" style="margin-top:6px">Helper is still checking your Kalshi positions. The bot won't bet until that's done.</div>` : '') +
+    (b.warnings?.length ? `<div class="warn" style="margin-top:6px">${esc(b.warnings.at(-1))}</div>` : '') +
     (cap != null ? `<div class="up" style="margin-top:4px">Your helper caps bot entries at ${cap}¢ (skips the bet if the price is higher).</div>`
       : `<div class="warn" style="margin-top:6px">Your helper doesn't report a price cap, so the bot buys at any price, even 95¢+. Update the helper to read <b>maxPrice</b> (see notes).</div>`);
   const notes = (b.perCoin || []).map(pc => pc.notes?.grade ? `<div class="muted">${esc(pc.product.split('-')[0])}: ${esc(pc.notes.grade)}</div>` : '').join('');
