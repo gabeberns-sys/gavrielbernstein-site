@@ -3,253 +3,167 @@
 <head>
 <meta charset="utf-8">
 <title>Orryx — Everything. One place.</title>
-<meta name="claude:search" content="Landing page for Orryx, an all-in-one life organizer and personal assistant. A black, cinematic hero with a large animated glowing ring orb made of layered blue-violet shapes with a coral-pink rim and film grain, a thin italic headline and a Let’s Connect button. The header carries the Orryx logo, a glass orb crossed by a blade of light with a light lowercase wordmark. Looks like a minimal premium AI product site.">
+<meta name="claude:search" content="Landing page for Orryx, an all-in-one life organizer and personal assistant. A warm off-white page with a large stippled grayscale grain orb at the center, small black pill buttons and an orange button at top left, a thin tightly set grotesk headline, and a monospace footer. Looks like a minimal editorial AI product site.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Orryx is your life, organized. One place. One assistant. One life, in order.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='44' fill='%23000'/%3E%3Ccircle cx='100' cy='116' r='52' fill='%2307080b' stroke='%23bfc3ca' stroke-width='8'/%3E%3Cpath d='M52 116C56 88 80 72 110 72C88 82 68 94 52 116Z' fill='%23fff'/%3E%3Cpath d='M56 156Q98 78 164 20Q106 86 62 158Z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Crect width='200' height='200' rx='100' fill='%23111'/%3E%3Ccircle cx='100' cy='100' r='46' fill='none' stroke='%23efede6' stroke-width='16'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
 <style>
 :root{
-  color-scheme: dark;
-  --bg:#000; --fg:#fff; --muted:rgba(255,255,255,.62); --soft:rgba(255,255,255,.68);
-  --ui:'Outfit','Urbanist',system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
-  --display:'Instrument Serif','Fraunces',Georgia,'Times New Roman',serif;
+  --paper:#efede6; --ink:#1b1a17; --soft:#55524b; --pill:#111; --orange:#e8643a;
+  --ui:'Inter','Helvetica Neue',Helvetica,Arial,system-ui,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --col:33.4vw;
+  color-scheme:light;
   box-sizing:border-box;
-  padding-top:env(safe-area-inset-top,0px);
-  padding-bottom:env(safe-area-inset-bottom,0px);
 }
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:inherit}
-html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);overflow:hidden}
-body{font-family:var(--ui);-webkit-font-smoothing:antialiased}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
 
-.hero{position:relative;height:100%;width:100%;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
-  background:radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.035) 0%,rgba(0,0,0,0) 45%,rgba(0,0,0,.75) 100%)}
-.hero::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;opacity:.07;mix-blend-mode:screen;
-  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+.page{position:relative;min-height:100svh;min-height:100vh;overflow:hidden;
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 
-header{position:absolute;top:0;left:0;right:0;z-index:10;display:flex;align-items:center;justify-content:space-between;
-  padding:calc(24px + env(safe-area-inset-top,0px)) 48px 0}
-.logo{display:inline-flex;align-items:center;gap:2px;line-height:1}
-.logo svg{width:60px;height:60px;display:block;flex:none;overflow:visible}
-.logo span{font-size:38px;font-weight:200;letter-spacing:-.03em;margin-top:2px;
-  background:linear-gradient(90deg,#fff 0%,#c9ccd2 60%,#8a8e97 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-nav{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:44px}
-nav a{font-size:12px;font-weight:400;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);transition:color .3s}
-nav a:hover,nav a:focus-visible{color:#fff;outline:none}
-.mail{width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.35);border-radius:50%;transition:border-color .3s,background .3s,transform .3s}
-.mail:hover,.mail:focus-visible{border-color:#fff;background:rgba(255,255,255,.08);transform:translate(1px,-1px);outline:none}
-.mail svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+/* top-left pill cluster */
+.top{position:absolute;z-index:10;top:calc(5px + env(safe-area-inset-top,0px));left:5px;display:flex;gap:5px;align-items:center}
+.top a{display:inline-flex;align-items:center;justify-content:space-between;gap:34px;height:26px;padding:0 10px;border-radius:999px;
+  background:var(--pill);color:#fff;font-size:10.5px;font-weight:500;letter-spacing:-.005em;transition:transform .25s}
+.top a:hover{transform:translateY(-1px)}
+.top .mark{width:26px;padding:0;justify-content:center;gap:0}
+.top .mark svg{width:14px;height:14px;fill:none;stroke:#fff;stroke-width:2.4}
+.top .menu{min-width:54px;gap:36px}
+.top .menu i{font-style:normal;font-weight:400;font-size:15px;line-height:1;margin-top:-1px}
+.top .buy{background:var(--orange);gap:18px}
+.top .buy svg{width:9px;height:9px;fill:none;stroke:#fff;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 
-.intro{position:absolute;z-index:10;top:calc(120px + env(safe-area-inset-top,0px));left:48px;width:400px;max-width:calc(100% - 96px);
-  margin:0;font-size:13px;font-weight:300;line-height:1.7;color:var(--soft)}
+/* grain orb */
+.orb{position:absolute;z-index:1;left:50%;top:47%;width:min(46vh,78vw,520px);aspect-ratio:4/5;transform:translate(-50%,-50%);
+  animation:in 2.4s ease both}
+.orb canvas{width:100%;height:100%;display:block}
+@keyframes in{from{opacity:0}to{opacity:1}}
 
-.sphere{position:absolute;z-index:2;left:50%;top:50%;width:min(66vh,90vw);height:min(66vh,90vw);
-  transform:translate(-50%,-50%);animation:sphereIn 2.6s cubic-bezier(.2,.7,.2,1) .3s both}
-.sphere canvas{display:block;width:100%;height:100%}
-.orb-fallback{display:none;position:absolute;inset:10%;border-radius:50%;
-  background:radial-gradient(circle at 50% 50%,#04002a 40%,rgba(70,80,200,.55) 68%,rgba(150,150,245,.8) 90%,rgba(255,150,170,.95) 99%);
-  box-shadow:0 0 60px rgba(150,120,255,.18);animation:float 7s ease-in-out infinite}
-.fallback .orb-fallback{display:block}
+/* headline column */
+.col{position:absolute;z-index:5;left:var(--col);width:48.5vw;top:calc(34% + 0px)}
+.col::before,.col::after{content:"+";position:absolute;top:-40px;font-family:var(--mono);font-size:12px;line-height:1;color:var(--ink)}
+.col::before{left:-4px}.col::after{right:-4px}
+h1{margin:0;font-weight:400;font-size:clamp(28px,3.9vw,68px);line-height:.98;letter-spacing:-.05em}
+h1 span{display:block}
+.lede{margin:24px 0 0;max-width:340px;font-size:13px;line-height:1.5;letter-spacing:-.005em;color:var(--ink)}
 
-.headline{position:absolute;z-index:10;left:48px;bottom:calc(40px + env(safe-area-inset-bottom,0px));margin:0;
-  font-family:var(--display);font-style:italic;font-weight:400;font-size:clamp(52px,8vw,108px);line-height:.95;letter-spacing:-.04em}
-.headline span{display:block}
-.fade{background:linear-gradient(90deg,#fff 0%,rgba(255,255,255,.28) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+/* footer */
+.brand{position:absolute;z-index:10;left:8px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;gap:6px;font-size:18px;font-weight:400;letter-spacing:-.03em}
+.brand svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:3.2}
+.foot{position:absolute;z-index:10;left:var(--col);right:4vw;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:1fr 1fr;
+  font-family:var(--mono);font-size:10.5px;line-height:1.7;letter-spacing:.02em;text-transform:uppercase}
+.foot ul{list-style:none;margin:0;padding:0}
+.foot a{text-decoration:underline;text-underline-offset:2px}
+.foot .r{display:flex;flex-direction:column;justify-content:space-between}
+.foot p{margin:0}
 
-.cta{position:absolute;z-index:10;right:48px;bottom:calc(52px + env(safe-area-inset-bottom,0px));display:inline-flex;align-items:center;gap:10px;
-  padding:15px 28px;border:1px solid #fff;border-radius:999px;background:transparent;color:#fff;
-  font-family:var(--ui);font-size:14px;font-weight:400;letter-spacing:.04em;transition:background .35s,color .35s}
-.cta i{font-style:normal;display:inline-block;transition:transform .35s}
-.cta:hover,.cta:focus-visible{background:rgba(255,255,255,.12);outline:none}
-.cta:hover i,.cta:focus-visible i{transform:translate(3px,-3px)}
-
-.fi{opacity:0;transform:translateY(12px);animation:fadeUp 1.4s cubic-bezier(.2,.7,.2,1) forwards}
-header.fi{animation-delay:.15s}.intro.fi{animation-delay:.45s}.headline.fi{animation-delay:.7s}.cta.fi{animation-delay:1s}
-@keyframes fadeUp{to{opacity:1;transform:none}}
-@keyframes sphereIn{from{opacity:0;transform:translate(-50%,-50%) scale(.82)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-@keyframes float{50%{transform:translateY(-12px)}}
-.shimmer{animation:sh 9s ease-in-out infinite}
-.shimmer2{animation:sh 9s ease-in-out -4.5s infinite}
-@keyframes sh{0%,100%{opacity:.45}50%{opacity:1}}
-
-@media (max-width:760px){
-  header{padding:calc(16px + env(safe-area-inset-top,0px)) 22px 0}
-  .logo svg{width:48px;height:48px}
-  .logo span{font-size:30px}
-  nav{position:static;transform:none;gap:16px;margin-left:auto;margin-right:14px}
-  nav a{font-size:10px;letter-spacing:.14em}
-  .mail{width:34px;height:34px}
-  .intro{left:22px;top:calc(92px + env(safe-area-inset-top,0px));width:auto;max-width:calc(100% - 44px);font-size:12.5px}
-  .sphere{top:52%;width:min(78vw,44vh);height:min(78vw,44vh)}
-  .headline{left:22px;bottom:calc(98px + env(safe-area-inset-bottom,0px));font-size:clamp(46px,15vw,70px)}
-  .cta{right:auto;left:22px;bottom:calc(26px + env(safe-area-inset-bottom,0px));padding:13px 24px}
+@media (max-width:900px){
+  :root{--col:8vw}
+  .col{width:84vw;top:50%}
+  h1{font-size:clamp(28px,7.4vw,56px)}
+  .orb{top:30%;width:min(46vh,70vw)}
+  .col::before,.col::after{top:-30px}
 }
-@media (max-width:400px){nav{display:none}.mail{margin-left:auto}}
-@media (max-height:560px) and (min-width:761px){.intro{display:none}}
-@media (prefers-reduced-motion:reduce){
-  .fi,.sphere{animation:none;opacity:1;transform:none}
-  .sphere{transform:translate(-50%,-50%)}
-  .orb-fallback{animation:none}
-  .shimmer,.shimmer2{animation:none;opacity:.8}
+@media (max-width:640px){
+  .page{min-height:760px}
+  .col{top:49%}
+  .brand{display:none}
+  .foot{left:var(--col);right:var(--col)}
+  .top .menu{gap:22px}
 }
+@media (prefers-reduced-motion:reduce){.orb{animation:none}}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-<defs>
-  <linearGradient id="rimG" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#9aa0a8" stop-opacity=".6"/>
-    <stop offset=".7" stop-color="#555" stop-opacity=".25"/><stop offset="1" stop-color="#d0d3d8" stop-opacity=".8"/>
-  </linearGradient>
-  <radialGradient id="bodyG" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="#161920"/><stop offset="1" stop-color="#000"/></radialGradient>
-  <linearGradient id="irisG" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="160" y2="160">
-    <stop offset="0" stop-color="#22d3ee"/><stop offset=".5" stop-color="#8b5cf6"/><stop offset="1" stop-color="#f5a524"/>
-    <animateTransform attributeName="gradientTransform" type="rotate" values="0 100 100;360 100 100" dur="70s" repeatCount="indefinite"/>
-  </linearGradient>
-  <linearGradient id="sheenG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-  <filter id="blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="3.5"/></filter>
-  <filter id="blurS" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.2"/></filter>
-  <linearGradient id="bladeG" gradientUnits="userSpaceOnUse" x1="58" y1="156" x2="170" y2="6"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".4" stop-color="#fff" stop-opacity=".5"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient>
-  <symbol id="orb" viewBox="0 0 200 200">
-    <g transform="translate(100 112) scale(.935) translate(-100 -100)">
-      <circle cx="100" cy="100" r="62" fill="url(#bodyG)"/>
-      <path d="M54 128A58 58 0 0 0 140 142" fill="none" stroke="#7f95b8" stroke-width="3" opacity=".35" filter="url(#blurS)"/>
-      <circle cx="100" cy="100" r="62" fill="none" stroke="url(#rimG)" stroke-width="1.6"/>
-      <path d="M56 130A56 56 0 0 1 118 46" fill="none" stroke="#fff" stroke-width=".7" opacity=".4" transform="translate(2 3)"/>
-      <path class="shimmer" d="M46 86C50 58 76 38 108 38C86 48 64 62 46 86Z" fill="url(#irisG)" filter="url(#blur)" opacity=".8"/>
-      <path d="M46 86C50 58 76 38 108 38C86 48 64 62 46 86Z" fill="url(#sheenG)" opacity=".8"/>
-      <path class="shimmer2" d="M108 38C86 48 64 62 46 86" fill="none" stroke="url(#irisG)" stroke-width="2" stroke-linecap="round"/>
-    </g>
-    <path class="shimmer" d="M58 156Q100 76 170 6" fill="none" stroke="#fff" stroke-width="5" filter="url(#blur)" opacity=".5"/>
-    <path d="M56.1 154.6Q98 74 170 6Q106 80 59.9 157.4Z" fill="url(#bladeG)"/>
-    <path class="shimmer2" d="M170 6Q106 80 59.9 157.4" fill="none" stroke="url(#irisG)" stroke-width=".9" opacity=".9"/>
-  </symbol>
-</defs>
-</svg>
+<main class="page" id="home">
+  <div class="top">
+    <a class="mark" href="#home" aria-label="Orryx home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/></svg></a>
+    <a href="#home">Orryx</a>
+    <a class="menu" href="#about">Menu <i>+</i></a>
+    <a class="buy" href="#contact">Let’s Connect <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 10L10 2M4 2h6v6"/></svg></a>
+  </div>
 
-<main class="hero" id="hero">
-  <header class="fi">
-    <a class="logo" href="#home" aria-label="orryx home">
-      <svg viewBox="0 0 200 200" aria-hidden="true"><use href="#orb" width="200" height="200"/></svg>
-      <span>orryx</span>
-    </a>
-    <nav aria-label="Primary">
-      <a href="#home">Home</a><a href="#about">About</a><a href="#contact">Contact</a>
-    </nav>
-    <a class="mail" href="#contact" aria-label="Contact Orryx">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7l8.5 6 8.5-6"/></svg>
-    </a>
-  </header>
+  <div class="orb" aria-hidden="true"><canvas id="orb"></canvas></div>
 
-  <p class="intro fi">Orryx is your life, organized. It connects your work schedule, classes, assignments, car maintenance, medications, finances, and entertainment into one assistant that knows what’s coming and handles what you’d forget. One place. One assistant. One life, in order.</p>
+  <div class="col">
+    <h1><span>Orryx.</span><span>Everything. One place.</span></h1>
+    <p class="lede" id="about">Orryx is your life, organized. It connects your work schedule, classes, assignments, car maintenance, medications, finances, and entertainment into one assistant that knows what’s coming and handles what you’d forget. One place. One assistant. One life, in order.</p>
+  </div>
 
-  <div class="sphere" id="sphere" aria-hidden="true"><div class="orb-fallback"></div></div>
+  <a class="brand" href="#home" aria-label="Orryx home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>Orryx</a>
 
-  <h1 class="headline fi"><span>Everything.</span><span>One pl<span class="fade" style="display:inline">ace.</span></span></h1>
-
-  <a class="cta fi" href="#contact">Let’s Connect <i>↗</i></a>
+  <footer class="foot" id="contact">
+    <ul>
+      <li><a href="#home">Home</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+      <li><a href="#privacy">Privacy</a></li>
+      <li><a href="#terms">Terms of service</a></li>
+    </ul>
+    <div class="r">
+      <p>One place. One assistant.<br>One life, in order.</p>
+      <p>© 2026 Orryx<br>All rights reserved</p>
+    </div>
+  </footer>
 </main>
 
 <script>
 (function(){
-  var host=document.getElementById('sphere'), hero=document.getElementById('hero');
+  var cv=document.getElementById('orb'),ctx=cv.getContext&&cv.getContext('2d');
+  if(!ctx)return;
   var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function fallback(){hero.classList.add('fallback');}
-  var cv=document.createElement('canvas');
-  var ctx=cv.getContext&&cv.getContext('2d');
-  if(!ctx){fallback();return;}
-  host.appendChild(cv);
-
-  var W=0,H=0,dpr=1;
-  function resize(){
-    dpr=Math.min(window.devicePixelRatio||1,2);
-    var w=host.clientWidth||300,h=host.clientHeight||300;
-    cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);W=cv.width;H=cv.height;
-    if(reduce)draw(0);
+  var RW=320,RH=400,N=RW*RH;
+  cv.width=RW;cv.height=RH;
+  var img=ctx.createImageData(RW,RH),px=new Uint32Array(img.data.buffer);
+  var noise=new Float32Array(N),dist=new Float32Array(N),aidx=new Uint16Array(N),ux=new Float32Array(N),vy=new Float32Array(N);
+  var TAB=360,rt=new Float32Array(TAB);
+  for(var y=0;y<RH;y++)for(var x=0;x<RW;x++){
+    var i=y*RW+x,u=(x/RW-.5)*2,v=(y/RH-.5)*2;
+    noise[i]=Math.random();ux[i]=u;vy[i]=v;
+    dist[i]=Math.sqrt(u*u+v*v);
+    aidx[i]=(((Math.atan2(v,u)+Math.PI)/(Math.PI*2))*(TAB-1))|0;
   }
-
-  /* film-grain tile, applied only where the orb has been painted */
-  var nt=document.createElement('canvas');nt.width=nt.height=256;
-  var nctx=nt.getContext('2d'),nd=nctx.createImageData(256,256);
-  for(var i=0;i<65536;i++){
-    var p=i*4;nd.data[p]=255;nd.data[p+1]=255;nd.data[p+2]=255;
-    nd.data[p+3]=Math.random()<.45?0:Math.random()*150;
-  }
-  nctx.putImageData(nd,0,0);
-  var pat=ctx.createPattern(nt,'repeat'),gx=0,gy=0,gf=0;
-
-  /* overlapping, slowly morphing outlines: bright blue-violet core ring + warm coral echoes */
-  var layers=[
-    {r:.90,ox:0,   oy:0,    ax:.012,ay:.010,sx:.31,sy:.27, w:[[2,.035,.21,0],[3,.03,.17,1.3],[4,.022,.13,2.1]], fill:1,   rim:[255,150,175],ra:.95},
-    {r:.93,ox:-.07,oy:-.05, ax:.030,ay:.026,sx:.19,sy:.23, w:[[2,.05,.16,.7],[3,.04,.2,2.4],[4,.03,.11,.4]],    fill:.55, rim:[235,95,120], ra:.55},
-    {r:.91,ox:.06, oy:.05,  ax:.028,ay:.030,sx:.23,sy:.17, w:[[2,.045,.18,3.1],[3,.035,.14,.9],[4,.03,.15,1.7]], fill:.5,  rim:[255,125,135],ra:.5},
-    {r:.97,ox:-.02,oy:.075, ax:.024,ay:.020,sx:.14,sy:.21, w:[[2,.04,.12,1.9],[3,.05,.15,.2],[4,.025,.17,2.8]],  fill:.32, rim:[220,85,115], ra:.35}
-  ];
-  var N=240;
-
+  var INK=0xEB202426; /* little-endian ABGR: warm near-black grain dot */
   var mx=0,my=0,tx=0,ty=0;
   window.addEventListener('pointermove',function(e){
-    mx=(e.clientX/window.innerWidth-.5)*2; my=(e.clientY/window.innerHeight-.5)*2;
+    mx=(e.clientX/window.innerWidth-.5)*2;my=(e.clientY/window.innerHeight-.5)*2;
   },{passive:true});
 
-  function draw(t){
-    ctx.setTransform(1,0,0,1,0,0);
-    ctx.globalCompositeOperation='source-over';
-    ctx.globalAlpha=1;
-    ctx.clearRect(0,0,W,H);
-    var cx=W/2,cy=H/2,R=Math.min(W,H)*.5*.80*(1+.014*Math.sin(t*.8));
-    ctx.globalCompositeOperation='lighter';
-    for(var li=0;li<layers.length;li++){
-      var L=layers[li];
-      var lx=cx+(L.ox+L.ax*Math.sin(t*L.sx+li)+tx*.025*(li+1)*.6)*R;
-      var ly=cy+(L.oy+L.ay*Math.cos(t*L.sy+li*1.7)+ty*.025*(li+1)*.6)*R;
-      var base=R*L.r;
-      ctx.beginPath();
-      for(var k=0;k<=N;k++){
-        var th=k/N*Math.PI*2,rr=1;
-        for(var wi=0;wi<L.w.length;wi++){var w=L.w[wi];rr+=w[1]*Math.sin(w[0]*th+w[3]+t*w[2]);}
-        rr*=base;
-        var x=lx+rr*Math.cos(th),y=ly+rr*Math.sin(th);
-        if(k===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
-      }
-      ctx.closePath();
-      var g=ctx.createRadialGradient(lx,ly,0,lx,ly,base*1.1);
-      g.addColorStop(0,'rgba(0,0,0,0)');
-      g.addColorStop(.40,'rgba(20,15,95,0)');
-      g.addColorStop(.58,'rgba(55,65,185,.30)');
-      g.addColorStop(.78,'rgba(115,125,232,.62)');
-      g.addColorStop(.92,'rgba(165,160,248,.74)');
-      g.addColorStop(1,'rgba(255,150,172,.9)');
-      ctx.globalAlpha=L.fill;
-      ctx.fillStyle=g;ctx.fill();
-      var c=L.rim.join(',');
-      ctx.lineJoin='round';
-      ctx.globalAlpha=L.ra*.16;ctx.strokeStyle='rgb('+c+')';ctx.lineWidth=7*dpr;ctx.stroke();
-      ctx.globalAlpha=L.ra;ctx.lineWidth=1.4*dpr;ctx.stroke();
+  function render(t){
+    for(var a=0;a<TAB;a++){
+      var th=a/(TAB-1)*Math.PI*2-Math.PI;
+      rt[a]=.80+.035*Math.sin(2*th+t*.35)+.03*Math.sin(3*th-t*.27+1)+.02*Math.sin(5*th+t*.45);
     }
-    /* grain, shifted every few frames so it shimmers */
-    if(!reduce&&(gf++%3===0)){gx=Math.random()*256;gy=Math.random()*256;}
-    ctx.globalCompositeOperation='source-atop';
-    ctx.globalAlpha=.42;
-    ctx.save();ctx.translate(gx,gy);ctx.fillStyle=pat;ctx.fillRect(-gx,-gy,W,H);ctx.restore();
-    ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+    var lx=.25+tx*.35,ly=-.55+ty*.3,lz=.8,ll=Math.sqrt(lx*lx+ly*ly+lz*lz);lx/=ll;ly/=ll;lz/=ll;
+    for(var i=0;i<N;i++){
+      var r=rt[aidx[i]],d=dist[i]/r;
+      if(d>1.14){px[i]=0;continue;}
+      var nx=ux[i]/r,ny=vy[i]/r,nz=d<1?Math.sqrt(1-d*d):0;
+      var lam=nx*lx+ny*ly+nz*lz;if(lam<0)lam=0;
+      var b=.2+.8*Math.pow(lam,.9);
+      var cr=(-nx-.4)/.5;cr=cr<0?0:cr>1?1:cr;
+      var p=.1+.85*(1-b)+cr*cr*.55;
+      var fade=d<.86?1:(1.14-d)/.28;if(fade<0)fade=0;
+      p=(p>.97?.97:p)*fade;
+      px[i]=noise[i]<p?INK:0;
+    }
+    ctx.putImageData(img,0,0);
   }
 
-  if('ResizeObserver' in window) new ResizeObserver(resize).observe(host);
-  window.addEventListener('resize',resize);resize();
-
-  var t0=performance.now();
-  function frame(now){
-    tx+=(mx-tx)*.04; ty+=(my-ty)*.04;
-    draw((now-t0)/1000);
+  render(0);
+  if(reduce)return;
+  var t0=performance.now(),f=0;
+  (function frame(now){
+    tx+=(mx-tx)*.04;ty+=(my-ty)*.04;
+    if(f++%2===0)render((now-t0)/1000);
     requestAnimationFrame(frame);
-  }
-  if(reduce)draw(0);else requestAnimationFrame(frame);
+  })(t0);
 })();
 </script>
 </body>
