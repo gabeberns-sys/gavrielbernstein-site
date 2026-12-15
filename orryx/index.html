@@ -4,9 +4,22 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111315">
-<title>Terms of use | Orryx</title>
-<meta name="description" content="The plain-language terms for using Orryx.">
-<link rel="canonical" href="https://orryx.com/terms.html">
+<title>Orryx: your Towson semester in one place</title>
+<meta name="description" content="Orryx is a free semester assistant made for Towson students. Upload your syllabi, add your grades, and ask what's due or what you need on the final.">
+<link rel="canonical" href="https://orryx.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Orryx">
+<meta property="og:title" content="Orryx: your Towson semester in one place">
+<meta property="og:description" content="Upload your syllabi, add your grades, and ask what's due or what you need on the final. Made by a Towson student.">
+<meta property="og:url" content="https://orryx.com/">
+<meta property="og:image" content="https://orryx.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Orryx logo with a glowing gold orb and the line: Just ask. Orryx has your semester.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Orryx: your Towson semester in one place">
+<meta name="twitter:description" content="Upload your syllabi, add your grades, and ask what's due or what you need on the final. Made by a Towson student.">
+<meta name="twitter:image" content="https://orryx.com/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffbb00'/%3E%3Ccircle cx='15' cy='17' r='8' fill='none' stroke='%23111' stroke-width='3'/%3E%3Ccircle cx='24' cy='8' r='3.5' fill='%23111'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,78 +27,337 @@
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<nav class="nav" aria-label="Main">
-  <a href="index.html" class="logo"><i></i>Orryx</a>
-  <a href="index.html#join" class="btn sm">Join waitlist</a>
+<nav class="nav" id="nav" aria-label="Main">
+  <a href="#home" class="logo"><i></i>Orryx</a>
+  <div class="links" id="links">
+    <a href="#how">How it works</a>
+    <a href="#features">Features</a>
+    <a href="#gpa">GPA</a>
+    <a href="#your-data">Your data</a>
+    <a href="#later">Coming later</a>
+  </div>
+  <a href="#join" class="btn sm">Join waitlist</a>
+  <button class="burger" id="burger" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="links">+</button>
 </nav>
 
-<main>
-<header class="page-head">
+<main id="home">
+<section class="hero">
   <div class="wrap">
-    <span class="tag mono">Terms</span>
-    <h1>Terms of use</h1>
-    <p>Last updated December 15, 2026</p>
+    <div>
+      <span class="tag mono">Made for Towson students</span>
+      <h1>Just ask.<br><em>Orryx</em> has your semester.</h1>
+      <p class="sub">Upload your <b>syllabi</b> and add your <b>grades</b> once. After that, ask Orryx what's due this week or what you need on the final to get a B.</p>
+      <form class="wl" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" id="join">
+        <input class="full" type="email" name="email" placeholder="Towson email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-label="Towson email" required>
+        <input type="text" name="major" placeholder="Your major" aria-label="Your major" required>
+        <select name="year" aria-label="Year in school" required>
+          <option value="" disabled selected>Year</option>
+          <option>Freshman</option><option>Sophomore</option><option>Junior</option><option>Senior</option><option>Grad student</option>
+        </select>
+        <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input type="hidden" name="_subject" value="Orryx waitlist signup">
+        <input type="hidden" name="source" value="top">
+        <button class="btn" type="submit">Join the spring waitlist</button>
+        <p class="wl-note">Free to join. Beta invites start going out in January. We'll only email you about Orryx.</p>
+        <p class="wl-msg" role="status" aria-live="polite"></p>
+      </form>
+      <p class="student-note"><strong>Made by a Towson student</strong> for Towson students. Free to use, with a fair daily limit on AI questions.</p>
+    </div>
+    <div>
+      <button type="button" id="orbBtn" class="orb-trigger" aria-label="Open a preview of a chat with Orryx">
+        <div class="orb" aria-hidden="true"><img class="orb-art" src="orb.webp" alt="" width="860" height="860" draggable="false"></div>
+      </button>
+      <p class="orb-caption">Tap for a preview</p>
+    </div>
   </div>
-</header>
+</section>
 
-<div class="wrap doc">
-  <h2>The deal</h2>
-  <p>By using Orryx or joining the waitlist, you agree to these terms. Orryx is an independent project run by Gabe Bernstein, a Towson University student. It is not affiliated with or endorsed by Towson University, Blackboard, Apple or Sling.</p>
+<div class="strip" aria-hidden="true"><div><span>SYLLABUS READER</span>✦<span>GRADE TRACKER</span>✦<span>GPA MATH</span>✦<span>THIS WEEK</span>✦<span>ASK ORRYX</span>✦<span>CALENDAR EXPORT</span>✦<span>SYLLABUS READER</span>✦<span>GRADE TRACKER</span>✦<span>GPA MATH</span>✦<span>THIS WEEK</span>✦<span>ASK ORRYX</span>✦<span>CALENDAR EXPORT</span>✦</div></div>
 
-  <h2>Who can use Orryx</h2>
-  <p>The beta is for Towson students. You need to be at least 13 years old. If you're under 18, get a parent or guardian's okay first.</p>
+<section class="sec" id="how">
+  <div class="wrap">
+    <h2>Set it up in one sitting.</h2>
+    <p class="lede">You bring the information. Orryx does the math and keeps everything in order for the rest of the semester.</p>
+    <div class="grid3 steps">
+      <div class="card"><h3>Upload your syllabi.</h3><p>Orryx reads each PDF and pulls out assignments, due dates, grading weights and course policies. You check its work before anything is saved.</p></div>
+      <div class="card"><h3>Add your grades.</h3><p>Type scores in, or copy your Blackboard grades page and paste it. Add your cumulative GPA so the totals start from the right place.</p></div>
+      <div class="card"><h3>Ask what you need.</h3><p>Check what's due this week, or find out the score you need on the next exam to keep the grade you want.</p></div>
+    </div>
+  </div>
+</section>
 
-  <h2>It's free, with limits</h2>
-  <p>Orryx is free to use. AI features cost real money to run, so each account has a daily limit on things like syllabus uploads and assistant questions. We may adjust those limits as the beta goes on.</p>
-  <p>This is a beta. Expect bugs, changes and the occasional outage.</p>
+<section class="sec dark" id="features">
+  <div class="wrap">
+    <h2>What's in the spring beta.</h2>
+    <p class="lede">This is the full list for the first version. If something isn't here, it's in the <a href="#later">coming later</a> section.</p>
+    <div class="grid3">
+      <div class="card"><div class="ico">01</div><h3>Syllabus reader.</h3><p>Upload a PDF and Orryx finds the assignments, exam dates, grading weights, late policy and your instructor's contact info. A review screen shows everything it found so you can fix mistakes before saving.</p></div>
+      <div class="card"><div class="ico">02</div><h3>Grade tracker.</h3><p>Enter scores by hand or paste your Blackboard grades page. Orryx follows the rules in your syllabus, such as dropping the lowest quiz or letting the final replace a low exam.</p></div>
+      <div class="card"><div class="ico">03</div><h3>What do I need?</h3><p>Pick a class and a target grade. Orryx tells you the average you need on the work that's left, and what-if sliders show how one score moves your grade.</p></div>
+      <div class="card"><div class="ico">04</div><h3>This week.</h3><p>Your deadlines and exams sit next to your work shifts on one screen, so a heavy week shows up before it starts.</p></div>
+      <div class="card"><div class="ico">05</div><h3>Ask Orryx.</h3><p>Type a question like "What's due Thursday?" and get an answer built only from the information you added.</p></div>
+      <div class="card"><div class="ico">06</div><h3>Add to your calendar.</h3><p>Download your deadlines and suggested study blocks as a calendar file. It opens in Apple Calendar, Google Calendar, Outlook and most other calendar apps.</p></div>
+    </div>
+  </div>
+</section>
 
-  <h2>Check your official grades</h2>
-  <p>Orryx's grade and GPA numbers are estimates based on the information you enter. The syllabus reader can misread a PDF, and pasted grades can come through wrong. Your official grades are the ones from your instructors and Towson. Always check them there, and talk to your instructor or advisor before making decisions like dropping a class. Orryx is not academic advising.</p>
+<section class="sec" id="gpa">
+  <div class="wrap gpa">
+    <div>
+      <h2>Your GPA, worked out for you.</h2>
+      <p class="lede">Orryx uses Towson's grade scale along with each class's grading weights and credit hours. The math runs in plain code, so the numbers are exact.</p>
+      <ul class="chk">
+        <li>Semester GPA and cumulative GPA side by side.</li>
+        <li>Ask "What do I need on the final for a B?" and get a number.</li>
+        <li>Try what-if grades before the semester ends.</li>
+        <li>Rules like a dropped lowest quiz are part of the math.</li>
+      </ul>
+    </div>
+    <div class="gpa-card" role="group" aria-label="Example GPA tracker screen">
+      <div class="gpa-top"><div><span class="mono">Semester GPA</span><b>3.47</b></div><div><span class="mono">Cumulative GPA</span><b>3.38</b></div></div>
+      <div class="crow"><span>BIO 201</span><span class="mono">4 cr</span><strong>B+</strong></div>
+      <div class="crow"><span>CALC II</span><span class="mono">4 cr</span><strong>A-</strong></div>
+      <div class="crow"><span>CHEM 111</span><span class="mono">4 cr</span><strong>B</strong></div>
+      <div class="crow"><span>ENGL 102</span><span class="mono">3 cr</span><strong>A</strong></div>
+      <div class="gpa-foot">What if Chem ends at an A-? <b>Semester GPA: 3.65.</b></div>
+      <div class="crow note mono">Example screen. Not real data.</div>
+    </div>
+  </div>
+</section>
 
-  <h2>Your content</h2>
-  <p>You own everything you put into Orryx. You give us permission to store and process it only to run the service for you, as described in our <a href="privacy.html">privacy policy</a>. Only upload files you're allowed to use, such as the syllabi for your own classes.</p>
+<section class="sec dark" id="your-data">
+  <div class="wrap">
+    <h2>Your information, added your way.</h2>
+    <p class="lede">Orryx doesn't log in to Blackboard or any other school system, and it never asks for those passwords. You add your information yourself.</p>
+    <div class="grid3">
+      <div class="card"><div class="ico">B</div><h3>Blackboard grades.</h3><p>Copy your grades page and paste it into Orryx. It sorts each score into the right class and category, then asks you to confirm.</p><p class="badge-row"><span class="badge">Copy and paste</span></p></div>
+      <div class="card"><div class="ico">31</div><h3>Your calendar.</h3><p>Export deadlines and study blocks as a calendar file and open it in whatever calendar app you already use.</p><p class="badge-row"><span class="badge">Download</span></p></div>
+      <div class="card"><div class="ico">S</div><h3>Work shifts.</h3><p>Add shifts by hand. If your job's scheduling app gives you a calendar link (some Sling plans do), paste it in and your shifts show up in your week.</p><p class="badge-row"><span class="badge">Link or by hand</span></p></div>
+    </div>
+  </div>
+</section>
 
-  <h2>Things you agree not to do</h2>
-  <ul>
-    <li>Use Orryx in a way that breaks Towson's academic integrity policy.</li>
-    <li>Upload anyone else's grades or private information.</li>
-    <li>Share your account, or try to access someone else's.</li>
-    <li>Try to break, overload or scrape the service, or get around the usage limits.</li>
-  </ul>
-  <p>We may suspend accounts that do these things.</p>
+<section class="big">
+  <div class="wrap">
+    <h2>Your grades stay yours.</h2>
+    <p>Orryx never sells or shares your grades. You can delete your account and everything in it whenever you want. The details are in the <a href="privacy.html">privacy policy</a>.</p>
+  </div>
+</section>
 
-  <h2>Ending things</h2>
-  <p>You can delete your account at any time. If Orryx ever shuts down, we'll give you at least 30 days' notice by email and a way to download your data first.</p>
+<section class="sec" id="later">
+  <div class="wrap">
+    <h2>Coming later.</h2>
+    <p class="lede">Ideas for after the beta. None of these are in the first version, and some depend on approval from Towson.</p>
+    <ul class="chips">
+      <li>Voice: "Hey Orryx"</li>
+      <li>Direct Blackboard sync <small>Needs Towson IT approval</small></li>
+      <li>Calendar subscription feed</li>
+      <li>Study guides and flashcards</li>
+      <li>Practice quizzes</li>
+      <li>Spaced repetition</li>
+      <li>Essay help</li>
+      <li>Audio lessons</li>
+      <li>Degree tracker</li>
+      <li>Scholarship finder</li>
+      <li>Professor and course ratings</li>
+      <li>Campus message board</li>
+      <li>Live campus updates</li>
+      <li>Attendance check-ins</li>
+      <li>Class directory</li>
+    </ul>
+  </div>
+</section>
 
-  <h2>No guarantees</h2>
-  <p>Orryx is provided as is, without warranties of any kind. To the extent the law allows, Orryx and the people who run it aren't liable for losses that come from using it, including grades, missed deadlines or decisions made based on its numbers.</p>
-
-  <h2>Changes to these terms</h2>
-  <p>If we change these terms in a meaningful way, we'll email you before the change takes effect. Continuing to use Orryx after that means you accept the new terms.</p>
-
-  <h2>Governing law</h2>
-  <p>These terms are governed by the laws of the State of Maryland.</p>
-
-  <h2>Contact</h2>
-  <p>Questions go to <a href="mailto:hello@orryx.com">hello@orryx.com</a>.</p>
-</div>
+<section class="cta" id="contact" aria-labelledby="cta-title">
+  <div class="wrap">
+    <h2 id="cta-title">Start the semester ahead.</h2>
+    <p>Join the waitlist. Beta invites go out starting in January, earliest signups first.</p>
+    <form class="wl" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+      <input class="full" type="email" name="email" placeholder="Towson email" autocomplete="email" autocapitalize="off" spellcheck="false" aria-label="Towson email" required>
+      <input type="text" name="major" placeholder="Your major" aria-label="Your major" required>
+      <select name="year" aria-label="Year in school" required>
+        <option value="" disabled selected>Year</option>
+        <option>Freshman</option><option>Sophomore</option><option>Junior</option><option>Senior</option><option>Grad student</option>
+      </select>
+      <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <input type="hidden" name="_subject" value="Orryx waitlist signup">
+      <input type="hidden" name="source" value="bottom">
+      <button class="btn" type="submit">Join the spring waitlist</button>
+      <p class="wl-note">Free to join. We'll only email you about Orryx.</p>
+      <p class="wl-msg" role="status" aria-live="polite"></p>
+    </form>
+  </div>
+</section>
 </main>
 
 <footer>
   <div class="ft">
     <div><div class="logo"><i></i>Orryx</div><p>Your semester in one place. Made by a Towson student, for Towson students.</p></div>
     <div class="fl">
-      <a href="index.html#how">How it works</a>
-      <a href="index.html#features">Features</a>
-      <a href="index.html#gpa">GPA</a>
-      <a href="index.html#your-data">Your data</a>
-      <a href="index.html#later">Coming later</a>
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#gpa">GPA</a>
+      <a href="#your-data">Your data</a>
+      <a href="#later">Coming later</a>
       <a href="privacy.html">Privacy</a>
       <a href="terms.html">Terms</a>
       <a href="mailto:hello@orryx.com">hello@orryx.com</a>
     </div>
   </div>
-  <div class="fb">&copy; 2026 Orryx. Orryx is an independent student project. It is not affiliated with or endorsed by Towson University, Blackboard, Apple or Sling.</div>
+  <div class="fb">&copy; 2026 Orryx. Orryx is an independent student project. It is not affiliated with or endorsed by Towson University, Blackboard, Apple or Sling. Screens shown are examples.</div>
 </footer>
+
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Orryx chat preview" aria-hidden="true">
+  <button class="x" id="ovClose" type="button" aria-label="Close preview">×</button>
+  <span class="mono" id="ovState">You asked</span>
+  <div class="orb" id="ovOrb" aria-hidden="true"><img class="orb-art" src="orb.webp" alt="" width="860" height="860" draggable="false"></div>
+  <p class="heard" id="heard" aria-hidden="true"></p>
+  <p class="reply" id="reply" aria-hidden="true"></p>
+  <p class="sr-only" id="ovSay" aria-live="polite"></p>
+  <span class="mono ov-foot">Example conversation. Not real data.</span>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const burger = $('burger'), links = $('links'), nav = $('nav');
+
+/* mobile menu */
+function setMenu(open){
+  links.classList.toggle('open', open);
+  burger.textContent = open ? '×' : '+';
+  burger.setAttribute('aria-expanded', open);
+}
+burger.addEventListener('click', () => setMenu(!links.classList.contains('open')));
+links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+document.addEventListener('click', e => {
+  if (links.classList.contains('open') && !nav.contains(e.target)) setMenu(false);
+});
+links.addEventListener('keydown', e => {
+  if (e.key === 'Tab' && !e.shiftKey && document.activeElement === links.querySelector('a:last-child')) setMenu(false);
+});
+
+/* chat preview overlay
+   Typed text is hidden from screen readers; each full line goes to #ovSay once it is done. */
+const ov = $('ov'), heard = $('heard'), reply = $('reply'), ovState = $('ovState'), ovOrb = $('ovOrb');
+let timers = [], lastFocus = null;
+const later = (f, t) => timers.push(setTimeout(f, t));
+function type(el, text, speed, done){
+  let i = 0;
+  (function step(){
+    el.textContent = text.slice(0, i++);
+    if (i <= text.length) later(step, speed); else if (done) done();
+  })();
+}
+function openOv(){
+  lastFocus = document.activeElement;
+  heard.textContent = ''; reply.textContent = ''; $('ovSay').textContent = '';
+  ovState.textContent = 'You asked'; ovOrb.classList.remove('fast');
+  ov.classList.add('show'); ov.setAttribute('aria-hidden', 'false'); document.body.classList.add('ov-open'); $('ovClose').focus();
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  later(() => type(heard, '“What’s due this week?”', reduce ? 1 : 38, () => {
+    $('ovSay').textContent = 'You: ' + heard.textContent;
+    later(() => {
+      ovState.textContent = 'Orryx'; ovOrb.classList.add('fast');
+      type(reply, 'Two things. Your Calc II problem set is due Thursday and your Bio lab report is due Friday. You work Thursday evening, so I’d start the problem set tonight. Want a 7 to 9 study block added to your calendar?', reduce ? 1 : 22, () => {
+        ovState.textContent = 'Preview'; ovOrb.classList.remove('fast');
+        $('ovSay').textContent = 'Orryx: ' + reply.textContent;
+      });
+    }, 500);
+  }), 700);
+}
+function closeOv(){
+  timers.forEach(clearTimeout); timers = [];
+  ov.classList.remove('show'); ov.setAttribute('aria-hidden', 'true'); document.body.classList.remove('ov-open');
+  if (lastFocus) lastFocus.focus();
+}
+$('orbBtn').addEventListener('click', openOv);
+$('ovClose').addEventListener('click', closeOv);
+ov.addEventListener('click', e => { if (e.target === ov) closeOv(); });
+addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (ov.classList.contains('show')) closeOv();
+  else if (links.classList.contains('open')) { setMenu(false); burger.focus(); }
+});
+/* keep keyboard focus inside the preview while it's open */
+ov.addEventListener('keydown', e => {
+  if (e.key !== 'Tab') return;
+  const focusable = [...ov.querySelectorAll('button,[href],input,[tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled);
+  if (!focusable.length) return;
+  const first = focusable[0], last = focusable[focusable.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+});
+
+/* waitlist forms (sent to Formspree) */
+document.querySelectorAll('form.wl').forEach(f => {
+  f.addEventListener('submit', async e => {
+    e.preventDefault();
+    const msg = f.querySelector('.wl-msg'), btn = f.querySelector('button');
+    msg.className = 'wl-msg'; msg.textContent = '';
+    if (f.action.includes('YOUR_FORM_ID')) {
+      console.warn('Orryx: paste your Formspree form ID into both <form action> attributes.');
+      msg.classList.add('err');
+      msg.textContent = 'Signups open soon. For now, email hello@orryx.com to get on the list.';
+      return;
+    }
+    btn.disabled = true;
+    try {
+      const r = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } });
+      if (!r.ok) throw new Error();
+      f.reset();
+      msg.classList.add('ok');
+      msg.textContent = 'You’re on the list. We’ll email you when your invite is ready.';
+    } catch (_) {
+      msg.classList.add('err');
+      msg.textContent = 'That didn’t go through. Check your connection and try again, or email hello@orryx.com.';
+    }
+    btn.disabled = false;
+  });
+});
+
+/* scroll reveal: content stays visible if JavaScript is off */
+document.documentElement.classList.add('js-reveal');
+const revealTargets = document.querySelectorAll('.sec .wrap > h2, .sec .wrap > .lede, .sec .card, .chips, .gpa-card, .big .wrap, .cta .wrap');
+revealTargets.forEach(el => {
+  el.classList.add('reveal');
+  if (el.classList.contains('card')) el.dataset.delay = String([...el.parentElement.children].indexOf(el) % 3 + 1);
+});
+if ('IntersectionObserver' in window) {
+  const revealObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) { entry.target.classList.add('in-view'); revealObserver.unobserve(entry.target); }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
+  revealTargets.forEach(el => revealObserver.observe(el));
+
+  /* highlight the nav link for the section on screen */
+  const sectionLinks = [...links.querySelectorAll('a[href^="#"]')];
+  const navObserver = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      sectionLinks.forEach(a => {
+        const active = a.getAttribute('href') === '#' + entry.target.id;
+        a.classList.toggle('active', active);
+        if (active) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+      });
+    });
+  }, { rootMargin: '-28% 0px -62% 0px' });
+  sectionLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean).forEach(s => navObserver.observe(s));
+} else {
+  revealTargets.forEach(el => el.classList.add('in-view'));
+}
+
+/* darker nav after scrolling */
+const updateNav = () => nav.classList.toggle('scrolled', window.scrollY > 12);
+updateNav();
+addEventListener('scroll', updateNav, { passive: true });
+
+/* pause the marquee on hover */
+const marquee = document.querySelector('.strip div');
+if (marquee) {
+  marquee.parentElement.addEventListener('mouseenter', () => marquee.style.animationPlayState = 'paused');
+  marquee.parentElement.addEventListener('mouseleave', () => marquee.style.animationPlayState = '');
+}
+</script>
 </body>
 </html>
