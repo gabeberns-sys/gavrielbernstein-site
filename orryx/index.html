@@ -70,20 +70,26 @@ h1,h2,h3{margin:0;font-weight:800;letter-spacing:-.04em;line-height:.98}
 .voice-try{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 #vstatus{font-size:13px;color:#cfcabb;max-width:300px}
 /* orb */
-.orb{position:relative;width:min(320px,70vw);aspect-ratio:1;margin:auto;border-radius:50%;isolation:isolate}
-.orb .core{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 50% 50%,#1b1a14 0 55%,#000 100%);box-shadow:0 0 0 2px rgba(255,187,0,.35),0 0 90px rgba(255,187,0,.35);overflow:hidden}
-.blob{position:absolute;width:70%;height:70%;border-radius:50%;filter:blur(22px);mix-blend-mode:screen;opacity:.95}
-.b1{background:#ffbb00;top:-8%;left:-6%;animation:o1 6s ease-in-out infinite}
-.b2{background:#ff6a13;bottom:-10%;right:-8%;animation:o2 7s ease-in-out infinite}
-.b3{background:#ffe9a0;top:22%;left:26%;width:50%;height:50%;animation:o3 5s ease-in-out infinite}
-.b4{background:#e2381f;bottom:-6%;left:-10%;width:55%;height:55%;animation:o4 8s ease-in-out infinite}
-@keyframes o1{50%{transform:translate(60%,40%) scale(1.15)}}
-@keyframes o2{50%{transform:translate(-55%,-45%) scale(.9)}}
-@keyframes o3{33%{transform:translate(30%,-40%) scale(1.3)}66%{transform:translate(-35%,30%) scale(.8)}}
-@keyframes o4{50%{transform:translate(70%,-30%) scale(1.2)}}
-.orb.fast .blob{animation-duration:2.2s}
-.orb:after{content:'';position:absolute;inset:-14px;border-radius:50%;border:2px solid var(--gold);opacity:.5;animation:ring 2.4s ease-out infinite}
-@keyframes ring{from{transform:scale(.92);opacity:.6}to{transform:scale(1.18);opacity:0}}
+/* A soft-edged, organic lightform — intentionally no outline or orbit ring. */
+.orb{position:relative;width:min(340px,72vw);aspect-ratio:1;margin:auto;isolation:isolate;filter:drop-shadow(0 0 34px rgba(255,187,0,.20))}
+.orb .core{position:absolute;inset:5%;overflow:hidden;border-radius:42% 58% 57% 43% / 44% 42% 58% 56%;background:radial-gradient(ellipse at 48% 48%,#241b08 0%,#100e09 48%,#080807 76%);animation:coreMorph 11s ease-in-out infinite alternate;box-shadow:inset 0 0 42px rgba(255,187,0,.12),0 0 75px rgba(255,187,0,.18)}
+.blob{position:absolute;width:76%;height:76%;border-radius:48% 52% 62% 38% / 44% 48% 52% 56%;filter:blur(29px);mix-blend-mode:screen;opacity:.88;will-change:transform,border-radius}
+.b1{background:#ffbb00;top:-10%;left:-8%;animation:o1 8s ease-in-out infinite,blobMorph 9s ease-in-out infinite alternate}
+.b2{background:#ff6a13;bottom:-12%;right:-10%;animation:o2 9s ease-in-out infinite,blobMorph 11s ease-in-out infinite alternate-reverse}
+.b3{background:#ffe9a0;top:20%;left:25%;width:54%;height:58%;filter:blur(34px);animation:o3 7s ease-in-out infinite,blobMorph 8s ease-in-out infinite alternate}
+.b4{background:#e2381f;bottom:-8%;left:-12%;width:60%;height:58%;animation:o4 10s ease-in-out infinite,blobMorph 12s ease-in-out infinite alternate-reverse}
+.orb .core:before{content:'';position:absolute;inset:8%;border-radius:inherit;background:radial-gradient(ellipse at 35% 30%,rgba(255,245,196,.22),transparent 38%),radial-gradient(ellipse at 70% 75%,rgba(255,116,15,.20),transparent 42%);filter:blur(12px);mix-blend-mode:screen;pointer-events:none}
+@keyframes o1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(52%,38%) scale(1.18)}}
+@keyframes o2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-48%,-42%) scale(.92)}}
+@keyframes o3{0%,100%{transform:translate(0,0) scale(1)}35%{transform:translate(28%,-34%) scale(1.28)}70%{transform:translate(-30%,26%) scale(.86)}}
+@keyframes o4{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(62%,-28%) scale(1.16)}}
+@keyframes blobMorph{0%{border-radius:48% 52% 62% 38% / 44% 48% 52% 56%}50%{border-radius:62% 38% 42% 58% / 55% 38% 62% 45%}100%{border-radius:38% 62% 55% 45% / 42% 60% 40% 58%}}
+@keyframes coreMorph{0%{border-radius:42% 58% 57% 43% / 44% 42% 58% 56%;transform:rotate(-7deg) scale(.96)}100%{border-radius:58% 42% 43% 57% / 56% 58% 42% 44%;transform:rotate(8deg) scale(1.03)}}
+.orb.fast .blob{animation-duration:2.8s,4s}
+.orb.fast .core{animation-duration:4s}
+.student-note{margin:22px 0 0;color:#e4dcc8;font-size:14px;letter-spacing:.01em}
+.student-note strong{color:var(--gold);font-weight:800}
+
 /* overlay */
 .ov{position:fixed;inset:0;z-index:200;background:rgba(10,10,8,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:30px;text-align:center;color:var(--cream)}
 .ov.show{display:flex}
@@ -193,6 +199,7 @@ footer{background:#111;color:var(--cream);padding:56px 5vw 28px}
         <p class="wl-note">Free to join. Spring beta opens in January. We’ll only email you about Orryx.</p>
         <p class="wl-msg" role="status" aria-live="polite"></p>
       </form>
+      <p class="student-note"><strong>Made by a Towson student.</strong> For Towson students. Obviously, completely free.</p>
       <div class="voice-try">
         <button class="btn ghost" id="listenBtn" type="button">🎙 Try it: say “Hey Siri”</button>
         <span id="vstatus" role="status" aria-live="polite">Tap, allow the mic, then say it out loud.</span>
@@ -297,7 +304,7 @@ footer{background:#111;color:var(--cream);padding:56px 5vw 28px}
 
 <footer>
   <div class="ft">
-    <div><div class="logo"><i></i>Orryx</div><p>The organizer you can talk to. Made for Towson students.</p></div>
+    <div><div class="logo"><i></i>Orryx</div><p>The organizer you can talk to. Made by a Towson student, for Towson students. Obviously, completely free.</p></div>
     <div class="fl"><a href="#how">How it works</a><a href="#connects">Connects</a><a href="#gpa">GPA tracker</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="mailto:hello@orryx.com">hello@orryx.com</a></div>
   </div>
   <div class="fb">&copy; 2026 Orryx. Orryx is an independent project and is not affiliated with or endorsed by Towson University, Apple, Blackboard or Sling. Names are used only to say what Orryx connects to. Screens shown are examples.</div>
