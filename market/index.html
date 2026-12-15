@@ -9,20 +9,19 @@
 <body>
 <div id="msg">Loading the hub…</div>
 <script>
-// Loads your existing hub (saved as hub.html next to this file), attaches sensei-sam.js, and opens the result.
+// Loads your hub (hub.html next to this file), then sensei-sam.js and sensei-only.js, and opens the result.
 (async () => {
   try {
     const r = await fetch('hub.html', { cache: 'no-store' });
     if (!r.ok) throw new Error('hub.html returned HTTP ' + r.status);
     let h = await r.text();
-    if (!/sensei-sam\.js/.test(h)) {
-      if (!/<\/body>/i.test(h)) throw new Error('hub.html has no </body> tag');
-      h = h.replace(/<\/body>/i, () => '<script src="sensei-sam.js"><\/script></body>');
-    }
+    if (!/<\/body>/i.test(h)) throw new Error('hub.html has no </body> tag');
+    const tags = ['sensei-sam.js', 'sensei-only.js'].filter(f => !h.includes(f)).map(f => '<script src="' + f + '"><\/script>').join('');
+    h = h.replace(/<\/body>/i, () => tags + '</body>');
     document.open(); document.write(h); document.close();
   } catch (e) {
     document.getElementById('msg').innerHTML = 'Could not start.<br><br>' + String(e.message).replace(/</g, '&lt;') +
-      '<br><br>Save your current hub file as <b>hub.html</b> in this folder, and put <b>sensei-sam.js</b> next to it.<br>This page must be served over http(s), not opened as a file.';
+      '<br><br>Keep your hub file as <b>hub.html</b> in this folder, with <b>sensei-sam.js</b> and <b>sensei-only.js</b> next to it.<br>This page must be served over http(s), not opened as a file.';
   }
 })();
 </script>
