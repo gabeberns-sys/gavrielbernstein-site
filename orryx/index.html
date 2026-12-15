@@ -1,1498 +1,413 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#efede6">
-<title>Orryx — Your entire life, in sync.</title>
-<meta name="description" content="Orryx is an AI-powered personal operating system that brings your entire life together. Your work, school, finances, responsibilities, plans, and everything in between.">
+<title>Orryx: Your semester, organized.</title>
+<meta name="description" content="Upload your syllabi and Orryx builds your semester, plans your study time, and tells you what to do today. Join the spring waitlist.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Orryx: Your semester, organized.">
+<meta property="og:description" content="Upload your syllabi. Orryx tells you what to do today.">
+<meta property="og:url" content="https://orryx.com">
+<!-- Add a 1200x630 image at this path before launch -->
+<meta property="og:image" content="https://orryx.com/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='15' cy='17' r='10' fill='none' stroke='%231b1a17' stroke-width='3'/%3E%3Ccircle cx='25' cy='7' r='4' fill='%23e8643a'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-:root {
-  --paper: #efede6;
-  --ink: #1b1a17;
-  --muted: #77736a;
-  --line: rgba(27,26,23,.16);
-  --orange: #e8643a;
-  --dark: #171714;
-  --mono: 'IBM Plex Mono', monospace;
-  --ui: 'Inter', sans-serif;
-}
-
-* { box-sizing: border-box; }
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 90px;
-}
-
-body {
-  margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font-family: var(--ui);
-  -webkit-font-smoothing: antialiased;
-}
-
-a { color: inherit; text-decoration: none; }
-
-button { font: inherit; }
-
-::selection {
-  background: var(--orange);
-  color: white;
-}
-
-/* NAVIGATION */
-
-.nav {
-  height: 72px;
-  padding: 0 5vw;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  position: fixed;
-  top: 0;
-  width: 100%;
-  z-index: 100;
-  background: rgba(239,237,230,.91);
-  backdrop-filter: blur(16px);
-  border-bottom: 1px solid transparent;
-  transition: border-color .3s;
-}
-
-.nav.scrolled { border-color: var(--line); }
-
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: -1px;
-}
-
-.logo-symbol {
-  width: 25px;
-  height: 25px;
-  border: 2px solid var(--ink);
-  border-radius: 50%;
-  position: relative;
-}
-
-.logo-symbol:after {
-  content: '';
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  background: var(--orange);
-  border-radius: 50%;
-  top: -3px;
-  right: -3px;
-}
-
-.nav-links {
-  display: flex;
-  align-items: center;
-  gap: 31px;
-  font-size: 12px;
-  color: #55524b;
-}
-
-.nav-links a { transition: color .2s; }
-.nav-links a:hover { color: var(--orange); }
-
-.nav-cta {
-  background: var(--ink);
-  color: white;
-  padding: 12px 19px;
-  border-radius: 30px;
-  font-size: 11px;
-  transition: background .2s, transform .2s;
-}
-
-.nav-cta:hover {
-  background: var(--orange);
-  transform: translateY(-2px);
-}
-
-.menu-toggle {
-  display: none;
-  background: none;
-  border: none;
-  font-size: 24px;
-  cursor: pointer;
-}
-
-/* GENERAL */
-
-.container {
-  width: min(1160px, 90%);
-  margin: auto;
-}
-
-.eyebrow {
-  font-family: var(--mono);
-  font-size: 10px;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.orange { color: var(--orange); }
-
-.section {
-  padding: 125px 0;
-  border-top: 1px solid var(--line);
-}
-
-.section-heading {
-  max-width: 750px;
-  margin-bottom: 65px;
-}
-
-.section-heading h2 {
-  font-size: clamp(37px, 6vw, 68px);
-  font-weight: 400;
-  letter-spacing: -4px;
-  line-height: 1.04;
-  margin: 19px 0;
-}
-
-.section-heading p {
-  font-size: 15px;
-  line-height: 1.8;
-  color: var(--muted);
-  max-width: 550px;
-}
-
-.reveal {
-  opacity: 0;
-  transform: translateY(25px);
-  transition: opacity .8s ease, transform .8s ease;
-}
-
-.reveal.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* HERO */
-
-.hero {
-  min-height: 850px;
-  padding: 180px 5vw 100px;
-  display: grid;
-  grid-template-columns: 1.15fr .85fr;
-  align-items: center;
-  gap: 40px;
-  position: relative;
-  overflow: hidden;
-}
-
-.hero-content { position: relative; z-index: 2; }
-
-.hero-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  font-family: var(--mono);
-  font-size: 10px;
-  text-transform: uppercase;
-  letter-spacing: 1.2px;
-  margin-bottom: 35px;
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--orange);
-  box-shadow: 0 0 12px rgba(232,100,58,.5);
-}
-
-.hero h1 {
-  font-size: clamp(58px, 9vw, 112px);
-  line-height: .92;
-  letter-spacing: -8px;
-  font-weight: 400;
-  margin: 0;
-}
-
-.hero h1 span {
-  display: block;
-}
-
-.hero h1 .second {
-  font-size: .67em;
-  letter-spacing: -5px;
-  margin-top: 15px;
-}
-
-.hero-description {
-  font-size: 15px;
-  line-height: 1.85;
-  color: #625e55;
-  max-width: 465px;
-  margin: 34px 0;
-}
-
-.hero-buttons {
-  display: flex;
-  gap: 12px;
-  align-items: center;
-  flex-wrap: wrap;
-}
-
-.primary-btn, .secondary-btn {
-  display: inline-flex;
-  padding: 15px 22px;
-  border-radius: 40px;
-  font-size: 12px;
-  align-items: center;
-  gap: 22px;
-  transition: all .25s;
-}
-
-.primary-btn {
-  background: var(--ink);
-  color: white;
-}
-
-.primary-btn:hover {
-  background: var(--orange);
-  transform: translateY(-3px);
-}
-
-.secondary-btn {
-  border: 1px solid var(--line);
-}
-
-.secondary-btn:hover {
-  background: white;
-}
-
-.hero-note {
-  margin-top: 45px;
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--muted);
-}
-
-/* ABSTRACT ORYX ORB */
-
-.hero-art {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 480px;
-  position: relative;
-}
-
-.orb {
-  width: min(390px, 80vw);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  position: relative;
-  background:
-    radial-gradient(circle at 34% 28%, #fffdf5 0%, #e1ded4 18%, transparent 48%),
-    radial-gradient(circle at 70% 72%, #99958a 0%, #514e48 35%, #22211e 69%, #111 100%);
-  box-shadow:
-    inset -30px -30px 65px rgba(0,0,0,.48),
-    inset 15px 15px 40px rgba(255,255,255,.5),
-    0 35px 80px rgba(0,0,0,.14);
-  animation: float 7s ease-in-out infinite;
-}
-
-.orb:before {
-  content: '';
-  position: absolute;
-  inset: -16px;
-  border: 1px solid rgba(27,26,23,.17);
-  border-radius: 50%;
-}
-
-.orb:after {
-  content: '';
-  position: absolute;
-  inset: 20%;
-  border-radius: 50%;
-  border: 1px solid rgba(255,255,255,.22);
-  transform: rotate(-25deg) scaleX(1.35);
-}
-
-.orb-core {
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--orange);
-  top: 29%;
-  right: 23%;
-  box-shadow: 0 0 30px var(--orange);
-}
-
-.orb-caption {
-  position: absolute;
-  bottom: 10px;
-  right: 0;
-  font-family: var(--mono);
-  font-size: 9px;
-  line-height: 1.8;
-  color: var(--muted);
-  text-transform: uppercase;
-}
-
-@keyframes float {
-  0%,100% { transform: translateY(0) rotate(-5deg); }
-  50% { transform: translateY(-17px) rotate(3deg); }
-}
-
-/* INTRO */
-
-.intro {
-  padding: 115px 0;
-  background: var(--dark);
-  color: var(--paper);
-}
-
-.intro-grid {
-  display: grid;
-  grid-template-columns: .8fr 1.2fr;
-  gap: 100px;
-}
-
-.intro h2 {
-  font-size: clamp(38px, 6vw, 70px);
-  line-height: 1.05;
-  font-weight: 400;
-  letter-spacing: -4px;
-  margin: 20px 0;
-}
-
-.intro-copy {
-  padding-top: 35px;
-  font-size: 16px;
-  line-height: 2;
-  color: #aaa69c;
-}
-
-.intro-copy strong {
-  color: white;
-  font-weight: 400;
-}
-
-.intro-copy .highlight {
-  color: var(--orange);
-}
-
-/* FEATURES */
-
-.features-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid var(--line);
-  border-left: 1px solid var(--line);
-}
-
-.feature {
-  min-height: 260px;
-  padding: 32px;
-  border-right: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  transition: background .3s;
-}
-
-.feature:hover { background: #e6e3da; }
-
-.feature-number {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--orange);
-}
-
-.feature-icon {
-  font-size: 23px;
-  margin: 30px 0 18px;
-}
-
-.feature h3 {
-  font-size: 19px;
-  font-weight: 500;
-  letter-spacing: -.7px;
-  margin: 0 0 12px;
-}
-
-.feature p {
-  font-size: 12px;
-  line-height: 1.9;
-  color: var(--muted);
-  max-width: 290px;
-}
-
-/* INTELLIGENCE */
-
-.intelligence {
-  background: #e5e2d9;
-}
-
-.intelligence-grid {
-  display: grid;
-  grid-template-columns: repeat(2,1fr);
-  gap: 1px;
-  background: var(--line);
-  border: 1px solid var(--line);
-}
-
-.intelligence-item {
-  background: #e5e2d9;
-  padding: 38px;
-  min-height: 210px;
-}
-
-.intelligence-item .number {
-  font-family: var(--mono);
-  color: var(--orange);
-  font-size: 11px;
-}
-
-.intelligence-item h3 {
-  font-size: 21px;
-  font-weight: 400;
-  margin: 25px 0 12px;
-  letter-spacing: -.7px;
-}
-
-.intelligence-item p {
-  font-size: 13px;
-  line-height: 1.9;
-  color: var(--muted);
-  max-width: 410px;
-}
-
-/* ASSISTANT */
-
-.assistant {
-  background: var(--dark);
-  color: var(--paper);
-}
-
-.assistant .section-heading p { color: #aaa69c; }
-
-.assistant-window {
-  border: 1px solid rgba(255,255,255,.16);
-  border-radius: 8px;
-  max-width: 800px;
-  margin: auto;
-  overflow: hidden;
-  background: #201f1b;
-}
-
-.window-top {
-  height: 48px;
-  border-bottom: 1px solid rgba(255,255,255,.12);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 20px;
-  font-family: var(--mono);
-  font-size: 10px;
-  color: #99958c;
-}
-
-.window-dots { display: flex; gap: 6px; }
-.window-dots span {
-  width: 7px;
-  height: 7px;
-  background: #77736a;
-  border-radius: 50%;
-}
-
-.chat-content {
-  padding: 35px;
-}
-
-.chat-greeting {
-  font-size: 22px;
-  letter-spacing: -.7px;
-  margin-bottom: 8px;
-}
-
-.chat-sub {
-  color: #99958c;
-  font-size: 12px;
-  margin-bottom: 30px;
-}
-
-.chat-prompts {
-  display: grid;
-  grid-template-columns: repeat(2,1fr);
-  gap: 10px;
-}
-
-.prompt {
-  border: 1px solid rgba(255,255,255,.14);
-  border-radius: 5px;
-  padding: 18px;
-  font-size: 12px;
-  color: #d5d1c7;
-  transition: all .2s;
-}
-
-.prompt:hover {
-  background: rgba(232,100,58,.12);
-  border-color: var(--orange);
-}
-
-.prompt span {
-  display: block;
-  font-family: var(--mono);
-  font-size: 9px;
-  color: var(--orange);
-  margin-bottom: 10px;
-}
-
-.chat-input {
-  margin-top: 25px;
-  padding: 17px;
-  border: 1px solid rgba(255,255,255,.15);
-  border-radius: 5px;
-  font-size: 12px;
-  color: #77736a;
-}
-
-/* DAY IN LIFE */
-
-.timeline {
-  max-width: 850px;
-  margin: auto;
-}
-
-.timeline-item {
-  display: grid;
-  grid-template-columns: 125px 1fr;
-  gap: 30px;
-  padding: 28px 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.timeline-time {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--orange);
-  padding-top: 4px;
-}
-
-.timeline-item h3 {
-  font-size: 17px;
-  font-weight: 500;
-  margin: 0 0 9px;
-}
-
-.timeline-item p {
-  font-size: 13px;
-  line-height: 1.8;
-  color: var(--muted);
-  margin: 0;
-  max-width: 570px;
-}
-
-/* PERSONALIZATION */
-
-.personal-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 80px;
-  align-items: center;
-}
-
-.personal-copy h2 {
-  font-size: clamp(38px,5vw,62px);
-  font-weight: 400;
-  letter-spacing: -3px;
-  line-height: 1.08;
-}
-
-.personal-copy p {
-  font-size: 14px;
-  line-height: 2;
-  color: var(--muted);
-}
-
-.personal-visual {
-  min-height: 350px;
-  background: #e5e2d9;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 35px;
-  gap: 13px;
-}
-
-.personal-row {
-  padding: 17px;
-  border: 1px solid var(--line);
-  display: flex;
-  justify-content: space-between;
-  font-size: 12px;
-  background: rgba(255,255,255,.25);
-}
-
-.personal-row span:last-child {
-  color: var(--orange);
-  font-family: var(--mono);
-  font-size: 10px;
-}
-
-/* INTEGRATIONS */
-
-.integrations {
-  background: #e5e2d9;
-  text-align: center;
-}
-
-.integration-tags {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin: 45px auto 0;
-  max-width: 750px;
-}
-
-.integration-tag {
-  padding: 15px 23px;
-  border: 1px solid var(--line);
-  border-radius: 40px;
-  font-size: 12px;
-  color: #55524b;
-}
-
-/* PURPOSE */
-
-.purpose {
-  text-align: center;
-  padding: 150px 5vw;
-}
-
-.purpose h2 {
-  font-size: clamp(43px,7vw,85px);
-  line-height: 1.03;
-  font-weight: 400;
-  letter-spacing: -5px;
-  max-width: 900px;
-  margin: 25px auto;
-}
-
-.purpose p {
-  max-width: 530px;
-  margin: 25px auto;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 2;
-}
-
-/* FINAL CTA */
-
-.final-cta {
-  background: var(--orange);
-  color: #fff8ef;
-  padding: 110px 5vw;
-  text-align: center;
-}
-
-.final-cta .eyebrow { color: rgba(255,255,255,.7); }
-
-.final-cta h2 {
-  font-size: clamp(45px,8vw,95px);
-  font-weight: 400;
-  letter-spacing: -6px;
-  line-height: 1;
-  margin: 25px auto;
-}
-
-.final-cta p {
-  font-size: 14px;
-  color: rgba(255,255,255,.8);
-  line-height: 1.9;
-}
-
-.final-btn {
-  display: inline-block;
-  margin-top: 30px;
-  background: var(--paper);
-  color: var(--ink);
-  padding: 16px 25px;
-  border-radius: 40px;
-  font-size: 12px;
-  transition: transform .2s;
-}
-
-.final-btn:hover { transform: translateY(-3px); }
-
-/* FOOTER */
-
-footer {
-  background: var(--dark);
-  color: var(--paper);
-  padding: 55px 5vw 30px;
-}
-
-.footer-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  padding-bottom: 60px;
-}
-
-.footer-brand {
-  font-size: 25px;
-  letter-spacing: -1.5px;
-}
-
-.footer-brand p {
-  font-family: var(--mono);
-  font-size: 9px;
-  color: #99958c;
-  letter-spacing: 1px;
-  margin-top: 12px;
-}
-
-.footer-links {
-  display: flex;
-  gap: 35px;
-  font-size: 11px;
-  color: #aaa69c;
-}
-
-.footer-links a:hover { color: var(--orange); }
-
-.footer-bottom {
-  border-top: 1px solid rgba(255,255,255,.13);
-  padding-top: 20px;
-  display: flex;
-  justify-content: space-between;
-  font-family: var(--mono);
-  font-size: 9px;
-  color: #77736a;
-  text-transform: uppercase;
-}
-
-/* MOBILE */
-
-@media(max-width:850px) {
-  .nav { padding: 0 5%; }
-  .nav-links {
-    display: none;
-    position: absolute;
-    top: 71px;
-    left: 0;
-    width: 100%;
-    padding: 25px 5%;
-    background: var(--paper);
-    border-bottom: 1px solid var(--line);
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 22px;
-  }
-  .nav-links.open { display: flex; }
-  .menu-toggle { display: block; }
-  .nav-cta { margin-left: auto; margin-right: 15px; }
-  .hero {
-    grid-template-columns: 1fr;
-    padding-top: 150px;
-  }
-  .hero-art { min-height: 360px; }
-  .orb { width: 290px; }
-  .intro-grid { grid-template-columns: 1fr; gap: 15px; }
-  .features-grid { grid-template-columns: repeat(2,1fr); }
-  .personal-grid { grid-template-columns: 1fr; gap: 30px; }
-}
-
-@media(max-width:550px) {
-  .hero { padding-left: 6%; padding-right: 6%; }
-  .hero h1 { letter-spacing: -5px; }
-  .hero h1 .second { letter-spacing: -3px; }
-  .section { padding: 85px 0; }
-  .section-heading { margin-bottom: 40px; }
-  .section-heading h2 { letter-spacing: -2px; }
-  .features-grid { grid-template-columns: 1fr; }
-  .feature { min-height: 220px; }
-  .intelligence-grid { grid-template-columns: 1fr; }
-  .chat-content { padding: 22px; }
-  .chat-prompts { grid-template-columns: 1fr; }
-  .timeline-item { grid-template-columns: 85px 1fr; gap: 15px; }
-  .timeline-time { font-size: 9px; }
-  .purpose h2 { letter-spacing: -3px; }
-  .final-cta h2 { letter-spacing: -3px; }
-  .footer-top { flex-direction: column; gap: 35px; }
-  .footer-links { flex-wrap: wrap; gap: 20px; }
-  .footer-bottom { flex-direction: column; gap: 10px; }
+:root{--paper:#efede6;--ink:#1b1a17;--muted:#5f5b52;--line:rgba(27,26,23,.18);--orange:#e8643a;--orange-text:#b83f18;--deep:#c4431c;--dark:#171714;--sand:#e5e2d9;--mono:'IBM Plex Mono',ui-monospace,monospace;--ui:'Inter',system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--ui);-webkit-font-smoothing:antialiased;line-height:1.5}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit}
+:focus-visible{outline:2px solid var(--orange-text);outline-offset:3px}
+::selection{background:var(--orange);color:#fff}
+.container{width:min(1160px,90%);margin:auto}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.4px;color:var(--muted)}
+.o{color:var(--orange-text)}
+
+/* nav */
+.nav{height:72px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;position:fixed;top:0;width:100%;z-index:100;background:rgba(239,237,230,.93);backdrop-filter:blur(16px);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.scrolled{border-color:var(--line)}
+.logo{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:500;letter-spacing:-1px}
+.logo i{width:25px;height:25px;border:2px solid var(--ink);border-radius:50%;position:relative}
+.logo i:after{content:'';position:absolute;width:7px;height:7px;background:var(--orange);border-radius:50%;top:-3px;right:-3px}
+.nav-links{display:flex;gap:30px;font-size:13px;color:#4a473f}
+.nav-links a:hover{color:var(--orange-text)}
+.nav-cta{background:var(--ink);color:#fff;padding:12px 20px;border-radius:30px;font-size:13px;transition:background .2s}
+.nav-cta:hover{background:var(--deep)}
+.menu-toggle{display:none;background:none;border:0;font-size:26px;cursor:pointer;color:var(--ink)}
+
+/* type */
+h1,h2,h3{font-weight:400;margin:0}
+.sec{padding:120px 0;border-top:1px solid var(--line)}
+.sec h2{font-size:clamp(36px,5.5vw,62px);letter-spacing:-3px;line-height:1.05;max-width:800px;margin-bottom:22px}
+.lede{font-size:16px;line-height:1.8;color:var(--muted);max-width:560px;margin:0 0 60px}
+
+/* hero */
+.hero{padding:150px 5vw 90px;display:grid;grid-template-columns:1.1fr .9fr;gap:60px;align-items:center;min-height:820px}
+.hero h1{font-size:clamp(54px,8.4vw,108px);line-height:.94;letter-spacing:-6px}
+.hero-sub{font-size:17px;line-height:1.7;color:#4f4b43;max-width:480px;margin:30px 0 32px}
+.tag{display:inline-flex;align-items:center;gap:10px;margin-bottom:30px}
+.tag b{width:8px;height:8px;border-radius:50%;background:var(--orange);box-shadow:0 0 12px rgba(232,100,58,.6)}
+
+/* waitlist form */
+.wl{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px}
+.wl input,.wl select{width:100%;padding:15px 18px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-size:15px}
+.wl .email{grid-column:1/-1}
+.wl button{grid-column:1/-1;padding:16px 22px;border:0;border-radius:40px;background:var(--ink);color:#fff;font-size:15px;cursor:pointer;transition:background .2s}
+.wl button:hover{background:var(--deep)}
+.wl button:disabled{opacity:.6;cursor:wait}
+.wl-note{grid-column:1/-1;font-size:13px;color:var(--muted);margin:2px 0 0}
+.wl-msg{grid-column:1/-1;font-size:15px;margin:0;min-height:22px}
+.wl-msg.ok{color:#1d6b3a;font-weight:500}.wl-msg.err{color:#a3261a}
+.cta .wl input,.cta .wl select{border-color:transparent}
+.cta .wl button{background:var(--ink)}
+.cta .wl-note{color:#ffe9dd}.cta .wl-msg.ok,.cta .wl-msg.err{color:#fff}
+
+/* today mock: the memorable thing */
+.today{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 30px 70px rgba(27,26,23,.14);overflow:hidden;max-width:470px;margin-left:auto;transform:rotate(1.2deg)}
+.today-top{display:flex;justify-content:space-between;align-items:baseline;padding:20px 24px 14px;border-bottom:1px solid var(--line)}
+.today-top strong{font-size:22px;font-weight:500;letter-spacing:-.8px}
+.row{display:grid;grid-template-columns:72px 1fr;gap:14px;padding:14px 24px;border-bottom:1px solid rgba(27,26,23,.08);font-size:14px}
+.row .t{font-family:var(--mono);font-size:12px;color:var(--muted);padding-top:2px}
+.row small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.row.risk{background:#fdece4}
+.row.risk .t{color:var(--orange-text)}
+.row.free{background:#f4f2ea;border-left:3px solid var(--orange)}
+.acts{display:flex;gap:8px;margin-top:10px}
+.acts span{padding:6px 14px;border-radius:20px;font-size:12.5px;border:1px solid var(--line)}
+.acts span:first-child{background:var(--ink);color:#fff;border-color:var(--ink)}
+.today-foot{padding:12px 24px;background:var(--paper)}
+
+/* dark sections */
+.dark{background:var(--dark);color:var(--paper)}
+.dark .lede,.dark .mono{color:#b3afa4}
+.split{display:grid;grid-template-columns:.85fr 1.15fr;gap:90px}
+.copy p{font-size:17px;line-height:1.95;color:#b3afa4;margin:0 0 20px}
+.copy p strong{color:#fff;font-weight:400}
+.copy .o{color:#ff8a60}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.step{padding:34px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-height:240px}
+.step .n{font-family:var(--mono);font-size:13px;color:var(--orange-text)}
+.step h3{font-size:24px;letter-spacing:-.9px;margin:26px 0 12px}
+.step p{font-size:15px;line-height:1.8;color:var(--muted);margin:0;max-width:320px}
+
+/* features */
+.sand{background:var(--sand)}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.feat{background:var(--sand);padding:34px;min-height:230px}
+.feat h3{font-size:21px;letter-spacing:-.7px;margin-bottom:12px}
+.feat p{font-size:14.5px;line-height:1.8;color:var(--muted);margin:0}
+.feat .mono{display:block;margin-bottom:22px;color:var(--orange-text)}
+
+/* assistant */
+.chat{max-width:780px;margin:auto;border:1px solid rgba(255,255,255,.16);border-radius:12px;background:#201f1b;overflow:hidden}
+.chat-top{padding:14px 22px;border-bottom:1px solid rgba(255,255,255,.12)}
+.chat-body{padding:28px;display:grid;gap:16px}
+.msg{max-width:85%;padding:15px 18px;border-radius:14px;font-size:15px;line-height:1.7}
+.msg.u{justify-self:end;background:var(--orange);color:#1b1a17}
+.msg.a{background:#2b2a25;color:#e4e0d6}
+.chips{display:flex;flex-wrap:wrap;gap:10px;padding:0 28px 28px}
+.chips span{border:1px solid rgba(255,255,255,.18);border-radius:30px;padding:10px 16px;font-size:13.5px;color:#d5d1c7}
+.chat .acts span{border-color:rgba(255,255,255,.25)}
+.chat .acts span:first-child{background:var(--orange);color:#1b1a17;border-color:var(--orange)}
+
+/* timeline */
+.tl{max-width:860px}
+.tl-i{display:grid;grid-template-columns:110px 1fr;gap:28px;padding:26px 0;border-bottom:1px solid var(--line)}
+.tl-i .mono{color:var(--orange-text);padding-top:4px}
+.tl-i h3{font-size:19px;font-weight:500;margin-bottom:8px}
+.tl-i p{margin:0;font-size:15px;line-height:1.8;color:var(--muted);max-width:600px}
+
+/* personas */
+.persona{padding:20px 22px;border:1px solid var(--line);background:rgba(255,255,255,.35);margin-bottom:12px}
+.persona strong{display:block;font-weight:500;margin-bottom:4px;font-size:16px}
+.persona span{font-size:14.5px;color:var(--muted);line-height:1.7}
+.who .copy p{color:var(--muted);font-size:16px}
+
+/* integrations */
+.int{text-align:center}
+.int h2,.int .lede{margin-left:auto;margin-right:auto}
+.int .lede{margin-bottom:40px}
+.chips-l{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:780px;margin:auto}
+.chips-l span{padding:14px 22px;border:1px solid var(--line);border-radius:40px;font-size:14px;color:#3f3c35;background:rgba(255,255,255,.35)}
+.chips-l em{font-style:normal;font-family:var(--mono);font-size:11.5px;color:var(--orange-text);margin-left:8px}
+
+/* purpose + cta */
+.purpose{text-align:center;padding:140px 5vw}
+.purpose h2{font-size:clamp(40px,6.5vw,80px);letter-spacing:-4.5px;line-height:1.04;max-width:900px;margin:0 auto 28px}
+.purpose p{max-width:540px;margin:0 auto 20px;color:var(--muted);font-size:16px;line-height:1.9}
+.cta{background:var(--deep);color:#fff;padding:110px 5vw;text-align:center}
+.cta h2{font-size:clamp(44px,7.5vw,92px);letter-spacing:-5px;line-height:1;margin:0 auto 22px}
+.cta p{font-size:16px;line-height:1.8;color:#ffe9dd;margin:0 auto 34px;max-width:520px}
+.cta .wl{margin:auto;text-align:left}
+
+/* footer */
+footer{background:var(--dark);color:var(--paper);padding:55px 5vw 30px}
+.ft{display:flex;justify-content:space-between;gap:30px;padding-bottom:50px}
+.ft-brand{font-size:26px;letter-spacing:-1.5px}
+.ft-brand p{font-size:13px;color:#b3afa4;letter-spacing:0;margin:10px 0 0}
+.ft-links{display:flex;gap:30px;font-size:14px;color:#b3afa4;flex-wrap:wrap;align-content:flex-start}
+.ft-links a:hover{color:#ff8a60}
+.fb{border-top:1px solid rgba(255,255,255,.14);padding-top:20px;font-size:12.5px;color:#9a968c;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+@media(max-width:900px){
+.nav-links{display:none;position:absolute;top:72px;left:0;width:100%;padding:24px 5%;background:var(--paper);border-bottom:1px solid var(--line);flex-direction:column;gap:20px}
+.nav-links.open{display:flex}
+.menu-toggle{display:block}
+.nav-cta{margin-left:auto;margin-right:12px}
+.hero{grid-template-columns:1fr;padding-top:130px;min-height:0}
+.today{margin:0 auto;transform:none}
+.split{grid-template-columns:1fr;gap:20px}
+.steps,.feats{grid-template-columns:1fr}
+.step,.feat{min-height:0}
+}
+@media(max-width:560px){
+.hero h1{letter-spacing:-4px}
+.sec{padding:80px 0}
+.sec h2{letter-spacing:-2px}
+.wl{grid-template-columns:1fr}
+.tl-i{grid-template-columns:84px 1fr;gap:14px}
+.chat-body{padding:20px}.chips{padding:0 20px 20px}
+.msg{max-width:95%}
+.ft{flex-direction:column}
+.purpose h2,.cta h2{letter-spacing:-3px}
 }
 </style>
 </head>
-
 <body>
 
-<nav class="nav" id="navbar">
-  <a href="#home" class="logo">
-    <span class="logo-symbol"></span>
-    ORRYX
-  </a>
-
+<nav class="nav" id="navbar" aria-label="Main">
+  <a href="#home" class="logo"><i></i>ORRYX</a>
   <div class="nav-links" id="navLinks">
-    <a href="#about">About</a>
-    <a href="#features">Everything</a>
-    <a href="#intelligence">Intelligence</a>
-    <a href="#assistant">AI Assistant</a>
-    <a href="#experience">Experience</a>
+    <a href="#how">How it works</a>
+    <a href="#features">Features</a>
+    <a href="#assistant">Assistant</a>
+    <a href="#who">Who it's for</a>
   </div>
-
-  <a href="#contact" class="nav-cta">Let's Connect ↗</a>
-  <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">+</button>
+  <a href="#join" class="nav-cta">Join the waitlist</a>
+  <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu" aria-expanded="false" aria-controls="navLinks">+</button>
 </nav>
 
 <main id="home">
 
 <!-- HERO -->
-
 <section class="hero">
-  <div class="hero-content">
-    <div class="hero-label">
-      <span class="status-dot"></span>
-      A new way to organize life
-    </div>
-
-    <h1>
-      <span>Orryx.</span>
-      <span class="second">Everything.</span>
-      <span class="second">One place.</span>
-    </h1>
-
-    <p class="hero-description">
-      Your entire life, brought together into one intelligent system.
-      Your work, school, finances, responsibilities, plans, and everything
-      in between. Connected, organized, and always one step ahead.
-    </p>
-
-    <div class="hero-buttons">
-      <a href="#about" class="primary-btn">Discover Orryx ↗</a>
-      <a href="#features" class="secondary-btn">Explore the system ↓</a>
-    </div>
-
-    <div class="hero-note">
-      ONE PLACE. ONE INTELLIGENCE. YOUR ENTIRE WORLD.
-    </div>
+  <div>
+    <div class="tag mono"><b></b>Spring beta opens in January</div>
+    <h1>Your semester,<br>organized.</h1>
+    <p class="hero-sub">Upload your syllabi. Orryx builds your whole semester, plans your study time around your real schedule, and tells you what to do today.</p>
+    <form class="wl" action="https://formspree.io/f/YOUR_FORM_ID" method="POST" id="join">
+      <input class="email" type="email" name="email" placeholder="School email" autocomplete="email" aria-label="School email" required>
+      <input type="text" name="school" placeholder="Your school" aria-label="Your school" required>
+      <select name="year" aria-label="Year in school" required>
+        <option value="" disabled selected>Year</option>
+        <option>Freshman</option><option>Sophomore</option><option>Junior</option><option>Senior</option><option>Grad student</option>
+      </select>
+      <button type="submit">Join the spring waitlist</button>
+      <p class="wl-note">Free to join. We'll only email you about Orryx.</p>
+      <p class="wl-msg" role="status" aria-live="polite"></p>
+    </form>
   </div>
 
-  <div class="hero-art">
-    <div class="orb">
-      <div class="orb-core"></div>
-    </div>
-    <div class="orb-caption">
-      YOUR LIFE<br>
-      IN SYNC. / 001
+  <div class="today" role="img" aria-label="Example Today screen showing classes, a deadline, a free window, and a suggested study block">
+    <div class="today-top"><strong>Today</strong><span class="mono">Tue, Feb 3</span></div>
+    <div class="row risk"><span class="t">Alert</span><div>Chem midterm in 4 days<small>0 study hours planned so far</small></div></div>
+    <div class="row"><span class="t">9:00 AM</span><div>BIO 201 lecture<small>Hall B, 50 min</small></div></div>
+    <div class="row"><span class="t">11:00 AM</span><div>Calculus II<small>Problem set 5 due Thursday</small></div></div>
+    <div class="row free"><span class="t">1:00 PM</span><div>Free until 4:00 PM
+      <small>Suggested: Chem midterm prep, 2 hours</small>
+      <div class="acts"><span>Add to plan</span><span>Skip</span></div></div></div>
+    <div class="row"><span class="t">11:59 PM</span><div>Bio lab report due<small>Worth 12% of your grade</small></div></div>
+    <div class="today-foot mono">Example screen. Your data, your semester.</div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="sec dark" id="about">
+  <div class="container split">
+    <h2 style="font-size:clamp(36px,5.5vw,62px);letter-spacing:-3px;line-height:1.05">Your semester lives in six places.</h2>
+    <div class="copy">
+      <p>Syllabus PDFs. The class portal. Your email. Your calendar. A notes app. A group chat full of "wait, when is that due?"</p>
+      <p>Nobody sees the whole picture until three deadlines land on the same Thursday and the midterm you forgot about is tomorrow.</p>
+      <p><strong>Orryx puts it all in one place, then does the planning for you.</strong></p>
+      <p>Not another calendar to keep up. You upload your syllabi, and <span class="o">Orryx</span> works out what's due, what's heavy, and when you can actually study.</p>
     </div>
   </div>
 </section>
 
-<!-- INTRODUCTION -->
+<!-- HOW IT WORKS -->
+<section class="sec" id="how">
+  <div class="container">
+    <h2>Three steps to a planned semester.</h2>
+    <p class="lede">Setup takes a few minutes, once per semester.</p>
+    <div class="steps">
+      <div class="step"><span class="n">Step 1</span><h3>Upload your syllabi.</h3><p>Drop in a PDF for each class. Orryx pulls out assignments, exams, due dates, and grading weights. You review everything before it's saved.</p></div>
+      <div class="step"><span class="n">Step 2</span><h3>Connect your calendar.</h3><p>Add your class schedule, your job, practice, or anything else that takes up time. Orryx finds the hours that are actually free.</p></div>
+      <div class="step"><span class="n">Step 3</span><h3>Follow your day.</h3><p>Each morning, see what's due, what's at risk, and which study blocks fit. Approve the plan in one tap.</p></div>
+    </div>
+  </div>
+</section>
 
-<section class="intro" id="about">
-  <div class="container intro-grid reveal">
+<!-- FEATURES -->
+<section class="sec sand" id="features">
+  <div class="container">
+    <h2>Built for how college actually works.</h2>
+    <p class="lede">Everything is tied to your courses, your grading weights, and your real free time.</p>
+    <div class="feats">
+      <article class="feat"><span class="mono">Syllabus to semester</span><h3>Every deadline, found for you.</h3><p>No typing dates into a calendar. Upload the syllabus and get assignments, exams, and weights in one view.</p></article>
+      <article class="feat"><span class="mono">Study planner</span><h3>Study time that fits your week.</h3><p>Orryx estimates the hours each exam and assignment needs, then proposes blocks in your free windows. You approve each one.</p></article>
+      <article class="feat"><span class="mono">Risk alerts</span><h3>See trouble before it arrives.</h3><p>"Midterm in 4 days, 0 hours planned." "Three deadlines hit Thursday." You hear about it early enough to do something.</p></article>
+      <article class="feat"><span class="mono">Grade calculator</span><h3>Know what you need on the final.</h3><p>Because Orryx reads your grading weights, it can tell you what score gets you a B, with no spreadsheet.</p></article>
+      <article class="feat"><span class="mono">Workload map</span><h3>Spot your heaviest weeks.</h3><p>See the whole semester at a glance, including the crunch weeks, so you can get ahead of them.</p></article>
+      <article class="feat"><span class="mono">Morning brief</span><h3>Know your day before it starts.</h3><p>A short email each morning: what's due, what's at risk, and where your free time is.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ASSISTANT -->
+<section class="sec dark" id="assistant">
+  <div class="container">
+    <h2>Ask your semester anything.</h2>
+    <p class="lede">The assistant reads your actual courses and schedule. It never changes anything without your OK.</p>
+    <div class="chat">
+      <div class="chat-top mono">Orryx assistant</div>
+      <div class="chat-body">
+        <div class="msg u">I need tomorrow free. My cousin's in town.</div>
+        <div class="msg a">You have Calc II at 11 and a Bio lab report due Thursday. I can move your 2-hour Bio block to tonight at 7 and Wednesday at 4. Nothing else is affected.
+          <div class="acts"><span>Move both</span><span>Not now</span></div></div>
+      </div>
+      <div class="chips" aria-label="Things you can ask">
+        <span>What's due this week?</span>
+        <span>Help me prep for my chem exam</span>
+        <span>What do I need on the final for a B?</span>
+        <span>Which week is my heaviest?</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DAY -->
+<section class="sec" id="experience">
+  <div class="container">
+    <h2>A Tuesday, planned.</h2>
+    <p class="lede">What a normal day looks like when someone else keeps track.</p>
+    <div class="tl">
+      <div class="tl-i"><span class="mono">8:00 AM</span><div><h3>Read the brief.</h3><p>Two classes, one lab report due tonight, and a suggested study block this afternoon.</p></div></div>
+      <div class="tl-i"><span class="mono">11:00 AM</span><div><h3>Go to class.</h3><p>Nothing to remember. Your next deadline is already on the plan.</p></div></div>
+      <div class="tl-i"><span class="mono">1:00 PM</span><div><h3>Use the free window.</h3><p>Orryx found three open hours and suggests chem midterm prep. You tap approve and get started.</p></div></div>
+      <div class="tl-i"><span class="mono">5:30 PM</span><div><h3>Catch a risk early.</h3><p>Thursday has three deadlines. Orryx suggests starting the history paper tonight instead of Wednesday.</p></div></div>
+      <div class="tl-i"><span class="mono">8:00 PM</span><div><h3>Take Saturday off.</h3><p>Your week is on track, so Saturday evening is free. Go to the game without the guilt.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- WHO -->
+<section class="sec who" id="who">
+  <div class="container split" style="align-items:start">
+    <div class="copy">
+      <h2 style="font-size:clamp(36px,5vw,56px);letter-spacing:-3px;line-height:1.06;margin-bottom:24px">Designed around your semester, not someone else's.</h2>
+      <p>A freshman learning how college works needs different help than a senior with a part-time job and a capstone.</p>
+      <p>Tell Orryx what else takes up your time, and it plans around it.</p>
+    </div>
     <div>
-      <div class="eyebrow">01 / THE IDEA</div>
-      <h2>Life doesn't happen in one app.</h2>
+      <div class="persona"><strong>The freshman</strong><span>Five syllabi, five grading systems. Orryx turns them into one clear list so nothing slips in the first month.</span></div>
+      <div class="persona"><strong>The commuter</strong><span>Your free time comes in odd chunks. Orryx plans study blocks that fit between travel and class.</span></div>
+      <div class="persona"><strong>The student with a job</strong><span>Add your shifts as busy time and Orryx schedules study around them.</span></div>
+      <div class="persona"><strong>The athlete or organizer</strong><span>Practice, travel, and meetings count as commitments, so your plan stays realistic.</span></div>
     </div>
-
-    <div class="intro-copy">
-      <p>
-        Your work schedule lives somewhere. Your classes and assignments
-        live somewhere else. Your finances, appointments, reminders,
-        responsibilities, and plans are scattered across different
-        platforms, accounts, and services.
-      </p>
-
-      <p>
-        You're expected to keep track of all of it. Remember every
-        deadline. Plan around every commitment. Stay on top of every
-        responsibility. And somehow find time to enjoy life in between.
-      </p>
-
-      <p><strong>It shouldn't be that complicated.</strong></p>
-
-      <p>
-        Meet <strong class="highlight">Orryx.</strong>
-        An AI-powered personal operating system designed to bring
-        every part of your life together.
-      </p>
-
-      <p>
-        Not another calendar. Not another to-do list. Not another
-        application you have to constantly update.
-      </p>
-
-      <p>
-        A centralized system that understands your life, works across it,
-        and helps you stay one step ahead.
-      </p>
-    </div>
-  </div>
-</section>
-
-<!-- SEVEN CATEGORIES -->
-
-<section class="section" id="features">
-  <div class="container">
-    <div class="section-heading reveal">
-      <div class="eyebrow">02 / THE ECOSYSTEM</div>
-      <h2>One system.<br>Every part of your life.</h2>
-      <p>
-        Your life is made up of dozens of moving pieces.
-        Orryx gives every one of them a home.
-      </p>
-    </div>
-
-    <div class="features-grid">
-
-      <article class="feature reveal">
-        <div class="feature-number">01 / DAILY LIFE</div>
-        <div class="feature-icon">◷</div>
-        <h3>Your personal command center.</h3>
-        <p>
-          See everything happening today in one organized view.
-          Commitments, priorities, reminders, tasks, appointments,
-          and important updates. Understand your day before it begins.
-        </p>
-      </article>
-
-      <article class="feature reveal">
-        <div class="feature-number">02 / WORK</div>
-        <div class="feature-icon">▤</div>
-        <h3>Your work, organized automatically.</h3>
-        <p>
-          Connect scheduling platforms and track shifts, working hours,
-          availability, and upcoming commitments. Know when you're
-          working and when you're free.
-        </p>
-      </article>
-
-      <article class="feature reveal">
-        <div class="feature-number">03 / EDUCATION</div>
-        <div class="feature-icon">⌑</div>
-        <h3>Stay ahead academically.</h3>
-        <p>
-          Bring together classes, assignments, exams, projects,
-          due dates, and academic calendars. Organize your workload
-          around your actual schedule.
-        </p>
-      </article>
-
-      <article class="feature reveal">
-        <div class="feature-number">04 / FINANCES</div>
-        <div class="feature-icon">$</div>
-        <h3>Understand your financial picture.</h3>
-        <p>
-          Track spending, subscriptions, recurring expenses,
-          financial goals, upcoming payments, and available funds.
-          See where your money goes.
-        </p>
-      </article>
-
-      <article class="feature reveal">
-        <div class="feature-number">05 / RESPONSIBILITIES</div>
-        <div class="feature-icon">◇</div>
-        <h3>Remember what matters.</h3>
-        <p>
-          Vehicle maintenance, registration renewals, insurance,
-          appointments, medication reminders, household responsibilities,
-          and recurring personal tasks.
-        </p>
-      </article>
-
-      <article class="feature reveal">
-        <div class="feature-number">06 / EXPERIENCES</div>
-        <div class="feature-icon">✳</div>
-        <h3>Make room for life.</h3>
-        <p>
-          Keep track of events, concerts, sporting events, movies,
-          restaurants, social plans, trips, and experiences
-          you don't want to miss.
-        </p>
-      </article>
-
-      <article class="feature reveal">
-        <div class="feature-number">07 / PERSONAL GROWTH</div>
-        <div class="feature-icon">↗</div>
-        <h3>Keep your bigger picture in sight.</h3>
-        <p>
-          Organize goals, habits, projects, milestones, and long-term
-          plans. Turn bigger ambitions into manageable steps.
-        </p>
-      </article>
-
-    </div>
-  </div>
-</section>
-
-<!-- INTELLIGENCE -->
-
-<section class="section intelligence" id="intelligence">
-  <div class="container">
-    <div class="section-heading reveal">
-      <div class="eyebrow">03 / BEYOND ORGANIZATION</div>
-      <h2>More than organized.<br>Intelligent.</h2>
-      <p>
-        Traditional organizers wait for you to tell them what to do.
-        Orryx is designed to take a more proactive approach.
-      </p>
-    </div>
-
-    <div class="intelligence-grid">
-
-      <div class="intelligence-item reveal">
-        <div class="number">01</div>
-        <h3>It knows what's coming.</h3>
-        <p>
-          Bring together upcoming commitments, deadlines, appointments,
-          payments, and responsibilities so you can see what's ahead
-          rather than constantly reacting to what's happening.
-        </p>
-      </div>
-
-      <div class="intelligence-item reveal">
-        <div class="number">02</div>
-        <h3>It recognizes what matters.</h3>
-        <p>
-          Not every task deserves the same attention. Orryx helps
-          identify priorities, approaching deadlines, and what
-          deserves your attention now.
-        </p>
-      </div>
-
-      <div class="intelligence-item reveal">
-        <div class="number">03</div>
-        <h3>It helps you plan ahead.</h3>
-        <p>
-          When your schedule changes, your plans may need to change.
-          Orryx helps you understand the impact and reorganize
-          your priorities accordingly.
-        </p>
-      </div>
-
-      <div class="intelligence-item reveal">
-        <div class="number">04</div>
-        <h3>It reminds you before you forget.</h3>
-        <p>
-          From an upcoming assignment to vehicle maintenance or an
-          important appointment, Orryx helps keep everyday details
-          from getting lost.
-        </p>
-      </div>
-
-      <div class="intelligence-item reveal">
-        <div class="number">05</div>
-        <h3>It connects the dots.</h3>
-        <p>
-          Your work affects your availability. Your classes affect
-          study time. Your finances affect upcoming plans. Orryx
-          understands these relationships instead of treating
-          everything as an isolated task.
-        </p>
-      </div>
-
-    </div>
-  </div>
-</section>
-
-<!-- AI ASSISTANT -->
-
-<section class="section assistant" id="assistant">
-  <div class="container">
-    <div class="section-heading reveal">
-      <div class="eyebrow">04 / YOUR PERSONAL AI</div>
-      <h2>Meet your personal<br>AI assistant.</h2>
-      <p>
-        At the center of Orryx is an intelligent assistant that
-        understands the bigger picture. Ask questions, give instructions,
-        make plans, and get answers.
-      </p>
-    </div>
-
-    <div class="assistant-window reveal">
-      <div class="window-top">
-        <span>ORRYX / PERSONAL ASSISTANT</span>
-        <div class="window-dots">
-          <span></span><span></span><span></span>
-        </div>
-      </div>
-
-      <div class="chat-content">
-        <div class="chat-greeting">How can I help you today?</div>
-        <div class="chat-sub">
-          Your life, connected. Your assistant, ready.
-        </div>
-
-        <div class="chat-prompts">
-
-          <div class="prompt">
-            <span>01 / YOUR SCHEDULE</span>
-            "What does my week look like?"
-          </div>
-
-          <div class="prompt">
-            <span>02 / YOUR PRIORITIES</span>
-            "Am I forgetting anything important?"
-          </div>
-
-          <div class="prompt">
-            <span>03 / YOUR EDUCATION</span>
-            "I have an exam next Friday. Help me prepare."
-          </div>
-
-          <div class="prompt">
-            <span>04 / YOUR EXPERIENCES</span>
-            "Find something fun to do this weekend."
-          </div>
-
-          <div class="prompt">
-            <span>05 / YOUR TIME</span>
-            "Move things around. I need more time tomorrow."
-          </div>
-
-          <div class="prompt">
-            <span>06 / YOUR FINANCES</span>
-            "How much money is coming in and going out this month?"
-          </div>
-
-        </div>
-
-        <div class="chat-input">
-          Ask Orryx anything about your life...
-        </div>
-      </div>
-    </div>
-
-    <p style="text-align:center;color:#99958c;font-size:12px;margin-top:25px;">
-      One assistant. Your entire world in context.
-    </p>
-  </div>
-</section>
-
-<!-- A DAY WITH ORRYX -->
-
-<section class="section" id="experience">
-  <div class="container">
-    <div class="section-heading reveal">
-      <div class="eyebrow">05 / THE EXPERIENCE</div>
-      <h2>Your day,<br>reimagined.</h2>
-      <p>
-        Imagine opening your laptop in the morning and having
-        everything you need already in front of you.
-      </p>
-    </div>
-
-    <div class="timeline">
-
-      <div class="timeline-item reveal">
-        <div class="timeline-time">07:30 AM</div>
-        <div>
-          <h3>Start your day.</h3>
-          <p>
-            Open Orryx. Your dashboard gives you a complete picture
-            of the day ahead. A morning class, an afternoon work shift,
-            and an assignment due tomorrow. Your priorities are already
-            organized.
-          </p>
-        </div>
-      </div>
-
-      <div class="timeline-item reveal">
-        <div class="timeline-time">09:00 AM</div>
-        <div>
-          <h3>Stay on top of school.</h3>
-          <p>
-            Orryx keeps your assignments, upcoming exams, and academic
-            deadlines in view. You know what's approaching and can
-            plan your study time around the rest of your schedule.
-          </p>
-        </div>
-      </div>
-
-      <div class="timeline-item reveal">
-        <div class="timeline-time">12:30 PM</div>
-        <div>
-          <h3>Your plans change.</h3>
-          <p>
-            Something comes up and your afternoon availability changes.
-            Orryx helps you see what's affected and how to adjust
-            without losing track of your other responsibilities.
-          </p>
-        </div>
-      </div>
-
-      <div class="timeline-item reveal">
-        <div class="timeline-time">03:00 PM</div>
-        <div>
-          <h3>Work is approaching.</h3>
-          <p>
-            Your connected work schedule shows your upcoming shift.
-            You know when you need to leave, what your availability
-            looks like afterward, and what you can realistically accomplish.
-          </p>
-        </div>
-      </div>
-
-      <div class="timeline-item reveal">
-        <div class="timeline-time">06:30 PM</div>
-        <div>
-          <h3>Take care of life.</h3>
-          <p>
-            You get a reminder about an upcoming vehicle maintenance
-            appointment and see that an important payment is approaching.
-            Both are already accounted for.
-          </p>
-        </div>
-      </div>
-
-      <div class="timeline-item reveal">
-        <div class="timeline-time">08:00 PM</div>
-        <div>
-          <h3>Make time for yourself.</h3>
-          <p>
-            You finish your responsibilities and see what's happening
-            over the weekend. There's an event you've been meaning
-            to check out. You have availability Saturday evening.
-          </p>
-        </div>
-      </div>
-
-      <div class="timeline-item reveal">
-        <div class="timeline-time">10:00 PM</div>
-        <div>
-          <h3>Everything is in perspective.</h3>
-          <p>
-            You know what you accomplished, what remains, and what's
-            coming tomorrow. You close your laptop without having
-            to mentally keep track of everything.
-          </p>
-        </div>
-      </div>
-
-    </div>
-
-    <p style="text-align:center;margin-top:50px;font-size:18px;letter-spacing:-.5px;">
-      That's what it means to have your life <span class="orange">in sync.</span>
-    </p>
-  </div>
-</section>
-
-<!-- PERSONALIZATION -->
-
-<section class="section" id="personal">
-  <div class="container personal-grid">
-
-    <div class="personal-copy reveal">
-      <div class="eyebrow">06 / BUILT AROUND YOU</div>
-      <h2>Designed around the way you actually live.</h2>
-      <p>
-        No two people have the same life.
-      </p>
-      <p>
-        A college student balancing classes, assignments, work,
-        and a social life has different needs than someone managing
-        a career, a household, and a family.
-      </p>
-      <p>
-        Orryx is designed to adapt to the individual. Your priorities.
-        Your schedule. Your responsibilities. Your interests. Your goals.
-      </p>
-      <p>
-        It isn't about forcing everyone into the same productivity
-        system. It's about creating a system that works around
-        the way you actually live.
-      </p>
-    </div>
-
-    <div class="personal-visual reveal">
-      <div class="eyebrow">YOUR WORLD / YOUR PRIORITIES</div>
-      <div class="personal-row">
-        <span>Work & scheduling</span><span>CONNECTED</span>
-      </div>
-      <div class="personal-row">
-        <span>School & education</span><span>CONNECTED</span>
-      </div>
-      <div class="personal-row">
-        <span>Money & finances</span><span>CONNECTED</span>
-      </div>
-      <div class="personal-row">
-        <span>Personal responsibilities</span><span>CONNECTED</span>
-      </div>
-      <div class="personal-row">
-        <span>Goals & experiences</span><span>CONNECTED</span>
-      </div>
-    </div>
-
   </div>
 </section>
 
 <!-- INTEGRATIONS -->
-
-<section class="section integrations" id="integrations">
-  <div class="container reveal">
-    <div class="eyebrow">07 / CONNECTED ECOSYSTEM</div>
-    <h2 style="font-size:clamp(38px,6vw,68px);font-weight:400;letter-spacing:-4px;line-height:1.05;">
-      Everything you use.<br>Finally working together.
-    </h2>
-    <p style="max-width:570px;margin:25px auto;color:var(--muted);font-size:14px;line-height:2;">
-      You shouldn't have to abandon the applications and services
-      you already rely on. Orryx is built around bringing your
-      existing digital world together through supported integrations.
-    </p>
-
-    <div class="integration-tags">
-      <div class="integration-tag">Calendars</div>
-      <div class="integration-tag">Work scheduling</div>
-      <div class="integration-tag">Education</div>
-      <div class="integration-tag">Financial accounts</div>
-      <div class="integration-tag">Email</div>
-      <div class="integration-tag">Reminders</div>
-      <div class="integration-tag">Personal services</div>
-      <div class="integration-tag">Entertainment</div>
+<section class="sec sand int" id="integrations">
+  <div class="container">
+    <h2>Works with what your school already uses.</h2>
+    <p class="lede">Most learning platforms offer a calendar feed. Orryx will import it so you don't have to re-enter anything. These integrations are planned for beta and launch.</p>
+    <div class="chips-l">
+      <span>Canvas<em>Planned</em></span>
+      <span>Blackboard<em>Planned</em></span>
+      <span>Brightspace<em>Planned</em></span>
+      <span>Moodle<em>Planned</em></span>
+      <span>Google Calendar<em>Planned</em></span>
+      <span>Outlook<em>Planned</em></span>
     </div>
-
-    <p style="font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:35px;">
-      ONE PLACE TO SEE IT. ONE PLACE TO UNDERSTAND IT. ONE PLACE TO MANAGE IT.
-    </p>
+    <p class="mono" style="margin-top:30px">Don't see your school's system? Tell us on the waitlist form.</p>
   </div>
 </section>
 
 <!-- PURPOSE -->
-
-<section class="purpose reveal">
-  <div class="eyebrow">08 / THE BIGGER PICTURE</div>
-
-  <h2>
-    Productivity is only part of the picture.
-  </h2>
-
-  <p>
-    The purpose of Orryx isn't to fill every minute of your day
-    with tasks. It's to give you more control over your time.
-  </p>
-
-  <p>
-    More time to focus on your education. More time to build your
-    career. More time to spend with people you care about.
-    More time to explore, enjoy experiences, and work toward
-    the things you want out of life.
-  </p>
-
-  <p>
-    By helping manage the details, Orryx makes it easier to
-    focus on the bigger picture.
-  </p>
-
-  <h2 style="font-size:clamp(30px,5vw,53px);margin-top:55px;">
-    You shouldn't have to spend your life organizing your life.
-  </h2>
-
-  <p class="orange" style="font-family:var(--mono);font-size:11px;">
-    THAT'S WHAT ORRYX IS FOR.
-  </p>
+<section class="purpose">
+  <h2>Less time organizing. More time for college.</h2>
+  <p>Orryx isn't about packing every hour with tasks. It's about making the work predictable so you can sleep, see friends, and still do well.</p>
+  <p>You shouldn't have to spend your semester managing your semester.</p>
 </section>
 
-<!-- FINAL -->
-
-<section class="final-cta" id="contact">
-  <div class="eyebrow">THE FUTURE OF PERSONAL ORGANIZATION</div>
-
-  <h2>Your entire life.<br>In sync.</h2>
-
-  <p>
-    One place. One intelligence. Your entire world.<br>
-    Everything that matters, brought together into one intelligent system.
-  </p>
-
-  <a href="mailto:hello@orryx.com" class="final-btn">
-    Get in touch ↗
-  </a>
+<!-- FINAL CTA -->
+<section class="cta" id="contact">
+  <h2>Start the semester ahead.</h2>
+  <p>Join the spring waitlist. Beta invites go out in January, starting with the earliest signups.</p>
+  <form class="wl" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+    <input class="email" type="email" name="email" placeholder="School email" autocomplete="email" aria-label="School email" required>
+    <input type="text" name="school" placeholder="Your school" aria-label="Your school" required>
+    <select name="year" aria-label="Year in school" required>
+      <option value="" disabled selected>Year</option>
+      <option>Freshman</option><option>Sophomore</option><option>Junior</option><option>Senior</option><option>Grad student</option>
+    </select>
+    <button type="submit">Join the spring waitlist</button>
+    <p class="wl-note">Free to join. We'll only email you about Orryx.</p>
+    <p class="wl-msg" role="status" aria-live="polite"></p>
+  </form>
 </section>
 
 </main>
 
-<!-- FOOTER -->
-
 <footer>
-  <div class="footer-top">
-    <div class="footer-brand">
-      ORRYX
-      <p>YOUR ENTIRE LIFE. IN SYNC.</p>
-    </div>
-
-    <div class="footer-links">
-      <a href="#home">Home</a>
-      <a href="#about">About</a>
-      <a href="#features">Everything</a>
-      <a href="#assistant">AI Assistant</a>
-      <a href="#contact">Contact</a>
+  <div class="ft">
+    <div class="ft-brand">ORRYX<p>Your semester, organized.</p></div>
+    <div class="ft-links">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#assistant">Assistant</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+      <a href="mailto:hello@orryx.com">hello@orryx.com</a>
     </div>
   </div>
-
-  <div class="footer-bottom">
-    <span>© 2026 ORRYX. ALL RIGHTS RESERVED.</span>
-    <span>ONE PLACE. ONE INTELLIGENCE. YOUR ENTIRE WORLD.</span>
-  </div>
+  <div class="fb"><span>&copy; 2026 Orryx. All rights reserved.</span><span>Made for students.</span></div>
 </footer>
 
 <script>
-// NAVIGATION SCROLL EFFECT
+const nav=document.getElementById('navbar'),tg=document.getElementById('menuToggle'),links=document.getElementById('navLinks');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>30),{passive:true});
+function setMenu(o){links.classList.toggle('open',o);tg.textContent=o?'\u00d7':'+';tg.setAttribute('aria-expanded',o)}
+tg.addEventListener('click',()=>setMenu(!links.classList.contains('open')));
+links.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setMenu(false)));
 
-const navbar = document.getElementById('navbar');
-
-window.addEventListener('scroll', () => {
-  navbar.classList.toggle('scrolled', window.scrollY > 30);
-});
-
-// MOBILE MENU
-
-const menuToggle = document.getElementById('menuToggle');
-const navLinks = document.getElementById('navLinks');
-
-menuToggle.addEventListener('click', () => {
-  navLinks.classList.toggle('open');
-  menuToggle.textContent =
-    navLinks.classList.contains('open') ? '×' : '+';
-});
-
-document.querySelectorAll('.nav-links a').forEach(link => {
-  link.addEventListener('click', () => {
-    navLinks.classList.remove('open');
-    menuToggle.textContent = '+';
-  });
-});
-
-// SCROLL REVEAL ANIMATIONS
-
-const observer = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      entry.target.classList.add('visible');
-      observer.unobserve(entry.target);
+// Waitlist forms: posts to Formspree (replace YOUR_FORM_ID). Works without JS as a normal form post.
+document.querySelectorAll('form.wl').forEach(f=>{
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const msg=f.querySelector('.wl-msg'),btn=f.querySelector('button');
+    msg.className='wl-msg';msg.textContent='';btn.disabled=true;
+    try{
+      const r=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}});
+      if(!r.ok)throw new Error();
+      f.reset();msg.classList.add('ok');msg.textContent="You're on the list. Check your inbox for a confirmation.";
+    }catch(_){
+      msg.classList.add('err');msg.textContent="That didn't go through. Check your connection and try again, or email hello@orryx.com.";
     }
+    btn.disabled=false;
   });
-}, {
-  threshold: 0.12
-});
-
-document.querySelectorAll('.reveal').forEach(element => {
-  observer.observe(element);
 });
 </script>
-
 </body>
 </html>
