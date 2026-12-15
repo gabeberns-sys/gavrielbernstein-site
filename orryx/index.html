@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#111315">
 <title>Orryx: your Towson semester in one place</title>
-<meta name="description" content="Orryx is a free semester planner made for Towson students. Set up your classes from your syllabi, add your grades, and see what's due or what you need on the final. No AI, no account. Everything stays on your device.">
+<meta name="description" content="Orryx is a free semester planner made for Towson students. Copy one prompt, paste it into ChatGPT or Claude with your syllabi, and Orryx fills in every class. See what's due and what you need on the final. No account. Everything stays on your device.">
 <link rel="canonical" href="https://orryx.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Orryx">
 <meta property="og:title" content="Orryx: your Towson semester in one place">
-<meta property="og:description" content="Set up your classes once, add your grades, and see what's due or what you need on the final. Free, no account. Made by a Towson student.">
+<meta property="og:description" content="Set up every class from your syllabi in about two minutes, then see what's due and what you need on the final. Free, no account. Made by a Towson student.">
 <meta property="og:url" content="https://orryx.com/">
 <meta property="og:image" content="https://orryx.com/og.png">
 <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Orryx logo with a glowing gold orb and the line: Just ask. Orryx has your semester.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Orryx: your Towson semester in one place">
-<meta name="twitter:description" content="Set up your classes once, add your grades, and see what's due or what you need on the final. Free, no account. Made by a Towson student.">
+<meta name="twitter:description" content="Set up every class from your syllabi in about two minutes, then see what's due and what you need on the final. Free, no account. Made by a Towson student.">
 <meta name="twitter:image" content="https://orryx.com/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffbb00'/%3E%3Ccircle cx='15' cy='17' r='8' fill='none' stroke='%23111' stroke-width='3'/%3E%3Ccircle cx='24' cy='8' r='3.5' fill='%23111'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -46,12 +46,12 @@
     <div>
       <span class="tag mono">Free beta · Made for Towson students</span>
       <h1>Just ask.<br><em>Orryx</em> has your semester.</h1>
-      <p class="sub">Set up your classes once with your <b>syllabus</b> open next to you, then add <b>grades</b> as they come in. After that, tap a question like what's due this week or what you need on the final to get a B.</p>
+      <p class="sub">Copy one prompt, paste it into ChatGPT or Claude with your <b>syllabi</b>, and paste the answer back. Orryx fills in every class. After that, add <b>grades</b> as they come in and tap a question like what's due this week or what you need on the final to get a B.</p>
       <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:24px 0 14px">
         <a href="app.html" class="btn">Open Orryx</a>
         <a href="#how" style="color:inherit;font-weight:600">See how it works</a>
       </div>
-      <p class="student-note"><strong>Made by a Towson student</strong> for Towson students. Free, no account, and no AI. It works in your browser, and every answer comes straight from the classes and grades you entered.</p>
+      <p class="student-note"><strong>Made by a Towson student</strong> for Towson students. Free and no account. Your own ChatGPT or Claude reads the syllabus, and Orryx does the math right in your browser.</p>
     </div>
     <div>
       <button type="button" id="orbBtn" class="orb-trigger" aria-label="Open a preview of Orryx answering a question">
@@ -62,16 +62,16 @@
   </div>
 </section>
 
-<div class="strip" aria-hidden="true"><div><span>CLASS SETUP</span>✦<span>GRADE TRACKER</span>✦<span>GPA MATH</span>✦<span>THIS WEEK</span>✦<span>QUICK QUESTIONS</span>✦<span>CALENDAR EXPORT</span>✦<span>CLASS SETUP</span>✦<span>GRADE TRACKER</span>✦<span>GPA MATH</span>✦<span>THIS WEEK</span>✦<span>QUICK QUESTIONS</span>✦<span>CALENDAR EXPORT</span>✦</div></div>
+<div class="strip" aria-hidden="true"><div><span>SYLLABUS SETUP</span>✦<span>GRADE TRACKER</span>✦<span>GPA MATH</span>✦<span>THIS WEEK</span>✦<span>QUICK QUESTIONS</span>✦<span>CALENDAR EXPORT</span>✦<span>SYLLABUS SETUP</span>✦<span>GRADE TRACKER</span>✦<span>GPA MATH</span>✦<span>THIS WEEK</span>✦<span>QUICK QUESTIONS</span>✦<span>CALENDAR EXPORT</span>✦</div></div>
 
 <section class="sec" id="how">
   <div class="wrap">
-    <h2>Set it up in one sitting.</h2>
-    <p class="lede">You bring the information. Orryx does the math and keeps everything in order for the rest of the semester.</p>
+    <h2>Set up your whole semester in two minutes.</h2>
+    <p class="lede">Do it once at the start of the semester. After that, Orryx does the math and keeps everything in order.</p>
     <div class="grid3 steps">
-      <div class="card"><h3>Set up each class.</h3><p>Open your syllabus and copy in the grading weights, due dates and exam dates. It takes about five minutes a class, and you only do it once.</p></div>
-      <div class="card"><h3>Add your grades.</h3><p>Type scores in, or copy your Blackboard grades page and paste it. Add your cumulative GPA so the totals start from the right place.</p></div>
-      <div class="card"><h3>Tap what you need.</h3><p>See what's due this week, or find out the score you need on the next exam to keep the grade you want.</p></div>
+      <div class="card"><h3>Copy the Orryx prompt.</h3><p>One tap copies it. The prompt tells ChatGPT or Claude exactly what to pull from your syllabi: grading weights, due dates, exams and point values.</p></div>
+      <div class="card"><h3>Paste it into ChatGPT or Claude.</h3><p>Attach all your syllabus PDFs in the same message. It sends back every class in one block of text.</p></div>
+      <div class="card"><h3>Paste the reply into Orryx.</h3><p>Orryx fills in all your classes, assignments and due dates, then shows you what it found so you can check it before saving.</p></div>
     </div>
   </div>
 </section>
@@ -81,11 +81,11 @@
     <h2>What's in the beta.</h2>
     <p class="lede">This is everything in the current version. If something isn't here, it's in the <a href="#later">coming later</a> section.</p>
     <div class="grid3">
-      <div class="card"><div class="ico">01</div><h3>Class setup.</h3><p>Enter each class's grading categories, weights and rules like a dropped lowest quiz. Add due dates and exams to a simple list. Everything else in Orryx runs off this.</p></div>
-      <div class="card"><div class="ico">02</div><h3>Grade tracker.</h3><p>Enter scores by hand or paste your Blackboard grades page. Orryx follows the rules you set for each class, such as dropping the lowest quiz or letting the final replace a low exam.</p></div>
+      <div class="card"><div class="ico">01</div><h3>Syllabus setup.</h3><p>Use the Orryx prompt with ChatGPT or Claude to bring in every class at once, or set a class up by hand. Either way, you check everything before it saves.</p></div>
+      <div class="card"><div class="ico">02</div><h3>Grade tracker.</h3><p>Enter scores by hand or paste your Blackboard grades page. Orryx follows each class's rules, such as dropping the lowest quiz or letting the final replace a low exam.</p></div>
       <div class="card"><div class="ico">03</div><h3>What do I need?</h3><p>Pick a class and a target grade. Orryx tells you the average you need on the work that's left, and a what-if slider shows where you'd end up.</p></div>
       <div class="card"><div class="ico">04</div><h3>This week.</h3><p>Your deadlines and exams sit next to your work shifts on one screen, so a heavy week shows up before it starts.</p></div>
-      <div class="card"><div class="ico">05</div><h3>Quick questions.</h3><p>Tap a question like "What's due tomorrow?" or "What's my grade in Bio?" Every answer comes straight from the classes and grades you entered. Nothing is guessed.</p></div>
+      <div class="card"><div class="ico">05</div><h3>Quick questions.</h3><p>Tap a question like "What's due tomorrow?" or "What's my grade in Bio?" Every answer comes straight from your classes and grades. Nothing is guessed.</p></div>
       <div class="card"><div class="ico">06</div><h3>Add to your calendar.</h3><p>Download your deadlines, exams and any study blocks you add as a calendar file. It opens in Apple Calendar, Google Calendar, Outlook and most other calendar apps.</p></div>
     </div>
   </div>
@@ -118,11 +118,11 @@
 <section class="sec dark" id="your-data">
   <div class="wrap">
     <h2>Your information, added your way.</h2>
-    <p class="lede">Orryx doesn't log in to Blackboard or any other school system, and it never asks for those passwords. You add your information yourself.</p>
+    <p class="lede">Orryx doesn't log in to Blackboard or any other school system, and it never asks for those passwords. You bring your information in yourself.</p>
     <div class="grid3">
+      <div class="card"><div class="ico">S</div><h3>Your syllabi.</h3><p>Use the Orryx prompt with ChatGPT or Claude, then paste the reply in. Orryx never sees your PDFs. It only reads the text you paste.</p><p class="badge-row"><span class="badge">Prompt and paste</span></p></div>
       <div class="card"><div class="ico">B</div><h3>Blackboard grades.</h3><p>Copy your grades page and paste it into Orryx. It finds each score, matches it to your assignments, then asks you to confirm.</p><p class="badge-row"><span class="badge">Copy and paste</span></p></div>
-      <div class="card"><div class="ico">31</div><h3>Your calendar.</h3><p>Export deadlines and study blocks as a calendar file and open it in whatever calendar app you already use.</p><p class="badge-row"><span class="badge">Download</span></p></div>
-      <div class="card"><div class="ico">S</div><h3>Work shifts.</h3><p>Add your shifts by hand, including ones that repeat every week, and they show up next to your deadlines.</p><p class="badge-row"><span class="badge">By hand</span></p></div>
+      <div class="card"><div class="ico">31</div><h3>Shifts and calendar.</h3><p>Add work shifts by hand, including ones that repeat weekly. Export deadlines and study blocks as a calendar file for any calendar app.</p><p class="badge-row"><span class="badge">By hand and download</span></p></div>
     </div>
   </div>
 </section>
@@ -139,7 +139,7 @@
     <h2>Coming later.</h2>
     <p class="lede">Ideas for after the beta. None of these are in the current version, and some depend on approval from Towson.</p>
     <ul class="chips">
-      <li>Syllabus PDF import</li>
+      <li>Upload syllabi right in Orryx</li>
       <li>Shift calendar links</li>
       <li>Sync across devices</li>
       <li>Direct Blackboard sync <small>Needs Towson IT approval</small></li>
@@ -152,7 +152,7 @@
 <section class="cta" id="contact" aria-labelledby="cta-title">
   <div class="wrap">
     <h2 id="cta-title">Start the semester ahead.</h2>
-    <p>Set up your classes in one sitting. Free, no account, and everything stays on your device.</p>
+    <p>Set up every class in about two minutes. Free, no account, and everything stays on your device.</p>
     <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px">
       <a href="app.html" class="btn">Open Orryx</a>
     </div>
@@ -175,7 +175,7 @@
       <a href="mailto:hello@orryx.com">hello@orryx.com</a>
     </div>
   </div>
-  <div class="fb">&copy; 2026 Orryx. Orryx is an independent student project. It is not affiliated with or endorsed by Towson University, Blackboard or Apple. Screens shown are examples.</div>
+  <div class="fb">&copy; 2026 Orryx. Orryx is an independent student project. It is not affiliated with or endorsed by Towson University, Blackboard, OpenAI, Anthropic or Apple. Screens shown are examples.</div>
 </footer>
 
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Orryx answer preview" aria-hidden="true">
