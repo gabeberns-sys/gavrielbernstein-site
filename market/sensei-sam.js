@@ -244,7 +244,7 @@ function render() {
   const avg = avgFlips(pid, hourOf(winStart(now))), pr = (x, c, a) => a ? Math.round(c * 100 / a) + '%' : '—';
   const row = (l, r) => `<div class="rule"><span class="muted">${l}</span><span>${r}</span></div>`, p = lr && b ? (lr.dir === 1 ? b.pUp : 1 - b.pUp) * 100 : null, ask = lr ? kalshiAsk(winStart(now), lr.dir === 1) : null;
   const edgeAvg = n ? R.W * 100 / n - R.costSum / n : null, today = pnlToday(MODE === 'off' ? 'paper' : MODE), tot = R.hist.reduce((a, h) => a + h.pnl, 0);
-  body.innerHTML = `<div class="rule"><b style="font-size:16px;color:${col}">${verdict}</b><span class="muted">${MODE === 'live' ? '<b class="down">REAL MONEY</b>' : MODE === 'paper' ? 'paper' : ''}</span></div>
+  body.innerHTML = `<div class="rule"><b style="font-size:16px;color:${col}">${verdict}</b><span class="muted">${MODE === 'live' ? (K.env === 'prod' ? '<b class="down">REAL MONEY</b>' : 'demo account') : MODE === 'paper' ? 'paper' : ''}</span></div>
     ${S?.why ? `<div class="kstat">${esc(S.why)}</div>` : ''}<div class="kstat" style="font-style:italic">${esc(S?.quote || 'Sensei is meditating on this window…')}</div>
     ${row('1) First Responder', call(fr, v.fr))}${row('2) Time of day ' + blockLbl(bk), `${pr(0, ti.lW, ti.lN)} (${ti.lN}) · ${pr(0, ti.rW, ti.rN)} (${ti.rN}) ${!CFG.todOn ? '<span class="muted">off</span>' : ti.pass ? `<b class="up">pass</b>` : ti.learning ? 'learning' : '<b class="down">fail</b>'}`)}
     ${row('3) Other coin', ex == null ? '—' : ex === 1 ? '<span class="up">▲ above</span>' : ex === -1 ? '<span class="down">▼ below</span>' : 'undecided')}${row('   Choppiness', `${S?.flips ?? 0} flips (avg ${avg == null ? '—' : avg.toFixed(1)})`)}
@@ -255,6 +255,9 @@ function render() {
     ${row('🛡 Dodged / missed', `${R.dodged} / ${R.missed}`)}${row('P&L today / 2 days', `<b class="${today >= 0 ? 'up' : 'down'}">${money(today)}</b> / <b class="${tot >= 0 ? 'up' : 'down'}">${money(tot)}</b>`)}`;
 }
 function init() {
+  // Prices: always read Kalshi's real public market data, even when the helper is on the demo account.
+  const _fetch = window.fetch.bind(window);
+  window.fetch = (u, o) => _fetch(typeof u === 'string' ? u.replace('https://demo-api.kalshi.co/', 'https://api.elections.kalshi.com/') : u, o);
   build(); const tick = () => { try { step(); } catch (e) { console.error('[Sensei Sam]', e); } try { render(); } catch (e) { console.error('[Sensei Sam]', e); } };
   setInterval(tick, 1000); tick();
   window.SenseiSam = { version: 'v3.0', cfg: CFG, get state() { return S; }, get mode() { return MODE; } };
