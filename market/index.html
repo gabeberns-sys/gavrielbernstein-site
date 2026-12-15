@@ -1,1 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>15m Window Hub</title>
+<style>html,body{height:100%;margin:0;background:#05060a;color:#7c8598;font:14px ui-sans-serif,system-ui,sans-serif}body{display:grid;place-items:center;text-align:center;padding:20px}</style>
+</head>
+<body>
+<div id="msg">Loading the hub…</div>
+<script>
+// Loads your hub (hub.html next to this file), then sensei-sam.js and sensei-only.js, and opens the result.
+(async () => {
+  try {
+    const r = await fetch('hub.html', { cache: 'no-store' });
+    if (!r.ok) throw new Error('hub.html returned HTTP ' + r.status);
+    let h = await r.text();
+    if (!/<\/body>/i.test(h)) throw new Error('hub.html has no </body> tag');
+    const tags = ['sensei-sam.js', 'sensei-only.js'].filter(f => !h.includes(f)).map(f => '<script src="' + f + '"><\/script>').join('');
+    h = h.replace(/<\/body>/i, () => tags + '</body>');
+    document.open(); document.write(h); document.close();
+  } catch (e) {
+    document.getElementById('msg').innerHTML = 'Could not start.<br><br>' + String(e.message).replace(/</g, '&lt;') +
+      '<br><br>Keep your hub file as <b>hub.html</b> in this folder, with <b>sensei-sam.js</b> and <b>sensei-only.js</b> next to it.<br>This page must be served over http(s), not opened as a file.';
+  }
+})();
+</script>
+</body>
+</html>
 
