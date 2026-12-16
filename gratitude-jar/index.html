@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gratitude Jar</title>
+<meta name="description" content="Write down one good thing a day. Shake the jar when you need a reminder. Free, private, no sign-up.">
+<meta property="og:title" content="Gratitude Jar: one good thing a day">
+<meta property="og:description" content="Drop in one good thing a day. Shake the jar on the hard days. Free and private.">
+<meta name="theme-color" content="#fdfaf4">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='22' y='10' width='56' height='16' rx='4' fill='%23c9853f'/><rect x='18' y='26' width='64' height='66' rx='14' fill='%23e6f1f5' stroke='%23b8d3dd' stroke-width='4'/><rect x='30' y='62' width='16' height='9' rx='2' fill='%23f4b62f'/><rect x='50' y='66' width='16' height='9' rx='2' fill='%23f28b6b'/><rect x='38' y='50' width='16' height='9' rx='2' fill='%239fd3c7'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fdfaf4,#17132a);--ink:light-dark(#2b1f3a,#f2ecfa);--mute:light-dark(#6c5f80,#b4a8ca);--line:light-dark(#eadfce,#2f2848);--paper:light-dark(#fffdf6,#231d38);--coral:light-dark(#e2553f,#ff7a63);--sun:#f4b62f;--mint:#9fd3c7;--deep:#2b1f3a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0}
+a.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:16px;background:var(--coral);color:#fff;font-weight:800;font-size:17px;text-decoration:none;box-shadow:0 10px 24px -10px rgba(226,85,63,.7);transition:transform .15s}
+a.btn:hover{transform:translateY(-2px)}
+a:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.small{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:fixed;inset:0 0 auto;z-index:20;display:flex;justify-content:space-between;align-items:center;padding:12px max(4vw,16px);background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font:700 30px/1 Caveat,cursive;color:var(--coral);text-decoration:none}
+.logo svg{width:30px;height:30px}
+.nav a.btn{min-height:44px;padding:0 18px;font-size:15px;box-shadow:none}
+</style>
+<header class="nav">
+  <a class="logo" href="#top"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="22" y="10" width="56" height="16" rx="4" fill="#c9853f"/><rect x="18" y="26" width="64" height="66" rx="14" fill="#e6f1f5" stroke="#b8d3dd" stroke-width="4"/><rect x="30" y="62" width="16" height="9" rx="2" fill="#f4b62f"/><rect x="50" y="66" width="16" height="9" rx="2" fill="#f28b6b"/><rect x="38" y="50" width="16" height="9" rx="2" fill="#9fd3c7"/></svg>Gratitude Jar</a>
+  <a class="btn" href="app.html">Open the jar</a>
+</header>
+
+<style>
+.story{position:relative}
+.stick{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.stick::before{content:"";position:absolute;right:-10vw;top:12vh;width:70vw;height:70vw;max-width:900px;max-height:900px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--sun) 30%,transparent),transparent 65%)}
+#c{position:absolute;right:0;top:0;width:56%;height:100%;display:block}
+.fallback{display:none;position:absolute;right:12%;top:22%;width:min(300px,30vw)}
+.no3d #c{display:none}.no3d .fallback{display:block}
+.steps{position:relative;margin-top:-100vh;margin-top:-100svh;z-index:2;pointer-events:none}
+.step{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:90px max(5vw,16px) 40px}
+.step>div{max-width:470px;pointer-events:auto;opacity:.15;transform:translateY(24px);transition:opacity .6s,transform .6s}
+.step.on>div{opacity:1;transform:none}
+.step h1{font-size:clamp(40px,5.4vw,60px);font-weight:900;letter-spacing:-.02em}
+.step h1 em{font:700 1.15em/1 Caveat,cursive;color:var(--coral);font-style:normal}
+.step h2{font-size:clamp(32px,4vw,44px);font-weight:900;letter-spacing:-.01em}
+.step p{margin:16px 0 0;font-size:18px;color:var(--mute)}
+.num{display:inline-block;font:700 28px/1 Caveat,cursive;color:var(--coral);margin-bottom:8px}
+.cta{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center;margin-top:28px}
+.trust{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding:0;list-style:none}
+.trust li{font-size:14px;font-weight:700;padding:6px 12px;border-radius:99px;background:var(--paper);border:1px solid var(--line)}
+.card{position:absolute;right:12%;top:26%;width:min(330px,40%);background:#fffdf6;color:#2b1f3a;border-radius:6px;padding:26px 24px 20px;box-shadow:0 24px 50px -20px rgba(43,31,58,.5);transform:rotate(2deg) translateY(30px) scale(.92);opacity:0;transition:opacity .5s,transform .5s;z-index:3}
+.card::before{content:"";position:absolute;left:50%;top:-10px;width:72px;height:20px;transform:translateX(-50%) rotate(-2deg);background:rgba(244,182,47,.6);border-radius:2px}
+.card.show{opacity:1;transform:rotate(2deg)}
+.card b{font-size:13px;color:#76688a}
+.card q{display:block;quotes:none;font:700 32px/1.15 Caveat,cursive;margin-top:6px}
+.card small{display:block;margin-top:12px;font-size:12px;color:#76688a}
+@media(max-width:760px){
+  #c{width:100%;height:60%}
+  .stick::before{right:-30vw;top:0;width:130vw;height:130vw}
+  .fallback{right:50%;transform:translateX(50%);top:12%;width:180px}
+  .step{align-items:flex-end;padding-bottom:96px}
+  .step>div{opacity:0}
+  .step>div{background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:20px;padding:22px}
+  .step.hero>div{background:none;border:0;backdrop-filter:none;padding:0}
+  .step.hero{align-items:flex-end}
+  .step p{font-size:16px}
+  .card{right:50%;top:14%;width:min(300px,80vw);transform:translateX(50%) rotate(2deg) translateY(30px)}
+  .card.show{transform:translateX(50%) rotate(2deg)}
+}
+</style>
+<section class="story" id="top">
+  <div class="stick">
+    <canvas id="c" aria-label="A glass jar filling with colorful paper notes"></canvas>
+    <svg class="fallback" viewBox="0 0 100 100" aria-hidden="true"><rect x="22" y="10" width="56" height="16" rx="4" fill="#c9853f"/><rect x="18" y="26" width="64" height="66" rx="14" fill="#e6f1f5" stroke="#b8d3dd" stroke-width="3"/><rect x="30" y="74" width="16" height="9" rx="2" fill="#f4b62f"/><rect x="50" y="76" width="16" height="9" rx="2" fill="#f28b6b"/><rect x="38" y="64" width="16" height="9" rx="2" fill="#9fd3c7"/><rect x="26" y="56" width="16" height="9" rx="2" fill="#c7b3f0"/><rect x="56" y="62" width="16" height="9" rx="2" fill="#f7a8c4"/></svg>
+    <div class="card" id="card" role="status">
+      <b>From 3 months ago</b>
+      <q>Mom called just to say she was proud of me.</q>
+      <small>Example note</small>
+    </div>
+  </div>
+  <div class="steps">
+    <div class="step hero on"><div>
+      <h1>One good thing a day. <em>A whole jar</em> for the hard days.</h1>
+      <p>Write one sentence about something that went right. Drop it in. When you need a lift, shake the jar and read a note from weeks ago.</p>
+      <div class="cta"><a class="btn" id="heroCta" href="app.html">Start your jar, free</a><span class="small">Scroll to see how it works</span></div>
+      <ul class="trust"><li>No account</li><li>No ads</li><li>Notes stay on your device</li></ul>
+    </div></div>
+    <div class="step"><div>
+      <span class="num">1. Write it</span>
+      <h2>Thirty seconds, one sentence.</h2>
+      <p>One prompt: what's one good thing today? Type it, tap Drop it in, and you're done. The sun came out on your walk to class? That counts.</p>
+    </div></div>
+    <div class="step"><div>
+      <span class="num">2. Watch it fill</span>
+      <h2>Every note becomes a slip in your jar.</h2>
+      <p>Day by day the jar fills with color. A streak counter keeps track of how many days in a row you've added something.</p>
+    </div></div>
+    <div class="step"><div>
+      <span class="num">3. Shake it</span>
+      <h2>Rough day? Give it a shake.</h2>
+      <p>The jar hands you a note from an earlier day. Something you were glad about and had probably forgotten.</p>
+    </div></div>
+    <div class="step"><div>
+      <span class="num">4. Remember</span>
+      <h2>Your own good news, back when you need it.</h2>
+      <p>It's a small habit that adds up to a record of everything that went right.</p>
+      <div class="cta"><a class="btn" href="app.html">Drop in your first note</a></div>
+    </div></div>
+  </div>
+</section>
+
+<style>
+.band{padding:clamp(64px,10vw,120px) max(5vw,16px)}
+.in{max-width:1180px;margin:0 auto}
+.band h2{font-size:clamp(34px,4.4vw,50px);font-weight:900;letter-spacing:-.01em;max-width:760px}
+.lead{font-size:19px;color:var(--mute);max-width:640px;margin:16px 0 0}
+.why{background:var(--deep);color:#f2ecfa}
+.why .lead{color:#c9bedb}
+.why h2 em{font:700 1.15em/1 Caveat,cursive;color:var(--sun);font-style:normal}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin-top:44px}
+.feat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:24px}
+.feat svg{width:44px;height:44px}
+.feat h3{font-size:21px;font-weight:800;margin-top:14px}
+.feat p{margin:8px 0 0;color:#c9bedb;font-size:16px}
+</style>
+<section class="band why" id="why">
+  <div class="in">
+    <h2>Gratitude journaling works when you <em>actually do it.</em></h2>
+    <p class="lead">Writing down what went well is one of the most studied habits in positive psychology. The hard part is sticking with it. Gratitude Jar makes it one sentence a day, then gives your notes back when they matter.</p>
+    <div class="feats" id="feats"></div>
+  </div>
+</section>
+
+<style>
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:40px;align-items:start}
+@media(max-width:760px){.faq{grid-template-columns:minmax(0,1fr)}}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:800;font-size:18px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;color:var(--coral);flex:none}
+details[open] summary::after{content:"\2212"}
+summary:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+details p{margin:0 0 18px;color:var(--mute)}
+</style>
+<section class="band" id="faq">
+  <div class="in faq">
+    <div><h2>Questions</h2><p class="lead">Short answers, no fine print.</p></div>
+    <div id="qa"></div>
+  </div>
+</section>
+
+<style>
+.final{background:var(--coral);color:#fff;text-align:center}
+.final h2{margin:0 auto;font-size:clamp(36px,5vw,56px)}
+.final p{margin:16px auto 0;font-size:19px;opacity:.92;max-width:520px}
+.final a.btn{background:#fffdf6;color:#2b1f3a;margin-top:30px;box-shadow:0 12px 30px -12px rgba(0,0,0,.4)}
+footer{padding:28px 16px;text-align:center;font-size:14px;color:var(--mute)}
+footer a{color:inherit}
+.bar{position:fixed;left:12px;right:12px;bottom:12px;z-index:30;display:none}
+.bar a.btn{width:100%}
+@media(max-width:760px){.bar.show{display:block}}
+</style>
+<section class="band final" id="final">
+  <h2>Your first note takes less than a minute.</h2>
+  <p>Free. No sign-up. Your notes stay private in your browser.</p>
+  <a class="btn" href="app.html">Start your jar</a>
+</section>
+<footer>Made by <a href="https://gavrielbernstein.com">Gabe Bernstein</a></footer>
+<div class="bar" id="bar"><a class="btn" href="app.html">Start your jar, free</a></div>
+
+<script>
+{
+const feats=[
+  ['Private by design','Notes are saved only in your browser. No account, no server, nobody else reads them.','<rect x="10" y="20" width="24" height="18" rx="4" fill="#f4b62f"/><path d="M15 20v-5a7 7 0 0 1 14 0v5" stroke="#f4b62f" stroke-width="4" fill="none"/>'],
+  ['One minute a day','A single prompt and a 240-character slip. Short enough that you will keep doing it.','<circle cx="22" cy="22" r="16" fill="none" stroke="#9fd3c7" stroke-width="4"/><path d="M22 12v10l7 5" stroke="#9fd3c7" stroke-width="4" fill="none" stroke-linecap="round"/>'],
+  ['Streaks that nudge','See how many days in a row you have added a note. Miss a day and the streak resets, your notes stay.','<path d="M22 6c4 8 12 11 12 21a12 12 0 0 1-24 0c0-6 4-9 6-13 1 4 3 6 6 6 0-5-2-9 0-14z" fill="#f28b6b"/>'],
+  ['Every note, kept','Browse every note you have written, newest first. Delete any of them whenever you want.','<rect x="8" y="10" width="28" height="8" rx="2" fill="#c7b3f0"/><rect x="8" y="22" width="28" height="8" rx="2" fill="#f7a8c4"/><rect x="8" y="34" width="20" height="6" rx="2" fill="#f6d6a1"/>']
+];
+document.getElementById('feats').innerHTML=feats.map(([t,d,i])=>`<div class="feat"><svg viewBox="0 0 44 44" aria-hidden="true">${i}</svg><h3>${t}</h3><p>${d}</p></div>`).join('');
+const qa=[
+  ['Is it really free?','Yes. There is no paid tier and no ads.'],
+  ['Do I need an account?','No. Open the page and write your first note.'],
+  ['Where are my notes stored?','In your browser on your device. Nothing is sent to a server. If you clear your browser data, your notes are deleted too.'],
+  ['Do notes sync between my phone and laptop?','Not right now. Notes live in the browser you wrote them in, so pick one device for your jar.'],
+  ['What if I miss a day?','Your streak starts over, and every note you have written stays in the jar.']
+];
+document.getElementById('qa').innerHTML=qa.map(([q,a],i)=>`<details${i?'':' open'}><summary>${q}</summary><p>${a}</p></details>`).join('');
+const steps=[...document.querySelectorAll('.step')];
+const stepObs=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{rootMargin:'-35% 0px -35% 0px'});
+steps.forEach(s=>stepObs.observe(s));
+const bar=document.getElementById('bar');let heroVis=true,finalVis=false;
+const barObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.target.id==='heroCta')heroVis=e.isIntersecting;else finalVis=e.isIntersecting});bar.classList.toggle('show',!heroVis&&!finalVis)});
+barObs.observe(document.getElementById('heroCta'));barObs.observe(document.getElementById('final'));
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const story=document.getElementById('top'),canvas=document.getElementById('c'),card=document.getElementById('card');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let renderer;
+try{if(!window.THREE)throw 0;renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true})}catch(e){document.body.classList.add('no3d')}
+if(renderer){
+const clamp=v=>Math.min(1,Math.max(0,v)),seg=(p,a,b)=>clamp((p-a)/(b-a));
+const io=t=>t<.5?4*t*t*t:1-((-2*t+2)**3)/2;
+const bounce=t=>{const n=7.5625,d=2.75;if(t<1/d)return n*t*t;if(t<2/d)return n*(t-=1.5/d)*t+.75;if(t<2.5/d)return n*(t-=2.25/d)*t+.9375;return n*(t-=2.625/d)*t+.984375};
+let s=11;const rand=()=>(s=s*16807%2147483647)/2147483647;
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(30,1,.1,100);
+scene.add(new THREE.HemisphereLight(0xfff7ea,0xcdb89c,1.05));
+const key=new THREE.DirectionalLight(0xffffff,.85);key.position.set(4,7,5);scene.add(key);
+const back=new THREE.DirectionalLight(0xbfe3ff,.5);back.position.set(-5,3,-4);scene.add(back);
+
+const sc=document.createElement('canvas');sc.width=sc.height=128;const g=sc.getContext('2d');
+const gr=g.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(60,40,30,.38)');gr.addColorStop(1,'rgba(60,40,30,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+const shadow=new THREE.Mesh(new THREE.PlaneGeometry(4.2,4.2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,depthWrite:false}));
+shadow.rotation.x=-Math.PI/2;scene.add(shadow);
+
+const jar=new THREE.Group();scene.add(jar);
+const prof=[[0,.02],[1,.02],[1.17,.1],[1.25,.32],[1.25,2.25],[1.2,2.48],[1,2.62],[.95,2.7],[.95,2.98]].map(([x,y])=>new THREE.Vector2(x,y));
+const glass=new THREE.Mesh(new THREE.LatheGeometry(prof,72),new THREE.MeshPhysicalMaterial({color:0xd6ecf3,roughness:.05,metalness:0,clearcoat:1,clearcoatRoughness:.05,transparent:true,opacity:.3,side:THREE.DoubleSide,depthWrite:false}));
+glass.renderOrder=2;jar.add(glass);
+const edge=new THREE.MeshStandardMaterial({color:0xb8d3dd,roughness:.2,transparent:true,opacity:.8});
+const lip=new THREE.Mesh(new THREE.TorusGeometry(.95,.045,12,72),edge);lip.rotation.x=Math.PI/2;lip.position.y=2.98;jar.add(lip);
+const base=new THREE.Mesh(new THREE.TorusGeometry(1.1,.05,12,72),edge);base.rotation.x=Math.PI/2;base.position.y=.07;jar.add(base);
+const shine=new THREE.Mesh(new THREE.PlaneGeometry(.14,1.7),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.45,depthWrite:false}));
+scene.add(shine);shine.renderOrder=3;
+
+const lid=new THREE.Group();jar.add(lid);
+const lidMat=new THREE.MeshStandardMaterial({color:0xc9853f,roughness:.45,metalness:.1});
+lid.add(new THREE.Mesh(new THREE.CylinderGeometry(1.04,1.04,.38,72),lidMat));
+const top=new THREE.Mesh(new THREE.CylinderGeometry(.96,1.04,.06,72),new THREE.MeshStandardMaterial({color:0xdba060,roughness:.4}));top.position.y=.22;lid.add(top);
+const rg=new THREE.BoxGeometry(.035,.3,.05),rm=new THREE.MeshStandardMaterial({color:0xa86a2c,roughness:.6});
+for(let i=0;i<48;i++){const a=i/48*Math.PI*2,r=new THREE.Mesh(rg,rm);r.position.set(Math.cos(a)*1.045,0,Math.sin(a)*1.045);r.rotation.y=-a;lid.add(r)}
+
+const COLORS=[0xf4b62f,0xf28b6b,0xf6d6a1,0x9fd3c7,0xc7b3f0,0xf7a8c4];
+const mats=COLORS.map(c=>new THREE.MeshStandardMaterial({color:c,roughness:.85}));
+const sg=new THREE.BoxGeometry(.46,.025,.22),N=46,slips=[];
+for(let i=0;i<N;i++){
+  const m=new THREE.Mesh(sg,mats[Math.floor(rand()*mats.length)]);
+  const r=Math.sqrt(rand())*.86,a=rand()*Math.PI*2;
+  m.userData={rest:new THREE.Vector3(Math.cos(a)*r,.12+i*.036+rand()*.06,Math.sin(a)*r),rx:(rand()-.5)*.9,ry:rand()*6.28,rz:(rand()-.5)*.9,sx:(rand()-.5)*.4,sz:(rand()-.5)*.4,spin:(rand()-.5)*8,t0:i<4?.16+i*.028:.29+(i-4)/(N-4)*.24};
+  m.visible=false;jar.add(m);slips.push(m);
+}
+const pop=new THREE.Mesh(new THREE.BoxGeometry(.9,.03,.44),new THREE.MeshStandardMaterial({color:0xf4b62f,roughness:.8}));
+pop.visible=false;scene.add(pop);
+
+function size(){
+  const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;
+  renderer.setSize(w,h,false);camera.aspect=w/h;
+  const d=camera.aspect<.75?11.5/Math.max(camera.aspect/.75,.62):9.6;
+  camera.position.set(0,3.1,d);camera.lookAt(0,2,0);camera.updateProjectionMatrix();
+}
+const ro=new ResizeObserver(size);ro.observe(canvas);size();
+
+let target=0,sp=0,live=true;
+const vis=new IntersectionObserver(es=>{live=es[0].isIntersecting});vis.observe(story);
+function progress(){const r=story.getBoundingClientRect();target=clamp(-r.top/(r.height-innerHeight))}
+addEventListener('scroll',progress,{passive:true});progress();
+
+function frame(ms){
+  requestAnimationFrame(frame);
+  if(!live)return;
+  const t=ms/1000;
+  sp=reduce?target:sp+(target-sp)*.1;
+  const open=Math.max(seg(sp,.12,.18)*(1-seg(sp,.55,.61)),seg(sp,.78,.82));
+  lid.position.set(open*1.15,3.12+open*.6,0);lid.rotation.z=-open*.4;
+  const env=reduce?0:Math.sin(Math.PI*seg(sp,.63,.77));
+  jar.rotation.y=sp*Math.PI*1.4+(reduce?0:t*.12);
+  jar.rotation.z=Math.sin(t*16)*.13*env;jar.position.x=Math.sin(t*13)*.08*env;
+  slips.forEach((m,i)=>{
+    const u=m.userData,k=seg(sp,u.t0,u.t0+.045);m.visible=k>0;if(!k)return;
+    const b=bounce(k);
+    m.position.set(u.sx+(u.rest.x-u.sx)*k,4.6+(u.rest.y-4.6)*b+Math.sin(t*22+i)*.035*env,u.sz+(u.rest.z-u.sz)*k);
+    m.rotation.set(u.rx*k,u.ry+u.spin*(1-k),u.rz*k);
+  });
+  const kp=io(seg(sp,.8,.92));pop.visible=kp>0&&sp<.97;
+  pop.position.set(0,1.9+kp*2.5,kp*1.6);pop.rotation.set(-kp*1.15,(1-kp)*5,0);pop.scale.setScalar(1+kp*.35);
+  shine.position.set(-.82+jar.position.x,1.35,1.02);
+  card.classList.toggle('show',sp>.9);
+  renderer.render(scene,camera);
+}
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
