@@ -7,20 +7,20 @@
 <title>Orryx: your Towson semester in one place</title>
 <meta name="claude:search" content="Landing page for Orryx, a free semester planner for Towson students. Visitors scroll through a 3D animation showing syllabi turning into a class dashboard, try a live GPA calculator, and read features, privacy details and an FAQ. Dark gold-and-black design with a glowing planet-like orb.">
 <meta name="description" content="Orryx is a free semester planner made for Towson students. Copy one prompt, paste it into ChatGPT or Claude with your syllabi, and Orryx fills in every class. See what's due and what you need on the final. No account. Everything stays on your device.">
-<link rel="canonical" href="https://orryx.com/">
+<link rel="canonical" href="https://gavrielbernstein.com/orryx/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Orryx">
 <meta property="og:title" content="Orryx: your Towson semester in one place">
 <meta property="og:description" content="Set up every class from your syllabi in about two minutes, then see what's due and what you need on the final. Free, no account. Made by a Towson student.">
-<meta property="og:url" content="https://orryx.com/">
-<meta property="og:image" content="https://orryx.com/og.png">
+<meta property="og:url" content="https://gavrielbernstein.com/orryx/">
+<meta property="og:image" content="https://gavrielbernstein.com/orryx/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Orryx logo with a glowing gold orb and the line: Just ask. Orryx has your semester.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Orryx: your Towson semester in one place">
 <meta name="twitter:description" content="Set up every class from your syllabi in about two minutes, then see what's due and what you need on the final. Free, no account. Made by a Towson student.">
-<meta name="twitter:image" content="https://orryx.com/og.png">
+<meta name="twitter:image" content="https://gavrielbernstein.com/orryx/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffbb00'/%3E%3Ccircle cx='15' cy='17' r='8' fill='none' stroke='%23111' stroke-width='3'/%3E%3Ccircle cx='24' cy='8' r='3.5' fill='%23111'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -92,12 +92,12 @@ h1{font-size:clamp(46px,7.2vw,88px);line-height:.98;letter-spacing:-.045em;font-
 .trust li::before{content:"✓";color:var(--gold);font-weight:800;margin-right:7px}
 .orb-scene{perspective:1000px;display:grid;place-items:center;aspect-ratio:1;max-width:520px;width:100%;margin:0 auto}
 .orb-trigger{all:unset;cursor:pointer;display:block;width:100%;height:100%;border-radius:50%}
-.orb-rig{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .15s linear}
+.orb-rig{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .15s linear}
 .planet{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff6d2 0,#ffd95a 16%,#ffbb00 40%,#b57300 72%,#3d2700 100%);box-shadow:0 0 140px 10px rgba(255,187,0,.35),inset -34px -44px 90px rgba(0,0,0,.55);animation:breathe 6s ease-in-out infinite}
 .ring{position:absolute;inset:4%;border-radius:50%;border:2px solid rgba(255,215,102,.55);transform:rotateX(74deg) rotateY(-14deg);transform-style:preserve-3d}
-.ring .spin{position:absolute;inset:0;border-radius:50%;animation:orbit 14s linear infinite}
+.ring .spin{display:block;position:absolute;inset:0;border-radius:50%;animation:orbit 14s linear infinite}
 .moon{position:absolute;top:-11px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--dark);border:3px solid var(--gold2)}
-.chip{position:absolute;background:rgba(27,31,36,.92);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.35;white-space:nowrap;box-shadow:0 20px 40px -18px #000}
+.chip{position:absolute;text-align:left;background:rgba(27,31,36,.92);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.35;white-space:nowrap;box-shadow:0 20px 40px -18px #000}
 .chip small{display:block;color:var(--mute);font-size:13px}
 .chip b{color:var(--gold2)}
 .c1{top:8%;left:-4%;transform:translateZ(90px)}
@@ -107,13 +107,14 @@ h1{font-size:clamp(46px,7.2vw,88px);line-height:.98;letter-spacing:-.045em;font-
 @keyframes orbit{to{transform:rotate(360deg)}}
 @keyframes breathe{50%{box-shadow:0 0 170px 20px rgba(255,187,0,.42),inset -34px -44px 90px rgba(0,0,0,.55)}}
 @media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.orb-scene{max-width:380px}.c2{right:0}.c1{left:0}}
+@media(max-width:400px){.chip{font-size:13px;padding:8px 11px}.chip small{font-size:12px}}
 </style>
 <section class="hero">
   <div class="wrap">
     <div>
       <span class="pill">Free beta for Towson students</span>
       <h1>Just ask. Orryx has your semester.</h1>
-      <p class="sub">Paste one prompt into ChatGPT or Claude with your <b>syllabi</b> and every class fills itself in. Then add <b>grades</b> as they come back and see what's due and what you need on the final.</p>
+      <p class="sub">Paste one prompt into ChatGPT or Claude with your <b>syllabi</b>, paste the reply into Orryx, and every class fills itself in. Then add <b>grades</b> as they come back and see what's due and what you need on the final.</p>
       <div class="cta-row">
         <a href="app.html" class="btn">Set up my semester free</a>
         <a href="#how" class="link">Watch how it works</a>
@@ -125,13 +126,13 @@ h1{font-size:clamp(46px,7.2vw,88px);line-height:.98;letter-spacing:-.045em;font-
     <div>
       <div class="orb-scene">
         <button type="button" class="orb-trigger" id="orbBtn" aria-label="Open a preview of Orryx answering a question">
-          <div class="orb-rig" id="orbRig" aria-hidden="true">
-            <div class="ring"><div class="spin"><div class="moon"></div></div></div>
-            <div class="planet"></div>
-            <div class="chip c1"><small>Due Thursday</small>Calc II problem set</div>
-            <div class="chip c2"><small>Chem 111 final</small>Need <b>81%</b> for a B</div>
-            <div class="chip c3"><small>Thursday</small>Work shift, 5 to 10 PM</div>
-          </div>
+          <span class="orb-rig" id="orbRig" aria-hidden="true">
+            <span class="ring"><span class="spin"><span class="moon"></span></span></span>
+            <span class="planet"></span>
+            <span class="chip c1"><small>Due Thursday</small>Calc II problem set</span>
+            <span class="chip c2"><small>Chem 111 final</small>Need <b>81%</b> for a B</span>
+            <span class="chip c3"><small>Thursday</small>Work shift, 5 to 10 PM</span>
+          </span>
         </button>
       </div>
       <span class="tap">Tap the orb for a preview. Example data.</span>
@@ -177,6 +178,7 @@ h1{font-size:clamp(46px,7.2vw,88px);line-height:.98;letter-spacing:-.045em;font-
 .pin.static .step{opacity:1}
 .pin.static .sheet,.pin.static .chat{display:none}
 @media(max-width:860px){
+  .pin{height:320vh}
   .pin-in{grid-template-columns:1fr;align-content:center;gap:10px;padding-top:70px}
   .pin-in h2{font-size:30px}
   .steps{margin-top:14px}
@@ -370,7 +372,7 @@ details p{color:var(--mute);padding:0 0 22px;max-width:620px}
     <h2 id="cta-title">Start the semester ahead.</h2>
     <p>Set up every class in about two minutes. Free, no account, and everything stays on your device.</p>
     <a href="app.html" class="btn">Open Orryx</a>
-    <p class="note">Found a bug or have an idea? Email hello@orryx.com.</p>
+    <p class="note">Found a bug or have an idea? Email <a href="mailto:hello@orryx.com">hello@orryx.com</a>.</p>
   </div>
 </section>
 </main>
@@ -497,6 +499,7 @@ const setMenu = open => {
 burger.addEventListener('click', () => setMenu(!links.classList.contains('open')));
 links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
 document.addEventListener('click', e => { if (links.classList.contains('open') && !nav.contains(e.target)) setMenu(false); });
+links.addEventListener('keydown', e => { if (e.key === 'Tab' && !e.shiftKey && document.activeElement === links.querySelector('a:last-child')) setMenu(false); });
 
 const navLinks = [...links.querySelectorAll('a')];
 if ('IntersectionObserver' in window) {
@@ -556,7 +559,7 @@ function frame() {
   nav.classList.toggle('scrolled', scrollY > 12);
   if (!reduce) {
     const total = pin.offsetHeight - innerHeight;
-    render(clamp(-pin.getBoundingClientRect().top / total));
+    render(total > 0 ? clamp(-pin.getBoundingClientRect().top / total) : 1);
     const s = Math.min(scrollY / innerHeight, 1);
     rig.style.transform = `rotateX(${my * -14 + s * 25}deg) rotateY(${mx * 22}deg) translateY(${s * 60}px) scale(${1 - s * .15})`;
   }
