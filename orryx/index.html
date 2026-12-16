@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111315">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e1012">
 <title>Orryx: your Towson semester in one place</title>
+<meta name="claude:search" content="Landing page for Orryx, a free semester planner for Towson students. Visitors scroll through a 3D animation showing syllabi turning into a class dashboard, try a live GPA calculator, and read features, privacy details and an FAQ. Dark gold-and-black design with a glowing planet-like orb.">
 <meta name="description" content="Orryx is a free semester planner made for Towson students. Copy one prompt, paste it into ChatGPT or Claude with your syllabi, and Orryx fills in every class. See what's due and what you need on the final. No account. Everything stays on your device.">
 <link rel="canonical" href="https://orryx.com/">
 <meta property="og:type" content="website">
@@ -23,10 +24,45 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffbb00'/%3E%3Ccircle cx='15' cy='17' r='8' fill='none' stroke='%23111' stroke-width='3'/%3E%3Ccircle cx='24' cy='8' r='3.5' fill='%23111'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0e1012;--bg2:#15181c;--card:#1b1f24;--line:#2b3037;--ink:#f5f0e4;--mute:#a9a497;--gold:#ffbb00;--gold2:#ffd766;--paper:#f6f1e6;--dark:#111}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+h2{font-size:clamp(32px,4.6vw,52px);line-height:1.05;letter-spacing:-.035em;font-weight:800}
+h3{font-size:19px;line-height:1.25;letter-spacing:-.01em}
+.wrap{width:min(1180px,92vw);margin:0 auto}
+.lede{color:var(--mute);font-size:18px;max-width:620px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;background:var(--gold);color:var(--dark);font-weight:700;text-decoration:none;padding:12px 24px;border-radius:999px;border:0;font-size:16px;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 34px -10px rgba(255,187,0,.65)}
+.btn.sm{min-height:40px;padding:8px 18px;font-size:15px}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+.sec{padding:clamp(80px,11vw,140px) 0}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
+
+<style>
+.nav{position:fixed;inset:0 0 auto;z-index:50;display:flex;align-items:center;gap:24px;padding:12px 4vw;border-bottom:1px solid transparent;transition:background .3s,border-color .3s}
+.nav.scrolled{background:rgba(14,16,18,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.02em;text-decoration:none}
+.logo i{width:28px;height:28px;flex:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffbb00'/%3E%3Ccircle cx='15' cy='17' r='8' fill='none' stroke='%23111' stroke-width='3'/%3E%3Ccircle cx='24' cy='8' r='3.5' fill='%23111'/%3E%3C/svg%3E") center/contain no-repeat}
+.links{display:flex;gap:26px;margin-left:auto}
+.links a{text-decoration:none;color:var(--mute);font-size:15px;font-weight:500;transition:color .2s}
+.links a:hover,.links a.active{color:var(--ink)}
+.burger{display:none;width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--ink);font-size:24px;cursor:pointer}
+@media(max-width:860px){
+  .nav{gap:12px}.nav .btn{margin-left:auto}
+  .burger{display:block}
+  .links{position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;margin:0;background:var(--bg);border-bottom:1px solid var(--line);display:none}
+  .links.open{display:flex}
+  .links a{padding:15px 4vw;border-top:1px solid var(--line);font-size:17px}
+}
+</style>
 <nav class="nav" id="nav" aria-label="Main">
   <a href="#home" class="logo"><i></i>Orryx</a>
   <div class="links" id="links">
@@ -34,209 +70,528 @@
     <a href="#features">Features</a>
     <a href="#gpa">GPA</a>
     <a href="#your-data">Your data</a>
-    <a href="#later">Coming later</a>
+    <a href="#faq">FAQ</a>
   </div>
   <a href="app.html" class="btn sm">Open Orryx</a>
   <button class="burger" id="burger" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="links">+</button>
 </nav>
 
 <main id="home">
+
+<style>
+.hero{min-height:100svh;display:grid;align-items:center;padding:110px 0 70px;position:relative;overflow:hidden;background:radial-gradient(60% 55% at 78% 45%,rgba(255,187,0,.16),transparent 70%),var(--bg)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center}
+.pill{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--gold2);font-weight:600}
+.pill::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
+h1{font-size:clamp(46px,7.2vw,88px);line-height:.98;letter-spacing:-.045em;font-weight:800;margin:22px 0 22px}
+.sub{font-size:19px;color:var(--mute);max-width:560px}
+.sub b{color:var(--ink);font-weight:600}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:30px 0 26px}
+.cta-row .link{font-weight:600;text-decoration:none;padding:10px 4px;border-bottom:1px solid var(--line)}
+.trust{display:flex;flex-wrap:wrap;gap:10px 22px;list-style:none;font-size:15px;color:var(--mute)}
+.trust li::before{content:"✓";color:var(--gold);font-weight:800;margin-right:7px}
+.orb-scene{perspective:1000px;display:grid;place-items:center;aspect-ratio:1;max-width:520px;width:100%;margin:0 auto}
+.orb-trigger{all:unset;cursor:pointer;display:block;width:100%;height:100%;border-radius:50%}
+.orb-rig{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .15s linear}
+.planet{position:absolute;inset:18%;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff6d2 0,#ffd95a 16%,#ffbb00 40%,#b57300 72%,#3d2700 100%);box-shadow:0 0 140px 10px rgba(255,187,0,.35),inset -34px -44px 90px rgba(0,0,0,.55);animation:breathe 6s ease-in-out infinite}
+.ring{position:absolute;inset:4%;border-radius:50%;border:2px solid rgba(255,215,102,.55);transform:rotateX(74deg) rotateY(-14deg);transform-style:preserve-3d}
+.ring .spin{position:absolute;inset:0;border-radius:50%;animation:orbit 14s linear infinite}
+.moon{position:absolute;top:-11px;left:50%;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--dark);border:3px solid var(--gold2)}
+.chip{position:absolute;background:rgba(27,31,36,.92);border:1px solid var(--line);border-radius:14px;padding:10px 14px;font-size:14px;line-height:1.35;white-space:nowrap;box-shadow:0 20px 40px -18px #000}
+.chip small{display:block;color:var(--mute);font-size:13px}
+.chip b{color:var(--gold2)}
+.c1{top:8%;left:-4%;transform:translateZ(90px)}
+.c2{bottom:14%;right:-6%;transform:translateZ(130px)}
+.c3{bottom:4%;left:6%;transform:translateZ(60px)}
+.tap{display:block;text-align:center;color:var(--mute);font-size:14px;margin-top:6px}
+@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes breathe{50%{box-shadow:0 0 170px 20px rgba(255,187,0,.42),inset -34px -44px 90px rgba(0,0,0,.55)}}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.orb-scene{max-width:380px}.c2{right:0}.c1{left:0}}
+</style>
 <section class="hero">
   <div class="wrap">
     <div>
-      <span class="tag mono">Free beta · Made for Towson students</span>
-      <h1>Just ask.<br><em>Orryx</em> has your semester.</h1>
-      <p class="sub">Copy one prompt, paste it into ChatGPT or Claude with your <b>syllabi</b>, and paste the answer back. Orryx fills in every class. After that, add <b>grades</b> as they come in and tap a question like what's due this week or what you need on the final to get a B.</p>
-      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:24px 0 14px">
-        <a href="app.html" class="btn">Open Orryx</a>
-        <a href="#how" style="color:inherit;font-weight:600">See how it works</a>
+      <span class="pill">Free beta for Towson students</span>
+      <h1>Just ask. Orryx has your semester.</h1>
+      <p class="sub">Paste one prompt into ChatGPT or Claude with your <b>syllabi</b> and every class fills itself in. Then add <b>grades</b> as they come back and see what's due and what you need on the final.</p>
+      <div class="cta-row">
+        <a href="app.html" class="btn">Set up my semester free</a>
+        <a href="#how" class="link">Watch how it works</a>
       </div>
-      <p class="student-note"><strong>Made by a Towson student</strong> for Towson students. Free and no account. Your own ChatGPT or Claude reads the syllabus, and Orryx does the math right in your browser.</p>
+      <ul class="trust">
+        <li>Free</li><li>No account</li><li>Stays on your device</li><li>About 2 minutes to set up</li>
+      </ul>
     </div>
     <div>
-      <button type="button" id="orbBtn" class="orb-trigger" aria-label="Open a preview of Orryx answering a question">
-        <div class="orb" aria-hidden="true"><img class="orb-art" src="orb.webp" alt="" width="860" height="860" draggable="false"></div>
-      </button>
-      <p class="orb-caption">Tap for a preview</p>
+      <div class="orb-scene">
+        <button type="button" class="orb-trigger" id="orbBtn" aria-label="Open a preview of Orryx answering a question">
+          <div class="orb-rig" id="orbRig" aria-hidden="true">
+            <div class="ring"><div class="spin"><div class="moon"></div></div></div>
+            <div class="planet"></div>
+            <div class="chip c1"><small>Due Thursday</small>Calc II problem set</div>
+            <div class="chip c2"><small>Chem 111 final</small>Need <b>81%</b> for a B</div>
+            <div class="chip c3"><small>Thursday</small>Work shift, 5 to 10 PM</div>
+          </div>
+        </button>
+      </div>
+      <span class="tap">Tap the orb for a preview. Example data.</span>
     </div>
   </div>
 </section>
 
-<div class="strip" aria-hidden="true"><div><span>SYLLABUS SETUP</span>✦<span>GRADE TRACKER</span>✦<span>GPA MATH</span>✦<span>THIS WEEK</span>✦<span>QUICK QUESTIONS</span>✦<span>CALENDAR EXPORT</span>✦<span>SYLLABUS SETUP</span>✦<span>GRADE TRACKER</span>✦<span>GPA MATH</span>✦<span>THIS WEEK</span>✦<span>QUICK QUESTIONS</span>✦<span>CALENDAR EXPORT</span>✦</div></div>
+<style>
+.pin{height:420vh;position:relative;background:linear-gradient(var(--bg),var(--bg2) 30%,var(--bg2) 70%,var(--bg))}
+.pin-in{position:sticky;top:0;height:100svh;width:min(1180px,92vw);margin:0 auto;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px;align-items:center;padding-top:60px}
+.steps{list-style:none;margin-top:28px;display:grid;gap:6px}
+.step{padding:14px 0 14px 22px;border-left:2px solid var(--line);opacity:.38;transition:opacity .4s,border-color .4s}
+.step.on{opacity:1;border-color:var(--gold)}
+.step span{color:var(--gold2);font-weight:700;font-size:14px}
+.step p{color:var(--mute);font-size:16px;margin-top:4px}
+.bar{height:3px;background:var(--line);border-radius:3px;margin-top:22px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--gold)}
+.scene{position:relative;height:min(600px,74svh);perspective:1400px}
+.stage{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.stage>*{position:absolute;left:50%;top:50%;will-change:transform,opacity}
+.sheet{width:190px;height:250px;margin:-125px 0 0 -95px;background:var(--paper);color:#1c1c1c;border-radius:10px;padding:18px 16px;box-shadow:0 30px 60px -20px rgba(0,0,0,.7)}
+.sheet b{display:block;font-size:14px}
+.sheet small{display:block;font-size:12px;color:#6b6457;margin-bottom:12px}
+.sheet i{display:block;height:7px;border-radius:4px;background:#ddd4c2;margin:9px 0}
+.sheet i.g{background:var(--gold)}
+.card3{width:360px;margin:-160px 0 0 -180px;height:320px;border-radius:20px;padding:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 40px 90px -30px #000}
+.chat{background:#23272d;border:1px solid var(--line)}
+.chat .who{font-size:13px;color:var(--mute);margin-bottom:6px}
+.msg{background:#2e333a;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45}
+.files{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+.files span{font-size:12px;background:#3a3f47;border-radius:8px;padding:4px 8px}
+.reply{border:1px dashed var(--gold);border-radius:14px;padding:12px 14px;font-size:13px;color:var(--gold2);font-family:ui-monospace,Menlo,monospace;line-height:1.5}
+.app{background:var(--paper);color:#1a1a1a}
+.app header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.app header b{font-size:18px}
+.app header span{font-size:13px;color:#6b6457}
+.row{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:10px 0;border-top:1px solid #e3dbcb;font-size:15px}
+.row em{font-style:normal;color:#6b6457;font-size:13px}
+.row strong{background:var(--dark);color:var(--gold);border-radius:8px;padding:2px 8px;font-size:14px;min-width:36px;text-align:center}
+.due{margin-top:10px;background:#fff4cf;border-radius:10px;padding:9px 12px;font-size:13px}
+.pin.static{height:auto}
+.pin.static .pin-in{position:relative;height:auto;padding:100px 0}
+.pin.static .step{opacity:1}
+.pin.static .sheet,.pin.static .chat{display:none}
+@media(max-width:860px){
+  .pin-in{grid-template-columns:1fr;align-content:center;gap:10px;padding-top:70px}
+  .pin-in h2{font-size:30px}
+  .steps{margin-top:14px}
+  .step{display:none;padding:6px 0 6px 16px}
+  .step.on,.pin.static .step{display:block}
+  .scene{height:52svh;transform:scale(.8);transform-origin:center top}
+}
+</style>
+<section class="pin" id="how" aria-labelledby="how-title">
+  <div class="pin-in">
+    <div>
+      <h2 id="how-title">Set up your whole semester in two minutes.</h2>
+      <ol class="steps" id="steps">
+        <li class="step on"><span>Step 1</span><h3>Copy the Orryx prompt.</h3><p>One tap copies it. It tells ChatGPT or Claude what to pull from your syllabi: grading weights, due dates, exams and point values.</p></li>
+        <li class="step"><span>Step 2</span><h3>Paste it into ChatGPT or Claude.</h3><p>Attach every syllabus PDF in the same message. You get back all your classes in one block of text.</p></li>
+        <li class="step"><span>Step 3</span><h3>Paste the reply into Orryx.</h3><p>Orryx fills in your classes, assignments and due dates, and shows you what it found so you can check it before saving.</p></li>
+      </ol>
+      <div class="bar" aria-hidden="true"><i id="bar"></i></div>
+    </div>
+    <div class="scene" aria-hidden="true">
+      <div class="stage" id="stage">
+        <div class="sheet"><b>BIO 201</b><small>Syllabus, Fall</small><i style="width:90%"></i><i style="width:70%"></i><i class="g" style="width:55%"></i><i style="width:80%"></i><i style="width:60%"></i><i style="width:85%"></i></div>
+        <div class="sheet"><b>CALC II</b><small>Syllabus, Fall</small><i style="width:75%"></i><i class="g" style="width:65%"></i><i style="width:90%"></i><i style="width:50%"></i><i style="width:80%"></i><i style="width:70%"></i></div>
+        <div class="sheet"><b>CHEM 111</b><small>Syllabus, Fall</small><i style="width:85%"></i><i style="width:60%"></i><i style="width:75%"></i><i class="g" style="width:70%"></i><i style="width:55%"></i><i style="width:90%"></i></div>
+        <div class="sheet"><b>ENGL 102</b><small>Syllabus, Fall</small><i style="width:65%"></i><i style="width:85%"></i><i class="g" style="width:50%"></i><i style="width:75%"></i><i style="width:90%"></i><i style="width:60%"></i></div>
+        <div class="card3 chat">
+          <div class="who">You, in ChatGPT or Claude</div>
+          <div class="msg">Here's my Orryx prompt. Read these syllabi and give me every class in the Orryx format.</div>
+          <div class="files"><span>bio201.pdf</span><span>calc2.pdf</span><span>chem111.pdf</span><span>engl102.pdf</span></div>
+          <div class="reply">ORRYX v1 · 4 classes<br>27 assignments · 8 exams<br>weights found ✓</div>
+        </div>
+        <div class="card3 app">
+          <header><b>Fall semester</b><span>Example screen</span></header>
+          <div class="row"><span>BIO 201</span><em>4 cr</em><strong>B+</strong></div>
+          <div class="row"><span>CALC II</span><em>4 cr</em><strong>A-</strong></div>
+          <div class="row"><span>CHEM 111</span><em>4 cr</em><strong>B</strong></div>
+          <div class="row"><span>ENGL 102</span><em>3 cr</em><strong>A</strong></div>
+          <div class="due">This week: Calc II problem set Thu, Bio lab report Fri</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 
-<section class="sec" id="how">
+<style>
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:48px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px;transition:transform .3s,border-color .3s}
+.card:hover{transform:translateY(-4px);border-color:#4a4434}
+.card p{color:var(--mute);font-size:16px;margin-top:10px}
+.ico{width:44px;height:44px;border-radius:12px;background:rgba(255,187,0,.12);display:grid;place-items:center;margin-bottom:18px}
+.ico svg{width:22px;height:22px;stroke:var(--gold);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style>
+<section class="sec" id="features">
   <div class="wrap">
-    <h2>Set up your whole semester in two minutes.</h2>
-    <p class="lede">Do it once at the start of the semester. After that, Orryx does the math and keeps everything in order.</p>
-    <div class="grid3 steps">
-      <div class="card"><h3>Copy the Orryx prompt.</h3><p>One tap copies it. The prompt tells ChatGPT or Claude exactly what to pull from your syllabi: grading weights, due dates, exams and point values.</p></div>
-      <div class="card"><h3>Paste it into ChatGPT or Claude.</h3><p>Attach all your syllabus PDFs in the same message. It sends back every class in one block of text.</p></div>
-      <div class="card"><h3>Paste the reply into Orryx.</h3><p>Orryx fills in all your classes, assignments and due dates, then shows you what it found so you can check it before saving.</p></div>
-    </div>
+    <h2>Everything in the beta.</h2>
+    <p class="lede">This is the whole current version. Anything not listed here is under coming later, further down.</p>
+    <div class="grid" id="featGrid"></div>
   </div>
 </section>
 
-<section class="sec dark" id="features">
-  <div class="wrap">
-    <h2>What's in the beta.</h2>
-    <p class="lede">This is everything in the current version. If something isn't here, it's in the <a href="#later">coming later</a> section.</p>
-    <div class="grid3">
-      <div class="card"><div class="ico">01</div><h3>Syllabus setup.</h3><p>Use the Orryx prompt with ChatGPT or Claude to bring in every class at once, or set a class up by hand. Either way, you check everything before it saves.</p></div>
-      <div class="card"><div class="ico">02</div><h3>Grade tracker.</h3><p>Enter scores by hand or paste your Blackboard grades page. Orryx follows each class's rules, such as dropping the lowest quiz or letting the final replace a low exam.</p></div>
-      <div class="card"><div class="ico">03</div><h3>What do I need?</h3><p>Pick a class and a target grade. Orryx tells you the average you need on the work that's left, and a what-if slider shows where you'd end up.</p></div>
-      <div class="card"><div class="ico">04</div><h3>This week.</h3><p>Your deadlines and exams sit next to your work shifts on one screen, so a heavy week shows up before it starts.</p></div>
-      <div class="card"><div class="ico">05</div><h3>Quick questions.</h3><p>Tap a question like "What's due tomorrow?" or "What's my grade in Bio?" Every answer comes straight from your classes and grades. Nothing is guessed.</p></div>
-      <div class="card"><div class="ico">06</div><h3>Add to your calendar.</h3><p>Download your deadlines, exams and any study blocks you add as a calendar file. It opens in Apple Calendar, Google Calendar, Outlook and most other calendar apps.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="sec" id="gpa">
+<style>
+.gpa-band{background:var(--paper);color:#1a1a1a}
+.gpa-band .lede{color:#5d574b}
+.gpa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center}
+.chk{list-style:none;margin-top:26px;display:grid;gap:12px;font-size:17px}
+.chk li{padding-left:30px;position:relative}
+.chk li::before{content:"";position:absolute;left:0;top:5px;width:18px;height:18px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3.5'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat}
+.calc{background:var(--dark);color:var(--ink);border-radius:24px;padding:28px;box-shadow:0 40px 80px -40px rgba(0,0,0,.6)}
+.calc-top{display:flex;justify-content:space-between;align-items:end;gap:16px;padding-bottom:18px;border-bottom:1px solid var(--line)}
+.calc-top span{color:var(--mute);font-size:14px}
+.big{font-size:64px;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--gold)}
+.crow{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.crow em{font-style:normal;color:var(--mute);font-size:14px}
+.crow select{appearance:none;-webkit-appearance:none;background:#23272d;color:var(--ink);border:1px solid var(--line);border-radius:10px;font:600 16px Inter,system-ui,sans-serif;padding:9px 30px 9px 12px;min-height:44px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffbb00' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center;background-size:13px}
+.calc-foot{margin-top:16px;font-size:14px;color:var(--mute)}
+.delta{font-weight:700}
+@media(max-width:860px){.gpa{grid-template-columns:1fr;gap:36px}.big{font-size:52px}}
+</style>
+<section class="sec gpa-band" id="gpa">
   <div class="wrap gpa">
     <div>
       <h2>Your GPA, worked out for you.</h2>
-      <p class="lede">Orryx uses Towson's grade points along with each class's grading weights and credit hours. The math runs in plain code, so the numbers are exact.</p>
+      <p class="lede">Orryx uses Towson's grade points with each class's grading weights and credit hours. The math runs in plain code, so the numbers are exact.</p>
       <ul class="chk">
         <li>Semester GPA and cumulative GPA side by side.</li>
-        <li>Pick a class and a target grade to see exactly what you need on the rest.</li>
+        <li>Pick a class and a target grade to see what you need on the rest.</li>
         <li>Try what-if grades before the semester ends.</li>
         <li>Rules like a dropped lowest quiz are part of the math.</li>
       </ul>
     </div>
-    <div class="gpa-card" role="group" aria-label="Example GPA tracker screen">
-      <div class="gpa-top"><div><span class="mono">Semester GPA</span><b>3.47</b></div><div><span class="mono">Cumulative GPA</span><b>3.38</b></div></div>
-      <div class="crow"><span>BIO 201</span><span class="mono">4 cr</span><strong>B+</strong></div>
-      <div class="crow"><span>CALC II</span><span class="mono">4 cr</span><strong>A-</strong></div>
-      <div class="crow"><span>CHEM 111</span><span class="mono">4 cr</span><strong>B</strong></div>
-      <div class="crow"><span>ENGL 102</span><span class="mono">3 cr</span><strong>A</strong></div>
-      <div class="gpa-foot">What if Chem ends at an A-? <b>Semester GPA: 3.65.</b></div>
-      <div class="crow note mono">Example screen. Not real data.</div>
+    <div class="calc" role="group" aria-labelledby="calcLabel">
+      <div class="calc-top">
+        <div><span id="calcLabel">Try it: change a grade</span><div class="big" id="gpaOut" aria-live="polite">3.47</div></div>
+        <span class="delta" id="gpaDelta">Semester GPA</span>
+      </div>
+      <div id="calcRows"></div>
+      <p class="calc-foot">Example classes, not real data. Uses Towson's 4.0 scale with plus and minus grades.</p>
     </div>
   </div>
 </section>
 
-<section class="sec dark" id="your-data">
+<style>
+.cmp{width:100%;border-collapse:collapse;margin-top:44px;font-size:16px}
+.cmp th,.cmp td{padding:16px 14px;text-align:left;border-bottom:1px solid var(--line)}
+.cmp thead th{font-size:15px;color:var(--mute);font-weight:600}
+.cmp thead th.us{color:var(--gold)}
+.cmp td.us{background:rgba(255,187,0,.07);font-weight:600}
+.cmp tbody th{font-weight:600}
+.y{color:var(--gold)}.n{color:#6f6a60}
+@media(max-width:600px){.cmp{font-size:14px}.cmp th,.cmp td{padding:12px 8px}}
+</style>
+<section class="sec" id="compare">
+  <div class="wrap">
+    <h2>Why not just use a spreadsheet?</h2>
+    <p class="lede">You could. Here's what you'd be building by hand.</p>
+    <div class="scroll" style="overflow-x:auto">
+      <table class="cmp">
+        <thead><tr><th scope="col"></th><th scope="col" class="us">Orryx</th><th scope="col">Spreadsheet</th><th scope="col">Paper planner</th></tr></thead>
+        <tbody id="cmpBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<style>
+.data-band{background:var(--bg2)}
+.badge{display:inline-block;margin-top:16px;font-size:13px;font-weight:600;color:var(--gold2);border:1px solid #4a4434;border-radius:999px;padding:4px 12px}
+.vault{margin-top:56px;border-radius:28px;padding:clamp(32px,5vw,60px);background:var(--gold);color:var(--dark);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px;align-items:center}
+.vault h2{font-size:clamp(30px,4vw,46px)}
+.vault p{font-size:18px;margin-top:12px}
+.vault ul{list-style:none;display:grid;gap:10px;font-weight:600}
+.vault li{background:rgba(17,17,17,.08);border-radius:12px;padding:12px 16px}
+@media(max-width:860px){.vault{grid-template-columns:1fr}}
+</style>
+<section class="sec data-band" id="your-data">
   <div class="wrap">
     <h2>Your information, added your way.</h2>
     <p class="lede">Orryx doesn't log in to Blackboard or any other school system, and it never asks for those passwords. You bring your information in yourself.</p>
-    <div class="grid3">
-      <div class="card"><div class="ico">S</div><h3>Your syllabi.</h3><p>Use the Orryx prompt with ChatGPT or Claude, then paste the reply in. Orryx never sees your PDFs. It only reads the text you paste.</p><p class="badge-row"><span class="badge">Prompt and paste</span></p></div>
-      <div class="card"><div class="ico">B</div><h3>Blackboard grades.</h3><p>Copy your grades page and paste it into Orryx. It finds each score, matches it to your assignments, then asks you to confirm.</p><p class="badge-row"><span class="badge">Copy and paste</span></p></div>
-      <div class="card"><div class="ico">31</div><h3>Shifts and calendar.</h3><p>Add work shifts by hand, including ones that repeat weekly. Export deadlines and study blocks as a calendar file for any calendar app.</p><p class="badge-row"><span class="badge">By hand and download</span></p></div>
+    <div class="grid" id="dataGrid"></div>
+    <div class="vault">
+      <div>
+        <h2>Your grades stay on your device.</h2>
+        <p>Orryx saves everything in your browser. There's no account and nothing gets sent to a server. The details are in the <a href="privacy.html">privacy policy</a>.</p>
+      </div>
+      <ul><li>No account to make</li><li>Download a backup file anytime</li><li>Clear everything with one tap</li></ul>
     </div>
   </div>
 </section>
 
-<section class="big">
-  <div class="wrap">
-    <h2>Your grades stay on your device.</h2>
-    <p>Orryx saves everything in your browser. There's no account and nothing gets sent to a server. Download a backup file anytime, or clear everything with one tap. The details are in the <a href="privacy.html">privacy policy</a>.</p>
+<style>
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:48px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:22px 40px 22px 0;font-weight:700;font-size:18px;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:16px;font-size:28px;font-weight:400;color:var(--gold);transition:transform .25s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{color:var(--mute);padding:0 0 22px;max-width:620px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin-top:24px}
+.chips li{border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:15px;background:var(--card)}
+.chips small{color:var(--gold2);margin-left:6px}
+@media(max-width:860px){.faq{grid-template-columns:1fr;gap:20px}}
+</style>
+<section class="sec" id="faq">
+  <div class="wrap faq">
+    <div>
+      <h2>Questions before you start.</h2>
+      <p class="lede">Something else on your mind? Email <a href="mailto:hello@orryx.com">hello@orryx.com</a>.</p>
+    </div>
+    <div id="faqList"></div>
   </div>
-</section>
-
-<section class="sec" id="later">
-  <div class="wrap">
-    <h2>Coming later.</h2>
+  <div class="wrap" id="later" style="margin-top:90px">
+    <h2 style="font-size:clamp(26px,3vw,36px)">Coming later.</h2>
     <p class="lede">Ideas for after the beta. None of these are in the current version, and some depend on approval from Towson.</p>
     <ul class="chips">
-      <li>Upload syllabi right in Orryx</li>
-      <li>Shift calendar links</li>
-      <li>Sync across devices</li>
-      <li>Direct Blackboard sync <small>Needs Towson IT approval</small></li>
-      <li>Calendar subscription feed</li>
-      <li>Degree tracker</li>
+      <li>Upload syllabi right in Orryx</li><li>Shift calendar links</li><li>Sync across devices</li>
+      <li>Direct Blackboard sync <small>Needs Towson IT approval</small></li><li>Calendar subscription feed</li><li>Degree tracker</li>
     </ul>
   </div>
 </section>
 
+<style>
+.cta{padding:clamp(90px,12vw,150px) 0;text-align:center;background:radial-gradient(50% 70% at 50% 100%,rgba(255,187,0,.25),transparent 70%),var(--bg)}
+.cta h2{font-size:clamp(40px,6vw,72px)}
+.cta p{color:var(--mute);font-size:19px;margin:16px auto 30px;max-width:520px}
+.cta .note{font-size:14px;margin-top:20px}
+</style>
 <section class="cta" id="contact" aria-labelledby="cta-title">
   <div class="wrap">
     <h2 id="cta-title">Start the semester ahead.</h2>
     <p>Set up every class in about two minutes. Free, no account, and everything stays on your device.</p>
-    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:20px">
-      <a href="app.html" class="btn">Open Orryx</a>
-    </div>
-    <p style="margin-top:14px;font-size:14px;opacity:.75">Found a bug or have an idea? Email <a href="mailto:hello@orryx.com">hello@orryx.com</a>.</p>
+    <a href="app.html" class="btn">Open Orryx</a>
+    <p class="note">Found a bug or have an idea? Email hello@orryx.com.</p>
   </div>
 </section>
 </main>
 
+<style>
+footer{border-top:1px solid var(--line);padding:48px 0 36px;font-size:15px;color:var(--mute)}
+.ft{display:flex;flex-wrap:wrap;justify-content:space-between;gap:28px}
+.ft .logo{color:var(--ink);margin-bottom:8px}
+.fl{display:flex;flex-wrap:wrap;gap:10px 22px}
+.fl a{text-decoration:none}.fl a:hover{color:var(--ink)}
+.fb{margin-top:32px;font-size:13px;line-height:1.6}
+</style>
 <footer>
-  <div class="ft">
-    <div><div class="logo"><i></i>Orryx</div><p>Your semester in one place. Made by a Towson student, for Towson students.</p></div>
-    <div class="fl">
-      <a href="app.html">Open Orryx</a>
-      <a href="#how">How it works</a>
-      <a href="#features">Features</a>
-      <a href="#gpa">GPA</a>
-      <a href="#your-data">Your data</a>
-      <a href="privacy.html">Privacy</a>
-      <a href="terms.html">Terms</a>
-      <a href="mailto:hello@orryx.com">hello@orryx.com</a>
+  <div class="wrap">
+    <div class="ft">
+      <div><div class="logo"><i></i>Orryx</div><p>Your semester in one place. Made by a Towson student, for Towson students.</p></div>
+      <div class="fl">
+        <a href="app.html">Open Orryx</a><a href="#how">How it works</a><a href="#features">Features</a><a href="#gpa">GPA</a><a href="#your-data">Your data</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="mailto:hello@orryx.com">hello@orryx.com</a>
+      </div>
     </div>
+    <div class="fb">&copy; 2026 Orryx. Orryx is an independent student project. It is not affiliated with or endorsed by Towson University, Blackboard, OpenAI, Anthropic or Apple. Screens shown are examples.</div>
   </div>
-  <div class="fb">&copy; 2026 Orryx. Orryx is an independent student project. It is not affiliated with or endorsed by Towson University, Blackboard, OpenAI, Anthropic or Apple. Screens shown are examples.</div>
 </footer>
 
+<style>
+.ov{position:fixed;inset:0;z-index:100;background:rgba(8,9,10,.94);backdrop-filter:blur(10px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+.ov.show{display:flex}
+.ov .x{position:absolute;top:18px;right:18px;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:26px;cursor:pointer}
+.ov-orb{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff6d2 0,#ffd95a 16%,#ffbb00 40%,#b57300 72%,#3d2700 100%);box-shadow:0 0 90px rgba(255,187,0,.4);animation:breathe 3s ease-in-out infinite}
+.ov-orb.fast{animation-duration:.9s}
+.ov-state{color:var(--gold2);font-weight:600;font-size:14px}
+.heard{font-size:clamp(24px,4vw,36px);font-weight:700;min-height:1.3em}
+.answer{font-size:clamp(17px,2.4vw,21px);color:var(--mute);max-width:560px;min-height:3em}
+.ov-foot{font-size:13px;color:#6f6a60}
+body.ov-open{overflow:hidden}
+</style>
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="Orryx answer preview" aria-hidden="true">
   <button class="x" id="ovClose" type="button" aria-label="Close preview">×</button>
-  <span class="mono" id="ovState">You tapped</span>
-  <div class="orb" id="ovOrb" aria-hidden="true"><img class="orb-art" src="orb.webp" alt="" width="860" height="860" draggable="false"></div>
+  <span class="ov-state" id="ovState">You tapped</span>
+  <div class="ov-orb" id="ovOrb" aria-hidden="true"></div>
   <p class="heard" id="heard" aria-hidden="true"></p>
-  <p class="reply" id="reply" aria-hidden="true"></p>
+  <p class="answer" id="answer" aria-hidden="true"></p>
   <p class="sr-only" id="ovSay" aria-live="polite"></p>
-  <span class="mono ov-foot">Example answer. Not real data.</span>
+  <span class="ov-foot">Example answer. Not real data.</span>
 </div>
 
 <script>
+{
 const $ = id => document.getElementById(id);
-const burger = $('burger'), links = $('links'), nav = $('nav');
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const seg = (p, a, b) => clamp((p - a) / (b - a));
+const ease = t => t < .5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* mobile menu */
-function setMenu(open){
+/* content */
+const icon = d => `<div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg></div>`;
+const features = [
+  ['<path d="M6 3h9l3 3v15H6z"/><path d="M9 11h6M9 15h6"/>', 'Syllabus setup.', 'Use the Orryx prompt with ChatGPT or Claude to bring in every class at once, or set a class up by hand. Either way, you check everything before it saves.'],
+  ['<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', 'Grade tracker.', 'Enter scores by hand or paste your Blackboard grades page. Orryx follows each class\'s rules, like dropping the lowest quiz or letting the final replace a low exam.'],
+  ['<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>', 'What do I need?', 'Pick a class and a target grade. Orryx tells you the average you need on the work that\'s left, and a what-if slider shows where you\'d end up.'],
+  ['<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', 'This week.', 'Deadlines and exams sit next to your work shifts on one screen, so a heavy week shows up before it starts.'],
+  ['<path d="M21 12a8 8 0 0 1-11.6 7.1L4 21l1.9-5.4A8 8 0 1 1 21 12z"/>', 'Quick questions.', 'Tap a question like "What\'s due tomorrow?" or "What\'s my grade in Bio?" Every answer comes straight from your classes and grades. Nothing is guessed.'],
+  ['<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>', 'Add to your calendar.', 'Download deadlines, exams and study blocks as a calendar file. It opens in Apple Calendar, Google Calendar, Outlook and most other calendar apps.']
+];
+$('featGrid').innerHTML = features.map(([d, h, p]) => `<div class="card">${icon(d)}<h3>${h}</h3><p>${p}</p></div>`).join('');
+
+const dataCards = [
+  ['<path d="M6 3h9l3 3v15H6z"/>', 'Your syllabi.', 'Use the Orryx prompt with ChatGPT or Claude, then paste the reply in. Orryx never sees your PDFs. It only reads the text you paste.', 'Prompt and paste'],
+  ['<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>', 'Blackboard grades.', 'Copy your grades page and paste it into Orryx. It finds each score, matches it to your assignments, then asks you to confirm.', 'Copy and paste'],
+  ['<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', 'Shifts and calendar.', 'Add work shifts by hand, including ones that repeat weekly. Export deadlines and study blocks as a calendar file for any calendar app.', 'By hand and download']
+];
+$('dataGrid').innerHTML = dataCards.map(([d, h, p, b]) => `<div class="card">${icon(d)}<h3>${h}</h3><p>${p}</p><span class="badge">${b}</span></div>`).join('');
+
+const Y = '<span class="y">✓</span>', N = '<span class="n">✕</span>';
+const cmp = [
+  ['Setup', 'About 2 minutes from your syllabi', 'Type every assignment yourself', 'Write every date yourself'],
+  ['Weighted grades', Y + ' Automatic', 'Write your own formulas', N],
+  ['Dropped quiz, final replaces exam', Y + ' Built in', 'More formulas', N],
+  ['What you need on the final', Y + ' One tap', 'Even more formulas', N],
+  ['Deadlines next to work shifts', Y, N, 'If you write them in'],
+  ['Cost', 'Free', 'Free', 'Costs money']
+];
+$('cmpBody').innerHTML = cmp.map(([h, a, b, c]) => `<tr><th scope="row">${h}</th><td class="us">${a}</td><td>${b}</td><td>${c}</td></tr>`).join('');
+
+const faqs = [
+  ['Is it really free?', 'Yes. The beta is free and there\'s no account to make. Open it and start.'],
+  ['Do I need ChatGPT or Claude?', 'For the two-minute setup, yes. Any ChatGPT or Claude account that lets you attach files will do. You can also set up each class by hand inside Orryx.'],
+  ['What if the AI reads my syllabus wrong?', 'Orryx shows you everything it found before anything saves, so you can fix a weight or a date first.'],
+  ['Will Orryx ask for my Blackboard password?', 'Never. Orryx doesn\'t connect to Blackboard or any school system. You copy your grades page and paste it in.'],
+  ['Where is my data stored?', 'In your browser on the device you use. Nothing goes to a server. Since there\'s no sync yet, download a backup file if you want to move to another device.'],
+  ['Is this an official Towson app?', 'No. Orryx is an independent project made by a Towson student. It isn\'t affiliated with or endorsed by Towson University.']
+];
+$('faqList').innerHTML = faqs.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('');
+
+/* GPA demo, Towson 4.0 scale */
+const pts = { 'A': 4, 'A-': 3.67, 'B+': 3.33, 'B': 3, 'B-': 2.67, 'C+': 2.33, 'C': 2, 'C-': 1.67, 'D+': 1.33, 'D': 1, 'F': 0 };
+const classes = [['BIO 201', 4, 'B+'], ['CALC II', 4, 'A-'], ['CHEM 111', 4, 'B'], ['ENGL 102', 3, 'A']];
+const opts = g => Object.keys(pts).map(k => `<option${k === g ? ' selected' : ''}>${k}</option>`).join('');
+$('calcRows').innerHTML = classes.map(([n, cr, g], i) => `<div class="crow"><label for="g${i}">${n}</label><em>${cr} cr</em><select id="g${i}" data-cr="${cr}">${opts(g)}</select></div>`).join('');
+const sels = [...document.querySelectorAll('#calcRows select')];
+const calc = () => {
+  let q = 0, c = 0;
+  sels.forEach(s => { q += pts[s.value] * +s.dataset.cr; c += +s.dataset.cr; });
+  return q / c;
+};
+const base = calc();
+const showGpa = () => {
+  const g = calc(), d = g - base;
+  $('gpaOut').textContent = g.toFixed(2);
+  const dt = $('gpaDelta');
+  dt.textContent = Math.abs(d) < .005 ? 'Semester GPA' : (d > 0 ? '+' : '') + d.toFixed(2) + ' vs. now';
+  dt.style.color = Math.abs(d) < .005 ? '' : d > 0 ? 'var(--gold)' : '#ff8a7a';
+};
+sels.forEach(s => s.addEventListener('change', showGpa));
+showGpa();
+
+/* nav */
+const nav = $('nav'), links = $('links'), burger = $('burger');
+const setMenu = open => {
   links.classList.toggle('open', open);
   burger.textContent = open ? '×' : '+';
   burger.setAttribute('aria-expanded', open);
-}
+};
 burger.addEventListener('click', () => setMenu(!links.classList.contains('open')));
 links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
-document.addEventListener('click', e => {
-  if (links.classList.contains('open') && !nav.contains(e.target)) setMenu(false);
-});
-links.addEventListener('keydown', e => {
-  if (e.key === 'Tab' && !e.shiftKey && document.activeElement === links.querySelector('a:last-child')) setMenu(false);
-});
+document.addEventListener('click', e => { if (links.classList.contains('open') && !nav.contains(e.target)) setMenu(false); });
 
-/* answer preview overlay
-   Typed text is hidden from screen readers; each full line goes to #ovSay once it is done. */
-const ov = $('ov'), heard = $('heard'), reply = $('reply'), ovState = $('ovState'), ovOrb = $('ovOrb');
+const navLinks = [...links.querySelectorAll('a')];
+if ('IntersectionObserver' in window) {
+  const navObserver = new IntersectionObserver(entries => entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    navLinks.forEach(a => {
+      const on = a.getAttribute('href') === '#' + en.target.id;
+      a.classList.toggle('active', on);
+      on ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current');
+    });
+  }), { rootMargin: '-40% 0px -55% 0px' });
+  navLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean).forEach(s => navObserver.observe(s));
+}
+
+/* 3D scroll scene */
+const pin = $('how'), stage = $('stage'), bar = $('bar');
+const sheets = [...stage.querySelectorAll('.sheet')];
+const chat = stage.querySelector('.chat'), app = stage.querySelector('.app');
+const rows = [...app.querySelectorAll('.row, .due')];
+const steps = [...document.querySelectorAll('#steps .step')];
+
+function render(p) {
+  const a = ease(seg(p, 0, .3));     // sheets fan out
+  const b = ease(seg(p, .32, .6));   // sheets fly into the chat
+  const c = ease(seg(p, .62, .82));  // chat flips into the app
+  stage.style.transform = `rotateX(${14 - 10 * c}deg) rotateY(${-28 + 40 * a - 12 * c}deg)`;
+  sheets.forEach((s, i) => {
+    const k = i - 1.5;
+    const x = k * 125 * a * (1 - b), y = -40 * b + (1 - a) * i * -6;
+    const z = -Math.abs(k) * 70 * a * (1 - b) - 320 * b + i * 4 * (1 - a);
+    s.style.transform = `translate3d(${x}px,${y}px,${z}px) rotateY(${-12 * k * a * (1 - b)}deg) rotateZ(${4 * k * a * (1 - b) + (1 - a) * (i * 3 - 4)}deg) scale(${1 - .45 * b})`;
+    s.style.opacity = 1 - seg(p, .45, .58);
+  });
+  const z = -520 * (1 - b);
+  chat.style.transform = `translateZ(${z}px) rotateY(${180 * c}deg)`;
+  chat.style.opacity = seg(p, .36, .5);
+  app.style.transform = `translateZ(${z}px) rotateY(${180 * c - 180}deg)`;
+  app.style.opacity = seg(p, .36, .5);
+  rows.forEach((r, i) => {
+    const t = ease(seg(p, .8 + i * .03, .88 + i * .03));
+    r.style.transform = `translateZ(${(1 - t) * 60}px)`;
+    r.style.opacity = .15 + .85 * t;
+  });
+  const active = p < .31 ? 0 : p < .61 ? 1 : 2;
+  steps.forEach((s, i) => s.classList.toggle('on', i === active));
+  bar.style.width = (p * 100).toFixed(1) + '%';
+}
+
+/* hero orb tilt */
+const rig = $('orbRig');
+let mx = 0, my = 0;
+if (!reduce) addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; tick(); }, { passive: true });
+
+let queued = false;
+function frame() {
+  queued = false;
+  nav.classList.toggle('scrolled', scrollY > 12);
+  if (!reduce) {
+    const total = pin.offsetHeight - innerHeight;
+    render(clamp(-pin.getBoundingClientRect().top / total));
+    const s = Math.min(scrollY / innerHeight, 1);
+    rig.style.transform = `rotateX(${my * -14 + s * 25}deg) rotateY(${mx * 22}deg) translateY(${s * 60}px) scale(${1 - s * .15})`;
+  }
+}
+function tick() { if (!queued) { queued = true; requestAnimationFrame(frame); } }
+if (reduce) { pin.classList.add('static'); render(1); steps.forEach(s => s.classList.add('on')); }
+addEventListener('scroll', tick, { passive: true });
+addEventListener('resize', tick);
+frame();
+
+/* answer preview overlay */
+const ov = $('ov'), heard = $('heard'), answer = $('answer'), ovState = $('ovState'), ovOrb = $('ovOrb');
 let timers = [], lastFocus = null;
 const later = (f, t) => timers.push(setTimeout(f, t));
-function type(el, text, speed, done){
+function type(el, text, speed, done) {
   let i = 0;
-  (function step(){
-    el.textContent = text.slice(0, i++);
-    if (i <= text.length) later(step, speed); else if (done) done();
-  })();
+  (function step() { el.textContent = text.slice(0, i++); if (i <= text.length) later(step, speed); else if (done) done(); })();
 }
-function openOv(){
+function openOv() {
   lastFocus = document.activeElement;
-  heard.textContent = ''; reply.textContent = ''; $('ovSay').textContent = '';
+  heard.textContent = ''; answer.textContent = ''; $('ovSay').textContent = '';
   ovState.textContent = 'You tapped'; ovOrb.classList.remove('fast');
   ov.classList.add('show'); ov.setAttribute('aria-hidden', 'false'); document.body.classList.add('ov-open'); $('ovClose').focus();
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  later(() => type(heard, '“What’s due this week?”', reduce ? 1 : 38, () => {
+  later(() => type(heard, '"What\'s due this week?"', reduce ? 1 : 38, () => {
     $('ovSay').textContent = 'You: ' + heard.textContent;
     later(() => {
       ovState.textContent = 'Orryx'; ovOrb.classList.add('fast');
-      type(reply, 'Calc II problem set, due Thursday. Bio lab report, due Friday. Heads up: you work Thursday from 5 to 10 PM.', reduce ? 1 : 22, () => {
+      type(answer, 'Calc II problem set, due Thursday. Bio lab report, due Friday. Heads up: you work Thursday from 5 to 10 PM.', reduce ? 1 : 22, () => {
         ovState.textContent = 'Preview'; ovOrb.classList.remove('fast');
-        $('ovSay').textContent = 'Orryx: ' + reply.textContent;
+        $('ovSay').textContent = 'Orryx: ' + answer.textContent;
       });
     }, 500);
-  }), 700);
+  }), 600);
 }
-function closeOv(){
+function closeOv() {
   timers.forEach(clearTimeout); timers = [];
   ov.classList.remove('show'); ov.setAttribute('aria-hidden', 'true'); document.body.classList.remove('ov-open');
   if (lastFocus) lastFocus.focus();
@@ -245,62 +600,12 @@ $('orbBtn').addEventListener('click', openOv);
 $('ovClose').addEventListener('click', closeOv);
 ov.addEventListener('click', e => { if (e.target === ov) closeOv(); });
 addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return;
-  if (ov.classList.contains('show')) closeOv();
-  else if (links.classList.contains('open')) { setMenu(false); burger.focus(); }
+  if (e.key === 'Escape') {
+    if (ov.classList.contains('show')) closeOv();
+    else if (links.classList.contains('open')) { setMenu(false); burger.focus(); }
+  }
+  if (e.key === 'Tab' && ov.classList.contains('show')) { e.preventDefault(); $('ovClose').focus(); }
 });
-/* keep keyboard focus inside the preview while it's open */
-ov.addEventListener('keydown', e => {
-  if (e.key !== 'Tab') return;
-  const focusable = [...ov.querySelectorAll('button,[href],input,[tabindex]:not([tabindex="-1"])')].filter(el => !el.disabled);
-  if (!focusable.length) return;
-  const first = focusable[0], last = focusable[focusable.length - 1];
-  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-  else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-});
-
-/* scroll reveal: content stays visible if JavaScript is off */
-document.documentElement.classList.add('js-reveal');
-const revealTargets = document.querySelectorAll('.sec .wrap > h2, .sec .wrap > .lede, .sec .card, .chips, .gpa-card, .big .wrap, .cta .wrap');
-revealTargets.forEach(el => {
-  el.classList.add('reveal');
-  if (el.classList.contains('card')) el.dataset.delay = String([...el.parentElement.children].indexOf(el) % 3 + 1);
-});
-if ('IntersectionObserver' in window) {
-  const revealObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (entry.isIntersecting) { entry.target.classList.add('in-view'); revealObserver.unobserve(entry.target); }
-    });
-  }, { threshold: 0.12, rootMargin: '0px 0px -35px 0px' });
-  revealTargets.forEach(el => revealObserver.observe(el));
-
-  /* highlight the nav link for the section on screen */
-  const sectionLinks = [...links.querySelectorAll('a[href^="#"]')];
-  const navObserver = new IntersectionObserver(entries => {
-    entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      sectionLinks.forEach(a => {
-        const active = a.getAttribute('href') === '#' + entry.target.id;
-        a.classList.toggle('active', active);
-        if (active) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
-      });
-    });
-  }, { rootMargin: '-28% 0px -62% 0px' });
-  sectionLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean).forEach(s => navObserver.observe(s));
-} else {
-  revealTargets.forEach(el => el.classList.add('in-view'));
-}
-
-/* darker nav after scrolling */
-const updateNav = () => nav.classList.toggle('scrolled', window.scrollY > 12);
-updateNav();
-addEventListener('scroll', updateNav, { passive: true });
-
-/* pause the marquee on hover */
-const marquee = document.querySelector('.strip div');
-if (marquee) {
-  marquee.parentElement.addEventListener('mouseenter', () => marquee.style.animationPlayState = 'paused');
-  marquee.parentElement.addEventListener('mouseleave', () => marquee.style.animationPlayState = '');
 }
 </script>
 </body>
