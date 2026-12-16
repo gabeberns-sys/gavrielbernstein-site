@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aveley Farms Coffee Roasters | Towson & Timonium, MD</title>
+<meta name="description" content="Sustainably sourced, locally roasted specialty coffee. Cafes in Towson and Timonium, Maryland. Espresso, seasonal lattes, breakfast burritos and fresh-roasted beans shipped to your door.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --cream:#f4ece1; --paper:#fbf7f1; --espresso:#1d120c; --bean:#3b2214;
+  --clay:#c4682f; --clay-dark:#a4521f; --sage:#6f7d4a; --muted:#7a6a5e;
+  --serif:'Fraunces',Georgia,serif; --sans:'Inter',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--cream);color:var(--espresso);line-height:1.6;overflow-x:hidden}
+a{color:inherit}
+img{max-width:100%}
+
+/* 3D canvas */
+#scene{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+main,header,footer{position:relative;z-index:1}
+
+/* progress */
+#progress{position:fixed;top:0;left:0;height:3px;width:0;background:var(--clay);z-index:60}
+
+/* nav */
+nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:18px 5vw;transition:background .3s,box-shadow .3s}
+nav.solid{background:rgba(244,236,225,.92);backdrop-filter:blur(10px);box-shadow:0 1px 0 rgba(29,18,12,.08)}
+.logo{font-family:var(--serif);font-weight:800;font-size:1.25rem;letter-spacing:-.02em;text-decoration:none}
+.logo span{display:block;font-family:var(--sans);font-weight:500;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.nav-links{display:flex;gap:28px;align-items:center}
+.nav-links a{text-decoration:none;font-size:.92rem;font-weight:500}
+.nav-links a:not(.btn):hover{color:var(--clay)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:999px;font-weight:600;font-size:.95rem;text-decoration:none;transition:transform .2s,background .2s,box-shadow .2s;border:2px solid transparent;cursor:pointer}
+.btn-primary{background:var(--clay);color:#fff}
+.btn-primary:hover{background:var(--clay-dark);transform:translateY(-2px);box-shadow:0 10px 24px rgba(196,104,47,.3)}
+.btn-ghost{border-color:var(--espresso);color:var(--espresso)}
+.btn-ghost:hover{background:var(--espresso);color:var(--cream)}
+.btn-sm{padding:9px 18px;font-size:.85rem}
+
+/* layout */
+section{min-height:100vh;display:flex;align-items:center;padding:120px 5vw}
+.wrap{max-width:1200px;margin:0 auto;width:100%}
+.half{max-width:540px}
+.right{margin-left:auto}
+.eyebrow{font-size:.75rem;letter-spacing:.24em;text-transform:uppercase;font-weight:600;color:var(--clay);margin-bottom:18px;display:block}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.025em;line-height:1.05}
+h1{font-size:clamp(3rem,7.5vw,6.2rem);font-weight:800}
+h2{font-size:clamp(2.2rem,4.8vw,3.8rem);font-weight:600;margin-bottom:22px}
+h3{font-size:1.4rem;font-weight:600;margin-bottom:8px}
+.lede{font-size:1.15rem;color:#4a3b31;margin:24px 0 34px;max-width:460px}
+p+p{margin-top:14px}
+.cta-row{display:flex;gap:14px;flex-wrap:wrap}
+.trust{display:flex;align-items:center;gap:12px;margin-top:36px;font-size:.9rem;color:var(--muted)}
+.stars{color:var(--clay);letter-spacing:2px;font-size:1.05rem}
+
+/* panels for readability over the 3D layer */
+.panel{background:rgba(251,247,241,.78);backdrop-filter:blur(6px);border-radius:24px;padding:44px}
+
+/* sourcing */
+.stat-row{display:flex;gap:36px;margin-top:30px;flex-wrap:wrap}
+.stat b{display:block;font-family:var(--serif);font-size:2.4rem;font-weight:800;color:var(--sage);line-height:1}
+.stat small{font-size:.82rem;color:var(--muted)}
+
+/* roast section (dark) */
+.dark{background:transparent;color:var(--cream)}
+.dark .lede,.dark p{color:#d9c9b8}
+#roast-bg{position:fixed;inset:0;background:var(--espresso);opacity:0;z-index:-1;pointer-events:none;transition:opacity .1s linear}
+.steps{list-style:none;margin-top:28px;display:grid;gap:18px}
+.steps li{display:flex;gap:16px;align-items:flex-start}
+.steps .n{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--clay);color:var(--clay);display:grid;place-items:center;font-weight:600;font-size:.85rem}
+
+/* menu */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:40px}
+.card{background:var(--paper);border-radius:20px;padding:30px;border:1px solid rgba(29,18,12,.07);transition:transform .3s,box-shadow .3s}
+.card:hover{transform:translateY(-6px);box-shadow:0 20px 40px rgba(29,18,12,.1)}
+.card .tag{display:inline-block;font-size:.7rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;background:#efe2d2;color:var(--clay-dark);padding:5px 10px;border-radius:999px;margin-bottom:16px}
+.card p{color:var(--muted);font-size:.95rem}
+.price{font-family:var(--serif);font-weight:600;font-size:1.3rem;margin-top:14px;display:block}
+
+/* subscribe */
+.perks{list-style:none;margin:22px 0 32px;display:grid;gap:12px}
+.perks li{padding-left:30px;position:relative}
+.perks li::before{content:"";position:absolute;left:0;top:7px;width:16px;height:16px;border-radius:50%;background:var(--sage);box-shadow:inset 0 0 0 4px #e7ecd9}
+
+/* reviews */
+.quotes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:36px}
+blockquote{background:var(--paper);border-radius:20px;padding:30px;font-family:var(--serif);font-size:1.15rem;line-height:1.45}
+blockquote cite{display:block;margin-top:16px;font-family:var(--sans);font-style:normal;font-size:.85rem;color:var(--muted)}
+
+/* visit */
+.locs{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;margin-top:36px}
+.loc{background:var(--espresso);color:var(--cream);border-radius:22px;padding:34px}
+.loc h3{color:#fff}
+.loc p{color:#cdbca9;font-size:.95rem}
+.loc .hours{margin:18px 0 24px;font-size:.92rem;border-top:1px solid rgba(255,255,255,.12);padding-top:16px}
+.loc .hours div{display:flex;justify-content:space-between}
+.loc .btn-ghost{border-color:var(--cream);color:var(--cream)}
+.loc .btn-ghost:hover{background:var(--cream);color:var(--espresso)}
+
+footer{background:var(--espresso);color:#cdbca9;padding:60px 5vw 110px;font-size:.9rem}
+footer .wrap{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap}
+footer a{text-decoration:none}
+footer a:hover{color:var(--clay)}
+footer .logo{color:var(--cream)}
+
+/* sticky mobile CTA */
+.sticky-cta{display:none}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+
+@media (max-width:820px){
+  .nav-links a:not(.btn){display:none}
+  section{padding:110px 6vw 90px;min-height:auto}
+  #hero{min-height:100vh}
+  .panel{padding:30px}
+  .right{margin-left:0}
+  .sticky-cta{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:55;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:rgba(244,236,225,.95);backdrop-filter:blur(10px);box-shadow:0 -1px 0 rgba(29,18,12,.08)}
+  .sticky-cta .btn{flex:1;justify-content:center}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .reveal{opacity:1;transform:none;transition:none}
+}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="roast-bg"></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<nav id="nav">
+  <a href="#hero" class="logo">Aveley Farms<span>Coffee Roasters</span></a>
+  <div class="nav-links">
+    <a href="#sourcing">Our Coffee</a>
+    <a href="#menu">Menu</a>
+    <a href="#subscribe">Subscribe</a>
+    <a href="#visit">Visit</a>
+    <a href="https://aveleyfarmscoffee.com" class="btn btn-primary btn-sm">Shop Beans</a>
+  </div>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <section id="hero" data-x="1.7" data-y="0" data-s="1.35" data-roast="1" data-heat="0" data-dark="0">
+    <div class="wrap">
+      <div class="half reveal">
+        <span class="eyebrow">Towson &middot; Timonium &middot; Since 2019</span>
+        <h1>Coffee worth the walk.</h1>
+        <p class="lede">Sustainably sourced, roasted right here in Baltimore County, and pulled fresh every morning by people who care how your cup tastes.</p>
+        <div class="cta-row">
+          <a href="#visit" class="btn btn-primary">Find a Cafe &rarr;</a>
+          <a href="https://aveleyfarmscoffee.com" class="btn btn-ghost">Shop Fresh Beans</a>
+        </div>
+        <div class="trust"><span class="stars">&#9733;&#9733;&#9733;&#9733;&#9733;</span> 4.7 on Google from 455+ reviews</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SOURCING -->
+  <section id="sourcing" data-x="-1.9" data-y="0.1" data-s="1.05" data-roast="0" data-heat="0" data-dark="0">
+    <div class="wrap">
+      <div class="half right panel reveal">
+        <span class="eyebrow">It starts as a green seed</span>
+        <h2>Direct from the people who grow it.</h2>
+        <p>Every coffee we roast begins as a raw green bean on a farm we buy from directly. We build long-term relationships with producers, so they get paid fairly and you get a cup you can feel good about.</p>
+        <p>Fresh green coffee arrives at our roastery every week. Nothing sits around.</p>
+        <div class="stat-row">
+          <div class="stat"><b>Direct</b><small>trade with producers</small></div>
+          <div class="stat"><b>Weekly</b><small>green coffee deliveries</small></div>
+          <div class="stat"><b>2 wks</b><small>drip coffee rotation</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROAST -->
+  <section id="roast" class="dark" data-x="1.8" data-y="0" data-s="1.2" data-roast="1" data-heat="1" data-dark="1">
+    <div class="wrap">
+      <div class="half reveal">
+        <span class="eyebrow">Then we roast it</span>
+        <h2>West Coast style. Baltimore roasted.</h2>
+        <p class="lede">Our founder learned coffee in San Diego and brought that bright, clean, origin-forward approach home. Every batch is roasted in-house at our Timonium roastery.</p>
+        <ul class="steps">
+          <li><span class="n">1</span><div><strong>Sourced</strong><p>Green coffee bought direct, delivered weekly.</p></div></li>
+          <li><span class="n">2</span><div><strong>Roasted</strong><p>Small batches, dialed in for each origin.</p></div></li>
+          <li><span class="n">3</span><div><strong>Served</strong><p>In our cafes, or shipped to your door.</p></div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- MENU -->
+  <section id="menu" data-x="2.9" data-y="1.4" data-s="0.55" data-roast="1" data-heat="0" data-dark="0">
+    <div class="wrap reveal">
+      <span class="eyebrow">At the cafe</span>
+      <h2>What people come back for.</h2>
+      <div class="grid">
+        <div class="card"><span class="tag">Most popular</span><h3>Espresso</h3><p>Our house espresso blend, pulled straight or built into a latte, cappuccino or cortado.</p></div>
+        <div class="card"><span class="tag">Seasonal</span><h3>Autumn Spice Latte</h3><p>Rotating seasonal lattes made with house syrups. Sweet, never too sweet.</p></div>
+        <div class="card"><span class="tag">Kitchen</span><h3>Breakfast Burritos</h3><p>The thing regulars order without looking at the menu. Plus fresh baked goods daily.</p></div>
+        <div class="card"><span class="tag">Iced</span><h3>Cold Brew</h3><p>Slow-steeped, smooth and strong. Grab it in the cafe or take a bag home.</p></div>
+      </div>
+      <div class="grid">
+        <div class="card"><span class="tag">Take home</span><h3>Loring Street Espresso</h3><p>The blend behind our espresso bar.</p><span class="price">$19.00</span></div>
+        <div class="card"><span class="tag">Single origin</span><h3>Ethiopia Harrar</h3><p>Single-origin beans, roasted fresh.</p><span class="price">$18.50</span></div>
+        <div class="card"><span class="tag">Take home</span><h3>Cold Brew Blend</h3><p>Built for steeping at home.</p><span class="price">$16.00</span></div>
+      </div>
+      <div class="cta-row" style="margin-top:30px"><a href="https://aveleyfarmscoffee.com" class="btn btn-primary">Shop All Coffee &rarr;</a></div>
+    </div>
+  </section>
+
+  <!-- SUBSCRIBE -->
+  <section id="subscribe" data-x="-2" data-y="0" data-s="1" data-roast="1" data-heat="0" data-dark="0">
+    <div class="wrap">
+      <div class="half right panel reveal">
+        <span class="eyebrow">Never run out</span>
+        <h2>Fresh roast, every month.</h2>
+        <p>Pick your coffee and we roast and ship it to you on schedule.</p>
+        <ul class="perks">
+          <li><strong>Free shipping</strong> on subscriptions of 2+ bags</li>
+          <li><strong>First access</strong> to new coffees before anyone else</li>
+          <li><strong>Change or cancel</strong> anytime, no hassle</li>
+        </ul>
+        <a href="https://aveleyfarmscoffee.com" class="btn btn-primary">Start My Subscription &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section id="reviews" data-x="0" data-y="2.2" data-s="0.5" data-roast="1" data-heat="0" data-dark="0">
+    <div class="wrap reveal">
+      <span class="eyebrow">&#9733; 4.7 from 455+ Google reviews</span>
+      <h2>Don't take our word for it.</h2>
+      <div class="quotes">
+        <blockquote>&ldquo;Smooth and rich with a sweet but not too sweet mocha flavor. The atmosphere was honestly perfect for an early morning.&rdquo;<cite>Chase, Google review</cite></blockquote>
+        <blockquote>&ldquo;So happy that I found a local roaster that has the best espresso blend.&rdquo;<cite>Heather R., Google review</cite></blockquote>
+        <blockquote>&ldquo;So nice to have a full-fledged coffee shop in Towson. Friendly staff and a delicious iced latte.&rdquo;<cite>Google visitor</cite></blockquote>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISIT -->
+  <section id="visit" data-x="2.6" data-y="-1.6" data-s="0.7" data-roast="1" data-heat="0" data-dark="0">
+    <div class="wrap reveal">
+      <span class="eyebrow">Come say hi</span>
+      <h2>Two cafes. Same coffee.</h2>
+      <div class="locs">
+        <div class="loc">
+          <h3>Towson Cafe</h3>
+          <p>42 W Chesapeake Ave<br>Towson, MD 21204</p>
+          <div class="hours"><div><span>Mon &ndash; Fri</span><span>7am &ndash; 4pm</span></div><div><span>Sat &ndash; Sun</span><span>8am &ndash; 4pm</span></div></div>
+          <div class="cta-row"><a class="btn btn-primary btn-sm" href="https://www.google.com/maps/dir/?api=1&destination=42+W+Chesapeake+Ave+Towson+MD+21204">Get Directions</a><a class="btn btn-ghost btn-sm" href="tel:+14437085737">Call</a></div>
+        </div>
+        <div class="loc">
+          <h3>The Roastery</h3>
+          <p>9490 Deereco Rd<br>Timonium, MD 21093</p>
+          <div class="hours"><div><span>Mon &ndash; Fri</span><span>7am &ndash; 4pm</span></div><div><span>Sat &ndash; Sun</span><span>8am &ndash; 4pm</span></div></div>
+          <div class="cta-row"><a class="btn btn-primary btn-sm" href="https://www.google.com/maps/dir/?api=1&destination=9490+Deereco+Rd+Timonium+MD+21093">Get Directions</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a href="#hero" class="logo">Aveley Farms<span>Coffee Roasters</span></a>
+      <p style="margin-top:14px">Sustainably Sourced || Locally Roasted</p>
+    </div>
+    <div>
+      <p><a href="tel:+14437085737">443-708-5737</a></p>
+      <p><a href="mailto:Info@aveleyfarmscoffee.com">Info@aveleyfarmscoffee.com</a></p>
+    </div>
+    <div>
+      <p><a href="https://instagram.com/aveleyfarmscoffee">Instagram</a></p>
+      <p><a href="https://facebook.com/AveleyFarmsCoffee">Facebook</a></p>
+    </div>
+  </div>
+</footer>
+
+<div class="sticky-cta">
+  <a href="https://www.google.com/maps/dir/?api=1&destination=42+W+Chesapeake+Ave+Towson+MD+21204" class="btn btn-ghost">Directions</a>
+  <a href="https://aveleyfarmscoffee.com" class="btn btn-primary">Shop Beans</a>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  // ---------- UI: nav, progress, reveals ----------
+  var nav=document.getElementById('nav'), bar=document.getElementById('progress'), roastBg=document.getElementById('roast-bg');
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.15});
+  document.querySelectorAll('.reveal').forEach(function(el){io.observe(el);});
+
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(typeof THREE==='undefined'){return;}
+
+  // ---------- Three.js setup ----------
+  var canvas=document.getElementById('scene');
+  var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.outputEncoding=THREE.sRGBEncoding;
+  var scene=new THREE.Scene();
+  var camera=new THREE.PerspectiveCamera(35,1,0.1,100);
+  camera.position.set(0,0,9);
+
+  scene.add(new THREE.HemisphereLight(0xfff1e0,0x3b2214,0.9));
+  var key=new THREE.DirectionalLight(0xffe2c0,1.3); key.position.set(4,5,6); scene.add(key);
+  var rim=new THREE.DirectionalLight(0xc4682f,1.1); rim.position.set(-5,-2,-4); scene.add(rim);
+  var heatLight=new THREE.PointLight(0xff6a1f,0,12); heatLight.position.set(0,-2,3); scene.add(heatLight);
+
+  // coffee bean geometry: squashed ellipsoid with an S-curved crease on the flat side
+  function beanGeometry(detail){
+    var g=new THREE.SphereGeometry(1,detail,detail), p=g.attributes.position, v=new THREE.Vector3();
+    for(var i=0;i<p.count;i++){
+      v.fromBufferAttribute(p,i);
+      var x=v.x,y=v.y,z=v.z;
+      if(z>0){
+        z*=0.55;
+        var cx=0.09*Math.sin(y*2.6), d=x-cx;
+        var fade=Math.pow(Math.max(0,1-Math.abs(y)*0.95),0.5);
+        z-=Math.exp(-(d*d)/0.007)*0.26*fade;
+      }
+      p.setXYZ(i,x*0.78,y*1.08,z*0.92);
+    }
+    g.computeVertexNormals();
+    return g;
+  }
+
+  var green=new THREE.Color('#8a9660'), roasted=new THREE.Color('#4a2a17');
+  var beanMat=new THREE.MeshStandardMaterial({color:roasted.clone(),roughness:0.42,metalness:0.05});
+  var bean=new THREE.Mesh(beanGeometry(128),beanMat);
+  var beanGroup=new THREE.Group(); beanGroup.add(bean); scene.add(beanGroup);
+
+  // background drifting beans
+  var COUNT=window.innerWidth<820?22:42;
+  var smallMat=new THREE.MeshStandardMaterial({color:'#5a3520',roughness:0.5});
+  var field=new THREE.InstancedMesh(beanGeometry(24),smallMat,COUNT);
+  var seeds=[], dummy=new THREE.Object3D();
+  for(var i=0;i<COUNT;i++){
+    seeds.push({x:(Math.random()-.5)*16,y:(Math.random()-.5)*30,z:-4-Math.random()*8,
+      rx:Math.random()*6,ry:Math.random()*6,sp:0.2+Math.random()*0.5,s:0.12+Math.random()*0.16});
+  }
+  scene.add(field);
+
+  // embers for the roasting section
+  var EMB=260, eg=new THREE.BufferGeometry(), ep=new Float32Array(EMB*3), ev=[];
+  for(var j=0;j<EMB;j++){ep[j*3]=(Math.random()-.5)*4;ep[j*3+1]=-3+Math.random()*6;ep[j*3+2]=(Math.random()-.5)*3;ev.push(0.6+Math.random()*1.4);}
+  eg.setAttribute('position',new THREE.BufferAttribute(ep,3));
+  var emberMat=new THREE.PointsMaterial({color:0xff8a3d,size:0.06,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false});
+  var embers=new THREE.Points(eg,emberMat); scene.add(embers);
+
+  // ---------- scroll choreography ----------
+  var sections=[].slice.call(document.querySelectorAll('main section'));
+  function num(el,k){return parseFloat(el.dataset[k])||0;}
+  var cur={x:1.7,y:0,s:1.35,roast:1,heat:0,dark:0}, tgt=Object.assign({},cur);
+  var scrollP=0;
+
+  function smooth(t){return t*t*(3-2*t);}
+  function computeTargets(){
+    var mid=window.scrollY+window.innerHeight/2, keys=['x','y','s','roast','heat','dark'];
+    var centers=sections.map(function(s){return s.offsetTop+s.offsetHeight/2;});
+    var i=0; while(i<centers.length-1&&mid>centers[i+1])i++;
+    var a=sections[i], b=sections[Math.min(i+1,sections.length-1)];
+    var t=a===b?0:Math.min(1,Math.max(0,(mid-centers[i])/(centers[i+1]-centers[i])));
+    if(mid<centers[0])t=0;
+    t=smooth(t);
+    keys.forEach(function(k){tgt[k]=num(a,k)+(num(b,k)-num(a,k))*t;});
+    var max=document.documentElement.scrollHeight-window.innerHeight;
+    scrollP=max>0?window.scrollY/max:0;
+    bar.style.width=(scrollP*100)+'%';
+    nav.classList.toggle('solid',window.scrollY>40);
+  }
+
+  function resize(){
+    var w=window.innerWidth,h=window.innerHeight;
+    renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();
+    computeTargets();
+  }
+  window.addEventListener('resize',resize);
+  window.addEventListener('scroll',computeTargets,{passive:true});
+  resize();
+
+  // ---------- render loop ----------
+  var clock=new THREE.Clock(), mouse={x:0,y:0};
+  window.addEventListener('pointermove',function(e){mouse.x=e.clientX/window.innerWidth-.5;mouse.y=e.clientY/window.innerHeight-.5;});
+
+  function frame(){
+    var dt=Math.min(clock.getDelta(),0.05), t=clock.elapsedTime, ease=reduce?1:1-Math.pow(0.001,dt);
+    for(var k in cur){cur[k]+=(tgt[k]-cur[k])*ease;}
+
+    var mobile=window.innerWidth<820, xf=mobile?0.0:Math.min(1,camera.aspect/1.6);
+    beanGroup.position.set(cur.x*xf, cur.y*(mobile?0.4:1)+(reduce?0:Math.sin(t*1.1)*0.08), mobile?-1.5:0);
+    var sc=cur.s*(mobile?0.85:1); beanGroup.scale.setScalar(sc);
+
+    // scroll-driven spin + idle wobble + mouse tilt
+    bean.rotation.y=scrollP*Math.PI*6+(reduce?0:t*0.25);
+    bean.rotation.x=0.35+Math.sin(scrollP*Math.PI*2)*0.6+mouse.y*0.4;
+    bean.rotation.z=-0.4+scrollP*1.2+mouse.x*0.3;
+
+    // roast color + heat glow
+    beanMat.color.copy(green).lerp(roasted,cur.roast);
+    beanMat.roughness=0.7-cur.roast*0.3;
+    beanMat.emissive.setRGB(0.35*cur.heat,0.09*cur.heat,0);
+    beanMat.emissiveIntensity=0.25+0.2*Math.sin(t*3);
+    heatLight.intensity=cur.heat*3;
+    roastBg.style.opacity=cur.dark.toFixed(3);
+    smallMat.color.set(cur.dark>0.5?'#7a4a2c':'#5a3520');
+
+    // embers rise around the bean
+    emberMat.opacity=cur.heat*0.9;
+    embers.position.copy(beanGroup.position);
+    if(cur.heat>0.01&&!reduce){
+      var pa=eg.attributes.position.array;
+      for(var e=0;e<EMB;e++){pa[e*3+1]+=ev[e]*dt; pa[e*3]+=Math.sin(t*2+e)*0.003; if(pa[e*3+1]>3){pa[e*3+1]=-3;}}
+      eg.attributes.position.needsUpdate=true;
+    }
+
+    // drifting background beans with parallax
+    for(var n=0;n<COUNT;n++){
+      var s=seeds[n], yy=((s.y+scrollP*24*(0.4+s.sp)+15)%30+30)%30-15;
+      dummy.position.set(s.x,yy,s.z);
+      dummy.rotation.set(s.rx+(reduce?0:t*s.sp),s.ry+(reduce?0:t*s.sp*0.7),0);
+      dummy.scale.setScalar(s.s*3);
+      dummy.updateMatrix(); field.setMatrixAt(n,dummy.matrix);
+    }
+    field.instanceMatrix.needsUpdate=true;
+
+    camera.position.x+=(mouse.x*0.4-camera.position.x)*0.05;
+    camera.position.y+=(-mouse.y*0.3-camera.position.y)*0.05;
+    camera.lookAt(0,0,0);
+
+    renderer.render(scene,camera);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
