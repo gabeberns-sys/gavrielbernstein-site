@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#faf7f6; --panel:#ffffff; --line:#ece3e1; --text:#1f1b1a; --muted:#6d6563;
-    --amber:#df5f57; --amber-2:#c9473f; --ok:#2f9e6b;
+    --bg:#0c0f14; --panel:#141922; --line:#232b38; --text:#e9edf3; --muted:#9aa6b8;
+    --amber:#ffb020; --amber-2:#ff8a00; --ok:#3ccf91;
     --display:'Archivo',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -20,15 +20,15 @@
   .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
 
   /* NAV */
-  nav{position:fixed;top:0;left:0;right:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
-  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:84px}
+  nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(12,15,20,.78);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
   .logo{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:.5px}
-  .logo img{height:66px;display:block}
+  .logo span{color:var(--amber)}
   .nav-links{display:flex;gap:28px;align-items:center;font-size:14px;color:var(--muted)}
   .nav-links a:hover{color:var(--text)}
   .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:10px;font-weight:600;font-size:15px;transition:transform .15s,box-shadow .15s}
-  .btn-primary{background:linear-gradient(135deg,var(--amber),var(--amber-2));color:#fff}
-  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(223,95,87,.35)}
+  .btn-primary{background:linear-gradient(135deg,var(--amber),var(--amber-2));color:#111}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(255,160,0,.3)}
   .btn-ghost{border:1px solid var(--line);color:var(--text)}
   .btn-ghost:hover{border-color:var(--amber)}
 
@@ -36,7 +36,7 @@
   #scene{position:relative;height:420vh}
   .sticky{position:sticky;top:0;height:100vh;overflow:hidden}
   #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
-  .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 70% 60%,rgba(223,95,87,.10),transparent 60%),linear-gradient(to right,rgba(250,247,246,.92) 0%,rgba(250,247,246,.55) 42%,transparent 70%)}
+  .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 70% 60%,rgba(255,150,0,.12),transparent 60%),linear-gradient(to right,rgba(12,15,20,.92) 0%,rgba(12,15,20,.55) 42%,transparent 70%)}
   .step{position:absolute;left:max(24px,calc((100vw - 1160px)/2 + 24px));top:50%;transform:translateY(-50%);max-width:520px;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none}
   .step.on{opacity:1;pointer-events:auto}
   .eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:16px}
@@ -47,7 +47,6 @@
   .progress{position:absolute;right:28px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
   .progress i{width:4px;height:28px;border-radius:4px;background:var(--line);transition:background .3s}
   .progress i.on{background:var(--amber)}
-  .tag{position:absolute;left:0;top:0;padding:6px 12px;border-radius:999px;background:rgba(250,247,246,.8);border:1px solid rgba(223,95,87,.5);color:var(--text);font-size:12px;font-weight:600;letter-spacing:.5px;white-space:nowrap;transition:opacity .2s}
   .scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;transition:opacity .4s}
 
   /* TRUST BAR */
@@ -64,20 +63,14 @@
   /* SERVICES */
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;transition:border-color .2s,transform .2s}
-  .card{box-shadow:0 1px 2px rgba(0,0,0,.04)}
-  .card:hover{border-color:rgba(223,95,87,.5);transform:translateY(-4px)}
-  .card .ic{width:44px;height:44px;border-radius:10px;background:rgba(223,95,87,.12);display:grid;place-items:center;margin-bottom:18px}
+  .card:hover{border-color:rgba(255,176,32,.5);transform:translateY(-4px)}
+  .card .ic{width:44px;height:44px;border-radius:10px;background:rgba(255,176,32,.12);display:grid;place-items:center;margin-bottom:18px}
   .card .ic svg{width:22px;height:22px;stroke:var(--amber);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   .card h3{font-family:var(--display);font-size:19px;margin-bottom:8px}
   .card p{color:var(--muted);font-size:15px}
 
   /* ABOUT */
-  .about{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
-  .photo{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(60,30,25,.35)}
-  .photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:66% 30%}
-  .photo figcaption{position:absolute;left:18px;bottom:18px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:12px;padding:12px 16px;display:grid}
-  .photo figcaption span{font-size:13px;color:var(--muted)}
-  .about .checks{margin-top:24px}
+  .about{display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:center}
   .about blockquote{font-family:var(--display);font-size:clamp(24px,2.8vw,32px);line-height:1.3;border-left:4px solid var(--amber);padding-left:24px;margin-bottom:24px}
   .about .sig{color:var(--amber);font-weight:600}
   .about p{color:var(--muted);margin-bottom:16px;font-size:16px}
@@ -117,11 +110,11 @@
     .nav-links a:not(.btn){display:none}
     .grid,.contact,.about{grid-template-columns:1fr}
     .trust .wrap{grid-template-columns:repeat(2,1fr)}
-    .glow{background:linear-gradient(to top,rgba(250,247,246,.95) 0%,rgba(250,247,246,.6) 45%,transparent 75%)}
+    .glow{background:linear-gradient(to top,rgba(12,15,20,.95) 0%,rgba(12,15,20,.6) 45%,transparent 75%)}
     .step{top:auto;bottom:90px;transform:none;right:24px}
     .step p{font-size:16px}
     .progress{display:none}
-    .callbar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60;gap:10px;padding:12px;background:rgba(250,247,246,.95);border-top:1px solid var(--line)}
+    .callbar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60;gap:10px;padding:12px;background:rgba(12,15,20,.95);border-top:1px solid var(--line)}
     .callbar a{flex:1;justify-content:center}
     .row2{grid-template-columns:1fr}
   }
@@ -132,7 +125,7 @@
 
 <nav>
   <div class="wrap">
-    <a href="#" class="logo"><img src="logo.png" alt="Colin's Auto Repair"></a>
+    <a href="#" class="logo">COLIN'S <span>AUTO REPAIR</span></a>
     <div class="nav-links">
       <a href="#services">Services</a>
       <a href="#about">About</a>
@@ -222,21 +215,20 @@
 <!-- ABOUT -->
 <section class="block" id="about" style="padding-top:20px">
   <div class="wrap about">
-    <figure class="photo reveal">
-      <img src="Colin.avif" alt="Colin Fleisher, owner of Colin's Auto Repair, in his Pikesville shop">
-      <figcaption><b>Colin Fleisher</b><span>Owner &amp; mechanic</span></figcaption>
-    </figure>
     <div class="reveal">
       <span class="eyebrow">Meet the owner</span>
       <blockquote>"I will be straight with you and take the extra time to make sure it's right."</blockquote>
+      <p class="sig">Colin Fleisher, Owner</p>
+      <br>
       <p>Colin has been working on cars since he was a kid. He and his wife moved to Baltimore in 1997, raised their kids here, and he's been a mechanic, business owner and community member ever since.</p>
-      <p>The shop is owned and operated by Colin himself, so the person who quotes your job is the person who stands behind it.</p>
-      <ul class="checks">
-        <li><div><b>Written estimates up front.</b><br><span style="color:var(--muted)">You know the cost before any work starts.</span></div></li>
-        <li><div><b>Reasonable rates.</b><br><span style="color:var(--muted)">Customers regularly tell us we beat the dealer.</span></div></li>
-        <li><div><b>Modern equipment.</b><br><span style="color:var(--muted)">Invested in the latest diagnostic and EV technology.</span></div></li>
-      </ul>
+      <p>Colin's Auto Repair is owned and operated by Colin himself, so the person who quotes your job is the person who stands behind it.</p>
     </div>
+    <ul class="checks reveal">
+      <li><div><b>Written estimates up front.</b><br><span style="color:var(--muted)">You know the cost before any work starts.</span></div></li>
+      <li><div><b>Reasonable rates.</b><br><span style="color:var(--muted)">Customers regularly tell us we beat the dealer.</span></div></li>
+      <li><div><b>Owner-operated.</b><br><span style="color:var(--muted)">You talk to Colin, not a service writer.</span></div></li>
+      <li><div><b>Modern equipment.</b><br><span style="color:var(--muted)">Invested in the latest diagnostic and EV technology.</span></div></li>
+    </ul>
   </div>
 </section>
 
@@ -308,85 +300,151 @@ document.getElementById('quote').addEventListener('submit', e => {
 const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: .15 });
 document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-// ---------- 3D SCENE: exploded wheel & brake assembly ----------
+// ---------- 3D SCENE ----------
 (function () {
   if (!window.THREE) return;
   const canvas = document.getElementById('gl');
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { return; }
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-  camera.position.set(0, 0.6, 9);
+  scene.fog = new THREE.Fog(0x0c0f14, 12, 30);
+  const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
 
   // Lights
-  scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x150e05, 0.6));
-  const key = new THREE.DirectionalLight(0xffffff, 1.2); key.position.set(4, 6, 6); scene.add(key);
-  const warm = new THREE.PointLight(0xff7a5c, 1.6, 16); warm.position.set(-4, -1, 4); scene.add(warm);
-  const cool = new THREE.PointLight(0x4a8bff, 1.6, 16); cool.position.set(4, 3, -4); scene.add(cool);
+  scene.add(new THREE.HemisphereLight(0xbcd2ff, 0x1a1208, 0.55));
+  const key = new THREE.DirectionalLight(0xffffff, 1.1);
+  key.position.set(5, 8, 5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
+  scene.add(key);
+  const warm = new THREE.PointLight(0xff9a1f, 2.2, 14); warm.position.set(-3, 2, 3); scene.add(warm);
+  const rim = new THREE.PointLight(0x4a8bff, 1.4, 14); rim.position.set(4, 2.5, -4); scene.add(rim);
 
   // Materials
-  const rubber = new THREE.MeshStandardMaterial({ color: 0x15171b, roughness: .85 });
-  const chrome = new THREE.MeshStandardMaterial({ color: 0xe4e8ee, metalness: .55, roughness: .28 });
-  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x4a525e, metalness: .85, roughness: .4 });
-  const rotorMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a8, metalness: .85, roughness: .3, emissive: 0xff4d00, emissiveIntensity: 0 });
-  const amber = new THREE.MeshStandardMaterial({ color: 0xdf5f57, metalness: .35, roughness: .35 });
-  const scanMat = new THREE.MeshBasicMaterial({ color: 0xdf5f57, transparent: true, opacity: 0 });
+  const paint = new THREE.MeshStandardMaterial({ color: 0xc7372f, metalness: .6, roughness: .28 });
+  const glass = new THREE.MeshStandardMaterial({ color: 0x0b1320, metalness: .9, roughness: .1 });
+  const tire = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: .9 });
+  const rimM = new THREE.MeshStandardMaterial({ color: 0xcfd6df, metalness: 1, roughness: .25 });
+  const rotorM = new THREE.MeshStandardMaterial({ color: 0x8a8f96, metalness: .8, roughness: .35, emissive: 0xff5a00, emissiveIntensity: 0 });
+  const caliperM = new THREE.MeshStandardMaterial({ color: 0xffb020, metalness: .3, roughness: .4 });
+  const lampM = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff1c9, emissiveIntensity: 1.5 });
+  const tailM = new THREE.MeshStandardMaterial({ color: 0x550000, emissive: 0xff1a1a, emissiveIntensity: 1.2 });
+  const steel = new THREE.MeshStandardMaterial({ color: 0x39424f, metalness: .7, roughness: .45 });
 
-  const assembly = new THREE.Group();
-  scene.add(assembly);
-  const parts = {};
-  function part(name, ...meshes) { const g = new THREE.Group(); meshes.forEach(m => g.add(m)); assembly.add(g); parts[name] = g; return g; }
+  // Car
+  const car = new THREE.Group();
+  const lower = new THREE.Mesh(new THREE.BoxGeometry(4.4, .62, 1.86), paint); lower.position.y = .78;
+  const hood = new THREE.Mesh(new THREE.BoxGeometry(1.3, .18, 1.8), paint); hood.position.set(1.5, 1.15, 0); hood.rotation.z = -.08;
+  const trunk = new THREE.Mesh(new THREE.BoxGeometry(.9, .14, 1.8), paint); trunk.position.set(-1.75, 1.14, 0);
+  const cabin = new THREE.Mesh(new THREE.BoxGeometry(2.1, .66, 1.66), glass); cabin.position.set(-.2, 1.42, 0);
+  const roof = new THREE.Mesh(new THREE.BoxGeometry(1.7, .08, 1.62), paint); roof.position.set(-.25, 1.78, 0);
+  [lower, hood, trunk, cabin, roof].forEach(m => { m.castShadow = true; car.add(m); });
+  [-.62, .62].forEach(z => {
+    const hl = new THREE.Mesh(new THREE.BoxGeometry(.06, .14, .38), lampM); hl.position.set(2.21, .9, z); car.add(hl);
+    const tl = new THREE.Mesh(new THREE.BoxGeometry(.06, .12, .42), tailM); tl.position.set(-2.21, .92, z); car.add(tl);
+  });
 
-  // Tire (torus lies in XY plane, axle along Z)
-  const tireMesh = new THREE.Mesh(new THREE.TorusGeometry(1.28, .42, 28, 80), rubber);
-  const treads = new THREE.Group();
-  for (let i = 0; i < 36; i++) {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(.09, .07, .6), rubber);
-    const a = i / 36 * Math.PI * 2; b.position.set(Math.cos(a) * 1.69, Math.sin(a) * 1.69, 0); b.rotation.z = a; treads.add(b);
+  const wheels = [];
+  const rotors = [];
+  [[1.38, .97], [1.38, -.97], [-1.38, .97], [-1.38, -.97]].forEach(([x, z]) => {
+    const hub = new THREE.Group(); hub.position.set(x, .46, z);
+    const spin = new THREE.Group();
+    const t = new THREE.Mesh(new THREE.CylinderGeometry(.46, .46, .32, 40), tire); t.rotation.x = Math.PI / 2; t.castShadow = true;
+    const r = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .34, 6), rimM); r.rotation.x = Math.PI / 2;
+    spin.add(t, r);
+    const rotor = new THREE.Mesh(new THREE.CylinderGeometry(.26, .26, .04, 32), rotorM.clone()); rotor.rotation.x = Math.PI / 2;
+    rotor.position.z = z > 0 ? -.12 : .12;
+    const cal = new THREE.Mesh(new THREE.BoxGeometry(.16, .22, .1), caliperM); cal.position.set(.18, .12, z > 0 ? -.1 : .1);
+    hub.add(spin, rotor, cal);
+    car.add(hub); wheels.push(spin); rotors.push(rotor);
+  });
+  scene.add(car);
+
+  // Lift posts (appear in step 3)
+  const lift = new THREE.Group();
+  [[-2.6, 1.4], [-2.6, -1.4], [2.6, 1.4], [2.6, -1.4]].forEach(([x, z]) => {
+    const p = new THREE.Mesh(new THREE.BoxGeometry(.18, 3.2, .18), steel); p.position.set(x, 1.6, z); lift.add(p);
+  });
+  const arms = [];
+  [1.1, -1.1].forEach(z => { const arm = new THREE.Mesh(new THREE.BoxGeometry(5.4, .08, .14), steel); arm.position.set(0, 0, z); arm.visible = false; scene.add(arm); arms.push(arm); });
+  lift.scale.y = 0.001; scene.add(lift);
+
+  // Floor
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 64), new THREE.MeshStandardMaterial({ color: 0x10141b, roughness: .85 }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  const grid = new THREE.GridHelper(28, 28, 0x2a3240, 0x1a2029); grid.position.y = .002; scene.add(grid);
+
+  // Camera keyframes [camPos, lookAt, carRotY, carLift]
+  const K = [
+    { c: [6.2, 2.8, 6.8], l: [0, .8, 0], r: -0.35, y: 0 },
+    { c: [3.3, .95, 3.1], l: [1.38, .5, .97], r: 0.0, y: 0 },
+    { c: [-4.6, 3.2, 5.6], l: [0, 1.4, 0], r: 0.25, y: 1.25 },
+    { c: [-6.4, 2.4, 6.4], l: [0, .8, 0], r: 0.9, y: 0 }
+  ];
+  const v = (a) => new THREE.Vector3(...a);
+  const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  const sceneEl = document.getElementById('scene');
+  const steps = [...document.querySelectorAll('.step')];
+  const bars = [...document.querySelectorAll('.progress i')];
+  const hint = document.querySelector('.scroll-hint');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let target = 0, prog = 0;
+
+  function onScroll() {
+    const r = sceneEl.getBoundingClientRect();
+    target = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+    const idx = Math.min(3, Math.floor(target * 4 + .0001));
+    steps.forEach((s, i) => s.classList.toggle('on', i === idx));
+    bars.forEach((b, i) => b.classList.toggle('on', i <= idx));
+    hint.style.opacity = target > .03 ? 0 : 1;
   }
-  part('tire', tireMesh, treads);
+  addEventListener('scroll', onScroll, { passive: true });
 
-  // Rim with 5 spokes
-  const rimGroup = [];
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, .55, 64, 1, true), chrome); barrel.rotation.x = Math.PI / 2; rimGroup.push(barrel);
-  const lip = new THREE.Mesh(new THREE.TorusGeometry(1.0, .05, 12, 64), chrome); lip.position.z = .28; rimGroup.push(lip);
-  const center = new THREE.Mesh(new THREE.CylinderGeometry(.28, .28, .2, 32), chrome); center.rotation.x = Math.PI / 2; center.position.z = .2; rimGroup.push(center);
-  for (let i = 0; i < 5; i++) {
-    const sp = new THREE.Mesh(new THREE.BoxGeometry(.16, .8, .1), chrome);
-    const a = i / 5 * Math.PI * 2; sp.position.set(Math.cos(a) * .6, Math.sin(a) * .6, .22); sp.rotation.z = a - Math.PI / 2; rimGroup.push(sp);
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    renderer.setSize(w, h, false); camera.aspect = w / h;
+    camera.fov = w < 700 ? 55 : 40;
+    // desktop: push the car to the right so the headline has room; mobile: push it up
+    if (w >= 900) camera.setViewOffset(w, h, -w * 0.2, 0, w, h);
+    else camera.setViewOffset(w, h, 0, h * 0.18, w, h);
+    camera.updateProjectionMatrix();
   }
-  part('rim', ...rimGroup);
+  addEventListener('resize', resize); resize(); onScroll();
 
-  // Lug nuts
-  const nuts = [];
-  for (let i = 0; i < 5; i++) {
-    const n = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .14, 6), chrome); n.rotation.x = Math.PI / 2;
-    const a = i / 5 * Math.PI * 2 + .63; n.position.set(Math.cos(a) * .2, Math.sin(a) * .2, .32); nuts.push(n);
-  }
-  part('nuts', ...nuts);
+  const look = new THREE.Vector3();
+  const clock = new THREE.Clock();
+  (function frame() {
+    const t = clock.getElapsedTime();
+    prog += (target - prog) * (reduce ? 1 : .08);
 
-  // Rotor (disc + vent ring)
-  const disc = new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, .1, 64), rotorMat); disc.rotation.x = Math.PI / 2;
-  const vent = new THREE.Mesh(new THREE.TorusGeometry(.62, .03, 8, 64), darkMetal);
-  part('rotor', disc, vent);
+    const seg = Math.min(2.999, prog * 3), i = Math.floor(seg), f = ease(seg - i);
+    const A = K[i], B = K[i + 1];
+    camera.position.copy(v(A.c).lerp(v(B.c), f));
+    look.copy(v(A.l).lerp(v(B.l), f));
+    camera.lookAt(look);
 
-  // Caliper
-  const calBody = new THREE.Mesh(new THREE.BoxGeometry(.42, .78, .42), amber); calBody.position.set(.78, .32, 0); calBody.rotation.z = -.4;
-  part('caliper', calBody);
+    car.rotation.y = lerp(A.r, B.r, f) + (reduce ? 0 : Math.sin(t * .4) * .03);
+    car.position.y = lerp(A.y, B.y, f);
 
-  // Hub + axle
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(.34, .4, .5, 32), darkMetal); hub.rotation.x = Math.PI / 2;
-  const axle = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, 1.6, 24), darkMetal); axle.rotation.x = Math.PI / 2; axle.position.z = -.8;
-  part('hub', hub, axle);
+    // lift posts grow while car is raised
+    const liftAmt = Math.min(1, car.position.y / 1.25);
+    lift.scale.y = Math.max(.001, liftAmt);
+    lift.position.y = 0; lift.children.forEach(p => p.position.y = 1.6);
+    arms.forEach(a => { a.position.y = car.position.y + .15; a.visible = liftAmt > .05; });
 
-  // Diagnostic scan ring
-  const scan = new THREE.Mesh(new THREE.TorusGeometry(2.1, .025, 8, 96), scanMat);
-  assembly.add(scan);
+    // wheels spin with scroll, rotors glow near the brake step
+    wheels.forEach(w => w.rotation.z = -prog * 30 - (reduce ? 0 : t * .6));
+    const brakeGlow = Math.max(0, 1 - Math.abs(prog - .33) * 6);
+    rotors.forEach(r => r.material.emissiveIntensity = brakeGlow * 1.3);
+    warm.intensity = 2.2 + brakeGlow * 2;
 
-  // Floating dust particles
-  const pg = new THREE.BufferGeometry(); const pts = [];
-  for (let i = 0; i < 400; i++) pts.push((Math.random() - .5) * 24, (Math.random() - .5) * 14, (Math.random() - .5) * 14 - 3);
-  pg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
-  const dust = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xdf5f57, size: .03, transparent: true, opacity: .55 }
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  })();
+})();
+</script>
+</body>
+</html>
