@@ -9,7 +9,10 @@
 <meta property="og:url" content="https://gavrielbernstein.com/">
 <meta property="og:title" content="Gabe Bernstein">
 <meta property="og:description" content="Psychology student at Towson (May 2028), web builder and musician, moving back to New York City after graduation.">
+<meta property="og:image" content="https://gavrielbernstein.com/gabe.png">
+<meta property="og:image:alt" content="Gabe Bernstein smiling">
 <meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://gavrielbernstein.com/gabe.png">
 <meta name="theme-color" content="#06070b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306070b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='700' text-anchor='middle' fill='%234a6cff'%3EGB%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -119,11 +122,19 @@ section{padding:16vh 0}
 .stat b{display:block;font-family:Fraunces,serif;font-size:clamp(30px,3.6vw,42px);line-height:1;margin-bottom:8px}
 .stat span{font-size:14px;opacity:.8}
 @media(max-width:520px){.stats{grid-template-columns:minmax(0,1fr)}}
+.me{display:flex;align-items:center;gap:18px;margin-bottom:22px}
+.me img{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid var(--blue);box-shadow:0 0 0 6px rgba(74,108,255,.18);flex:none;background:#11131c}
+.me .kick{margin:0}
+.me span{display:block;color:var(--mute);font-size:14px}
+@media(max-width:520px){.me img{width:84px;height:84px}}
 </style>
 <section id="about" data-shape="knot" data-label="About">
   <div class="wrap"><div class="col">
     <div class="card rv">
-      <div class="kick">About</div>
+      <div class="me">
+        <img src="/gabe.png" alt="Gabe Bernstein" width="104" height="104" loading="lazy" onerror="this.style.display='none'">
+        <div><div class="kick">About</div><span>Gabe Bernstein · Towson, MD</span></div>
+      </div>
       <h2>I like figuring out why people do what they do. Then I make things that help.</h2>
       <div class="lede">
         <p>I'm a <b>junior psychology major</b> at Towson, on track for my B.A. in May 2028. Before that I spent four years in New York working customer-facing jobs, where I learned to stay calm and friendly when the line is out the door.</p>
