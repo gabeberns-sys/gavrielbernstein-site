@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Colin's Auto Repair | Honest Auto Repair in Pikesville, MD</title>
+<meta name="description" content="Family-owned auto repair on Reisterstown Rd in Pikesville, MD. Brakes, tires, alignment, transmissions, diagnostics and EV service. 5.0 stars on Google. Call (410) 317-9060.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#faf7f6; --panel:#ffffff; --line:#ece3e1; --text:#1f1b1a; --muted:#6d6563;
+    --amber:#df5f57; --amber-2:#c9473f; --ok:#2f9e6b;
+    --display:'Archivo',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:var(--body);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:84px}
+  .logo{font-family:var(--display);font-weight:800;font-size:20px;letter-spacing:.5px}
+  .logo img{height:66px;display:block}
+  .nav-links{display:flex;gap:28px;align-items:center;font-size:14px;color:var(--muted)}
+  .nav-links a:hover{color:var(--text)}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:10px;font-weight:600;font-size:15px;transition:transform .15s,box-shadow .15s}
+  .btn-primary{background:linear-gradient(135deg,var(--amber),var(--amber-2));color:#fff}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 10px 30px rgba(223,95,87,.35)}
+  .btn-ghost{border:1px solid var(--line);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--amber)}
+
+  /* 3D SCROLL SCENE */
+  #scene{position:relative;height:420vh}
+  .sticky{position:sticky;top:0;height:100vh;overflow:hidden}
+  #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .glow{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 70% 60%,rgba(223,95,87,.10),transparent 60%),linear-gradient(to right,rgba(250,247,246,.92) 0%,rgba(250,247,246,.55) 42%,transparent 70%)}
+  .step{position:absolute;left:max(24px,calc((100vw - 1160px)/2 + 24px));top:50%;transform:translateY(-50%);max-width:520px;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none}
+  .step.on{opacity:1;pointer-events:auto}
+  .eyebrow{display:inline-block;font-size:12px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:16px}
+  .step h1,.step h2{font-family:var(--display);font-weight:800;line-height:1.05;letter-spacing:-1px;font-size:clamp(38px,5.6vw,68px);margin-bottom:18px}
+  .step p{color:var(--muted);font-size:18px;margin-bottom:26px}
+  .cta-row{display:flex;gap:12px;flex-wrap:wrap}
+  .stars{color:var(--amber);font-size:26px;letter-spacing:3px}
+  .progress{position:absolute;right:28px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
+  .progress i{width:4px;height:28px;border-radius:4px;background:var(--line);transition:background .3s}
+  .progress i.on{background:var(--amber)}
+  .tag{position:absolute;left:0;top:0;padding:6px 12px;border-radius:999px;background:rgba(250,247,246,.8);border:1px solid rgba(223,95,87,.5);color:var(--text);font-size:12px;font-weight:600;letter-spacing:.5px;white-space:nowrap;transition:opacity .2s}
+  .scroll-hint{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;transition:opacity .4s}
+
+  /* TRUST BAR */
+  .trust{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel)}
+  .trust .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;padding:28px 24px;text-align:center}
+  .trust b{display:block;font-family:var(--display);font-size:28px;color:var(--amber)}
+  .trust span{font-size:13px;color:var(--muted)}
+
+  section.block{padding:110px 0}
+  .head{max-width:640px;margin-bottom:52px}
+  .head h2{font-family:var(--display);font-size:clamp(32px,4vw,46px);line-height:1.1;letter-spacing:-.5px;margin-bottom:14px}
+  .head p{color:var(--muted);font-size:17px}
+
+  /* SERVICES */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;transition:border-color .2s,transform .2s}
+  .card{box-shadow:0 1px 2px rgba(0,0,0,.04)}
+  .card:hover{border-color:rgba(223,95,87,.5);transform:translateY(-4px)}
+  .card .ic{width:44px;height:44px;border-radius:10px;background:rgba(223,95,87,.12);display:grid;place-items:center;margin-bottom:18px}
+  .card .ic svg{width:22px;height:22px;stroke:var(--amber);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .card h3{font-family:var(--display);font-size:19px;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:15px}
+
+  /* ABOUT */
+  .about{display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}
+  .photo{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(60,30,25,.35)}
+  .photo img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:66% 30%}
+  .photo figcaption{position:absolute;left:18px;bottom:18px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:12px;padding:12px 16px;display:grid}
+  .photo figcaption span{font-size:13px;color:var(--muted)}
+  .about .checks{margin-top:24px}
+  .about blockquote{font-family:var(--display);font-size:clamp(24px,2.8vw,32px);line-height:1.3;border-left:4px solid var(--amber);padding-left:24px;margin-bottom:24px}
+  .about .sig{color:var(--amber);font-weight:600}
+  .about p{color:var(--muted);margin-bottom:16px;font-size:16px}
+  .checks{list-style:none;display:grid;gap:14px}
+  .checks li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;gap:14px;align-items:flex-start}
+  .checks li::before{content:"✓";color:var(--ok);font-weight:800}
+
+  /* REVIEWS */
+  .reviews{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .rev{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:16px}
+  .rev .stars{font-size:16px}
+  .rev q{font-size:17px;line-height:1.5}
+  .rev small{color:var(--muted)}
+
+  /* CONTACT */
+  .contact{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+  .info{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px;display:grid;gap:22px;align-content:start}
+  .info h4{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:6px}
+  .info a:hover{color:var(--amber)}
+  .hours div{display:flex;justify-content:space-between;max-width:280px;color:var(--muted)}
+  form{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px;display:grid;gap:14px}
+  form h3{font-family:var(--display);font-size:24px}
+  form p{color:var(--muted);font-size:14px;margin-top:-6px}
+  input,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px;color:var(--text);font:inherit;font-size:15px}
+  input:focus,textarea:focus{outline:none;border-color:var(--amber)}
+  textarea{min-height:110px;resize:vertical}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+  footer{border-top:1px solid var(--line);padding:36px 0 100px;color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+  .callbar{display:none}
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:900px){
+    .nav-links a:not(.btn){display:none}
+    .grid,.contact,.about{grid-template-columns:1fr}
+    .trust .wrap{grid-template-columns:repeat(2,1fr)}
+    .glow{background:linear-gradient(to top,rgba(250,247,246,.95) 0%,rgba(250,247,246,.6) 45%,transparent 75%)}
+    .step{top:auto;bottom:90px;transform:none;right:24px}
+    .step p{font-size:16px}
+    .progress{display:none}
+    .callbar{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60;gap:10px;padding:12px;background:rgba(250,247,246,.95);border-top:1px solid var(--line)}
+    .callbar a{flex:1;justify-content:center}
+    .row2{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="#" class="logo"><img src="logo.png" alt="Colin's Auto Repair"></a>
+    <div class="nav-links">
+      <a href="#services">Services</a>
+      <a href="#about">About</a>
+      <a href="#reviews">Reviews</a>
+      <a href="#contact">Contact</a>
+      <a href="tel:+14103179060" class="btn btn-primary">Call (410) 317-9060</a>
+    </div>
+  </div>
+</nav>
+
+<!-- 3D SCROLL HERO -->
+<div id="scene">
+  <div class="sticky">
+    <canvas id="gl"></canvas>
+    <div class="glow"></div>
+
+    <div class="step on" data-i="0">
+      <span class="eyebrow">Pikesville, MD · Since 1997</span>
+      <h1>Honest repairs from your Pikesville neighbor.</h1>
+      <p>Over 30 years of experience fixing every make and model. Straight answers, fair prices, and work done right the first time.</p>
+      <div class="cta-row">
+        <a href="tel:+14103179060" class="btn btn-primary">Call (410) 317-9060</a>
+        <a href="#contact" class="btn btn-ghost">Request a quote</a>
+      </div>
+    </div>
+
+    <div class="step" data-i="1">
+      <span class="eyebrow">Brakes · Tires · Alignment</span>
+      <h2>Stop paying dealer prices.</h2>
+      <p>Brakes, rotors, tires, alignments and suspension work, explained in plain English with a written estimate before we touch your car.</p>
+      <div class="cta-row"><a href="#contact" class="btn btn-primary">Get a free estimate</a></div>
+    </div>
+
+    <div class="step" data-i="2">
+      <span class="eyebrow">Diagnostics · Transmissions · EVs</span>
+      <h2>The latest tech, including electric vehicles.</h2>
+      <p>Check engine light on? Our computer diagnostics find the real problem fast, and we're equipped to service the newest generation of EVs.</p>
+      <div class="cta-row"><a href="#services" class="btn btn-primary">See all services</a></div>
+    </div>
+
+    <div class="step" data-i="3">
+      <div class="stars">★★★★★</div>
+      <h2>5.0 stars from 66 Google reviews.</h2>
+      <p>Neighbors keep coming back because Colin tells them the truth. Right off 695, just over the city line on Reisterstown Road.</p>
+      <div class="cta-row">
+        <a href="tel:+14103179060" class="btn btn-primary">Book your repair</a>
+        <a href="https://www.google.com/maps/dir/?api=1&destination=210+Reisterstown+Rd+Pikesville+MD+21208" target="_blank" rel="noopener" class="btn btn-ghost">Get directions</a>
+      </div>
+    </div>
+
+    <div class="progress"><i class="on"></i><i></i><i></i><i></i></div>
+    <div class="scroll-hint">Scroll ↓</div>
+  </div>
+</div>
+
+<div class="trust">
+  <div class="wrap">
+    <div><b>5.0★</b><span>66 Google reviews</span></div>
+    <div><b>30+</b><span>Years of experience</span></div>
+    <div><b>1997</b><span>Serving Baltimore since</span></div>
+    <div><b>All</b><span>Makes, models &amp; EVs</span></div>
+  </div>
+</div>
+
+<!-- SERVICES -->
+<section class="block" id="services">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">What we fix</span>
+      <h2>General repairs on all vehicles.</h2>
+      <p>From a dead battery to a transmission rebuild, one shop handles it, and you'll talk to the person actually working on your car.</p>
+    </div>
+    <div class="grid">
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg></div><h3>Brakes &amp; Rotors</h3><p>Pads, rotors, calipers and brake lines. Quiet, confident stopping at a fair price.</p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/></svg></div><h3>Tires &amp; Alignment</h3><p>New tires, rotations and precision alignments so your car tracks straight and tires last.</p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M7 9l3 3-3 3M12 15h5"/></svg></div><h3>Computer Diagnostics</h3><p>Check engine light, warning codes and electrical gremlins traced to the real cause.</p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="7" cy="7" r="3"/><circle cx="17" cy="17" r="3"/><path d="M9 9l6 6M17 7h0M7 17h0"/></svg></div><h3>Transmissions</h3><p>Slipping, hard shifts or fluid leaks. Diagnosis and repair without the runaround.</p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 18h16M6 18V9l6-4 6 4v9"/><path d="M10 18v-5h4v5"/></svg></div><h3>Suspension</h3><p>Shocks, struts, bearings and steering parts for a smooth, safe ride.</p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="16" height="11" rx="2"/><path d="M19 10h2v5h-2M8 11v3M6.5 12.5h3M13 12.5h3"/></svg></div><h3>Batteries &amp; EV Service</h3><p>Testing and replacement, plus service for the newest generation of electric vehicles.</p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2l3 6 6 1-4.5 4 1 6-5.5-3-5.5 3 1-6L3 9l6-1z"/></svg></div><h3>General Repairs</h3><p>Engines, cooling, exhaust, belts, hoses. If it's broken, bring it in.</p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h0"/><path d="M10.3 3.9L2 18a2 2 0 001.7 3h16.6a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg></div><h3>Breakdown Services</h3><p>Car won't start or quit on the road? Call us and we'll help get you moving.</p></div>
+      <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 00-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 005.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z"/></svg></div><h3>And More</h3><p>Not sure if we handle it? Call (410) 317-9060 and ask Colin directly.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="block" id="about" style="padding-top:20px">
+  <div class="wrap about">
+    <figure class="photo reveal">
+      <img src="Colin.avif" alt="Colin Fleisher, owner of Colin's Auto Repair, in his Pikesville shop">
+      <figcaption><b>Colin Fleisher</b><span>Owner &amp; mechanic</span></figcaption>
+    </figure>
+    <div class="reveal">
+      <span class="eyebrow">Meet the owner</span>
+      <blockquote>"I will be straight with you and take the extra time to make sure it's right."</blockquote>
+      <p>Colin has been working on cars since he was a kid. He and his wife moved to Baltimore in 1997, raised their kids here, and he's been a mechanic, business owner and community member ever since.</p>
+      <p>The shop is owned and operated by Colin himself, so the person who quotes your job is the person who stands behind it.</p>
+      <ul class="checks">
+        <li><div><b>Written estimates up front.</b><br><span style="color:var(--muted)">You know the cost before any work starts.</span></div></li>
+        <li><div><b>Reasonable rates.</b><br><span style="color:var(--muted)">Customers regularly tell us we beat the dealer.</span></div></li>
+        <li><div><b>Modern equipment.</b><br><span style="color:var(--muted)">Invested in the latest diagnostic and EV technology.</span></div></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="block reviews" id="reviews">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Google reviews</span>
+      <h2>5.0 stars. 66 reviews. Zero runaround.</h2>
+    </div>
+    <div class="grid">
+      <div class="rev reveal"><div class="stars">★★★★★</div><q>If you're looking for an honest, skilled, family-owned auto shop, look no further!</q><small>Lea P., Google Local Guide</small></div>
+      <div class="rev reveal"><div class="stars">★★★★★</div><q>I needed brakes and rotors and my dealer wanted over $2000 for the job. Colin's Auto Repair was recommended...</q><small>Benton B., Google review</small></div>
+      <div class="rev reveal"><div class="stars">★★★★★</div><q>Mr. Collin is a trustworthy mechanic, who I genuinely appreciate. In a time of such inflation and cost he is a very reasonable mechanic.</q><small>Kjo J., Google review</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="block" id="contact">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow">Visit or call</span>
+      <h2>Get your car looked at this week.</h2>
+      <p>Right off 695, just over the Baltimore City line on Reisterstown Road.</p>
+    </div>
+    <div class="contact">
+      <div class="info reveal">
+        <div><h4>Call</h4><a href="tel:+14103179060" style="font-size:24px;font-family:var(--display);font-weight:700">(410) 317-9060</a></div>
+        <div><h4>Address</h4><a href="https://www.google.com/maps/dir/?api=1&destination=210+Reisterstown+Rd+Pikesville+MD+21208" target="_blank" rel="noopener">210 Reisterstown Road<br>Pikesville, MD 21208</a></div>
+        <div class="hours"><h4>Hours</h4><div><span>Mon – Thu</span><span>7:30am – 6:00pm</span></div><div><span>Friday</span><span>7:30am – 4:30pm</span></div></div>
+        <div><h4>Email</h4><a href="mailto:jcfleish@gmail.com?subject=C.A.R%20Website%20Inquiry">jcfleish@gmail.com</a></div>
+      </div>
+      <form class="reveal" id="quote">
+        <h3>Request a free estimate</h3>
+        <p>Tell us what's going on and Colin will get back to you.</p>
+        <div class="row2"><input name="name" placeholder="Your name" required><input name="phone" placeholder="Phone number" required></div>
+        <input name="car" placeholder="Year, make &amp; model (e.g. 2015 Honda Accord)">
+        <textarea name="issue" placeholder="What's the problem? Noises, warning lights, service needed..."></textarea>
+        <button class="btn btn-primary" type="submit" style="justify-content:center;border:0;cursor:pointer">Send request</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© Colin's Auto Repair · 210 Reisterstown Rd, Pikesville, MD 21208</span>
+    <a href="tel:+14103179060">(410) 317-9060</a>
+  </div>
+</footer>
+
+<div class="callbar">
+  <a href="tel:+14103179060" class="btn btn-primary">Call now</a>
+  <a href="https://www.google.com/maps/dir/?api=1&destination=210+Reisterstown+Rd+Pikesville+MD+21208" class="btn btn-ghost">Directions</a>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// Quote form -> prefilled email
+document.getElementById('quote').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const body = `Name: ${f.get('name')}\nPhone: ${f.get('phone')}\nVehicle: ${f.get('car')}\n\n${f.get('issue')}`;
+  location.href = 'mailto:jcfleish@gmail.com?subject=' + encodeURIComponent('Estimate request: ' + (f.get('car') || 'my car')) + '&body=' + encodeURIComponent(body);
+});
+
+// Reveal on scroll
+const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// ---------- 3D SCENE: exploded wheel & brake assembly ----------
+(function () {
+  if (!window.THREE) return;
+  const canvas = document.getElementById('gl');
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch (e) { return; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+  camera.position.set(0, 0.6, 9);
+
+  // Lights
+  scene.add(new THREE.HemisphereLight(0xcfe0ff, 0x150e05, 0.6));
+  const key = new THREE.DirectionalLight(0xffffff, 1.2); key.position.set(4, 6, 6); scene.add(key);
+  const warm = new THREE.PointLight(0xff7a5c, 1.6, 16); warm.position.set(-4, -1, 4); scene.add(warm);
+  const cool = new THREE.PointLight(0x4a8bff, 1.6, 16); cool.position.set(4, 3, -4); scene.add(cool);
+
+  // Materials
+  const rubber = new THREE.MeshStandardMaterial({ color: 0x15171b, roughness: .85 });
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xe4e8ee, metalness: .55, roughness: .28 });
+  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x4a525e, metalness: .85, roughness: .4 });
+  const rotorMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a8, metalness: .85, roughness: .3, emissive: 0xff4d00, emissiveIntensity: 0 });
+  const amber = new THREE.MeshStandardMaterial({ color: 0xdf5f57, metalness: .35, roughness: .35 });
+  const scanMat = new THREE.MeshBasicMaterial({ color: 0xdf5f57, transparent: true, opacity: 0 });
+
+  const assembly = new THREE.Group();
+  scene.add(assembly);
+  const parts = {};
+  function part(name, ...meshes) { const g = new THREE.Group(); meshes.forEach(m => g.add(m)); assembly.add(g); parts[name] = g; return g; }
+
+  // Tire (torus lies in XY plane, axle along Z)
+  const tireMesh = new THREE.Mesh(new THREE.TorusGeometry(1.28, .42, 28, 80), rubber);
+  const treads = new THREE.Group();
+  for (let i = 0; i < 36; i++) {
+    const b = new THREE.Mesh(new THREE.BoxGeometry(.09, .07, .6), rubber);
+    const a = i / 36 * Math.PI * 2; b.position.set(Math.cos(a) * 1.69, Math.sin(a) * 1.69, 0); b.rotation.z = a; treads.add(b);
+  }
+  part('tire', tireMesh, treads);
+
+  // Rim with 5 spokes
+  const rimGroup = [];
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, .55, 64, 1, true), chrome); barrel.rotation.x = Math.PI / 2; rimGroup.push(barrel);
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(1.0, .05, 12, 64), chrome); lip.position.z = .28; rimGroup.push(lip);
+  const center = new THREE.Mesh(new THREE.CylinderGeometry(.28, .28, .2, 32), chrome); center.rotation.x = Math.PI / 2; center.position.z = .2; rimGroup.push(center);
+  for (let i = 0; i < 5; i++) {
+    const sp = new THREE.Mesh(new THREE.BoxGeometry(.16, .8, .1), chrome);
+    const a = i / 5 * Math.PI * 2; sp.position.set(Math.cos(a) * .6, Math.sin(a) * .6, .22); sp.rotation.z = a - Math.PI / 2; rimGroup.push(sp);
+  }
+  part('rim', ...rimGroup);
+
+  // Lug nuts
+  const nuts = [];
+  for (let i = 0; i < 5; i++) {
+    const n = new THREE.Mesh(new THREE.CylinderGeometry(.07, .07, .14, 6), chrome); n.rotation.x = Math.PI / 2;
+    const a = i / 5 * Math.PI * 2 + .63; n.position.set(Math.cos(a) * .2, Math.sin(a) * .2, .32); nuts.push(n);
+  }
+  part('nuts', ...nuts);
+
+  // Rotor (disc + vent ring)
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, .1, 64), rotorMat); disc.rotation.x = Math.PI / 2;
+  const vent = new THREE.Mesh(new THREE.TorusGeometry(.62, .03, 8, 64), darkMetal);
+  part('rotor', disc, vent);
+
+  // Caliper
+  const calBody = new THREE.Mesh(new THREE.BoxGeometry(.42, .78, .42), amber); calBody.position.set(.78, .32, 0); calBody.rotation.z = -.4;
+  part('caliper', calBody);
+
+  // Hub + axle
+  const hub = new THREE.Mesh(new THREE.CylinderGeometry(.34, .4, .5, 32), darkMetal); hub.rotation.x = Math.PI / 2;
+  const axle = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, 1.6, 24), darkMetal); axle.rotation.x = Math.PI / 2; axle.position.z = -.8;
+  part('hub', hub, axle);
+
+  // Diagnostic scan ring
+  const scan = new THREE.Mesh(new THREE.TorusGeometry(2.1, .025, 8, 96), scanMat);
+  assembly.add(scan);
+
+  // Floating dust particles
+  const pg = new THREE.BufferGeometry(); const pts = [];
+  for (let i = 0; i < 400; i++) pts.push((Math.random() - .5) * 24, (Math.random() - .5) * 14, (Math.random() - .5) * 14 - 3);
+  pg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  const dust = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xdf5f57, size: .03, transparent: true, opacity: .55 }
