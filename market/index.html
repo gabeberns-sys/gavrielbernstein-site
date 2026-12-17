@@ -1,30 +1,191 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>15m Window Hub</title>
-<style>html,body{height:100%;margin:0;background:#05060a;color:#7c8598;font:14px ui-sans-serif,system-ui,sans-serif}body{display:grid;place-items:center;text-align:center;padding:20px}</style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market Rush</title>
+<meta name="claude:search" content="Landing page for Market Rush, a free browser game where a simulated 15-minute crypto price window plays out in about 30 seconds and the player calls whether it closes above or below the target. Scrolling flies a 3D camera down a tunnel of yellow target rings along a glowing price line, beside a spinning coin marked Above and Below. Explains how the game works, what it tracks, and links to play.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c2124;--pn:rgba(18,48,47,.82);--ln:#244a4b;--ink:#eef6f1;--mu:#a9c6c0;--up:#38d39b;--dn:#ff6a4d;--tg:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:14px;background:var(--tg);color:#0c2124;font-weight:800;font-size:18px;text-decoration:none}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ln)}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
-<div id="msg">Loading the hub…</div>
+<style>
+#scene{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+.veil{position:fixed;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(12,33,36,.92) 0%,rgba(12,33,36,.55) 45%,rgba(12,33,36,0) 75%)}
+@media(max-width:760px){.veil{background:linear-gradient(180deg,rgba(12,33,36,.35),rgba(12,33,36,.8))}}
+main,nav,footer{position:relative;z-index:2}
+nav{position:sticky;top:0;background:rgba(12,33,36,.85);backdrop-filter:blur(8px);border-bottom:1px solid var(--ln)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none}
+.brand img{width:38px;height:38px}
+nav .btn{min-height:44px;font-size:16px;padding:0 18px}
+</style>
+<canvas id="scene" aria-hidden="true"></canvas>
+<div class="veil"></div>
+<nav><div class="wrap"><a class="brand" href="index.html"><img src="logo.svg" alt="">Market Rush</a><a class="btn" href="app.html">Play now</a></div></nav>
+
+<style>
+.hero{min-height:calc(100vh - 64px);display:flex;align-items:center;padding:40px 0}
+.hero .in{max-width:600px}
+.hero img{width:clamp(80px,12vw,112px);height:auto;margin-bottom:18px}
+h1{font-size:clamp(40px,7vw,52px);line-height:1.05;margin:0 0 16px;font-weight:800;letter-spacing:-.02em}
+.hero p{font-size:clamp(17px,2vw,20px);color:var(--mu);margin:0 0 26px;max-width:52ch}
+.ctas{display:flex;flex-wrap:wrap;gap:12px}
+.fine{margin-top:16px!important;font-size:14px!important}
+</style>
+<main>
+<section class="hero wrap">
+  <div class="in">
+    <img src="logo.svg" alt="Market Rush logo">
+    <h1>Call the close in 30 seconds.</h1>
+    <p>A 15-minute price window plays out fast. Buy Above or Below while the odds move, cash out early or ride it to the bell, and see how your calls hold up over hundreds of windows.</p>
+    <div class="ctas"><a class="btn" href="app.html">Play Market Rush</a><a class="btn ghost" href="#how">How it works</a></div>
+    <p class="fine">Free. No sign-up. Simulated prices, no real money.</p>
+  </div>
+</section>
+
+<style>
+.band{min-height:90vh;display:flex;align-items:center;padding:60px 0}
+.panel{max-width:560px;background:var(--pn);border:1px solid var(--ln);border-radius:20px;padding:26px;backdrop-filter:blur(6px)}
+h2{font-size:clamp(30px,5vw,40px);line-height:1.08;margin:0 0 18px;font-weight:800}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.steps li{display:grid;grid-template-columns:14px 1fr;gap:14px}
+.steps i{display:block;width:14px;border-radius:7px}
+.steps b{display:block;font-size:19px}
+.steps span{color:var(--mu)}
+</style>
+<section id="how" class="band wrap">
+  <div class="panel">
+    <h2>How a window works</h2>
+    <ul class="steps">
+      <li><i style="background:var(--tg)"></i><div><b>Watch the target</b><span>Every window opens at a target price. One-minute candles print every two seconds.</span></div></li>
+      <li><i style="background:var(--up)"></i><div><b>Buy a side</b><span>Above and Below are priced in cents from the live odds. A 30¢ contract pays $1 if you're right.</span></div></li>
+      <li><i style="background:var(--dn)"></i><div><b>Cash out or ride it</b><span>Sell any time before the close at the current bid, or hold for the full payout. Entries lock with one minute left.</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:4px}
+.figs div{border-top:3px solid var(--ln);padding-top:10px}
+.figs b{display:block;font-size:22px}
+.figs span{color:var(--mu);font-size:15px}
+</style>
+<section class="band wrap">
+  <div class="panel">
+    <h2>Your record keeps score</h2>
+    <div class="figs">
+      <div style="border-color:var(--up)"><b>Win rate</b><span>Share of traded windows you finished up.</span></div>
+      <div style="border-color:var(--tg)"><b>Streaks</b><span>Current run and your best ever.</span></div>
+      <div style="border-color:var(--dn)"><b>Fees paid</b><span>Every cent the spread and fees took.</span></div>
+      <div style="border-color:var(--ink)"><b>Recent windows</b><span>Side, entry, exit and P&amp;L for each.</span></div>
+    </div>
+    <p style="color:var(--mu);margin:18px 0 0">Switch between BTC, ETH and DOGE style markets, and slow a window down to 60 or 90 seconds when you want more time to think.</p>
+  </div>
+</section>
+
+<section class="band wrap">
+  <div class="panel">
+    <h2>Fair odds, real house edge</h2>
+    <p style="color:var(--mu);margin:0 0 14px">Contracts are priced at their true odds, then a 1¢ spread and Kalshi-style fees come off the top. Random guessing slowly loses money here, the same way it does in a real market.</p>
+    <p style="margin:0">If your record stays green over a few hundred windows, you're doing something right. A good night of ten is mostly luck.</p>
+  </div>
+</section>
+
+<style>
+.end{min-height:80vh;display:flex;align-items:center;padding:60px 0 80px}
+.end h2{font-size:clamp(36px,6vw,52px)}
+footer{border-top:1px solid var(--ln);background:var(--bg);padding:22px 0;color:var(--mu);font-size:14px}
+</style>
+<section class="end wrap">
+  <div>
+    <h2>Next window opens now.</h2>
+    <a class="btn" href="app.html">Play Market Rush</a>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">Market Rush is a game. All prices are simulated and nothing you win or lose is real money.</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-// Loads your hub (hub.html next to this file), then sensei-sam.js and sensei-only.js, and opens the result.
-(async () => {
-  try {
-    const r = await fetch('hub.html', { cache: 'no-store' });
-    if (!r.ok) throw new Error('hub.html returned HTTP ' + r.status);
-    let h = await r.text();
-    if (!/<\/body>/i.test(h)) throw new Error('hub.html has no </body> tag');
-    const tags = ['sensei-sam.js', 'sensei-only.js'].filter(f => !h.includes(f)).map(f => '<script src="' + f + '"><\/script>').join('');
-    h = h.replace(/<\/body>/i, () => tags + '</body>');
-    document.open(); document.write(h); document.close();
-  } catch (e) {
-    document.getElementById('msg').innerHTML = 'Could not start.<br><br>' + String(e.message).replace(/</g, '&lt;') +
-      '<br><br>Keep your hub file as <b>hub.html</b> in this folder, with <b>sensei-sam.js</b> and <b>sensei-only.js</b> next to it.<br>This page must be served over http(s), not opened as a file.';
+{
+const cv=document.getElementById('scene');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(window.THREE){
+  const T=THREE,r=new T.WebGLRenderer({canvas:cv,antialias:true});
+  r.setPixelRatio(Math.min(devicePixelRatio||1,2));r.setClearColor(0x0c2124);
+  const sc=new T.Scene();sc.fog=new T.Fog(0x0c2124,10,70);
+  const cam=new T.PerspectiveCamera(60,1,.1,300);
+  sc.add(new T.AmbientLight(0xffffff,.6));
+  const dl=new T.DirectionalLight(0xffffff,1);dl.position.set(4,6,8);sc.add(dl);
+  const L=220;
+  // price ribbon snaking down the tunnel
+  const pts=[];let y=0;
+  for(let z=12;z>=-L;z-=4){y+=(Math.random()-.5)*1.8;y=Math.max(-3,Math.min(3,y));pts.push(new T.Vector3(Math.sin(z/14)*2.5,y,z))}
+  const curve=new T.CatmullRomCurve3(pts);
+  sc.add(new T.Mesh(new T.TubeGeometry(curve,600,.12,8,false),new T.MeshBasicMaterial({color:0x38d39b})));
+  // target hoops, one per window
+  const hoopM=new T.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.55}),hoops=[];
+  for(let z=0;z>-L;z-=14){const h=new T.Mesh(new T.TorusGeometry(5,.06,8,90),hoopM);h.position.z=z;sc.add(h);hoops.push(h)}
+  // tick particles
+  const n=900,pos=new Float32Array(n*3),col=new Float32Array(n*3),g=new T.Color(0x38d39b),c=new T.Color(0xff6a4d);
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,rr=6+Math.random()*14;pos[i*3]=Math.cos(a)*rr;pos[i*3+1]=Math.sin(a)*rr;pos[i*3+2]=12-Math.random()*(L+20);const k=Math.random()<.5?g:c;col.set([k.r,k.g,k.b],i*3)}
+  const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3));pg.setAttribute('color',new T.BufferAttribute(col,3));
+  const dots=new T.Points(pg,new T.PointsMaterial({size:.14,vertexColors:true}));sc.add(dots);
+  // the contract coin: ABOVE on one face, BELOW on the other
+  function face(txt,bg,upArrow){
+    const k=document.createElement('canvas');k.width=k.height=512;const x=k.getContext('2d');
+    x.fillStyle=bg;x.fillRect(0,0,512,512);
+    x.strokeStyle='rgba(12,33,36,.35)';x.lineWidth=18;x.beginPath();x.arc(256,256,226,0,Math.PI*2);x.stroke();
+    x.fillStyle='#0c2124';x.beginPath();
+    if(upArrow){x.moveTo(256,96);x.lineTo(346,210);x.lineTo(166,210)}else{x.moveTo(256,416);x.lineTo(346,302);x.lineTo(166,302)}
+    x.fill();x.textAlign='center';x.font='800 96px Rubik, system-ui, sans-serif';x.fillText(txt,256,upArrow?320:250);
+    const t=new T.CanvasTexture(k);return t;
   }
-})();
+  const fa=face('ABOVE','#38d39b',true),fb=face('BELOW','#ff6a4d',false);
+  const coin=new T.Group(),rim=new T.Mesh(new T.CylinderGeometry(2.2,2.2,.36,72),new T.MeshStandardMaterial({color:0xffd23f,metalness:.5,roughness:.35}));
+  rim.rotation.x=Math.PI/2;coin.add(rim);
+  const fm=[new T.MeshStandardMaterial({map:fa,roughness:.5}),new T.MeshStandardMaterial({map:fb,roughness:.5})];
+  const front=new T.Mesh(new T.CircleGeometry(2.1,72),fm[0]);front.position.z=.19;
+  const back=new T.Mesh(new T.CircleGeometry(2.1,72),fm[1]);back.position.z=-.19;back.rotation.y=Math.PI;
+  coin.add(front,back);sc.add(coin);
+  document.fonts&&document.fonts.ready.then(()=>{const a=face('ABOVE','#38d39b',true),b=face('BELOW','#ff6a4d',false);fm[0].map=a;fm[1].map=b;fm[0].needsUpdate=fm[1].needsUpdate=true});
+  function size(){const w=innerWidth,h=innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+  size();addEventListener('resize',size);
+  let sv=0,t0=performance.now();
+  function prog(){const m=document.documentElement.scrollHeight-innerHeight;return m>0?scrollY/m:0}
+  function frame(now){
+    const s=prog();sv+=(s-sv)*(still?1:.07);
+    const t=still?0:((now||t0)-t0)/1000,z=10-sv*(L-30),p=curve.getPointAt(Math.min(.999,Math.max(0,(12-z+6)/(L+12))));
+    cam.position.set(p.x*.6,p.y*.5+1.2,z);
+    cam.lookAt(p.x*.6,p.y*.4,z-10);
+    cam.rotation.z=Math.sin(sv*Math.PI*3)*.08;
+    const narrow=innerWidth<760;
+    coin.position.set(cam.position.x+(narrow?0:3.4),cam.position.y+(narrow?-2.6:-.2)+Math.sin(t*1.3)*.15,z-9);
+    coin.rotation.y=sv*Math.PI*7+Math.sin(t*.8)*.15;
+    coin.rotation.x=-.12;
+    for(const h of hoops)h.rotation.z=t*.2+h.position.z*.05;
+    dots.rotation.z=t*.03;
+    r.render(sc,cam);
+    if(!still)requestAnimationFrame(frame);
+  }
+  frame();
+  if(still)addEventListener('scroll',()=>frame(),{passive:true});
+}else cv.style.display='none';
+}
 </script>
 </body>
 </html>
-
