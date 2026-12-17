@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>December 2026 family travel</title>
+<meta name="claude:search" content="A family travel calendar website for December 2026 showing every arrival and departure flight to South Florida. Visitors scroll through a 3D fly-through of each travel day, then see a month calendar, a who's-here-when timeline, and a filterable flight table. Deep ocean teal with sea green for arrivals and coral for departures, like an airport departures board meets a beach postcard.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--sea:#0b3d4a;--deep:#072a33;--glass:#7fd1c7;--arr:#1fa67a;--dep:#ff6b4a;--bg:light-dark(#ffffff,#06222a);--ink:light-dark(#0c2228,#e9f5f3);--mute:light-dark(#4d666c,#9fbcbc);--line:light-dark(#d9e7e6,#17414a);--card:light-dark(#f2f8f7,#0b3340)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0;font-weight:800}h2{font-size:clamp(30px,4.5vw,46px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+section{padding:clamp(56px,8vw,96px) 0}.lede{color:var(--mute);max-width:62ch;margin:12px 0 28px}
+.a{color:var(--arr)}.d{color:var(--dep)}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--glass);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:20;background:var(--deep);color:#e9f5f3}
+nav .wrap{display:flex;align-items:center;gap:18px;height:60px}
+nav b{font-weight:800;margin-right:auto;white-space:nowrap}
+nav .links{display:flex;gap:4px;overflow-x:auto}
+nav a{color:#cfe7e3;text-decoration:none;padding:10px 12px;border-radius:8px;white-space:nowrap;font-size:15px}
+nav a:hover{background:#0f4b59;color:#fff}
+@media(max-width:640px){nav b{display:none}}
+</style>
+<nav><div class="wrap"><b>Family travel · Dec 2026</b><div class="links"><a href="#journey">Day by day</a><a href="#calendar">Calendar</a><a href="#stay">Who's here</a><a href="#flights">All flights</a></div></div></nav>
+
+<style>
+.hero{background:var(--sea);color:#eefaf8;padding:clamp(40px,6vw,72px) 0 clamp(48px,6vw,80px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(38px,6vw,64px)}
+.hero p{color:#bfe0dc;max-width:46ch;font-size:17px;margin:18px 0 26px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stats div{background:#0f4b59;border-radius:12px;padding:12px 14px}
+.stats strong{display:block;font-size:30px;line-height:1.1}
+.stats span{font-size:13px;color:#bfe0dc}
+.key{display:flex;gap:18px;margin-top:20px;font-size:14px;flex-wrap:wrap}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.map{width:100%;height:auto;display:block}
+.map .route{fill:none;stroke-width:2.2;stroke-dasharray:6 7;animation:dash 2.4s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-26}}
+.map text{font:600 12px Archivo,sans-serif;fill:#eefaf8}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Everyone's flights to Florida, December 2026</h1>
+    <p>Thirteen travelers, six home airports and sixteen flights in and out of FLL and DJT. Arrivals land Dec 16 to 18, most of the group heads home Dec 21, and Gabe flies back last on New Year's Eve.</p>
+    <div class="stats">
+      <div><strong>13</strong><span>travelers</span></div>
+      <div><strong>16</strong><span>flights</span></div>
+      <div><strong class="a">8</strong><span>arrivals</span></div>
+      <div><strong class="d">8</strong><span>departures</span></div>
+    </div>
+    <div class="key"><span><i style="background:var(--arr)"></i>Arrival</span><span><i style="background:var(--dep)"></i>Departure</span></div>
+  </div>
+  <svg class="map" viewBox="0 0 420 330" role="img" aria-label="Routes from Boston, New York LaGuardia, Baltimore, Washington National, Cleveland and Atlanta to FLL and DJT">
+    <rect width="420" height="330" rx="18" fill="#0f4b59"/>
+    <path d="M300 18 C 318 60, 290 92, 282 120 C 270 160, 250 190, 262 230 C 272 262, 290 290, 300 318" fill="none" stroke="#1c6474" stroke-width="16" stroke-linecap="round"/>
+    <g id="routes"></g>
+    <g id="pins"></g>
+  </svg>
+</div></header>
+
+<style>
+#journey{position:relative;height:640vh;background:var(--deep);color:#eefaf8;padding:0}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden;perspective:900px;perspective-origin:50% 45%;background:radial-gradient(120% 80% at 50% 110%,#ff8a5c 0%,#c9536a 18%,#3a3f6e 40%,#072a33 72%)}
+.scene{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.dot{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;background:#bfe9e2;opacity:.55}
+.card3{position:absolute;left:50%;top:50%;width:min(560px,86vw);margin-left:calc(min(560px,86vw)/-2);transform-style:preserve-3d;background:rgba(7,42,51,.88);border:1px solid #2a6a77;border-radius:18px;padding:22px 22px 18px;box-shadow:0 30px 80px rgba(0,0,0,.45);will-change:transform,opacity}
+.card3 h3{font-size:clamp(28px,4vw,40px)}
+.card3 .sub{color:#9fd1ca;font-size:14px;margin:4px 0 14px}
+.fl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:9px 0;border-top:1px solid #1d5361}
+.fl .tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;color:#04221b}
+.fl .who{font-weight:600}.fl .rt{font-size:13px;color:#9fd1ca}
+.fl .tm{text-align:right;font-weight:600;white-space:nowrap}
+.plane{position:absolute;left:50%;bottom:7vh;width:64px;margin-left:-32px;transition:transform .2s;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4))}
+.track{position:absolute;left:50%;transform:translateX(-50%);top:18px;display:flex;gap:6px;z-index:2}
+.track span{font-size:13px;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.08);color:#cfe7e3}
+.track span.on{background:#eefaf8;color:#072a33;font-weight:700}
+.hint{position:absolute;left:0;right:0;bottom:2vh;text-align:center;font-size:13px;color:#bfe0dc}
+#journey.flat{height:auto;padding:48px 0}
+#journey.flat .stage{position:static;height:auto;perspective:none;background:var(--deep);overflow:visible}
+#journey.flat .scene{position:static;display:grid;gap:16px;padding:0 16px}
+#journey.flat .card3{position:static;margin:0 auto;transform:none!important;opacity:1!important}
+#journey.flat .dot,#journey.flat .plane,#journey.flat .track,#journey.flat .hint{display:none}
+@media(max-width:600px){.track span{padding:5px 7px;font-size:12px}}
+</style>
+<section id="journey" aria-label="Day-by-day travel, scroll to fly through each travel day">
+  <div class="stage">
+    <div class="track" id="track"></div>
+    <div class="scene" id="scene"></div>
+    <svg class="plane" id="plane" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4c2.6 0 4 3 4 7v13l22 12v6l-22-6v11l7 5v4l-11-3-11 3v-4l7-5V36L6 42v-6l22-12V11c0-4 1.4-7 4-7z" fill="#eefaf8"/></svg>
+    <div class="hint">Keep scrolling to fly through each travel day</div>
+  </div>
+</section>
+
+<style>
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.cal .h{background:var(--sea);color:#eefaf8;font-size:13px;font-weight:600;padding:10px;text-align:center}
+.cal .c{min-height:112px;border-top:1px solid var(--line);border-left:1px solid var(--line);padding:8px;background:var(--bg);text-align:left;color:var(--ink);font:inherit}
+.cal .c:nth-child(7n+1){border-left:0}
+.cal .n{font-weight:700;font-size:15px}
+.cal .c.has{background:var(--card)}
+.cal button.c:hover{outline:2px solid var(--glass);outline-offset:-2px}
+.cal .c.out{background:transparent;color:transparent}
+.chip{display:block;font-size:12px;line-height:1.3;margin-top:5px;padding:4px 6px;border-radius:6px;border-left:3px solid}
+.chip.a{background:light-dark(#e3f5ee,#0d3b31);border-color:var(--arr);color:var(--ink)}
+.chip.d{background:light-dark(#ffece7,#43231d);border-color:var(--dep);color:var(--ink)}
+.chip small{display:block;color:var(--mute)}
+.dots{display:none;gap:3px;margin-top:6px;flex-wrap:wrap}.dots i{width:8px;height:8px;border-radius:50%}
+@media(max-width:760px){.cal .c{min-height:64px;padding:6px}.chip{display:none}.dots{display:flex}.cal .h{font-size:11px;padding:8px 2px}}
+</style>
+<section id="calendar"><div class="wrap">
+  <h2>December 2026 at a glance</h2>
+  <p class="lede">Green is an arrival, coral is a departure. Tap any travel day to see just that day's flights in the table below.</p>
+  <div class="cal" id="cal"></div>
+</div></section>
+
+<style>
+#stay{background:var(--card)}
+.gantt{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:14px;align-items:center}
+.row .nm{font-weight:600;font-size:15px}
+.lane{position:relative;height:34px;background:var(--bg);border-radius:8px}
+.bar{position:absolute;top:5px;bottom:5px;border-radius:6px;background:linear-gradient(90deg,var(--arr),var(--glass) 55%,var(--dep));display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:700;color:#06222a;white-space:nowrap;overflow:hidden}
+.bar.open{background:linear-gradient(90deg,var(--arr),transparent);border:2px dashed var(--arr);color:var(--ink)}
+.axis{display:grid;grid-template-columns:minmax(120px,190px) minmax(0,1fr);gap:14px;font-size:12px;color:var(--mute)}
+.ticks{position:relative;height:18px}.ticks span{position:absolute;transform:translateX(-50%)}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+@media(max-width:600px){.row,.axis{grid-template-columns:96px minmax(0,1fr);gap:8px}.row .nm{font-size:13px}}
+</style>
+<section id="stay"><div class="wrap">
+  <h2>Who's here, and for how long</h2>
+  <p class="lede">The whole group overlaps from Friday Dec 18 through Saturday Dec 19. After the Dec 21 departures, only Gabe stays through New Year's Eve.</p>
+  <div class="axis"><span></span><div class="ticks" id="ticks"></div></div>
+  <div class="gantt" id="gantt"></div>
+  <p class="note">Sophie's return flight isn't on the itinerary, so her bar is left open.</p>
+</div></section>
+
+<style>
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.seg{display:flex;background:var(--card);border-radius:10px;padding:4px}
+.seg button{border:0;background:none;color:var(--ink);padding:10px 16px;border-radius:8px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--sea);color:#fff}
+.tools input{font:inherit;font-size:16px;padding:10px 14px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);flex:1 1 200px;max-width:320px}
+.clear{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:10px 14px;min-height:44px}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:10px;border-bottom:2px solid var(--line)}
+td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.who{font-weight:600}
+.pill{font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;color:#04221b;white-space:nowrap}
+.empty{padding:24px;color:var(--mute)}
+</style>
+<section id="flights"><div class="wrap">
+  <h2>Complete flight list</h2>
+  <p class="lede">Every flight with its airline, flight number and local times. Filter by arrivals or departures, or search a name or airport.</p>
+  <div class="tools">
+    <div class="seg" role="group" aria-label="Filter by type"><button data-f="all" aria-pressed="true">All</button><button data-f="a" aria-pressed="false">Arrivals</button><button data-f="d" aria-pressed="false">Departures</button></div>
+    <input id="q" type="search" placeholder="Search name, airport, flight" aria-label="Search flights">
+    <button class="clear" id="clr" hidden>Show all days</button>
+  </div>
+  <table class="stack"><thead><tr><th>Date</th><th>Traveler(s)</th><th>Type</th><th>Flight</th><th>Route</th><th>Departs</th><th>Arrives</th></tr></thead><tbody id="tb"></tbody></table>
+  <p class="note">The original itinerary does not list the departure airport for Delta 1058 on Dec 18; its arrival airport is DJT.</p>
+</div></section>
+
+<style>
+footer{background:var(--deep);color:#bfe0dc;padding:32px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+<footer><div class="wrap"><span>December 2026 family travel calendar</span><span>All times are local to the departure or arrival airport.</span></div></footer>
+
+<script>
+{
+const F=[
+{d:16,w:'Gayle',t:'a',al:'Delta 2160',fr:'BOS',to:'FLL',dp:'2:59 PM',ar:'6:31 PM'},
+{d:17,w:'Chloe',t:'a',al:'JetBlue B62289',fr:'CLE',to:'FLL',dp:'8:00 AM',ar:'10:55 AM'},
+{d:17,w:'Sophie',t:'a',al:'Delta 1458',fr:'ATL',to:'DJT',dp:'2:40 PM',ar:'4:29 PM'},
+{d:17,w:'Basi',t:'a',al:'Southwest 1484',fr:'DCA',to:'FLL',dp:'3:25 PM',ar:'6:10 PM'},
+{d:17,w:'Atara',t:'a',al:'Delta 2321',fr:'LGA',to:'FLL',dp:'3:55 PM',ar:'7:10 PM'},
+{d:17,w:'Gabe, Matt & Dara',t:'a',al:'Southwest WN1089',fr:'BWI',to:'FLL',dp:'5:15 PM',ar:'7:45 PM'},
+{d:18,w:'Adam & Liz',t:'a',al:'Delta DL1527',fr:'ATL',to:'DJT',dp:'9:59 AM',ar:'11:54 AM'},
+{d:18,w:'Robert, Luke & Sara',t:'a',al:'Delta 1058',fr:'',to:'DJT',dp:'6:45 PM',ar:'8:30 PM'},
+{d:20,w:'Robert, Luke & Sara',t:'d',al:'Delta 1311',fr:'DJT',to:'ATL',dp:'12:35 PM',ar:'2:30 PM'},
+{d:21,w:'Atara',t:'d',al:'Delta 321',fr:'FLL',to:'LGA',dp:'9:15 AM',ar:'12:15 PM'},
+{d:21,w:'Chloe',t:'d',al:'JetBlue B61070',fr:'FLL',to:'CLE',dp:'10:00 AM',ar:'12:47 PM'},
+{d:21,w:'Adam & Liz',t:'d',al:'Delta DL1495',fr:'DJT',to:'ATL',dp:'10:35 AM',ar:'12:30 PM'},
+{d:21,w:'Matt & Dara',t:'d',al:'Southwest 1939',fr:'FLL',to:'BWI',dp:'10:55 AM',ar:'1:30 PM'},
+{d:21,w:'Gayle',t:'d',al:'Delta DL2355',fr:'DJT',to:'BOS',dp:'12:04 PM',ar:'3:21 PM'},
+{d:21,w:'Basi',t:'d',al:'Southwest 1945',fr:'FLL',to:'DCA',dp:'1:25 PM',ar:'3:55 PM'},
+{d:31,w:'Gabe',t:'d',al:'Southwest WN1171',fr:'FLL',to:'BWI',dp:'4:35 PM',ar:'7:05 PM'}];
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const wd=d=>DOW[(d+1)%7]; // Dec 1 2026 is a Tuesday
+const col=t=>t==='a'?'var(--arr)':'var(--dep)';
+const route=f=>(f.fr||'Not listed')+' → '+f.to;
+const days=[...new Set(F.map(f=>f.d))];
+const $=i=>document.getElementById(i);
+
+/* hero map */
+const P={BOS:[338,46,'BOS'],LGA:[300,78,'LGA'],BWI:[262,110,'BWI'],DCA:[244,128,'DCA'],CLE:[168,82,'CLE'],ATL:[120,200,'ATL'],DJT:[286,262,'DJT'],FLL:[296,300,'FLL']};
+const seen=new Set();let rh='';
+F.forEach(f=>{if(!f.fr)return;const k=[f.fr,f.to].sort().join();if(seen.has(k+f.t))return;seen.add(k+f.t);
+ const[a,b]=f.t==='a'?[P[f.fr],P[f.to]]:[P[f.fr],P[f.to]];const mx=(a[0]+b[0])/2+(f.t==='a'?-40:40),my=(a[1]+b[1])/2;
+ rh+=`<path class="route" d="M${a[0]} ${a[1]} Q ${mx} ${my} ${b[0]} ${b[1]}" stroke="${f.t==='a'?'#3ed39f':'#ff8a6e'}" opacity=".9"/>`});
+$('routes').innerHTML=rh;
+$('pins').innerHTML=Object.values(P).map(([x,y,n])=>{const fl=n==='FLL'||n==='DJT';return `<circle cx="${x}" cy="${y}" r="${fl?7:5}" fill="${fl?'#ffd27a':'#eefaf8'}"/><text x="${x+(x>320?-12:10)}" y="${y+4}" text-anchor="${x>320?'end':'start'}">${n}</text>`}).join('');
+
+/* 3D journey */
+const G=1300,scene=$('scene'),J=$('journey');
+const xs=[-90,110,-120,100,-70,0];
+const cards=days.map((d,i)=>{const fs=F.filter(f=>f.d===d);const na=fs.filter(f=>f.t==='a').length,nd=fs.length-na;
+ return `<article class="card3" data-i="${i}"><h3>${wd(d)}, Dec ${d}</h3><div class="sub">${[na?na+' arrival'+(na>1?'s':''):'',nd?nd+' departure'+(nd>1?'s':''):''].filter(Boolean).join(' · ')}</div>`+
+ fs.map(f=>`<div class="fl"><span class="tag" style="background:${col(f.t)}">${f.t==='a'?'Arr':'Dep'}</span><div><div class="who">${f.w}</div><div class="rt">${f.al} · ${route(f)}</div></div><div class="tm">${f.t==='a'?f.ar:f.dp}</div></div>`).join('')+`</article>`}).join('');
+let dots='';for(let k=0;k<70;k++){const x=(Math.random()-.5)*2200,y=(Math.random()-.5)*1300,z=-Math.random()*G*(days.length+1);dots+=`<i class="dot" style="transform:translate3d(${x.toFixed(0)}px,${y.toFixed(0)}px,${z.toFixed(0)}px)"></i>`}
+scene.innerHTML=dots+cards;
+$('track').innerHTML=days.map(d=>`<span>Dec ${d}</span>`).join('');
+const cs=[...scene.querySelectorAll('.card3')],ts=[...$('track').children],plane=$('plane');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce)J.classList.add('flat');
+let last=0,tick=false;
+const draw=()=>{tick=false;const r=J.getBoundingClientRect(),span=r.height-innerHeight;
+ const p=Math.min(1,Math.max(0,-r.top/span)),z=p*((days.length-1)*G+500);
+ scene.style.transform=`translateZ(${z.toFixed(1)}px)`;
+ let cur=0;
+ cs.forEach((c,i)=>{const pos=-(i*G+500),rel=pos+z;
+  const o=rel>250?0:rel>0?1-rel/250:Math.max(0,1+rel/(G*2.4));
+  c.style.opacity=o.toFixed(3);c.style.visibility=o<.01?'hidden':'visible';
+  c.style.transform=`translate3d(${xs[i]*Math.min(1,-rel/G)}px,-50%,${pos}px) rotateY(${(xs[i]/12*Math.min(1,Math.max(0,-rel/G))).toFixed(1)}deg)`;
+  if(rel>-G*.6)cur=i});
+ ts.forEach((t,i)=>t.classList.toggle('on',i===cur));
+ const v=Math.max(-25,Math.min(25,(z-last)*.08));last=z;
+ plane.style.transform=`rotate(${v.toFixed(1)}deg) translateY(${(Math.sin(p*20)*6).toFixed(1)}px)`};
+if(!reduce){addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(draw)}},{passive:true});addEventListener('resize',draw);draw()}
+
+/* calendar */
+let ch=DOW.map(d=>`<div class="h">${d}</div>`).join('')+'<div class="c out"></div><div class="c out"></div>';
+for(let d=1;d<=31;d++){const fs=F.filter(f=>f.d===d);
+ ch+=fs.length?`<button class="c has" data-d="${d}" aria-label="Dec ${d}, ${fs.length} flights"><span class="n">${d}</span>${fs.map(f=>`<span class="chip ${f.t}">${f.w} ${f.t==='a'?'arr':'dep'} ${f.t==='a'?f.ar:f.dp}<small>${route(f)}</small></span>`).join('')}<span class="dots">${fs.map(f=>`<i style="background:${col(f.t)}"></i>`).join('')}</span></button>`:`<div class="c"><span class="n">${d}</span></div>`}
+ch+='<div class="c out"></div><div class="c out"></div>';
+$('cal').innerHTML=ch;
+
+/* stay timeline: Dec 16 to Dec 31 */
+const S=[['Gayle',16,21],['Chloe',17,21],['Sophie',17,null],['Basi',17,21],['Atara',17,21],['Matt & Dara',17,21],['Gabe',17,31],['Adam & Liz',18,21],['Robert, Luke & Sara',18,20]];
+const X=d=>(d-16)/15*100;
+$('ticks').innerHTML=[16,18,20,21,24,28,31].map(d=>`<span style="left:${X(d)}%">${d}</span>`).join('');
+$('gantt').innerHTML=S.map(([n,a,b])=>{const end=b??a+2.2,nights=b?b-a:0;
+ return `<div class="row"><div class="nm">${n}</div><div class="lane"><div class="bar${b?'':' open'}" style="left:${X(a)}%;width:${X(end)-X(a)}%">${b?nights+' night'+(nights>1?'s':''):'Return not listed'}</div></div></div>`}).join('');
+
+/* table */
+let fT='all',fD=null;
+const tb=$('tb'),q=$('q'),clr=$('clr');
+const render=()=>{const s=q.value.trim().toLowerCase();
+ const rows=F.filter(f=>(fT==='all'||f.t===fT)&&(fD==null||f.d===fD)&&(!s||[f.w,f.al,f.fr,f.to].join(' ').toLowerCase().includes(s)));
+ tb.innerHTML=rows.length?rows.map(f=>`<tr><td>${wd(f.d)} 12/${f.d}</td><td class="who">${f.w}</td><td><span class="pill" style="background:${col(f.t)}">${f.t==='a'?'Arrival':'Departure'}</span></td><td>${f.al}</td><td>${route(f)}</td><td>${f.dp}</td><td>${f.ar}</td></tr>`).join(''):`<tr><td colspan="7" class="empty">No flights match.</td></tr>`;
+ clr.hidden=fD==null;clr.textContent=fD==null?'':`Showing Dec ${fD} only · show all days`};
+document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{fT=b.dataset.f;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}));
+q.addEventListener('input',render);
+clr.addEventListener('click',()=>{fD=null;render()});
+$('cal').addEventListener('click',e=>{const c=e.target.closest('button.c');if(!c)return;fD=+c.dataset.d;render();$('flights').scrollIntoView({behavior:reduce?'auto':'smooth'})});
+render();
+}
+</script>
+</body>
+</html>
