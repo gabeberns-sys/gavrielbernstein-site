@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gabe Bernstein</title>
 <meta name="description" content="Gabe Bernstein is a psychology student at Towson University (B.A. expected May 2028) who builds web tools and is moving back to New York City after graduation.">
+<link rel="canonical" href="https://gavrielbernstein.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gavrielbernstein.com/">
+<meta property="og:site_name" content="Gabe Bernstein">
 <meta property="og:title" content="Gabe Bernstein">
 <meta property="og:description" content="Psychology student at Towson (May 2028), web builder and musician, moving back to New York City after graduation.">
 <meta property="og:image" content="https://gavrielbernstein.com/gabe.png">
@@ -16,7 +18,12 @@
 <meta name="theme-color" content="#06070b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306070b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='700' text-anchor='middle' fill='%234a6cff'%3EGB%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Person","name":"Gabe Bernstein","alternateName":"Gavriel Bernstein","url":"https://gavrielbernstein.com/","image":"https://gavrielbernstein.com/gabe.png","email":"mailto:gabe.berns@gmail.com","affiliation":{"@type":"CollegeOrUniversity","name":"Towson University"},"sameAs":["https://www.linkedin.com/in/gabe-bernstein-a59680119/","https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie"]}
+</script>
+<script>document.documentElement.classList.add('js')</script>
 <style>
 :root{color-scheme:dark;--bg:#06070b;--ink:#f2f3f7;--mute:#a1a7b8;--line:rgba(255,255,255,.11);--card:rgba(12,14,22,.74);--blue:#4a6cff;--blue2:#aab9ff}
 *{box-sizing:border-box;min-width:0}
@@ -31,13 +38,18 @@ header,main,footer,.rail,.bar{position:relative;z-index:2}
 .col{width:min(620px,100%)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,3.6vw,40px);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .kick{color:var(--blue2);font-weight:600;font-size:15px;margin-bottom:14px}
-.rv{opacity:0;transform:translateY(22px);transition:opacity .8s ease,transform .8s ease}.rv.in{opacity:1;transform:none}
+.rv{transition:opacity .8s ease,transform .8s ease}
+.js .rv{opacity:0;transform:translateY(22px)}
+.js .rv.in{opacity:1;transform:none}
 a:focus-visible,button:focus-visible{outline:2px solid var(--blue2);outline-offset:3px}
+.skip{position:fixed;left:12px;top:-60px;z-index:10;padding:10px 16px;border-radius:10px;background:var(--blue);color:#fff;font-weight:600;text-decoration:none;transition:top .2s}
+.skip:focus{top:12px}
 @media(max-width:760px){.card,.stat,.tl li,.pj{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:rgba(12,14,22,.9)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.rv{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.js .rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
+<a class="skip" href="#about">Skip to content</a>
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <style>
@@ -45,24 +57,24 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--blue2);outline-offs
 header{position:sticky;top:0;background:rgba(6,7,11,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:4}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
 .logo{font-family:Fraunces,serif;font-weight:600;font-size:20px;text-decoration:none}
-nav{display:flex;gap:2px;align-items:center}
+header nav{display:flex;gap:2px;align-items:center}
 .links{display:flex;gap:2px;align-items:center}
-nav a{text-decoration:none;color:var(--mute);font-size:15px;padding:10px 12px;border-radius:8px;white-space:nowrap}
-nav a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
-nav .cta{color:#fff;background:var(--blue);font-weight:600;margin-left:6px}
-nav .cta:hover{background:#fff;color:#06070b}
+header nav a{text-decoration:none;color:var(--mute);font-size:15px;padding:10px 12px;border-radius:8px;white-space:nowrap}
+header nav a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+header nav .cta{color:#fff;background:var(--blue);font-weight:600;margin-left:6px}
+header nav .cta:hover{background:#fff;color:#06070b}
 .menu{display:none;align-items:center;justify-content:center;width:44px;height:44px;margin-left:6px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
 @media(max-width:860px){
   .menu{display:inline-flex}
   .links{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:8px clamp(18px,4vw,44px) 14px;background:rgba(6,7,11,.97);border-bottom:1px solid var(--line)}
   .links.open{display:flex}
-  .links a{padding:14px 12px;font-size:17px;color:var(--ink)}
+  header nav .links a{padding:14px 12px;font-size:17px;color:var(--ink)}
 }
 .rail{position:fixed;right:clamp(14px,2vw,28px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:3}
 .rail a{display:flex;align-items:center;justify-content:flex-end;gap:10px;text-decoration:none;color:var(--mute);font-size:13px;min-height:22px}
 .rail span{opacity:0;transition:opacity .3s}
 .rail i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);transition:all .3s}
-.rail a:hover span,.rail a.on span{opacity:1}
+.rail a:hover span,.rail a:focus-visible span,.rail a.on span{opacity:1}
 .rail a.on{color:var(--ink)}.rail a.on i{background:var(--blue);transform:scale(1.5)}
 @media(max-width:1000px){.rail{display:none}}
 </style>
@@ -98,6 +110,7 @@ section{padding:16vh 0}
 .btn.main:hover{background:#fff;color:#06070b;border-color:#fff}
 .hint{margin-top:40px;color:var(--mute);font-size:14px;display:flex;align-items:center;gap:10px}
 .hint i{display:block;width:1px;height:34px;background:linear-gradient(var(--blue2),transparent)}
+body.nogl .hint{display:none}
 </style>
 <section class="hero" data-shape="brain" data-label="Intro">
   <div class="wrap"><div class="col">
@@ -142,7 +155,7 @@ section{padding:16vh 0}
       </div>
     </div>
     <div class="stats rv">
-      <div class="stat"><b data-count="4">0</b><span>live web projects shipped</span></div>
+      <div class="stat"><b data-count="4">4</b><span>live web projects shipped</span></div>
       <div class="stat"><b>May '28</b><span>B.A. Psychology, expected</span></div>
       <div class="stat"><b>6 yrs</b><span>working with customers</span></div>
     </div>
@@ -255,7 +268,9 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--blue2)}
 #contact{padding:18vh 0 14vh}
 #contact h2{font-size:clamp(40px,6vw,72px);max-width:14ch}
 #contact p{color:var(--mute);margin:20px 0 30px;max-width:48ch}
-.mail{display:block;margin-top:20px;font-weight:600;color:var(--blue2)}
+.mail{display:flex;align-items:center;gap:10px;width:fit-content;margin-top:20px;padding:4px 0;background:none;border:0;font:inherit;font-weight:600;color:var(--blue2);cursor:pointer;text-align:left}
+.mail small{font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 10px;transition:color .2s,border-color .2s}
+.mail:hover small{color:var(--ink);border-color:var(--ink)}
 </style>
 <section id="contact" data-shape="globe" data-label="Contact">
   <div class="wrap"><div class="col">
@@ -268,7 +283,7 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--blue2)}
         <a class="btn" href="https://www.linkedin.com/in/gabe-bernstein-a59680119/" target="_blank" rel="noopener">LinkedIn ↗</a>
         <a class="btn" href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">View résumé ↗</a>
       </div>
-      <span class="mail">gabe.berns@gmail.com</span>
+      <button class="mail" id="copy" type="button" data-email="gabe.berns@gmail.com" aria-label="Copy email address gabe.berns@gmail.com">gabe.berns@gmail.com <small aria-live="polite">Copy</small></button>
     </div>
   </div></div>
 </section>
@@ -280,11 +295,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 </style>
 <footer>
-  <div class="wrap"><span>© 2026 Gavriel Bernstein · Towson, MD, headed back to New York</span><span><a href="https://www.linkedin.com/in/gabe-bernstein-a59680119/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">Résumé</a> · <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Spotify</a></span></div>
+  <div class="wrap"><span>© <span id="yr">2026</span> Gavriel Bernstein · Towson, MD, headed back to New York</span><span><a href="https://www.linkedin.com/in/gabe-bernstein-a59680119/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">Résumé</a> · <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Spotify</a></span></div>
 </footer>
 
 <script>
 {
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const projects=[
  {big:1,tag:'Personal system',name:'Orryx',url:'https://gavrielbernstein.com/orryx/',text:'One planner that connects school, work, money, health and schedule. Built for Towson students, with AI-assisted syllabus import so a whole semester loads in minutes.'},
  {tag:'Psychology · PSYC 261',name:'ASPD: Myth vs. Fact',url:'',text:'My group made a trifold brochure for my psychopathology class about antisocial personality disorder and the stigma around it. It takes common myths, like everyone with ASPD being violent, and answers each one with what the research says.'},
@@ -293,11 +309,16 @@ const projects=[
  {tag:'Game',name:'Anagrams',url:'https://gavrielbernstein.com/anagrams/',text:'Flip tiles, grab words, and steal them from two CPU opponents in my version of the classic word game Anagrams.'},
  {tag:'Ongoing',name:'This website',url:'#top',text:'Designed and launched by me on my own domain with AI-assisted development, including the 3D scene behind this page.'}
 ];
-const ext=u=>/^https?:/.test(u)?' target="_blank" rel="noopener"':'';
+const isExt=u=>/^https?:/.test(u);
+const ext=u=>isExt(u)?' target="_blank" rel="noopener"':'';
 document.getElementById('cards').innerHTML=projects.map(p=>{
   const inner=`<span class="tag">${p.tag}</span><h3>${p.name}</h3><p>${p.text}</p>`;
   if(!p.url)return `<div class="pj rv">${inner}<span class="go off">Class project</span></div>`;
   return `<a class="pj rv${p.big?' big':''}" href="${p.url}"${ext(p.url)}>${inner}<span class="go">${p.url==='#top'?'Back to top ↑':'Open project ↗'}</span></a>`}).join('');
+
+// live project count stays in sync with the list above
+const countEl=document.querySelector('[data-count]');
+if(countEl){const live=projects.filter(p=>isExt(p.url)).length;countEl.dataset.count=live;countEl.textContent=live}
 
 const skills=[
  ['People','Customer service under pressure','Clear, friendly communication','Fundraising and outreach','Teamwork on busy shifts'],
@@ -310,7 +331,10 @@ const menu=document.getElementById('menu'),links=document.getElementById('links'
 function setMenu(open){links.classList.toggle('open',open);menu.setAttribute('aria-expanded',open);menu.setAttribute('aria-label',open?'Close menu':'Open menu');menu.textContent=open?'✕':'☰'}
 menu.addEventListener('click',()=>setMenu(!links.classList.contains('open')));
 links.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
-addEventListener('keydown',e=>{if(e.key==='Escape')setMenu(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&links.classList.contains('open')){setMenu(false);menu.focus()}});
+document.addEventListener('click',e=>{if(links.classList.contains('open')&&!e.target.closest('header nav'))setMenu(false)});
+const desk=matchMedia('(min-width:861px)');
+(desk.addEventListener?desk.addEventListener.bind(desk,'change'):desk.addListener.bind(desk))(e=>{if(e.matches)setMenu(false)});
 
 const secs=[...document.querySelectorAll('[data-shape]')];
 const rail=document.getElementById('rail');
@@ -318,7 +342,8 @@ rail.innerHTML=secs.map((s,i)=>`<a href="#${s.id||'top'}" data-i="${i}"><span>${
 const dots=[...rail.querySelectorAll('a')];
 
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');io.unobserve(e.target);
-  const c=e.target.querySelector('[data-count]');if(c){const n=+c.dataset.count;let k=0;const t=setInterval(()=>{c.textContent=++k;if(k>=n)clearInterval(t)},160)}}),{threshold:.15});
+  const c=e.target.querySelector('[data-count]');
+  if(c&&!reduce){const n=+c.dataset.count;let k=0;c.textContent=0;const t=setInterval(()=>{c.textContent=++k;if(k>=n)clearInterval(t)},160)}}),{threshold:.15});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 
 const bar=document.getElementById('bar');
@@ -329,9 +354,21 @@ function progress(){const mid=innerHeight*.5;let i=0;
   const a=secs[i].getBoundingClientRect().top,b=secs[i+1].getBoundingClientRect().top;
   return i+clamp((mid-a)/(b-a))}
 window.__progress=progress;
+let active=-1;
 function onScroll(){const h=document.documentElement;bar.style.width=(100*h.scrollTop/Math.max(1,h.scrollHeight-innerHeight))+'%';
-  const r=Math.round(progress());dots.forEach((d,i)=>d.classList.toggle('on',i===r))}
-addEventListener('scroll',onScroll,{passive:true});onScroll();
+  const r=Math.round(progress());if(r===active)return;active=r;
+  dots.forEach((d,i)=>{const on=i===r;d.classList.toggle('on',on);if(on)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')})}
+let ticking=false;
+addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{ticking=false;onScroll()})},{passive:true});
+onScroll();
+
+const cp=document.getElementById('copy'),cpLabel=cp.querySelector('small');let cpTimer;
+cp.addEventListener('click',async()=>{const email=cp.dataset.email;
+  try{await navigator.clipboard.writeText(email);cpLabel.textContent='Copied'}
+  catch(err){location.href='mailto:'+email;return}
+  clearTimeout(cpTimer);cpTimer=setTimeout(()=>{cpLabel.textContent='Copy'},1800)});
+
+document.getElementById('yr').textContent=new Date().getFullYear();
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -343,6 +380,8 @@ let renderer;
 if(ok){try{renderer=new THREE.WebGLRenderer({canvas,antialias:innerWidth>=760})}catch(e){ok=false}}
 if(!ok){document.body.classList.add('nogl');canvas.remove()}
 else{
+let alive=true;
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();alive=false;document.body.classList.add('nogl');canvas.style.display='none'});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const small=innerWidth<760;
 const N=small?2500:8000;
@@ -414,6 +453,7 @@ addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/inner
 const ease=x=>x*x*x*(x*(x*6-15)+10);
 const clock=new THREE.Clock();
 function frame(){
+  if(!alive)return;
   const t=reduce?0:clock.getElapsedTime();
   cur=reduce?target:cur+(target-cur)*.07;
   const i=Math.min(Math.floor(cur),S.length-1),f=cur-i,A=S[i],B=S[Math.min(i+1,S.length-1)];
