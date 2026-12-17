@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market Rush</title>
+<meta name="claude:search" content="A fast arcade trading game where a simulated 15-minute crypto price window plays out in about 30 seconds. The player calls whether price will finish above or below the target, buys contracts priced in cents, can cash out early, and tracks bankroll, win rate and streaks. Deep teal terminal look with a live candlestick chart. Similar to prediction-market above/below contracts or a binary options game.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c2124;--pn:#12302f;--ln:#244a4b;--ink:#eef6f1;--mu:#9bbbb5;--up:#38d39b;--dn:#ff6a4d;--tg:#ffd23f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--tg);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.up{color:var(--up)}.dn{color:var(--dn)}.lbl{color:var(--mu);font-size:13px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between;padding-top:20px;padding-bottom:14px}
+h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+.brand{display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}.brand img{width:clamp(40px,7vw,54px);height:auto}
+header p{margin:4px 0 0;color:var(--mu);font-size:14px}
+.bank{text-align:right}.bank b{display:block;font-size:clamp(26px,4.5vw,36px);font-weight:800;line-height:1.1}
+</style>
+<header class="wrap">
+  <div><a class="brand" href="index.html"><img src="logo.svg" alt=""><h1>Market Rush</h1></a><p>Simulated 15-minute windows, about 30 seconds each. No real money.</p></div>
+  <div class="bank"><span class="lbl">Bankroll</span><b id="bank">$1,000.00</b></div>
+</header>
+
+<style>
+.grid{display:grid;gap:16px;padding-bottom:20px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+.board,.deck{background:var(--pn);border:1px solid var(--ln);border-radius:16px;padding:14px}
+.top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button,.chip2{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--ln);font-weight:500;font-size:15px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wl{display:flex;gap:12px;align-items:baseline;color:var(--mu);font-size:15px}
+#clk{font-size:22px;color:var(--ink);font-weight:700}#clk.hot{color:var(--tg)}
+.read{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:baseline;margin:12px 2px 8px}
+.read .big{display:block;font-size:clamp(22px,3.6vw,30px);font-weight:800;line-height:1.1}
+#tgt{color:var(--tg)}#diff{font-weight:700;font-size:17px}#odds{color:var(--mu);font-size:15px}
+canvas{display:block;width:100%;height:clamp(260px,46vh,440px);border-radius:10px;background:#0a1d1f}
+</style>
+<main class="wrap grid">
+  <section class="board">
+    <div class="top">
+      <div id="assets" class="chips" aria-label="Market"></div>
+      <div class="wl"><span id="win"></span><b id="clk"></b></div>
+    </div>
+    <div class="read">
+      <div><span class="lbl">Price</span><b id="now" class="big"></b></div>
+      <div><span class="lbl">Target</span><b id="tgt" class="big"></b></div>
+      <div id="diff"></div>
+      <div id="odds"></div>
+    </div>
+    <canvas id="cv" aria-label="Live candlestick chart of the current window"></canvas>
+  </section>
+
+<style>
+.deck{display:flex;flex-direction:column;gap:14px}
+.lock{margin:0;color:var(--mu);font-size:15px;min-height:22px}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.side{min-height:84px;border-radius:14px;color:#0c2124;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;transition:transform .08s}
+.side span{font-size:18px}.side b{font-size:30px;font-weight:800}
+.side:active{transform:scale(.97)}
+#up{background:var(--up)}#dn{background:var(--dn)}
+.side:disabled{opacity:.35;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pos{border:1px solid var(--ln);border-radius:12px;padding:12px;background:#0e2729}
+.pos p{margin:0 0 10px;font-size:15px}
+.cash,.next,#reset,.bust{width:100%;min-height:52px;border-radius:12px;background:var(--tg);color:#0c2124;font-weight:800;font-size:18px}
+.cash:disabled{opacity:.4}
+.msg{margin:0;color:var(--tg);font-size:15px;min-height:0}
+.banner{border-radius:12px;padding:14px;border:2px solid currentColor;font-size:16px;color:var(--ink)}
+.banner.up{border-color:var(--up)}.banner.dn{border-color:var(--dn)}
+.banner p{margin:0 0 4px}.banner .res{font-size:20px;font-weight:700}
+.banner .bust{margin-top:10px}
+.chip2[aria-pressed=true]{border-color:var(--up);color:var(--up)}
+.keys{margin:0;color:var(--mu);font-size:13px}
+@media(hover:none){.keys{display:none}}
+</style>
+  <section class="deck">
+    <p id="lock" class="lock"></p>
+    <div class="sides">
+      <button id="up" class="side"><span>Above</span><b id="upc">50¢</b></button>
+      <button id="dn" class="side"><span>Below</span><b id="dnc">50¢</b></button>
+    </div>
+    <div class="row"><span class="lbl">Stake</span><div id="stakes" class="chips"></div></div>
+    <div id="pos" class="pos" hidden><p id="ptxt"></p><button id="cash" class="cash">Cash out</button></div>
+    <p id="msg" class="msg"></p>
+    <div id="banner" class="banner" hidden></div>
+    <button id="next" class="next" hidden>Next window</button>
+    <div class="row"><span class="lbl">Window length</span><div id="speeds" class="chips"></div><button id="auto" class="chip2"></button></div>
+    <p class="keys">Keys: ↑ or A for Above, ↓ or B for Below, C to cash out, Space for the next window.</p>
+  </section>
+</main>
+
+<style>
+.lower{padding-bottom:40px}
+.lower h2{font-size:22px;margin:8px 0 10px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:22px}
+.stats div{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:12px}
+.stats span{display:block;color:var(--mu);font-size:13px}.stats b{font-size:26px;font-weight:800}
+.hist{list-style:none;margin:0 0 18px;padding:0;border-top:1px solid var(--ln)}
+.hist li{display:grid;grid-template-columns:4.5em 3.5em minmax(0,1fr) auto;gap:10px;padding:10px 2px;border-bottom:1px solid var(--ln);font-size:15px;align-items:start}
+.hist li span:first-child,.hist li span:nth-child(2){color:var(--mu)}
+.hist .empty{display:block;color:var(--mu)}
+#reset{background:none;border:1px solid var(--ln);color:var(--mu);font-size:15px;font-weight:500;max-width:320px}
+.note{color:var(--mu);font-size:14px;max-width:70ch;margin-top:18px}
+</style>
+<section class="wrap lower">
+  <h2>Your record</h2>
+  <div id="stats" class="stats"></div>
+  <h2>Recent windows</h2>
+  <ul id="hist" class="hist"></ul>
+  <button id="reset">Reset bankroll and stats</button>
+  <p class="note">Prices are simulated. The market prices every contract at its fair odds, then adds a 1¢ spread and Kalshi-style trading fees (7% × price × (1 − price) per contract, rounded up). That means guessing at random loses money slowly over many windows, the same as the real thing. Your record is saved in this browser only.</p>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const A={BTC:{p:98000,v:.0022,d:0},ETH:{p:3600,v:.003,d:2},DOGE:{p:.32,v:.0045,d:5}};
+const N=300,LOCK=280,SPEED={30:100,60:200,90:300};
+const cv=$('cv'),cx=cv.getContext('2d');
+let S,R,timer=null,nextT=null,msgT=null,resetArm=0;
+const r2=x=>Math.round(x*100)/100;
+const money=x=>(x<0?'-':'')+'$'+Math.abs(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const sgn=x=>(x>0?'+':x<0?'-':'')+'$'+Math.abs(x).toFixed(2);
+const num=(v,a)=>v.toLocaleString('en-US',{minimumFractionDigits:A[a].d,maximumFractionDigits:A[a].d});
+const px=v=>'$'+num(v,R.asset);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const cl=x=>Math.min(99,Math.max(1,x));
+const fee=(n,c)=>Math.ceil(.07*n*(c/100)*(1-c/100)*100-1e-9)/100;
+const side=s=>s==='up'?'Above':'Below';
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function Phi(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
+function hhmm(m){m=((m%1440)+1440)%1440;const h=Math.floor(m/60);return (h%12||12)+':'+String(m%60).padStart(2,'0')}
+function def(){const d=new Date();return{bank:1000,asset:'BTC',stake:25,speed:30,auto:true,last:{BTC:A.BTC.p,ETH:A.ETH.p,DOGE:A.DOGE.p},clock:Math.floor((d.getHours()*60+d.getMinutes())/15)*15,traded:0,wins:0,streak:0,best:0,pnl:0,fees:0,hist:[]}}
+function save(){try{localStorage.setItem('marketrush1',JSON.stringify(S))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem('marketrush1'));return s&&typeof s.bank==='number'?s:null}catch(e){return null}}
+function flash(t){$('msg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').textContent='',2600)}
+
+function quotes(){
+  const p=R.path[R.path.length-1],left=Math.max(N-R.t,1),sd=p*R.st*1.07*Math.sqrt(left),P=Phi((p-R.target)/sd),m=P*100;
+  return{P,up:{ask:cl(Math.ceil(m+.5)),bid:cl(Math.floor(m-.5))},dn:{ask:cl(Math.ceil(100-m+.5)),bid:cl(Math.floor(100-m-.5))}};
+}
+
+function newRound(){
+  clearTimeout(nextT);
+  if(!A[S.asset])S.asset='BTC';
+  const a=S.asset,p0=S.last[a]||A[a].p;
+  R={asset:a,target:p0,path:[p0],t:0,st:A[a].v*(.6+Math.random()*.9)/Math.sqrt(N),pos:null,done:false,traded:false,flow:0,trades:[],marks:[],clock:S.clock};
+  $('banner').hidden=true;$('next').hidden=true;
+  chips();render();
+}
+
+function tick(){
+  if(!R||R.done||document.hidden)return;
+  const p=R.path[R.path.length-1];
+  let z=gauss()*R.st;
+  if(Math.random()<.004)z+=gauss()*R.st*6;
+  R.path.push(p*(1+z));R.t++;
+  if(R.t>=N)settle();
+  render();
+}
+
+function buy(s){
+  if(!R||R.done)return;
+  if(R.t>=LOCK){flash('Entries are closed for this window.');return}
+  if(R.pos){flash('You already have a position. Cash out first to switch.');return}
+  const c=quotes()[s].ask,budget=Math.min(S.stake==='all'?S.bank:S.stake,S.bank);
+  let n=Math.floor(budget/(c/100));
+  while(n>0&&n*c/100+fee(n,c)>S.bank+1e-9)n--;
+  if(n<1){flash('Not enough bankroll for one contract.');return}
+  const f=fee(n,c),cost=r2(n*c/100+f);
+  S.bank=r2(S.bank-cost);S.fees=r2(S.fees+f);
+  R.pos={side:s,n,c,cost};R.traded=true;R.flow-=cost;
+  R.marks.push({t:R.t,p:R.path[R.path.length-1],s,k:'in'});
+  save();render();
+}
+
+function cash(){
+  if(!R||!R.pos||R.done)return;
+  const P=R.pos,b=quotes()[P.side].bid,f=fee(P.n,b),val=r2(P.n*b/100-f);
+  S.bank=r2(S.bank+val);S.fees=r2(S.fees+f);R.flow+=val;
+  R.trades.push({s:P.side,c:P.c,x:'cashed at '+b+'¢',pnl:r2(val-P.cost)});
+  R.marks.push({t:R.t,p:R.path[R.path.length-1],s:P.side,k:'out'});
+  R.pos=null;save();render();
+  flash('Cashed out '+sgn(r2(val-P.cost))+'.');
+}
+
+function settle(){
+  R.done=true;
+  const c=R.path[R.path.length-1],res=c>R.target?'up':'dn';
+  if(R.pos){const w=R.pos.side===res,val=w?R.pos.n:0;S.bank=r2(S.bank+val);R.flow+=val;R.trades.push({s:R.pos.side,c:R.pos.c,x:w?'won':'lost',pnl:r2(val-R.pos.cost)});R.pos=null}
+  const pnl=r2(R.flow);
+  if(R.traded){
+    S.traded++;S.pnl=r2(S.pnl+pnl);
+    if(pnl>0){S.wins++;S.streak=S.streak>0?S.streak+1:1}else{S.streak=S.streak<0?S.streak-1:-1}
+    S.best=Math.max(S.best,S.streak);
+    S.hist.unshift({w:hhmm(R.clock),a:R.asset,tr:R.trades.map(t=>({s:t.s,c:t.c,x:t.x})),pnl});
+    S.hist=S.hist.slice(0,25);
+  }
+  S.last[R.asset]=c;S.clock+=15;save();stats();
+  const b=$('banner');b.hidden=false;b.className='banner '+res;
+  const you=R.traded?(pnl>0?`You made <b class="up">${sgn(pnl)}</b>`:`You lost <b class="dn">${sgn(pnl)}</b>`):'You sat this one out.';
+  b.innerHTML=`<p class="res">Closed ${px(c)}, <span class="${res}">${res==='up'?'ABOVE':'BELOW'}</span> target</p><p>${you}</p><p id="nx" class="lbl"></p>`;
+  if(S.bank<1){b.insertAdjacentHTML('beforeend','<p>Bankroll is gone.</p><button class="bust" id="bust">Start over with $1,000</button>');return}
+  if(S.auto){let k=4;const step=()=>{if(--k<=0){newRound();return}const nx=$('nx');if(nx)nx.textContent='Next window in '+k+'…';nextT=setTimeout(step,1000)};step()}
+  else $('next').hidden=false;
+}
+
+function reset(){
+  const keep={asset:S.asset,stake:S.stake,speed:S.speed,auto:S.auto};
+  S=Object.assign(def(),keep);save();stats();newRound();
+  $('reset').textContent='Reset bankroll and stats';
+}
+
+function chips(){
+  $('assets').innerHTML=Object.keys(A).map(a=>`<button data-a="${a}" class="${S.asset===a?'on':''}">${a}</button>`).join('');
+  $('stakes').innerHTML=[10,25,50,100,'all'].map(s=>`<button data-s="${s}" class="${S.stake===s?'on':''}">${s==='all'?'All in':'$'+s}</button>`).join('');
+  $('speeds').innerHTML=[30,60,90].map(s=>`<button data-v="${s}" class="${S.speed===s?'on':''}">${s}s</button>`).join('');
+  $('auto').textContent='Auto-next '+(S.auto?'on':'off');$('auto').setAttribute('aria-pressed',String(S.auto));
+}
+
+function stats(){
+  const st=S.streak>0?'W'+S.streak:S.streak<0?'L'+(-S.streak):'—';
+  const items=[['Win rate',S.traded?Math.round(S.wins/S.traded*100)+'%':'—'],['Windows traded',S.traded],['Current streak',st],['Best streak',S.best>0?'W'+S.best:'—'],['Total P&L',sgn(S.pnl)],['Fees paid',money(S.fees)]];
+  $('stats').innerHTML=items.map(([k,v])=>`<div><span>${k}</span><b>${v}</b></div>`).join('');
+  $('bank').textContent=money(S.bank);
+  $('hist').innerHTML=S.hist.length?S.hist.map(h=>`<li><span>${esc(h.w)}</span><span>${esc(h.a)}</span><span>${h.tr.map(t=>`<b class="${t.s==='up'?'up':'dn'}">${side(t.s)}</b> ${Number(t.c)}¢, ${esc(t.x)}`).join('<br>')}</span><b class="${h.pnl>0?'up':'dn'}">${sgn(Number(h.pnl))}</b></li>`).join(''):'<li class="empty">No trades yet. Make a call to start your record.</li>';
+}
+
+function ui(){
+  const p=R.path[R.path.length-1],d=p-R.target,Q=quotes(),locked=R.done||R.t>=LOCK,has=!!R.pos;
+  $('bank').textContent=money(S.bank);
+  $('win').textContent=hhmm(R.clock)+'–'+hhmm(R.clock+15);
+  const s=(N-R.t)*3;
+  $('clk').textContent=R.done?'Closed':Math.floor(s/60)+':'+String(s%60).padStart(2,'0')+' left';
+  $('clk').classList.toggle('hot',!R.done&&R.t>=LOCK);
+  $('now').textContent=px(p);$('tgt').textContent=px(R.target);
+  $('diff').textContent=d===0?'At target':(d>0?'▲ ':'▼ ')+px(Math.abs(d))+(d>0?' above':' below');
+  $('diff').className=d>0?'up':d<0?'dn':'';
+  $('odds').textContent=R.done?'':'Market says '+Math.round(Q.P*100)+'% above';
+  for(const k of['up','dn']){$(k).disabled=locked||has||S.bank<1;$(k+'c').textContent=Q[k].ask+'¢'}
+  $('lock').textContent=S.bank<1&&!has?'Out of money. Reset below to play again.':R.done?'Window closed.':R.t>=LOCK?'Entries closed. Cash-out stays open until the bell.':has?'Position open. Cash out or ride it to the close.':'Make your call. Entries close with 1:00 left.';
+  if(has){
+    const P=R.pos,b=Q[P.side].bid,val=r2(P.n*b/100-fee(P.n,b)),g=r2(val-P.cost);
+    $('pos').hidden=false;
+    $('ptxt').innerHTML=`<b class="${P.side}">${side(P.side).toUpperCase()}</b>, ${P.n} contracts at ${P.c}¢, cost ${money(P.cost)}<br>Pays ${money(P.n)} if right. Worth <b>${money(val)}</b> now <span class="${g>=0?'up':'dn'}">(${sgn(g)})</span>`;
+    $('cash').textContent='Cash out '+money(val);$('cash').disabled=R.done;
+  }else $('pos').hidden=true;
+}
+
+function draw(){
+  const w=cv.clientWidth,h=cv.clientHeight,dp=window.devicePixelRatio||1;
+  if(!w||!h)return;
+  if(cv.width!==Math.round(w*dp)||cv.height!==Math.round(h*dp)){cv.width=Math.round(w*dp);cv.height=Math.round(h*dp)}
+  cx.setTransform(dp,0,0,dp,0,0);cx.clearRect(0,0,w,h);
+  const pr=R.path,T=R.target,cur=pr[pr.length-1];
+  let lo=Math.min(T,...pr),hi=Math.max(T,...pr);
+  const band=T*R.st*Math.sqrt(N)*1.4;lo=Math.min(lo,T-band);hi=Math.max(hi,T+band);
+  const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+  const X0=8,X1=w-90,Y0=12,Y1=h-26,x=t=>X0+t/N*(X1-X0),y=v=>Y0+(hi-v)/(hi-lo)*(Y1-Y0),ty=y(T);
+  cx.fillStyle='rgba(56,211,155,.07)';cx.fillRect(X0,Y0,X1-X0,ty-Y0);
+  cx.fillStyle='rgba(255,106,77,.07)';cx.fillRect(X0,ty,X1-X0,Y1-ty);
+  cx.fillStyle='rgba(255,210,63,.09)';cx.fillRect(x(LOCK),Y0,x(N)-x(LOCK),Y1-Y0);
+  cx.font='12px Rubik,system-ui,sans-serif';cx.lineWidth=1;
+  for(let m=0;m<=15;m++){
+    const gx=x(m*20);cx.strokeStyle=m%5?'rgba(155,187,181,.08)':'rgba(155,187,181,.22)';
+    cx.beginPath();cx.moveTo(gx,Y0);cx.lineTo(gx,Y1);cx.stroke();
+    if(m%5===0){cx.fillStyle='#9bbbb5';cx.textAlign=m===0?'left':m===15?'right':'center';cx.fillText(hhmm(R.clock+m),gx,h-8)}
+  }
+  const cw=Math.max(3,(X1-X0)/15*.62);
+  for(let k=0;k<15;k++){
+    const a=k*20,seg=pr.slice(a,Math.min(a+21,pr.length));
+    if(seg.length<2)break;
+    const o=seg[0],c=seg[seg.length-1],H=Math.max(...seg),L=Math.min(...seg),col=c>=o?'#38d39b':'#ff6a4d',m=x(a+10);
+    cx.strokeStyle=col;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(m,y(H));cx.lineTo(m,y(L));cx.stroke();
+    cx.fillStyle=col;cx.fillRect(m-cw/2,y(Math.max(o,c)),cw,Math.max(2,Math.abs(y(o)-y(c))));
+  }
+  cx.setLineDash([6,5]);cx.strokeStyle='#ffd23f';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(X0,ty);cx.lineTo(X1,ty);cx.stroke();
+  const cy=y(cur),cc=cur>T?'#38d39b':'#ff6a4d';
+  cx.setLineDash([2,4]);cx.strokeStyle=cc;cx.globalAlpha=.7;cx.beginPath();cx.moveTo(X0,cy);cx.lineTo(X1,cy);cx.stroke();cx.globalAlpha=1;cx.setLineDash([]);
+  for(const e of R.marks){
+    const mx=x(e.t),my=y(e.p);cx.beginPath();cx.arc(mx,my,6,0,Math.PI*2);
+    cx.fillStyle=e.k==='in'?(e.s==='up'?'#38d39b':'#ff6a4d'):'#ffd23f';cx.fill();cx.lineWidth=2;cx.strokeStyle='#0c2124';cx.stroke();
+  }
+  const pill=(yy,bg,t)=>{yy=Math.min(Math.max(yy,Y0+10),Y1-10);cx.fillStyle=bg;cx.beginPath();if(cx.roundRect)cx.roundRect(X1+4,yy-11,84,22,6);else cx.rect(X1+4,yy-11,84,22);cx.fill();cx.fillStyle='#0c2124';cx.textAlign='center';cx.font='600 12px Rubik,system-ui,sans-serif';cx.fillText(t,X1+46,yy+4)};
+  let ly=cy;if(Math.abs(cy-ty)<24)ly=cy>ty?ty+24:ty-24;
+  pill(ty,'#ffd23f','TGT '+num(T,R.asset));
+  pill(ly,cc,num(cur,R.asset));
+}
+
+function render(){draw();ui()}
+function setTimer(){clearInterval(timer);timer=setInterval(tick,SPEED[S.speed]||100)}
+
+$('up').onclick=()=>buy('up');
+$('dn').onclick=()=>buy('dn');
+$('cash').onclick=cash;
+$('next').onclick=newRound;
+$('banner').onclick=e=>{if(e.target.id==='bust')reset()};
+$('assets').onclick=e=>{const a=e.target.closest('button')?.dataset.a;if(!a||a===S.asset)return;S.asset=a;save();if(!R.traded&&!R.done)newRound();else{chips();flash('Switching to '+a+' next window.')}};
+$('stakes').onclick=e=>{const v=e.target.closest('button')?.dataset.s;if(!v)return;S.stake=v==='all'?'all':Number(v);save();chips()};
+$('speeds').onclick=e=>{const v=Number(e.target.closest('button')?.dataset.v);if(!v)return;S.speed=v;save();chips();setTimer()};
+$('auto').onclick=()=>{S.auto=!S.auto;save();chips();if(R.done&&!S.auto){clearTimeout(nextT);$('next').hidden=false;const nx=$('nx');if(nx)nx.textContent=''}else if(R.done&&S.auto&&S.bank>=1)newRound()};
+$('reset').onclick=()=>{if(Date.now()-resetArm<3000)reset();else{resetArm=Date.now();$('reset').textContent='Tap again to reset'}};
+addEventListener('keydown',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='arrowup'||k==='a'){buy('up');e.preventDefault()}
+  else if(k==='arrowdown'||k==='b'){buy('dn');e.preventDefault()}
+  else if(k==='c')cash();
+  else if((k===' '||k==='n')&&R&&R.done&&S.bank>=1){newRound();e.preventDefault()}
+});
+const ro=new ResizeObserver(()=>{if(R)draw()});ro.observe(cv);
+
+function start(d){
+  S=Object.assign(def(),(d&&typeof d.bank==='number')?d:(load()||{}));
+  if(!SPEED[S.speed])S.speed=30;
+  stats();newRound();setTimer();
+  window.claude?.hot?.snapshot?.(()=>S);
+}
+const hot=window.claude?.hot;
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+</body>
+</html>
