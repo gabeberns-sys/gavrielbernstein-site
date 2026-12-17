@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game candles</title>
+<meta name="claude:search" content="A marketing landing page for Game candles, a free tool that turns live NBA and NFL games into candlestick charts using each team's win probability as the price. As you scroll, a 3D scene of green and red candlesticks rises and the camera flies along it, then sections explain how it works, what it shows, and how to check a Kalshi price for edge. Steel-grey trading-terminal style with an alarm-red accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1e2226);--ink:light-dark(#0b0d0f,#f2f4f5);--mute:light-dark(#4f5962,#9aa3ab);--line:light-dark(#bcc4cb,#30363b);--red:#e8251a;--up:#12a150}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(32px,4.5vw,52px)}p{margin:0}
+a{color:inherit}.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:10px;font-weight:600;text-decoration:none;background:var(--red);color:#fff;border:0;font-size:16px;cursor:pointer}
+.btn.ghost{background:transparent;color:inherit;border:1.5px solid currentColor}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+nav.top{position:fixed;inset:0 0 auto;z-index:10;background:color-mix(in srgb,#0b0d0f 82%,transparent);backdrop-filter:blur(8px);color:#f2f4f5}
+nav.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.logo{font:800 20px "Inter Tight",sans-serif;text-decoration:none;display:flex;gap:8px;align-items:center}
+.logo i{display:inline-block;width:6px;height:20px;background:var(--up);box-shadow:10px 6px 0 var(--red)}
+.logo span{margin-left:10px}
+nav.top .links{display:flex;gap:22px;align-items:center;font-size:15px}
+nav.top .links a:not(.btn){text-decoration:none;opacity:.8}
+@media(max-width:700px){nav.top .links a:not(.btn){display:none}}
+</style>
+<nav class="top"><div class="wrap">
+  <a class="logo" href="#top"><i></i><span>Game candles</span></a>
+  <div class="links"><a href="#how">How it works</a><a href="#edge">Edge check</a><a href="#faq">FAQ</a><a class="btn" href="app.html">Open the chart</a></div>
+</div></nav>
+
+<style>
+.story{position:relative;height:420vh;background:#0e1012;color:#f2f4f5}
+.stick{position:sticky;top:0;height:100vh;overflow:hidden}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,16,18,.92) 0%,rgba(14,16,18,.55) 45%,rgba(14,16,18,0) 75%);pointer-events:none}
+.steps{position:absolute;inset:64px 0 0;display:flex;align-items:center}
+.step{position:absolute;left:max(20px,calc((100vw - 1240px)/2 + 20px));max-width:560px;opacity:0;transform:translateY(24px);transition:opacity .5s,transform .5s;padding-right:20px}
+.step.on{opacity:1;transform:none}
+.step h1{font-size:clamp(40px,6.4vw,76px);font-weight:800;letter-spacing:-.02em}
+.step h2{font-size:clamp(32px,4.6vw,56px)}
+.step p{font-size:clamp(17px,1.6vw,20px);margin-top:16px;color:#c9d0d6;max-width:46ch}
+.step .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.tick{position:absolute;right:20px;bottom:24px;font-size:13px;color:#9aa3ab;display:flex;gap:6px}
+.tick b{display:block;width:28px;height:4px;border-radius:2px;background:#3a4147}.tick b.on{background:var(--red)}
+.hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:13px;color:#9aa3ab}
+@media(max-width:700px){.shade{background:linear-gradient(180deg,rgba(14,16,18,.2) 0%,rgba(14,16,18,.9) 55%)}.steps{align-items:flex-end;padding-bottom:72px}.step{left:20px}}
+@media (prefers-reduced-motion:reduce){.story{height:auto}.stick{position:relative;height:auto;min-height:100vh}.steps{position:relative;inset:auto;display:grid;gap:56px;padding:120px 0 80px}.step{position:relative;opacity:1;transform:none}.tick,.hint{display:none}}
+</style>
+<section class="story" id="top">
+  <div class="stick">
+    <canvas id="scene" aria-hidden="true"></canvas><div class="shade"></div>
+    <div class="steps">
+      <div class="step on"><h1>Watch the game like a chart.</h1><p>Game candles turns every NBA and NFL game into a live candlestick chart, with each team's win probability as the price.</p><div class="cta"><a class="btn" href="app.html">Open the chart, free</a><a class="btn ghost" href="#how">See how it works</a></div></div>
+      <div class="step"><h2>Every run is a candle.</h2><p>A 10-0 run shows up as one long green body. A blown lead is a red wick you can't miss. You see momentum the way a trader sees price.</p></div>
+      <div class="step"><h2>Know the fair line.</h2><p>The pregame sportsbook moneyline, vig removed, sits on the chart as a dashed line. You always know where the game started.</p></div>
+      <div class="step"><h2>Check your price before you buy.</h2><p>Type in a Kalshi price. Game candles adds the fee, shows your break-even, and tells you if the gap is big enough to matter.</p><div class="cta"><a class="btn" href="app.html">Try it on tonight's games</a></div></div>
+    </div>
+    <div class="tick" id="tick"><b class="on"></b><b></b><b></b><b></b></div>
+    <div class="hint" id="hint">Scroll</div>
+  </div>
+</section>
+
+<style>
+.band{padding:96px 0}
+.how{background:var(--bg)}
+.how .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:48px;align-items:center}
+@media(max-width:860px){.how .grid{grid-template-columns:minmax(0,1fr)}}
+.how .lede{color:var(--mute);margin-top:16px;font-size:19px}
+.flow{display:grid;gap:14px;margin-top:32px}
+.flow div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:start}
+.flow b{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:var(--ink);color:var(--bg);font-family:"Inter Tight";font-size:18px}
+.flow h3{font-size:20px;margin-top:4px}.flow p{color:var(--mute);font-size:16px;margin-top:4px}
+.shot{background:#0e1012;border-radius:16px;padding:18px;color:#f2f4f5;box-shadow:0 30px 60px -30px rgba(0,0,0,.5)}
+.shot header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:14px;color:#9aa3ab;margin-bottom:10px}
+.shot header strong{color:#f2f4f5;font-family:"Inter Tight";font-size:18px}
+#mini{width:100%;height:300px;display:block}
+.shot small{display:block;font-size:13px;color:#9aa3ab;margin-top:8px}
+</style>
+<section class="band how" id="how"><div class="wrap grid">
+  <div>
+    <h2>From box score to price chart in one click.</h2>
+    <p class="lede">Pick a league, pick a game, and the chart builds itself from play-by-play win probability. Live games update every 20 seconds.</p>
+    <div class="flow">
+      <div><b>1</b><div><h3>Choose NBA or NFL</h3><p>Any date. Live, finished and upcoming games are all listed.</p></div></div>
+      <div><b>2</b><div><h3>Pick your side and candle size</h3><p>1 to 6 game-minutes for NBA, 2 to 15 for NFL. Flip sides with one tap.</p></div></div>
+      <div><b>3</b><div><h3>Read the chart</h3><p>Hover a candle for open, high, low, close, the clock and the score at that moment.</p></div></div>
+    </div>
+  </div>
+  <div class="shot">
+    <header><strong>AWY at HOM</strong><span>Home side · 2 min candles</span></header>
+    <canvas id="mini" aria-label="Sample candlestick chart of a game"></canvas>
+    <small>Sample game for illustration</small>
+  </div>
+</div></section>
+
+<style>
+.feat{background:var(--ink);color:var(--bg)}
+.feat .head{max-width:720px}.feat .head p{margin-top:16px;font-size:19px;opacity:.75}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:2px;margin-top:48px;background:color-mix(in srgb,var(--bg) 18%,transparent);border-radius:14px;overflow:hidden}
+.cards div{background:var(--ink);padding:28px 24px}
+.cards h3{font-size:22px}.cards p{margin-top:10px;font-size:16px;opacity:.75}
+.cards svg{width:40px;height:40px;margin-bottom:18px}
+</style>
+<section class="band feat"><div class="wrap">
+  <div class="head"><h2>Built for people who bet with a chart open.</h2><p>Everything on one screen, nothing to install, no account.</p></div>
+  <div class="cards">
+    <div><svg viewBox="0 0 40 40"><rect x="6" y="14" width="7" height="16" fill="#12a150"/><rect x="9" y="8" width="1.5" height="28" fill="#12a150"/><rect x="24" y="10" width="7" height="12" fill="#e8251a"/><rect x="27" y="5" width="1.5" height="24" fill="#e8251a"/></svg><h3>Live candles</h3><p>Win probability as a price from 0 to 100, bucketed by game clock, refreshed every 20 seconds during live games.</p></div>
+    <div><svg viewBox="0 0 40 40"><path d="M4 30h32" stroke="currentColor" stroke-width="2"/><rect x="8" y="18" width="5" height="12" fill="#12a150"/><rect x="17" y="12" width="5" height="18" fill="#12a150"/><rect x="26" y="22" width="5" height="8" fill="#e8251a"/></svg><h3>Scoring bars</h3><p>Points for and against in every slice, so you can tell a real run from one lucky possession.</p></div>
+    <div><svg viewBox="0 0 40 40"><path d="M4 20h32" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3"/><path d="M4 12h32" stroke="#e8251a" stroke-width="2"/></svg><h3>Fair line and your price</h3><p>No-vig pregame line and your Kalshi price drawn right on the chart.</p></div>
+    <div><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 10v10l7 5" stroke="#e8251a" stroke-width="2.5" fill="none"/></svg><h3>Overtime handled</h3><p>NBA and NFL overtime periods extend the chart automatically.</p></div>
+  </div>
+</div></section>
+
+<style>
+.edge{background:var(--panel)}
+.edge .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+@media(max-width:860px){.edge .grid{grid-template-columns:minmax(0,1fr)}}
+.edge .lede{margin-top:16px;color:var(--mute);font-size:19px}
+.calc{background:var(--bg);border-radius:16px;padding:24px;display:grid;gap:16px}
+.calc label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.calc input{font:600 22px Inter,sans-serif;min-height:52px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);width:100%}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.out div{background:var(--panel);border-radius:10px;padding:12px}
+.out span{display:block;font-size:13px;color:var(--mute)}.out strong{font:700 26px "Inter Tight",sans-serif}
+#verdict{font-weight:600;font-size:16px}
+.calc small{font-size:13px;color:var(--mute)}
+</style>
+<section class="band edge" id="edge"><div class="wrap grid">
+  <div><h2>The edge check, honest about the fee.</h2><p class="lede">A 62¢ contract doesn't break even at 62%. Game candles adds Kalshi's trading fee, gives you the real break-even, and compares it to the model. Under 3 points of edge, it tells you to pass.</p></div>
+  <form class="calc" id="calc">
+    <label for="c-price">Kalshi price (¢)<input id="c-price" type="number" min="1" max="99" value="62" inputmode="numeric"></label>
+    <label for="c-win">Your win probability (%)<input id="c-win" type="number" min="1" max="99" step="0.1" value="68" inputmode="decimal"></label>
+    <div class="out"><div><span>Fee</span><strong id="o-fee">–</strong></div><div><span>Break-even</span><strong id="o-be">–</strong></div><div><span>Edge</span><strong id="o-edge">–</strong></div></div>
+    <p id="verdict"></p>
+    <small>Fee uses Kalshi's standard taker formula, rounded up to the cent. Check Kalshi's current fee schedule before you rely on it.</small>
+  </form>
+</div></section>
+
+<style>
+.faq{background:var(--bg)}
+.faq .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:48px}
+@media(max-width:860px){.faq .grid{grid-template-columns:minmax(0,1fr)}}
+details{border-top:1px solid var(--line);padding:18px 0}details:last-child{border-bottom:1px solid var(--line)}
+summary{font:600 19px "Inter Tight",sans-serif;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:44px;align-items:center}
+summary::after{content:"+";font-size:26px;color:var(--red)}details[open] summary::after{content:"–"}
+details p{color:var(--mute);margin-top:8px;max-width:62ch}
+</style>
+<section class="band faq" id="faq"><div class="wrap grid">
+  <h2>Questions, answered straight.</h2>
+  <div>
+    <details><summary>Is it free?</summary><p>Yes. No account, no card, no download. Open the chart and pick a game.</p></details>
+    <details><summary>Where does the data come from?</summary><p>Live scores, play-by-play win probability and pregame odds come from ESPN's public game feeds. The win probability is ESPN's model, not a market price.</p></details>
+    <details><summary>Will this make me money?</summary><p>No tool can promise that. Game candles shows you where a game stands and what your price really costs after fees. A gap against a model is a reason to look closer, not proof of an edge.</p></details>
+    <details><summary>Which sports are covered?</summary><p>NBA and NFL right now, including overtime.</p></details>
+    <details><summary>Does it work on my phone?</summary><p>Yes. The chart resizes to any screen and you can tap between games.</p></details>
+  </div>
+</div></section>
+
+<style>
+.final{background:var(--red);color:#fff;text-align:center;padding:96px 0}
+.final h2{font-size:clamp(36px,5.5vw,64px)}.final p{margin:16px auto 0;font-size:19px;max-width:44ch;opacity:.9}
+.final .btn{background:#0b0d0f;margin-top:28px;font-size:17px;min-height:56px;padding:0 30px}
+footer{background:#0b0d0f;color:#9aa3ab;font-size:14px;padding:32px 0}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 32px;justify-content:space-between}
+footer p{max-width:70ch}
+</style>
+<section class="final"><div class="wrap">
+  <h2>Tonight's games are already charting.</h2>
+  <p>Open Game candles, pick a matchup, and see the whole game at a glance.</p>
+  <a class="btn" href="app.html">Open the chart, free</a>
+</div></section>
+<footer><div class="wrap">
+  <p>Game candles is an information tool, not betting advice. Not affiliated with the NBA, NFL, ESPN, DraftKings or Kalshi. If gambling stops being fun, call or text 1-800-GAMBLER.</p>
+  <p>© <span id="yr"></span> Game candles</p>
+</div></footer>
+
+<style>
+#codebox{display:none;background:var(--panel);padding:48px 0}
+#codebox textarea{width:100%;height:220px;font:13px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:12px}
+#codebox p{color:var(--mute);font-size:15px;margin:8px 0 12px}
+</style>
+<section id="codebox"><div class="wrap">
+  <h2 style="font-size:28px">Page code</h2>
+  <p>Paste this into <code>index.html</code>, with the chart page saved as <code>app.html</code> in the same folder.</p>
+  <button class="btn" id="copy" type="button">Copy code</button> <span id="copied"></span>
+  <textarea id="src" readonly aria-label="Page code"></textarea>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('yr').textContent=new Date().getFullYear();
+
+// shared sample data: seeded random walk of win %
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const N=44,data=[];let v=58;
+for(let i=0;i<N;i++){const o=v;const drift=(i>26&&i<34?-2.6:i>34?2.2:0.4);v=Math.min(96,Math.max(6,v+drift+(rnd()-.5)*9));const hi=Math.max(o,v)+rnd()*4,lo=Math.min(o,v)-rnd()*4;data.push({o,c:v,h:Math.min(99,hi),l:Math.max(1,lo)})}
+
+// ---------- 3D scroll scene ----------
+const steps=[...document.querySelectorAll('.step')],ticks=[...document.querySelectorAll('#tick b')];
+let prog=0,smooth=0;
+function readScroll(){const s=document.querySelector('.story'),r=s.getBoundingClientRect(),span=s.offsetHeight-innerHeight;prog=Math.min(1,Math.max(0,-r.top/span));
+  const k=Math.min(steps.length-1,Math.floor(prog*steps.length*0.999));steps.forEach((e,i)=>e.classList.toggle('on',i===k));ticks.forEach((e,i)=>e.classList.toggle('on',i===k));$('hint').style.opacity=prog>.03?0:1}
+if(!reduce)addEventListener('scroll',readScroll,{passive:true});
+
+const cv=$('scene');let gl=null;
+try{if(window.THREE){gl=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:false})}}catch(e){gl=null}
+if(gl){
+  const T=THREE,scene=new T.Scene();scene.background=new T.Color(0x0e1012);scene.fog=new T.Fog(0x0e1012,30,95);
+  const cam=new T.PerspectiveCamera(42,1,.1,200);
+  scene.add(new T.AmbientLight(0xffffff,.45));const sun=new T.DirectionalLight(0xffffff,.9);sun.position.set(-20,40,30);scene.add(sun);
+  const rim=new T.DirectionalLight(0xe8251a,.35);rim.position.set(30,10,-30);scene.add(rim);
+  const SX=1.6,SY=.32,X0=-(N*SX)/2;
+  // floor: court-like grid
+  const floor=new T.Mesh(new T.PlaneGeometry(N*SX+40,40),new T.MeshStandardMaterial({color:0x15181b,roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-.01;scene.add(floor);
+  const grid=new T.GridHelper(120,60,0x2a3036,0x1f2428);grid.position.y=0;scene.add(grid);
+  // 50% line
+  const mid=new T.Mesh(new T.BoxGeometry(N*SX+6,.06,.06),new T.MeshBasicMaterial({color:0x9aa3ab}));mid.position.set(0,50*SY,-1.2);scene.add(mid);
+  const fair=new T.Mesh(new T.BoxGeometry(N*SX+6,.08,.08),new T.MeshBasicMaterial({color:0xe8251a}));fair.position.set(0,58*SY,-1.2);scene.add(fair);
+  const up=new T.MeshStandardMaterial({color:0x12a150,roughness:.35,metalness:.2,emissive:0x0a4a24,emissiveIntensity:.35}),dn=new T.MeshStandardMaterial({color:0xe8251a,roughness:.35,metalness:.2,emissive:0x5a0d08,emissiveIntensity:.35});
+  const bars=data.map((d,i)=>{const m=d.c>=d.o?up:dn,g=new T.Group();
+    const bh=Math.max(.15,Math.abs(d.c-d.o)*SY),body=new T.Mesh(new T.BoxGeometry(1,bh,1),m);body.position.y=Math.min(d.o,d.c)*SY+bh/2;
+    const wh=(d.h-d.l)*SY,wick=new T.Mesh(new T.BoxGeometry(.14,wh,.14),m);wick.position.y=d.l*SY+wh/2;
+    g.add(body,wick);g.position.x=X0+i*SX+SX/2;g.scale.y=.001;scene.add(g);return g});
+  function size(){const w=cv.clientWidth,h=cv.clientHeight;gl.setPixelRatio(Math.min(2,devicePixelRatio||1));gl.setSize(w,h,false);cam.aspect=w/h;cam.fov=w<700?58:42;cam.updateProjectionMatrix()}
+  const ro=new ResizeObserver(size);ro.observe(cv);size();
+  const ease=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+  function frame(){
+    smooth+=(prog-smooth)*.08;const p=reduce?1:smooth;
+    bars.forEach((b,i)=>{const at=i/N*.85,t=Math.min(1,Math.max(0,(p-at)/.08));b.scale.y=reduce?1:Math.max(.001,ease(t))});
+    const lead=X0+Math.min(N,p/.85*N)*SX;
+    const ang=-0.9+p*1.25,dist=26-p*6,hgt=6+p*14;
+    const tx=reduce?0:Math.min(lead-4,X0+N*SX-14),ty=16;
+    cam.position.set(tx+Math.sin(ang)*dist,hgt,Math.cos(ang)*dist);cam.lookAt(tx+(p>.9?(p-.9)*60:0),ty,0);
+    fair.visible=p>.45;
+    gl.render(scene,cam);if(!reduce)requestAnimationFrame(frame);
+  }
+  if(reduce){prog=1;smooth=1}
+  readScroll();frame();
+}else{cv.style.background='radial-gradient(circle at 70% 40%,#2a1513,#0e1012 60%)'}
+
+// ---------- 2D sample chart ----------
+const mini=$('mini');
+function drawMini(){
+  const d=devicePixelRatio||1,W=mini.clientWidth,H=mini.clientHeight;mini.width=W*d;mini.height=H*d;const x=mini.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,W,H);
+  const R=40,CW=W-R,Y=v=>8+(100-v)/100*(H-16),w=CW/N;x.font='12px Inter,sans-serif';
+  for(const v of[25,50,75]){x.strokeStyle='#2a3036';x.beginPath();x.moveTo(0,Y(v)+.5);x.lineTo(CW,Y(v)+.5);x.stroke();x.fillStyle='#9aa3ab';x.fillText(v+'%',CW+6,Y(v)+4)}
+  x.save();x.setLineDash([6,5]);x.strokeStyle='#f2f4f5';x.beginPath();x.moveTo(0,Y(58));x.lineTo(CW,Y(58));x.stroke();x.restore();
+  data.forEach((c,i)=>{const cx=i*w+w/2,col=c.c>=c.o?'#12a150':'#e8251a';x.strokeStyle=col;x.fillStyle=col;x.beginPath();x.moveTo(cx,Y(c.h));x.lineTo(cx,Y(c.l));x.stroke();x.fillRect(cx-w*.35,Y(Math.max(c.o,c.c)),w*.7,Math.max(1.5,Math.abs(Y(c.o)-Y(c.c))))});
+  const l=data[N-1];x.fillStyle=l.c>=l.o?'#12a150':'#e8251a';x.fillRect(CW,Y(l.c)-10,R,20);x.fillStyle='#fff';x.fillText(l.c.toFixed(1),CW+4,Y(l.c)+4);
+}
+const ro2=new ResizeObserver(drawMini);ro2.observe(mini);
+
+// ---------- edge calculator ----------
+function calc(){
+  const p=+$('c-price').value,w=+$('c-win').value;
+  if(!(p>0&&p<100)||!(w>0&&w<100)){$('o-fee').textContent=$('o-be').textContent=$('o-edge').textContent='–';$('verdict').textContent='';return}
+  const fee=Math.ceil(.07*p*(100-p)/100-1e-9),be=p+fee,ed=w-be;
+  $('o-fee').textContent=fee+'¢';$('o-be').textContent=be+'%';$('o-edge').textContent=(ed>=0?'+':'')+ed.toFixed(1);
+  $('verdict').textContent=ed>=3?'Worth a closer look: edge clears 3 points.':ed>0?'Pass: edge is under 3 points, too thin after noise.':'Pass: no edge at this price.';
+  $('verdict').style.color=ed>=3?'var(--up)':'var(--red)';
+}
+$('calc').addEventListener('submit',e=>e.preventDefault());$('c-price').addEventListener('input',calc);$('c-win').addEventListener('input',calc);calc();
+
+// ---------- copy box (preview only) ----------
+fetch('source.txt').then(r=>r.ok?r.text():null).then(s=>{if(!s||!s.startsWith('<!DOCTYPE'))return;$('src').value=s;$('codebox').style.display='block';
+  $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(s);$('copied').textContent='Copied'}catch(e){$('src').select();$('copied').textContent='Selected. Press Ctrl+C / Cmd+C'}})}).catch(()=>{});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#c-price,#c-win').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body></html>
