@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Game candles</title>
-<meta name="claude:search" content="A marketing landing page for Game candles, a free tool that turns live NBA and NFL games into candlestick charts using each team's win probability as the price. As you scroll, a 3D scene of green and red candlesticks rises and the camera flies along it, then sections explain how it works, what it shows, and how to check a Kalshi price for edge. Steel-grey trading-terminal style with an alarm-red accent.">
+<meta name="claude:search" content="A marketing landing page for Game candles, a free tool that turns live NBA and NFL games into candlestick charts using each team's win probability as the price. As you scroll, a 3D scene of green and red candlesticks rises and the camera flies along it, then a strip of tonight's live NBA and NFL scores with team logos links into the app, and sections explain how it works, what it shows, and how to check a Kalshi price for edge. Steel-grey trading-terminal style with an alarm-red accent.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -31,7 +31,7 @@ nav.top .links a:not(.btn){text-decoration:none;opacity:.8}
 </style>
 <nav class="top"><div class="wrap">
   <a class="logo" href="#top"><i></i><span>Game candles</span></a>
-  <div class="links"><a href="#how">How it works</a><a href="#edge">Edge check</a><a href="#faq">FAQ</a><a class="btn" href="app.html">Open the chart</a></div>
+  <div class="links"><a href="#scores">Tonight</a><a href="#how">How it works</a><a href="#edge">Edge check</a><a href="#faq">FAQ</a><a class="btn" href="app.html">Open the chart</a></div>
 </div></nav>
 
 <style>
@@ -67,6 +67,31 @@ nav.top .links a:not(.btn){text-decoration:none;opacity:.8}
 </section>
 
 <style>
+.scores{background:var(--panel);padding:80px 0}
+.scores .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
+.scores .head p{color:var(--mute);margin-top:12px;font-size:18px}
+#sc-note{font-size:14px;color:var(--mute);margin-top:16px}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px;margin-top:32px}
+.sg a{display:grid;gap:10px;align-content:start;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;text-decoration:none;transition:border-color .15s,transform .15s}
+.sg a:hover{border-color:var(--mute);transform:translateY(-2px)}
+.sg a.lv{border-color:color-mix(in srgb,var(--red) 55%,var(--line))}
+.sm{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);align-items:center}
+.sm .lvp{color:#fff;background:var(--red);padding:2px 9px;border-radius:99px;font-weight:600}
+.sr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+.sr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sr strong{font:800 26px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums}
+.sr.l b,.sr.l strong{color:var(--mute)}
+.tl{--s:34px;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);display:grid;place-items:center;position:relative;flex:none}
+.tl i{font:700 10px Inter,sans-serif;color:#fff;font-style:normal}
+.tl img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}.tl:has(img.ok){background:none}.tl img.ok{opacity:1}.tl:has(img.ok) i{display:none}
+.go{font-size:14px;font-weight:600;color:var(--red)}
+</style>
+<section class="scores" id="scores"><div class="wrap">
+  <div class="head"><div><h2>Tonight's board.</h2><p>Live NBA and NFL scores. Tap any game to open its chart.</p></div><a class="btn" href="app.html">See every game</a></div>
+  <div class="sg" id="sg"><p style="color:var(--mute)">Loading scores…</p></div>
+  <p id="sc-note"></p>
+</div></section>
+
+<style>
 .band{padding:96px 0}
 .how{background:var(--bg)}
 .how .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:48px;align-items:center}
@@ -85,11 +110,11 @@ nav.top .links a:not(.btn){text-decoration:none;opacity:.8}
 <section class="band how" id="how"><div class="wrap grid">
   <div>
     <h2>From box score to price chart in one click.</h2>
-    <p class="lede">Pick a league, pick a game, and the chart builds itself from play-by-play win probability. Live games update every 20 seconds.</p>
+    <p class="lede">Open the scoreboard, tap a game, and the chart builds itself from play-by-play win probability. Live games update every 20 seconds.</p>
     <div class="flow">
-      <div><b>1</b><div><h3>Choose NBA or NFL</h3><p>Any date. Live, finished and upcoming games are all listed.</p></div></div>
-      <div><b>2</b><div><h3>Pick your side and candle size</h3><p>1 to 6 game-minutes for NBA, 2 to 15 for NFL. Flip sides with one tap.</p></div></div>
-      <div><b>3</b><div><h3>Read the chart</h3><p>Hover a candle for open, high, low, close, the clock and the score at that moment.</p></div></div>
+      <div><b>1</b><div><h3>Check the scoreboard</h3><p>Every NBA and NFL game for any date, with team logos and live scores. Type a Kalshi price on any card to see the edge right there.</p></div></div>
+      <div><b>2</b><div><h3>Open the chart</h3><p>Pick your side and candle size: 1 to 6 game-minutes for NBA, 2 to 15 for NFL. Flip sides with one tap.</p></div></div>
+      <div><b>3</b><div><h3>Read the chart</h3><p>Drag to pan, scroll to zoom, and hover a candle for open, high, low, close, the clock and the score at that moment.</p></div></div>
     </div>
   </div>
   <div class="shot">
@@ -184,12 +209,13 @@ footer p{max-width:70ch}
 #codebox{display:none;background:var(--panel);padding:48px 0}
 #codebox textarea{width:100%;height:220px;font:13px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:12px}
 #codebox p{color:var(--mute);font-size:15px;margin:8px 0 12px}
+.cf{margin-top:28px}.cf h3{font-size:20px;margin-bottom:10px}.cf span{color:var(--mute);font-size:14px}
 </style>
 <section id="codebox"><div class="wrap">
-  <h2 style="font-size:28px">Page code</h2>
-  <p>Paste this into <code>index.html</code>, with the chart page saved as <code>app.html</code> in the same folder.</p>
-  <button class="btn" id="copy" type="button">Copy code</button> <span id="copied"></span>
-  <textarea id="src" readonly aria-label="Page code"></textarea>
+  <h2 style="font-size:28px">Site code</h2>
+  <p>Save both files in the same folder on your site. <code>index.html</code> is this landing page and <code>app.html</code> is the scoreboard and chart.</p>
+  <div class="cf"><h3>index.html</h3><button class="btn" data-copy="src-i" type="button">Copy index.html</button> <span></span><textarea id="src-i" readonly aria-label="index.html code"></textarea></div>
+  <div class="cf"><h3>app.html</h3><button class="btn" data-copy="src-a" type="button">Copy app.html</button> <span></span><textarea id="src-a" readonly aria-label="app.html code"></textarea></div>
 </div></section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -270,9 +296,40 @@ function calc(){
 }
 $('calc').addEventListener('submit',e=>e.preventDefault());$('c-price').addEventListener('input',calc);$('c-win').addEventListener('input',calc);calc();
 
+// ---------- tonight's board ----------
+{
+  const API='https://site.api.espn.com/apis/site/v2/sports/',P={nba:'basketball/nba',nfl:'football/nfl'};
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const hex=c=>/^[0-9a-f]{6}$/i.test(c||'')?'#'+c:'#5b6670';
+  const d=new Date(),ds=d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+  const map=(e,lg)=>{const cp=e.competitions[0],c=cp.competitors,st=e.status.type,tm=x=>({ab:x.team.abbreviation,short:x.team.shortDisplayName||x.team.name||x.team.abbreviation,logo:x.team.logo||'',color:x.team.color||'',score:x.score??'',win:!!x.winner});
+    return{id:String(e.id),lg,state:st.state,detail:st.shortDetail,start:e.date,away:tm(c.find(x=>x.homeAway==='away')),home:tm(c.find(x=>x.homeAway==='home'))}};
+  const team=t=>({ab:t[0],short:t[1],color:t[2],score:t[3],win:!!t[4],logo:''});
+  const SAMPLE=[
+    {id:'demo',lg:'nba',state:'in',detail:'Q3 5:21',away:team(['LAL','Lakers','552583','71']),home:team(['BOS','Celtics','007a33','78'])},
+    {id:'demo',lg:'nba',state:'pre',detail:'8:00 PM',away:team(['PHX','Suns','1d1160','']),home:team(['DEN','Nuggets','0e2240',''])},
+    {id:'demo',lg:'nfl',state:'post',detail:'Final',away:team(['AWY','Away','ce1141','20']),home:team(['HOM','Home','1d428a','24',1])}];
+  const rank={in:0,pre:1,post:2};
+  const tl=t=>`<span class="tl" style="--c:${hex(t.color)}"><i>${esc(t.ab)}</i>${t.logo?`<img src="${esc(t.logo)}" alt="">`:''}</span>`;
+  const card=(g,sample)=>{const pre=g.state==='pre',row=s=>{const t=g[s];return`<div class="sr${g.state==='post'&&!t.win?' l':''}">${tl(t)}<b>${esc(t.short)}</b><strong>${pre?'':esc(t.score)}</strong></div>`};
+    return`<a class="${g.state==='in'?'lv':''}" href="app.html${sample?'':'#'+g.lg+'-'+esc(g.id)}"><div class="sm"><span>${g.lg.toUpperCase()}</span><span class="${g.state==='in'?'lvp':''}">${esc(g.detail)}</span></div>${row('away')}${row('home')}<span class="go">Open chart →</span></a>`};
+  document.addEventListener('load',e=>{if(e.target.parentNode?.classList?.contains('tl'))e.target.classList.add('ok')},true);
+  document.addEventListener('error',e=>{if(e.target.parentNode?.classList?.contains('tl'))e.target.remove()},true);
+  async function load(){
+    const r=await Promise.allSettled(Object.keys(P).map(async lg=>{const x=await fetch(API+P[lg]+'/scoreboard?dates='+ds);if(!x.ok)throw 0;return((await x.json()).events||[]).map(e=>map(e,lg))}));
+    const sample=r.every(x=>x.status==='rejected'),gs=(sample?SAMPLE:r.flatMap(x=>x.status==='fulfilled'?x.value:[])).sort((a,b)=>(rank[a.state]??3)-(rank[b.state]??3)||String(a.start).localeCompare(String(b.start)));
+    const live=gs.some(g=>g.state==='in');
+    $('sg').innerHTML=gs.length?gs.slice(0,6).map(g=>card(g,sample)).join(''):'<p style="color:var(--mute)">No NBA or NFL games today. Pick another date in the app.</p>';
+    $('sc-note').textContent=sample?'Sample games. Live scores load once the site is on your own domain.':(gs.length>6?`Showing 6 of ${gs.length} games. `:'')+(live?'Scores update every 30 seconds.':'');
+    if(!sample)setTimeout(load,live?30000:120000);
+  }
+  load();
+}
+
 // ---------- copy box (preview only) ----------
-fetch('source.txt').then(r=>r.ok?r.text():null).then(s=>{if(!s||!s.startsWith('<!DOCTYPE'))return;$('src').value=s;$('codebox').style.display='block';
-  $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(s);$('copied').textContent='Copied'}catch(e){$('src').select();$('copied').textContent='Selected. Press Ctrl+C / Cmd+C'}})}).catch(()=>{});
+const getSrc=f=>fetch(f).then(r=>r.ok?r.text():null).then(s=>s&&s.startsWith('<!DOCTYPE')?s:null).catch(()=>null);
+Promise.all([getSrc('source.txt'),getSrc('app-source.txt')]).then(([a,b])=>{if(!a&&!b)return;$('src-i').value=a||'';$('src-a').value=b||'';$('codebox').style.display='block'});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const t=$(b.dataset.copy),out=b.nextElementSibling;try{await navigator.clipboard.writeText(t.value);out.textContent='Copied'}catch(err){t.select();out.textContent='Selected. Press Ctrl+C / Cmd+C'}});
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#c-price,#c-win').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
