@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Game candles</title>
+<meta name="claude:search" content="A sports betting chart page that turns NBA and NFL games into candlestick charts, using each team's live win probability as the price, like a stock or Kalshi contract chart. Pick a league, date and game, choose a team side and candle size, and compare the live number to a pregame no-vig line and a Kalshi price you type in. Steel-grey trading terminal look with green and red candles.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#1e2226);--ink:light-dark(#0b0d0f,#f2f4f5);--mute:light-dark(#56606a,#9aa3ab);--line:light-dark(#c3cad0,#30363b);--up:#12a150;--dn:#e8251a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:44px;padding:0 12px}
+button{cursor:pointer;font-weight:600}button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--dn);outline-offset:2px}
+.mute{color:var(--mute)}.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--ink);color:var(--bg);padding:18px 0}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(28px,4vw,40px)}header p{margin:2px 0 0;font-size:14px;opacity:.75}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+header button,header input{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent)}
+header button.on{background:var(--dn);border-color:var(--dn);color:#fff}
+</style>
+<header><div class="wrap">
+  <div><h1>Game candles</h1><p>Live win probability, charted like a price</p></div>
+  <div class="ctl">
+    <button id="lg-nba" data-lg="nba">NBA</button><button id="lg-nfl" data-lg="nfl">NFL</button>
+    <input type="date" id="date" aria-label="Game date">
+  </div>
+</div></header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px;padding-block:16px}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}#list{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}#list .g{flex:0 0 200px;scroll-snap-align:start}}
+#list{display:grid;gap:8px;align-content:start}
+.g{display:block;width:100%;text-align:left;padding:10px 12px;min-height:0;font-weight:400}
+.g b{display:flex;justify-content:space-between;font-weight:600}.g small{display:block;color:var(--mute);font-size:13px}
+.g.on small{color:inherit;opacity:.8}.live{color:var(--dn);font-weight:700}.g.on .live{color:inherit}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px}
+.top{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;margin-bottom:12px}
+.top h2{font-size:clamp(22px,3vw,32px)}.score{font-size:15px}
+#chartbox{position:relative;height:clamp(320px,52vh,520px)}
+#chart{width:100%;height:100%;display:block;touch-action:pan-y}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:8px 10px;border-radius:8px;display:none;white-space:nowrap;line-height:1.4}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.bar label{font-size:14px;color:var(--mute);display:flex;gap:6px;align-items:center}
+#note{font-size:13px;margin:8px 0 0}
+</style>
+<main class="wrap">
+  <nav id="list" aria-label="Games"></nav>
+  <section class="panel">
+    <div class="top"><div><h2 id="title">Loading…</h2><div class="score mute" id="score"></div></div><div id="status" class="score"></div></div>
+    <div id="chartbox"><canvas id="chart"></canvas><div id="tip"></div></div>
+    <div class="bar">
+      <span id="sides"></span>
+      <label>Candle <select id="size"></select></label>
+      <label><input type="checkbox" id="zoom" style="min-height:auto;width:20px;height:20px"> Zoom</label>
+    </div>
+    <p id="note" class="mute"></p>
+  </section>
+</main>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;padding-bottom:24px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.stat span{display:block;font-size:13px;color:var(--mute)}.stat strong{font-family:"Inter Tight",sans-serif;font-size:34px;line-height:1.1}
+.stat input{width:100%;margin-top:6px;font-size:22px;font-weight:600}
+.big{background:var(--ink);color:var(--bg);border-color:var(--ink)}.big span{color:inherit;opacity:.75}
+.how{font-size:14px;padding-bottom:32px;max-width:900px}
+#codebox{display:none;padding-bottom:32px}#codebox textarea{width:100%;height:200px;font:13px/1.4 ui-monospace,monospace;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px}
+</style>
+<section class="wrap stats">
+  <div class="stat"><span>Live win % (ESPN model)</span><strong id="s-live">–</strong></div>
+  <div class="stat"><span>Pregame fair, no-vig</span><strong id="s-fair">–</strong></div>
+  <div class="stat"><span>Kalshi price (¢)</span><input id="kalshi" type="number" min="1" max="99" placeholder="e.g. 62" inputmode="numeric"></div>
+  <div class="stat"><span>Break-even after fee</span><strong id="s-be">–</strong></div>
+  <div class="stat big"><span id="s-vlab">Edge vs live model</span><strong id="s-edge">–</strong></div>
+</section>
+<section class="wrap how mute">
+  <p>Each candle covers a slice of game clock. Open is the win % at the start of the slice, close is where it ended, and the wicks show the swings in between. Green means the picked team gained, red means it lost ground. Bars under the chart are points scored in that slice (up for your team, down for the other side). The dashed line is the pregame DraftKings moneyline with the vig removed; the red line is the Kalshi price you enter. ESPN's live number is a model, not a market, so a gap against it is a rough check, not proof of an edge. Under 3 points shows as a pass.</p>
+</section>
+<section class="wrap" id="codebox">
+  <h2 style="font-size:24px;margin-bottom:8px">Page code</h2>
+  <p class="mute" style="margin:0 0 8px;font-size:14px">The live data only loads once this is on your own site. Copy it into a new <code>index.html</code>.</p>
+  <button id="copy">Copy code</button> <span id="copied" class="mute"></span>
+  <textarea id="src" readonly aria-label="Page code"></textarea>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const API='https://site.api.espn.com/apis/site/v2/sports/';
+const LG={nba:{path:'basketball/nba',per:720,ot:300,sizes:[1,2,3,6],def:2},nfl:{path:'football/nfl',per:900,ot:600,sizes:[2,5,7.5,15],def:5}};
+const store={get(k,d){try{const v=localStorage.getItem('gc_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('gc_'+k,JSON.stringify(v))}catch(e){}}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const S={lg:store.get('lg','nba'),date:today(),games:[],gid:null,side:store.get('side','home'),size:null,zoom:store.get('zoom',false),data:null,demo:false,timer:null,cs:[],geo:null};
+
+function gameT(per,clk,L){
+  if(!per||clk==null)return null;
+  const s=String(clk);const sec=s.includes(':')?(+s.split(':')[0])*60+(+s.split(':')[1]):+s;
+  if(isNaN(sec))return null;
+  const len=per<=4?L.per:L.ot,start=per<=4?(per-1)*L.per:4*L.per+(per-5)*L.ot;
+  return start+len-sec;
+}
+function mlProb(o){o=parseFloat(String(o).replace('+',''));if(!o||isNaN(o))return null;return o<0?-o/(-o+100):100/(o+100)}
+
+function parse(j){
+  const L=LG[S.lg];
+  let plays=j.plays||[];
+  if(!plays.length&&j.drives)plays=[...(j.drives.previous||[]).flatMap(d=>d.plays||[]),...((j.drives.current||{}).plays||[])];
+  const pm=new Map();
+  for(const p of plays){const t=gameT(p.period?.number,p.clock?.displayValue,L);if(t!=null)pm.set(String(p.id),{t,h:+p.homeScore||0,a:+p.awayScore||0})}
+  const pts=[];let last={t:0,h:0,a:0};
+  for(const w of j.winprobability||[]){
+    const p=pm.get(String(w.playId));if(p&&p.t>=last.t)last=p;
+    pts.push({t:last.t,hw:+w.homeWinPercentage,tie:+w.tiePercentage||0,h:last.h,a:last.a});
+  }
+  let odds=null;const pc=(j.pickcenter||[])[0];
+  if(pc){const ml=pc.moneyline||{};const h=mlProb(ml.home?.close?.odds??ml.home?.open?.odds??pc.homeTeamOdds?.moneyLine),a=mlProb(ml.away?.close?.odds??ml.away?.open?.odds??pc.awayTeamOdds?.moneyLine);
+    if(h&&a)odds={home:h/(h+a),away:a/(h+a),src:pc.provider?.name||'Sportsbook'}}
+  return{pts,odds};
+}
+
+function demoGame(){return{id:'demo',state:'post',detail:'Final',home:{ab:'HOM',name:'Home team',score:'112'},away:{ab:'AWY',name:'Away team',score:'106'}}}
+function demoData(){
+  const L=LG[S.lg],tot=4*L.per;let seed=7,r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  let hw=.6,h=0,a=0;const pts=[];
+  for(let t=0;t<=tot;t+=S.lg==='nba'?15:30){
+    if(r()<.45)h+=S.lg==='nba'?2:(r()<.3?7:0);if(r()<.43)a+=S.lg==='nba'?2:(r()<.3?7:0);
+    const left=1-t/tot,diff=h-a;hw=1/(1+Math.exp(-(diff/(S.lg==='nba'?11:9))/Math.sqrt(left+.02)-.4*left));
+    pts.push({t,hw,tie:0,h,a});
+  }
+  return{pts,odds:{home:.58,away:.42,src:'Sample'}};
+}
+
+async function loadGames(quiet){
+  const L=LG[S.lg];if(!quiet)$('list').innerHTML='<p class="mute">Loading games…</p>';
+  try{
+    const r=await fetch(API+L.path+'/scoreboard?dates='+S.date.replaceAll('-',''));if(!r.ok)throw 0;const j=await r.json();
+    S.demo=false;
+    S.games=(j.events||[]).map(e=>{const c=e.competitions[0].competitors,h=c.find(x=>x.homeAway==='home'),a=c.find(x=>x.homeAway==='away');
+      return{id:e.id,state:e.status.type.state,detail:e.status.type.shortDetail,home:{ab:h.team.abbreviation,name:h.team.displayName,score:h.score},away:{ab:a.team.abbreviation,name:a.team.displayName,score:a.score}}});
+  }catch(e){S.demo=true;S.games=[demoGame()]}
+  if(!S.games.find(g=>g.id===S.gid))S.gid=(S.games.find(g=>g.state==='in')||S.games.find(g=>g.state==='post')||S.games[0]||{}).id||null;
+  renderList();await loadGame();
+}
+async function loadGame(){
+  clearTimeout(S.timer);const g=S.games.find(x=>x.id===S.gid);
+  if(!g){S.data=null}else if(S.demo){S.data=demoData()}else{try{const r=await fetch(API+LG[S.lg].path+'/summary?event='+g.id);S.data=parse(await r.json())}catch(e){S.data=null}}
+  header(g);build();draw();stats();
+  if(g&&!S.demo&&g.state==='in')S.timer=setTimeout(()=>loadGames(true),20000);
+}
+
+function renderList(){
+  $('list').innerHTML=S.games.length?S.games.map(g=>`<button class="g${g.id===S.gid?' on':''}" data-id="${esc(g.id)}"><b><span>${esc(g.away.ab)}</span><span>${g.state==='pre'?'':esc(g.away.score)}</span></b><b><span>@ ${esc(g.home.ab)}</span><span>${g.state==='pre'?'':esc(g.home.score)}</span></b><small class="${g.state==='in'?'live':''}">${esc(g.detail)}</small></button>`).join(''):'<p class="mute">No games on this date.</p>';
+  for(const b of document.querySelectorAll('#lg-nba,#lg-nfl'))b.classList.toggle('on',b.dataset.lg===S.lg);
+}
+function header(g){
+  $('title').textContent=g?`${g.away.name} at ${g.home.name}`:'No game selected';
+  $('score').textContent=g&&g.state!=='pre'?`${g.away.ab} ${g.away.score} – ${g.home.ab} ${g.home.score}`:'';
+  $('status').innerHTML=g?(g.state==='in'?'<span class="live">● Live</span> · updates every 20s':esc(g.detail)):'';
+  $('sides').innerHTML=g?['away','home'].map(s=>`<button data-side="${s}" class="${S.side===s?'on':''}">${esc(g[s].ab)}</button>`).join(' '):'';
+  $('note').textContent=S.demo?'Sample game. Live ESPN data could not load in this preview; it loads once the page is on your own site.':(g&&g.state==='pre'?'Game has not started. Candles appear at tip-off / kickoff.':(S.data&&!S.data.pts.length?'No win probability data for this game yet.':''));
+}
+function sizes(){const L=LG[S.lg];if(!L.sizes.includes(S.size))S.size=store.get('size_'+S.lg,L.def);$('size').innerHTML=L.sizes.map(s=>`<option value="${s}"${s==S.size?' selected':''}>${s} min</option>`).join('')}
+
+const price=p=>S.side==='home'?p.hw*100:(1-p.hw-p.tie)*100;
+function build(){
+  S.cs=[];if(!S.data||!S.data.pts.length)return;
+  const L=LG[S.lg],B=S.size*60,last=S.data.pts[S.data.pts.length-1].t;
+  const tot=Math.max(4*L.per,last<=4*L.per?4*L.per:4*L.per+Math.ceil((last-4*L.per)/L.ot)*L.ot);
+  S.tot=tot;S.nb=Math.ceil(tot/B);let prev=null,ph=0,pa=0;
+  for(const p of S.data.pts){
+    const v=price(p),i=Math.min(Math.floor(p.t/B),S.nb-1);let c=S.cs[S.cs.length-1];
+    if(!c||c.i!==i){const o=prev??v;c={i,o,h:o,l:o,c:v,us:0,them:0};S.cs.push(c)}
+    c.h=Math.max(c.h,v);c.l=Math.min(c.l,v);c.c=v;
+    const dh=Math.max(0,p.h-ph),da=Math.max(0,p.a-pa);c.us+=S.side==='home'?dh:da;c.them+=S.side==='home'?da:dh;
+    c.sh=p.h;c.sa=p.a;ph=p.h;pa=p.a;prev=v;
+  }
+}
+
+function draw(){
+  const cv=$('chart'),dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+  const cs=getComputedStyle(document.body),ink=cs.color,mute=cs.getPropertyValue('--mute'),line=cs.getPropertyValue('--line'),up=cs.getPropertyValue('--up'),dn=cs.getPropertyValue('--dn');
+  const R=46,PH=H*.8,VT=PH+10,VH=H-VT,CW=W-R;
+  if(!S.cs.length){x.fillStyle=mute;x.font='15px Inter,sans-serif';x.fillText('No candles yet',12,30);S.geo=null;return}
+  let lo=0,hi=100;
+  if(S.zoom){lo=Math.min(...S.cs.map(c=>c.l));hi=Math.max(...S.cs.map(c=>c.h));const pad=Math.max(3,(hi-lo)*.1);lo=Math.max(0,lo-pad);hi=Math.min(100,hi+pad)}
+  const Y=v=>8+(hi-v)/(hi-lo)*(PH-16),w=CW/S.nb;
+  x.font='12px Inter,sans-serif';x.lineWidth=1;
+  const step=hi-lo>40?25:hi-lo>15?10:5;
+  for(let v=Math.ceil(lo/step)*step;v<=hi;v+=step){x.strokeStyle=line;x.beginPath();x.moveTo(0,Y(v)+.5);x.lineTo(CW,Y(v)+.5);x.stroke();x.fillStyle=mute;x.fillText(v+'%',CW+6,Y(v)+4)}
+  const L=LG[S.lg];let t=0,per=1;
+  while(t<S.tot){const X=t/S.tot*CW;x.strokeStyle=line;x.beginPath();x.moveTo(X+.5,0);x.lineTo(X+.5,H);x.stroke();x.fillStyle=mute;x.fillText(per<=4?'Q'+per:'OT'+(per>5?per-4:''),X+4,H-4);t+=per<=4?L.per:L.ot;per++}
+  const hline=(v,col,lab,dash)=>{if(v==null||v<lo||v>hi)return;x.save();x.setLineDash(dash);x.strokeStyle=col;x.lineWidth=1.5;x.beginPath();x.moveTo(0,Y(v));x.lineTo(CW,Y(v));x.stroke();x.restore();x.fillStyle=col;x.fillRect(CW,Y(v)-9,R,18);x.fillStyle=col===dn?'#fff':cs.getPropertyValue('--bg');x.fillText(lab,CW+4,Y(v)+4)};
+  const od=S.data.odds;hline(od?od[S.side]*100:null,ink,'Pre',[6,5]);
+  const k=+$('kalshi').value;hline(k>0&&k<100?k:null,dn,'K '+k,[2,3]);
+  const vmax=Math.max(4,...S.cs.map(c=>Math.max(c.us,c.them)));
+  for(const c of S.cs){
+    const cx=c.i*w+w/2,bw=Math.max(1,w*.7),col=c.c>=c.o?up:dn;
+    x.strokeStyle=col;x.fillStyle=col;x.beginPath();x.moveTo(cx,Y(c.h));x.lineTo(cx,Y(c.l));x.stroke();
+    const top=Y(Math.max(c.o,c.c)),bh=Math.max(1.5,Math.abs(Y(c.o)-Y(c.c)));x.fillRect(cx-bw/2,top,bw,bh);
+    const mid=VT+VH/2-6;x.globalAlpha=.55;x.fillStyle=up;x.fillRect(cx-bw/2,mid-c.us/vmax*(VH/2-8),bw,c.us/vmax*(VH/2-8));x.fillStyle=dn;x.fillRect(cx-bw/2,mid,bw,c.them/vmax*(VH/2-8));x.globalAlpha=1;
+  }
+  const lc=S.cs[S.cs.length-1];x.fillStyle=lc.c>=lc.o?up:dn;x.fillRect(CW,Y(lc.c)-10,R,20);x.fillStyle='#fff';x.font='600 12px Inter,sans-serif';x.fillText(lc.c.toFixed(1),CW+4,Y(lc.c)+4);
+  S.geo={w,CW};
+}
+
+function tip(e){
+  const t=$('tip');if(!S.geo){t.style.display='none';return}
+  const r=$('chart').getBoundingClientRect(),mx=e.clientX-r.left,i=Math.floor(mx/S.geo.w),c=S.cs.find(c=>c.i===i);
+  if(!c||mx>S.geo.CW){t.style.display='none';return}
+  const L=LG[S.lg],t0=i*S.size*60,per=t0<4*L.per?Math.floor(t0/L.per)+1:5+Math.floor((t0-4*L.per)/L.ot),ps=per<=4?(per-1)*L.per:4*L.per+(per-5)*L.ot,left=(per<=4?L.per:L.ot)-(t0-ps);
+  const g=S.games.find(g=>g.id===S.gid);
+  t.innerHTML=`<b>${per<=4?'Q'+per:'OT'} ${Math.floor(left/60)}:${String(Math.round(left%60)).padStart(2,'0')}</b><br>O ${c.o.toFixed(1)} H ${c.h.toFixed(1)} L ${c.l.toFixed(1)} C ${c.c.toFixed(1)}<br>Pts ${c.us} for, ${c.them} against<br>${esc(g.away.ab)} ${c.sa} – ${esc(g.home.ab)} ${c.sh}`;
+  t.style.display='block';const tw=t.offsetWidth;t.style.left=Math.min(Math.max(0,mx+12),r.width-tw)+'px';t.style.top='8px';
+}
+
+function stats(){
+  const lc=S.cs[S.cs.length-1],od=S.data?.odds,k=+$('kalshi').value,g=S.games.find(g=>g.id===S.gid);
+  $('s-live').textContent=lc?lc.c.toFixed(1)+'%':'–';
+  $('s-fair').textContent=od?(od[S.side]*100).toFixed(1)+'%':'–';
+  if(k>0&&k<100){
+    const fee=Math.ceil(.07*k*(100-k)/100-1e-9),be=k+fee;$('s-be').textContent=be+'%';
+    const ref=lc&&g&&g.state!=='pre'?lc.c:(od?od[S.side]*100:null);
+    $('s-vlab').textContent=lc&&g&&g.state!=='pre'?'Edge vs live model':'Edge vs pregame fair';
+    if(ref==null){$('s-edge').textContent='–'}else{const ed=ref-be;$('s-edge').textContent=(ed>=0?'+':'')+ed.toFixed(1)+' pts'+(ed<3?' · pass':'')}
+  }else{$('s-be').textContent='–';$('s-edge').textContent='–'}
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.lg&&b.dataset.lg!==S.lg){S.lg=b.dataset.lg;store.set('lg',S.lg);S.gid=null;sizes();loadGames()}
+  else if(b.dataset.id){S.gid=b.dataset.id;renderList();loadGame()}
+  else if(b.dataset.side){S.side=b.dataset.side;store.set('side',S.side);header(S.games.find(g=>g.id===S.gid));build();draw();stats()}
+});
+$('date').value=S.date;$('date').addEventListener('change',e=>{if(e.target.value){S.date=e.target.value;S.gid=null;loadGames()}});
+$('size').addEventListener('change',e=>{S.size=+e.target.value;store.set('size_'+S.lg,S.size);build();draw()});
+$('zoom').checked=S.zoom;$('zoom').addEventListener('change',e=>{S.zoom=e.target.checked;store.set('zoom',S.zoom);draw()});
+$('kalshi').addEventListener('input',()=>{draw();stats()});
+$('chart').addEventListener('pointermove',tip);$('chart').addEventListener('pointerleave',()=>$('tip').style.display='none');
+const ro=new ResizeObserver(draw);ro.observe($('chart'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+fetch('app-source.txt').then(r=>r.ok?r.text():null).then(s=>{if(!s||!s.startsWith('<!DOCTYPE'))return;$('src').value=s;$('codebox').style.display='block';
+  $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(s);$('copied').textContent='Copied'}catch(e){$('src').select();$('copied').textContent='Selected. Press Ctrl+C / Cmd+C'}})}).catch(()=>{});
+
+sizes();loadGames();
+}
+</script>
+</body></html>
