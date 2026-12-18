@@ -180,8 +180,6 @@ nav a:hover{background:#0f4b59;color:#fff}
 .fc .tms small{display:block;font-size:12px;color:var(--mute)}
 .fc .tms div{font-weight:600}
 .fc .btn{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-size:14px}
-
-.x{text-decoration:line-through;opacity:.65}.pill.cx,.tag.cx{background:#ffd27a!important;color:#3a2a00!important}
 .empty{padding:24px;color:var(--mute)}
 table.ft{display:none;width:100%;border-collapse:collapse}
 th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:10px;border-bottom:2px solid var(--line)}
@@ -204,13 +202,13 @@ footer .wrap{display:flex;flex-direction:column;gap:6px}
     <p>Everyone arrives between Dec 16 and 18, and most of us fly home Dec 21. Gabe is chilling with Grams till New Year's Eve. Scroll to check out who's landing when, where everyone's staying, and links for tracking each flight. Cheers familia 🥂</p>
     <div class="stats">
       <div><strong>12</strong><span>travelers</span></div>
-      <div><strong>15</strong><span>flights</span></div>
-      <div><strong class="a">7</strong><span>arrivals</span></div>
+      <div><strong>16</strong><span>flights</span></div>
+      <div><strong class="a">8</strong><span>arrivals</span></div>
       <div><strong class="d">8</strong><span>departures</span></div>
     </div>
     <div class="key"><span><i style="background:var(--arr)"></i>Arrival</span><span><i style="background:var(--dep)"></i>Departure</span></div>
   </div>
-  <svg class="map" viewBox="0 0 420 330" role="img" aria-label="Routes from Boston, New York LaGuardia, Baltimore, Washington National, Cleveland and Atlanta to FLL and DJT">
+  <svg class="map" viewBox="0 0 420 330" role="img" aria-label="Routes from Boston, New York LaGuardia, Baltimore, Washington National, Washington Dulles, Cleveland and Atlanta to FLL and DJT">
     <rect width="420" height="330" rx="18" fill="#0f4b59"/>
     <path d="M300 18 C 318 60, 290 92, 282 120 C 270 160, 250 190, 262 230 C 272 262, 290 290, 300 318" fill="none" stroke="#1c6474" stroke-width="16" stroke-linecap="round"/>
     <g id="routes"></g>
@@ -294,10 +292,10 @@ footer .wrap{display:flex;flex-direction:column;gap:6px}
 
 <section id="stay"><div class="wrap">
   <h2>Who's here, and for how long</h2>
-  <p class="lede">Everyone else overlaps from Friday Dec 18 through Saturday Dec 19, and Gabe and Dara's new arrival is still to be added. After the Dec 21 departures, only Gabe stays through New Year's Eve.</p>
+  <p class="lede">The whole group overlaps from Friday Dec 18 through Saturday Dec 19. After the Dec 21 departures, only Gabe stays through New Year's Eve.</p>
   <div class="axis"><span></span><div class="ticks" id="ticks"></div></div>
   <div class="gantt" id="gantt"></div>
-  <p class="note">Sophie's return flight isn't on the itinerary, so her bar is left open. Gabe and Dara's Dec 17 flight was cancelled, so their bars start Dec 18 as a placeholder.</p>
+  <p class="note">Sophie's return flight isn't on the itinerary, so her bar is left open.</p>
 </div></section>
 
 <section id="flights"><div class="wrap">
@@ -323,7 +321,7 @@ const F=[
 {d:17,w:'Sophie',t:'a',al:'Delta 1458',fr:'ATL',to:'DJT',dp:'2:40 PM',ar:'4:29 PM'},
 {d:17,w:'Basi',t:'a',al:'Southwest 3484',fr:'DCA',to:'FLL',dp:'3:25 PM',ar:'6:10 PM'},
 {d:17,w:'Atara',t:'a',al:'Delta 2321',fr:'LGA',to:'FLL',dp:'3:55 PM',ar:'7:10 PM'},
-{d:17,w:'Gabe & Dara',t:'a',x:1,al:'Southwest WN1089',fr:'BWI',to:'FLL',dp:'5:15 PM',ar:'7:45 PM'},
+{d:18,w:'Gabe & Dara',t:'a',al:'United UA2244',fr:'IAD',to:'DJT',dp:'9:00 AM',ar:'11:36 AM'},
 {d:18,w:'Adam & Liz',t:'a',al:'Delta DL1527',fr:'ATL',to:'DJT',dp:'9:59 AM',ar:'11:54 AM'},
 {d:18,w:'Robert, Luke & Sara',t:'a',al:'Delta 1058',fr:'',to:'DJT',dp:'6:45 PM',ar:'8:30 PM'},
 {d:20,w:'Robert, Luke & Sara',t:'d',al:'Delta 1311',fr:'DJT',to:'ATL',dp:'12:35 PM',ar:'2:30 PM'},
@@ -345,8 +343,8 @@ const days=[...new Set(F.map(f=>f.d))];
 const $=i=>document.getElementById(i);
 
 /* live status (all airports here are Eastern time) */
-const ICAO={Delta:'DAL',JetBlue:'JBU',Southwest:'SWA'};
-const track=f=>{const[c,n]=f.al.split(' ');return 'https://www.flightaware.com/live/flight/'+ICAO[c]+n.replace(/^(B6|WN|DL)/,'')};
+const ICAO={United:'UAL',Delta:'DAL',JetBlue:'JBU',Southwest:'SWA'};
+const track=f=>{const[c,n]=f.al.split(' ');return 'https://www.flightaware.com/live/flight/'+ICAO[c]+n.replace(/^(B6|WN|DL|UA)/,'')};
 const mins=s=>{const[,h,m,ap]=s.match(/(\d+):(\d+) (AM|PM)/);return (h%12+(ap==='PM'?12:0))*60+ +m};
 const nowET=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return{y:+p.year,mo:+p.month,d:+p.day,m:+p.hour*60+ +p.minute,txt:new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'long',month:'long',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date())+' ET'}};
 const live=()=>{const n=nowET(),inDec=n.y===2026&&n.mo===12;
@@ -359,14 +357,14 @@ const live=()=>{const n=nowET(),inDec=n.y===2026&&n.mo===12;
  const dz=inDec?DIN.find(x=>x.d===n.d):null;
  const dcard=dz?`<div class="lc" style="border-left-color:var(--glass)"><span class="st s">Dinner tonight</span><b>${dz.n}</b><div class="rt">${dz.tm} · ${dz.p} people<br>${dz.ad}</div><a class="btn" href="${dz.map}" target="_blank" rel="noopener">Directions</a></div>`:'';
  $('live').innerHTML=dcard+(fs.length?fs.map(f=>{let st='s',tx='Scheduled';
-  if(f.x){st='f';tx='Cancelled'}else if(inDec&&n.d===f.d){if(n.m>=mins(f.ar)){st='l';tx='Landed'}else if(n.m>=mins(f.dp)){st='f';tx='In the air'}}
-  return `<div class="lc" style="border-left-color:${col(f.t)}"><span class="st ${st}">${tx}</span><b>${f.w}</b><div class="rt">${f.t==='a'?'Arriving':'Departing'} · ${route(f)}<br>${f.al} · ${f.dp} to ${f.ar}</div>${f.x?'<div class="rt">New flight TBD</div>':`<a class="btn" href="${track(f)}" target="_blank" rel="noopener">Track this flight</a>`}</div>`}).join(''):(dcard?'':'<p class="note">Everyone is home. See you next year.</p>'));
+  if(inDec&&n.d===f.d){if(n.m>=mins(f.ar)){st='l';tx='Landed'}else if(n.m>=mins(f.dp)){st='f';tx='In the air'}}
+  return `<div class="lc" style="border-left-color:${col(f.t)}"><span class="st ${st}">${tx}</span><b>${f.w}</b><div class="rt">${f.t==='a'?'Arriving':'Departing'} · ${route(f)}<br>${f.al} · ${f.dp} to ${f.ar}</div><a class="btn" href="${track(f)}" target="_blank" rel="noopener">Track this flight</a></div>`}).join(''):(dcard?'':'<p class="note">Everyone is home. See you next year.</p>'));
  document.querySelectorAll('.cal .c').forEach(c=>c.classList.toggle('today',inDec&&c.querySelector('.n')?.textContent==n.d))};
 
 /* hero map */
-const P={BOS:[338,46,'BOS'],LGA:[300,78,'LGA'],BWI:[262,110,'BWI'],DCA:[244,128,'DCA'],CLE:[168,82,'CLE'],ATL:[120,200,'ATL'],DJT:[286,262,'DJT'],FLL:[296,300,'FLL']};
+const P={BOS:[338,46,'BOS'],LGA:[300,78,'LGA'],BWI:[262,110,'BWI'],DCA:[244,128,'DCA'],IAD:[214,146,'IAD'],CLE:[168,82,'CLE'],ATL:[120,200,'ATL'],DJT:[286,262,'DJT'],FLL:[296,300,'FLL']};
 const seen=new Set();let rh='';
-F.forEach(f=>{if(!f.fr||f.x)return;const k=[f.fr,f.to].sort().join()+f.t;if(seen.has(k))return;seen.add(k);
+F.forEach(f=>{if(!f.fr)return;const k=[f.fr,f.to].sort().join()+f.t;if(seen.has(k))return;seen.add(k);
  const a=P[f.fr],b=P[f.to],mx=(a[0]+b[0])/2+(f.t==='a'?-40:40),my=(a[1]+b[1])/2;
  rh+=`<path class="route" d="M${a[0]} ${a[1]} Q ${mx} ${my} ${b[0]} ${b[1]}" stroke="${f.t==='a'?'#3ed39f':'#ff8a6e'}" opacity=".9"/>`});
 $('routes').innerHTML=rh;
@@ -375,9 +373,9 @@ $('pins').innerHTML=Object.values(P).map(([x,y,n])=>{const fl=n==='FLL'||n==='DJ
 /* journey */
 const G=1300,scene=$('scene'),J=$('journey'),TOTAL=(days.length-1)*G+500;
 const xs=[-90,110,-120,100,-70,0];
-const cards=days.map((d,i)=>{const fs=F.filter(f=>f.d===d);const na=fs.filter(f=>f.t==='a'&&!f.x).length,nd=fs.filter(f=>f.t==='d'&&!f.x).length,nx=fs.filter(f=>f.x).length;
- return `<article class="card3" data-i="${i}"><h3>${wd(d)}, Dec ${d}</h3><div class="sub">${[na?na+' arrival'+(na>1?'s':''):'',nd?nd+' departure'+(nd>1?'s':''):'',nx?nx+' cancelled':''].filter(Boolean).join(' · ')}</div>`+
- fs.map(f=>`<div class="fl"><span class="tag${f.x?' cx':''}" style="background:${col(f.t)}">${f.x?'Cancelled':f.t==='a'?'Arr':'Dep'}</span><div><div class="who">${f.w}</div><div class="rt">${f.al} · ${route(f)}</div></div><div class="tm${f.x?' x':''}">${f.t==='a'?f.ar:f.dp}</div></div>`).join('')+`</article>`}).join('');
+const cards=days.map((d,i)=>{const fs=F.filter(f=>f.d===d);const na=fs.filter(f=>f.t==='a').length,nd=fs.length-na;
+ return `<article class="card3" data-i="${i}"><h3>${wd(d)}, Dec ${d}</h3><div class="sub">${[na?na+' arrival'+(na>1?'s':''):'',nd?nd+' departure'+(nd>1?'s':''):''].filter(Boolean).join(' · ')}</div>`+
+ fs.map(f=>`<div class="fl"><span class="tag" style="background:${col(f.t)}">${f.t==='a'?'Arr':'Dep'}</span><div><div class="who">${f.w}</div><div class="rt">${f.al} · ${route(f)}</div></div><div class="tm">${f.t==='a'?f.ar:f.dp}</div></div>`).join('')+`</article>`}).join('');
 let dots='';for(let k=0;k<70;k++){const x=(Math.random()-.5)*2200,y=(Math.random()-.5)*1300,z=-Math.random()*G*(days.length+1);dots+=`<i class="dot" style="transform:translate3d(${x.toFixed(0)}px,${y.toFixed(0)}px,${z.toFixed(0)}px)"></i>`}
 scene.innerHTML=dots+cards;
 $('track').innerHTML=days.map((d,i)=>`<button data-i="${i}"><span class="m">Dec </span>${d}</button>`).join('');
@@ -416,25 +414,25 @@ setMode();
 let ch=DOW.map(d=>`<div class="h">${d}</div>`).join('')+'<div class="c out"></div><div class="c out"></div>';
 for(let d=1;d<=31;d++){const fs=F.filter(f=>f.d===d),dn=DIN.find(x=>x.d===d);
  const dc=dn?`<span class="chip dz">Dinner: ${dn.n} ${dn.tm}<small>${dn.p} people</small></span>`:'',dd=dn?'<i style="background:var(--glass)"></i>':'';
- ch+=fs.length?`<button class="c has" data-d="${d}" aria-label="Dec ${d}, ${fs.length} flight${fs.length>1?'s':''}${dn?', group dinner':''}"><span class="n">${d}</span>${fs.map(f=>`<span class="chip ${f.t}">${f.x?`${f.w} cancelled<small>New flight TBD</small>`:`${f.w} ${f.t==='a'?'arr':'dep'} ${f.t==='a'?f.ar:f.dp}<small>${route(f)}</small>`}</span>`).join('')}${dc}<span class="dots">${fs.map(f=>`<i style="background:${f.x?'#ffd27a':col(f.t)}"></i>`).join('')}${dd}</span></button>`:dn?`<div class="c has"><span class="n">${d}</span>${dc}<span class="dots">${dd}</span></div>`:`<div class="c"><span class="n">${d}</span></div>`}
+ ch+=fs.length?`<button class="c has" data-d="${d}" aria-label="Dec ${d}, ${fs.length} flight${fs.length>1?'s':''}${dn?', group dinner':''}"><span class="n">${d}</span>${fs.map(f=>`<span class="chip ${f.t}">${f.w} ${f.t==='a'?'arr':'dep'} ${f.t==='a'?f.ar:f.dp}<small>${route(f)}</small></span>`).join('')}${dc}<span class="dots">${fs.map(f=>`<i style="background:${col(f.t)}"></i>`).join('')}${dd}</span></button>`:dn?`<div class="c has"><span class="n">${d}</span>${dc}<span class="dots">${dd}</span></div>`:`<div class="c"><span class="n">${d}</span></div>`}
 ch+='<div class="c out"></div><div class="c out"></div>';
 $('cal').innerHTML=ch;
 
 /* stay timeline: Dec 16 to Dec 31 */
-const S=[['Gayle',16,21],['Chloe',17,21],['Sophie',17,null],['Basi',17,21],['Atara',17,21],['Dara',18,21,1],['Gabe',18,31,1],['Adam & Liz',18,21],['Robert, Luke & Sara',18,20]];
+const S=[['Gayle',16,21],['Chloe',17,21],['Sophie',17,null],['Basi',17,21],['Atara',17,21],['Dara',18,21],['Gabe',18,31],['Adam & Liz',18,21],['Robert, Luke & Sara',18,20]];
 const X=d=>(d-16)/15*100;
 $('ticks').innerHTML=[16,18,21,24,28,31].map(d=>`<span style="left:${X(d)}%">${d}</span>`).join('');
-$('gantt').innerHTML=S.map(([n,a,b,u])=>{const end=b??a+2.6,nights=b?b-a:0;
- return `<div class="row"><div class="nm">${n}</div><div class="lane"><div class="bar${b&&!u?'':' open'}" style="left:${X(a)}%;width:${X(end)-X(a)}%">${u?'Arrival TBD':b?nights+(nights>1?' nights':' night'):'Return TBD'}</div></div></div>`}).join('');
+$('gantt').innerHTML=S.map(([n,a,b])=>{const end=b??a+2.6,nights=b?b-a:0;
+ return `<div class="row"><div class="nm">${n}</div><div class="lane"><div class="bar${b?'':' open'}" style="left:${X(a)}%;width:${X(end)-X(a)}%">${b?nights+(nights>1?' nights':' night'):'Return TBD'}</div></div></div>`}).join('');
 
 /* flight list: cards on phones, table on wider screens */
 let fT='all',fD=null;
 const tb=$('tb'),fc=$('fcards'),q=$('q'),clr=$('clr');
 const render=()=>{const s=q.value.trim().toLowerCase();
  const rows=F.filter(f=>(fT==='all'||f.t===fT)&&(fD==null||f.d===fD)&&(!s||[f.w,f.al,f.fr,f.to].join(' ').toLowerCase().includes(s)));
- const pill=f=>`<span class="pill${f.x?' cx':''}" style="background:${col(f.t)}">${f.x?'Cancelled':f.t==='a'?'Arrival':'Departure'}</span>`;
- fc.innerHTML=rows.length?rows.map(f=>`<div class="fc" style="border-left-color:${col(f.t)}"><div class="fh">${pill(f)}<span>${wd(f.d)}, Dec ${f.d}</span></div><b>${f.w}</b><div class="rt">${f.al} · ${route(f)}</div><div class="tms"><div><small>Departs</small><span class="${f.x?'x':''}">${f.dp}</span></div><div><small>Arrives</small><span class="${f.x?'x':''}">${f.ar}</span></div>${f.x?'<small>New flight TBD</small>':`<a class="btn" href="${track(f)}" target="_blank" rel="noopener">Track</a>`}</div></div>`).join(''):'<div class="empty">No flights match.</div>';
- tb.innerHTML=rows.length?rows.map(f=>`<tr><td>${wd(f.d)} 12/${f.d}</td><td class="who">${f.w}</td><td>${pill(f)}</td><td>${f.al}</td><td>${route(f)}</td><td class="${f.x?'x':''}">${f.dp}</td><td class="${f.x?'x':''}">${f.ar}</td><td>${f.x?'New flight TBD':`<a href="${track(f)}" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Track</a>`}</td></tr>`).join(''):`<tr><td colspan="8" class="empty">No flights match.</td></tr>`;
+ const pill=f=>`<span class="pill" style="background:${col(f.t)}">${f.t==='a'?'Arrival':'Departure'}</span>`;
+ fc.innerHTML=rows.length?rows.map(f=>`<div class="fc" style="border-left-color:${col(f.t)}"><div class="fh">${pill(f)}<span>${wd(f.d)}, Dec ${f.d}</span></div><b>${f.w}</b><div class="rt">${f.al} · ${route(f)}</div><div class="tms"><div><small>Departs</small>${f.dp}</div><div><small>Arrives</small>${f.ar}</div><a class="btn" href="${track(f)}" target="_blank" rel="noopener">Track</a></div></div>`).join(''):'<div class="empty">No flights match.</div>';
+ tb.innerHTML=rows.length?rows.map(f=>`<tr><td>${wd(f.d)} 12/${f.d}</td><td class="who">${f.w}</td><td>${pill(f)}</td><td>${f.al}</td><td>${route(f)}</td><td>${f.dp}</td><td>${f.ar}</td><td><a href="${track(f)}" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Track</a></td></tr>`).join(''):`<tr><td colspan="8" class="empty">No flights match.</td></tr>`;
  clr.hidden=fD==null;clr.textContent=fD==null?'':`Showing Dec ${fD} only · show all days`};
 document.querySelectorAll('.seg button').forEach(b=>b.addEventListener('click',()=>{fT=b.dataset.f;document.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()}));
 q.addEventListener('input',render);
