@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dirty Anagrams</title>
+<meta name="claude:search" content="Website for Dirty Anagrams, a rude, adults-only word-stealing game in the style of Anagrams, Snatch or Grab. Scrolling makes chunky 3D letter tiles tumble from one stolen word to the next. Visitors can try three steals on the page, meet the four swearing computer players, and press Play free. Hot pink, mud brown and slime green.">
+<meta name="description" content="The word-stealing game that talks back. Grab words, steal words, get cussed out. Free in your browser, against the computer or your friends. 18+.">
+<meta name="theme-color" content="#ff4f8b">
+<meta property="og:title" content="Dirty Anagrams">
+<meta property="og:description" content="The word-stealing game that talks back. 18+, very rude.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='5' y='5' width='54' height='50' rx='10' fill='%237ee03a' stroke='%231b0f0a' stroke-width='5'/><circle cx='21' cy='20' r='7' fill='%23fff' stroke='%231b0f0a' stroke-width='3'/><circle cx='23' cy='21' r='3'/><path d='M36 20q7-7 14 0' fill='none' stroke='%231b0f0a' stroke-width='4'/><path d='M14 33q18 8 36 0q-2 16-18 16t-18-16z' fill='%231b0f0a'/><path d='M25 42h14v12a7 7 0 0 1-14 0z' fill='%23ff4f8b' stroke='%231b0f0a' stroke-width='3'/></svg>">
+<script>
+// Old invite links pointed here (?join=abc123). Send those people straight into the game.
+if(/[?&]join=[a-z0-9]{6}\b/.test(location.search))location.replace('play.html'+location.search);
+// Use the 3D scroll only if the browser can draw it and the visitor hasn't asked for less motion.
+try{if(!matchMedia('(prefers-reduced-motion:reduce)').matches&&document.createElement('canvas').getContext('webgl'))document.documentElement.classList.add('three')}catch(e){}
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik+Dirt&family=Rubik:wght@400..900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--pink:#ff4f8b;--hot:#f23a78;--paper:#fff4df;--ink:#1b0f0a;--tile:#ffd43b;--mud:#6b3a1e;--slime:#7ee03a;--red:#cf2a1c;--dirt:'Rubik Dirt',Rubik,Impact,sans-serif}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--pink);color:var(--ink);font:500 17px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h2{margin:0;font:900 clamp(34px,5.4vw,56px)/1.04 Rubik,system-ui,sans-serif;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0;max-width:60ch}a{color:inherit}
+button,input{font:inherit;color:inherit}
+.band{padding:clamp(64px,9vw,120px) max(20px,calc((100vw - 1160px)/2))}
+.lead{margin-top:16px;font-size:19px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border:3px solid var(--ink);border-radius:14px;background:var(--slime);color:var(--ink);font-size:19px;font-weight:900;text-decoration:none;cursor:pointer;box-shadow:5px 5px 0 var(--ink)}
+.btn:hover{translate:1px 1px;box-shadow:4px 4px 0 var(--ink)}.btn:active{translate:5px 5px;box-shadow:none}
+.btn.plain{background:var(--paper)}
+:focus-visible{outline:4px solid #fff;outline-offset:3px;box-shadow:0 0 0 4px var(--ink)}
+.t{display:inline-flex;align-items:center;justify-content:center;width:var(--s,64px);height:calc(var(--s,64px)*1.12);font:400 calc(var(--s,64px)*.74)/1 var(--dirt);background:var(--tile);border:max(2px,calc(var(--s,64px)*.05)) solid var(--ink);border-radius:calc(var(--s,64px)*.16);box-shadow:calc(var(--s,64px)*.07) calc(var(--s,64px)*.09) 0 var(--ink)}
+.t:nth-child(3n+2){background:var(--paper);rotate:-3deg}.t:nth-child(4n+3){rotate:3deg}.t.g{background:var(--slime)}
+.bub{position:relative;display:inline-block;background:var(--ink);color:#fff;font-weight:700;font-size:18px;line-height:1.3;border-radius:16px;padding:11px 18px}
+.bub::after{content:"";position:absolute;left:34px;top:99%;border:9px solid transparent;border-top:13px solid var(--ink);border-bottom:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{opacity:.999;position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:26px;height:60px;padding:0 max(16px,calc((100vw - 1160px)/2));background:var(--paper);border-bottom:3px solid var(--ink)}
+header .home{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:900;font-size:18px;text-decoration:none}
+header svg{width:36px;height:36px}
+header nav{display:flex;gap:24px}header nav a{display:flex;align-items:center;min-height:44px;font-weight:600;font-size:16px;text-decoration:none}header nav a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+header .btn{min-height:44px;padding:0 18px;font-size:16px;border-radius:11px;box-shadow:3px 3px 0 var(--ink)}
+@media(max-width:820px){header nav{display:none}}
+</style>
+<header>
+  <a class="home" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="50" rx="10" fill="#7ee03a" stroke="#1b0f0a" stroke-width="5"/><circle cx="21" cy="20" r="7" fill="#fff" stroke="#1b0f0a" stroke-width="3"/><circle cx="23" cy="21" r="3"/><path d="M36 20q7-7 14 0" fill="none" stroke="#1b0f0a" stroke-width="4"/><path d="M14 33q18 8 36 0q-2 16-18 16t-18-16z" fill="#1b0f0a"/><path d="M25 42h14v12a7 7 0 0 1-14 0z" fill="#ff4f8b" stroke="#1b0f0a" stroke-width="3"/></svg>Dirty Anagrams</a>
+  <nav aria-label="Main"><a href="#steal">Try a steal</a><a href="#cast">The CPUs</a><a href="#friends">With friends</a><a href="#faq">Questions</a></nav>
+  <a class="btn" href="play.html">Play free</a>
+</header>
+
+<main id="top">
+<style>
+#story{text-align:center;padding-top:60px}
+#gl{display:none}
+.beat{padding:56px 20px;display:flex;flex-direction:column;align-items:center;gap:20px}
+.beat h2,.beat h1{margin:0}.beat p{font-size:19px;text-wrap:balance}
+.word{display:flex;gap:6px;--s:min(15vw,110px)}
+.strip{display:block;width:var(--ww,min(86vw,640px));font:400 calc(var(--ww,min(86vw,640px))*.15)/1 var(--dirt);color:var(--paper);background:var(--ink);padding:.16em 0 .13em;clip-path:polygon(0 7%,98% 0,100% 94%,2% 100%);rotate:-1.5deg;white-space:nowrap}
+.sub{font-weight:800;font-size:clamp(20px,2.6vw,26px)!important;line-height:1.25}
+.row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.fine{font-size:15px!important;font-weight:600}
+.who{display:block;font-size:14px;font-weight:600;color:var(--tile)}
+.three #story{height:560vh;padding:0}
+.three .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+.three #gl{will-change:transform;display:block;position:absolute;inset:0;width:100%;height:100%}
+.three #story .word{display:none}
+.three .beat{position:absolute;inset:0;padding:0 20px;display:block;visibility:hidden;opacity:0;pointer-events:none}
+.three .beat:first-of-type{visibility:visible;opacity:1}
+.three .low{position:absolute;left:20px;right:20px;top:var(--low,58%);display:flex;flex-direction:column;align-items:center;gap:14px}
+.three .beat a{pointer-events:auto}
+.three .high{position:absolute;left:20px;right:20px;bottom:calc(100% - var(--high,24%))}
+.three .beat h2{font-size:clamp(30px,4.6vw,52px)}
+@media(max-height:700px){.three .low{gap:10px}.three .beat p{font-size:17px}.three .btn{min-height:50px}}
+</style>
+<section id="story" aria-label="How a word gets stolen">
+ <div class="pin">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="beat" data-word="DIRTY">
+    <div class="word" aria-hidden="true"><span class="t">D</span><span class="t">I</span><span class="t g">R</span><span class="t">T</span><span class="t">Y</span></div>
+    <div class="low"><h1><span class="sr">Dirty Anagrams</span><span class="strip" aria-hidden="true">ANAGRAMS</span></h1>
+    <p class="sub">Grab words. Steal words. Get cussed out.</p>
+    <div class="row"><a class="btn" href="play.html">Play free</a><a class="btn plain" href="#steal">Try a steal first</a></div>
+    <p class="fine">18+ only. Plays in your browser, with no download and no account.</p></div>
+  </div>
+  <div class="beat" data-word="SHIT">
+    <div class="high"><div class="bub"><span class="who">Rosa</span>SHIT! You nasty thing, I love it</div></div>
+    <div class="word" aria-hidden="true"><span class="t">S</span><span class="t">H</span><span class="t">I</span><span class="t">T</span></div>
+    <div class="low"><h2>You grab SHIT</h2><p>Tiles flip into the middle one at a time. See a word, type it, and it’s yours. This one is worth 1 point.</p></div>
+  </div>
+  <div class="beat" data-word="HEIST">
+    <div class="high"><div class="bub"><span class="who">Dex</span>Mine now, butt-munch</div></div>
+    <div class="word" aria-hidden="true"><span class="t">H</span><span class="t">E</span><span class="t">I</span><span class="t">S</span><span class="t">T</span></div>
+    <div class="low"><h2>Dex steals it with an E</h2><p>To steal a word, use every letter of it plus at least one from the middle. HEIST is worth 2, and you’re back to zero.</p></div>
+  </div>
+  <div class="beat" data-word="THEIRS">
+    <div class="high"><div class="bub"><span class="who">Rosa</span>Bless your heart, get fucked</div></div>
+    <div class="word" aria-hidden="true"><span class="t">T</span><span class="t">H</span><span class="t">E</span><span class="t">I</span><span class="t g">R</span><span class="t">S</span></div>
+    <div class="low"><h2>Rosa robs Dex with an R</h2><p>Now it’s THEIRS, for 3 points. No word is safe until the last tile is gone and the clock runs out.</p></div>
+  </div>
+  <div class="beat" data-word="DIRTY">
+    <div class="low"><h2>Go rob somebody</h2><p>The computer is ready when you are.</p><div class="row"><a class="btn" href="play.html">Play free</a></div></div>
+  </div>
+ </div>
+</section>
+
+<style>
+#steal{background:var(--tile);border-top:3px solid var(--ink);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,6vw,80px);align-items:center}
+.table{background:var(--paper);border:3px solid var(--ink);border-radius:22px;box-shadow:8px 8px 0 var(--ink);padding:clamp(18px,3vw,34px)}
+.table h3{margin:0;display:flex;justify-content:space-between;font-size:18px}
+.tiles{display:flex;gap:6px;margin:10px 0 20px;min-height:72px;--s:min(13vw,62px)}
+#dForm{display:flex;gap:10px}
+#dIn{flex:1;min-height:56px;padding:0 16px;border:3px solid var(--ink);border-radius:14px;background:#fff;font-size:20px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+#dIn::placeholder{letter-spacing:0;text-transform:none;font-weight:500;color:#6f5447}
+#dForm .btn{padding:0 20px;box-shadow:3px 3px 0 var(--ink)}
+#dMsg{min-height:3.2em;margin-top:16px;font-weight:700}#dMsg.bad{color:#a81c10}#dMsg.good{color:#0b6630}
+.link{background:none;border:0;padding:0;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+@media(max-width:820px){#steal{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="steal" class="band">
+  <div><h2>Try stealing a word right now</h2>
+  <p class="lead">Rearrange every letter of their word, plus the tile in the middle, into something new.</p>
+  <p class="lead">Just adding an S never counts. Nobody likes that guy.</p></div>
+  <div class="table">
+    <div id="dPlay"><h3><span id="dOwner">Maya’s word</span><span id="dStep">Steal 1 of 3</span></h3><div class="tiles" id="dWord"></div>
+    <h3>In the middle</h3><div class="tiles" id="dMid"></div>
+    <form id="dForm" autocomplete="off"><label class="sr" for="dIn">Your word</label><input id="dIn" maxlength="14" placeholder="Type your word" spellcheck="false" autocapitalize="characters"><button class="btn">Steal</button></form></div>
+    <p id="dMsg" aria-live="polite"></p>
+    <button class="link" id="dHint" type="button">Give me a hint</button>
+    <a class="btn" id="dGo" href="play.html" hidden>Play the real game</a>
+  </div>
+</section>
+
+<style>
+#cast{background:var(--paper);border-top:3px solid var(--ink)}
+.cast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(20px,3vw,40px);margin-top:44px}
+.cast article{display:flex;flex-direction:column;align-items:flex-start}
+.cast .say{height:104px;display:flex;align-items:flex-end;margin-bottom:16px}.cast .bub{font-size:16px;padding:10px 14px}
+.cast button{width:100%;max-width:230px;padding:0;border:0;background:none;cursor:pointer;border-radius:24px}
+.cast svg{display:block;width:100%;height:auto;overflow:visible}
+.cast .jaw{transition:transform .12s}.cast button.talk .jaw{animation:jaw .22s 4 alternate}@keyframes jaw{to{transform:translateY(9px)}}
+.cast h3{margin:20px 0 4px;font-size:26px;font-weight:900;line-height:1.1}.cast p{font-size:16px}
+@media(max-width:900px){.cast{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.cast{gap:28px 16px}.cast .bub{font-size:14px;padding:8px 11px}.cast .say{height:112px}}
+</style>
+<section id="cast" class="band">
+  <h2>Four opponents, all assholes</h2>
+  <p class="lead">You get two of them each game. Each one plays differently and holds a grudge when you rob them. Tap a face to hear from them.</p>
+  <div class="cast" id="castList"></div>
+</section>
+
+<style>
+#friends{background:var(--slime);border-top:3px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,90px);align-items:center}
+#friends ol{margin:28px 0 32px;padding:0;list-style:none;counter-reset:n;display:grid;gap:16px}
+#friends li{counter-increment:n;display:flex;gap:16px;align-items:center;font-size:19px;font-weight:600;line-height:1.35}
+#friends li::before{content:counter(n);flex:none;display:grid;place-items:center;width:44px;height:49px;font:400 32px/1 var(--dirt);background:var(--tile);border:3px solid var(--ink);border-radius:9px;box-shadow:3px 4px 0 var(--ink)}
+.seats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.seat{background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:16px;min-height:142px;--s:min(4.5vw,32px)}
+.seat b{display:flex;justify-content:space-between;gap:8px;font-size:18px;margin-bottom:12px}
+.seat div{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px}
+.seat.open{background:none;border-style:dashed;display:grid;place-items:center;text-align:center;font-weight:700}
+.seats+p{margin-top:16px;font-size:15px}
+@media(max-width:820px){#friends{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="friends" class="band">
+  <div><h2>Or rob your actual friends</h2>
+  <ol><li>Open the game, pick Play with friends and type your name.</li><li>Send the link to up to three people.</li><li>Hit Start when they’re in.</li></ol>
+  <a class="btn plain" href="play.html">Set up a game</a></div>
+  <div><div class="seats" id="seats"></div><p>Example table. Whoever makes the link has to keep the game open for everybody else.</p></div>
+</section>
+
+<style>
+#mean{background:var(--mud);color:var(--paper);border-top:3px solid var(--ink)}
+.bars{margin:44px 0 0;display:grid;gap:18px}
+.bars div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:18px;align-items:center}
+.bars dt{font-weight:900;font-size:21px}.bars dd{margin:0}
+.bars i{display:flex;align-items:center;justify-content:flex-end;height:52px;padding-right:14px;border:3px solid var(--ink);border-radius:12px;background:var(--tile);color:var(--ink);font-weight:900;font-style:normal;font-size:20px}
+.bars span{display:block;margin-top:5px;font-size:16px}
+#mean .more{margin-top:40px;font-size:18px}
+@media(max-width:560px){.bars div{grid-template-columns:minmax(0,1fr);gap:6px}}
+</style>
+<section id="mean" class="band">
+  <h2>Pick how badly you want to lose</h2>
+  <p class="lead">The CPUs adjust to you as you play. This is the score the stronger one aims for, next to yours.</p>
+  <dl class="bars">
+    <div><dt>Easy</dt><dd><i style="width:63%">95%</i><span>Stays just behind you.</span></dd></div>
+    <div><dt>Like me</dt><dd><i style="width:72%">108%</i><span>About even. This is the default.</span></dd></div>
+    <div><dt>Medium</dt><dd><i style="width:83%">125%</i><span>Pushes ahead and makes you chase.</span></dd></div>
+    <div><dt>Hard</dt><dd><i style="width:100%;background:var(--pink)">150%</i><span>Knows more words and never lets up.</span></dd></div>
+  </dl>
+  <p class="more">You also choose the speed (4, 7 or 10 seconds a tile), the length (60 or 100 tiles), the shortest word allowed, and whether a steal has to rearrange the letters.</p>
+</section>
+
+<style>
+#faq{background:var(--paper);border-top:3px solid var(--ink);display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(28px,6vw,80px)}
+details{border-bottom:3px solid var(--ink)}details:first-child{border-top:3px solid var(--ink)}
+summary{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:64px;padding:12px 0;font-size:20px;font-weight:800;line-height:1.25;cursor:pointer;list-style:none}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";flex:none;font-size:32px;line-height:1}details[open] summary::after{content:"−"}
+details p{padding:0 0 22px}
+@media(max-width:820px){#faq{grid-template-columns:minmax(0,1fr)}}
+#last{text-align:center;display:flex;flex-direction:column;align-items:center;gap:26px;border-top:3px solid var(--ink)}
+#last .word{--s:min(14vw,96px)}
+footer{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;padding:26px max(20px,calc((100vw - 1160px)/2));background:var(--ink);color:var(--paper);font-size:15px}
+</style>
+<section id="faq" class="band">
+  <h2>Fair questions</h2>
+  <div>
+    <details open><summary>Is it really free?</summary><p>Yes. Open it and play. There’s nothing to buy and no account to make.</p></details>
+    <details><summary>How long is a game?</summary><p>At normal speed, count on about 7 minutes for the short game and 12 for the full one, plus the time you spend typing. The game freezes while you type, for up to 12 seconds a tile.</p></details>
+    <details><summary>Does it work on my phone?</summary><p>Yes, in your phone’s browser. A real keyboard is faster, and you’ll want the help on Hard.</p></details>
+    <details><summary>How does scoring work?</summary><p>A word is worth 1 point, plus 1 for every letter past four. CAT is 1, RATE is 1, STARE is 2 and TEASER is 3. Most points when the tiles run out wins.</p></details>
+    <details><summary>Can I turn the swearing off?</summary><p>No. You may be looking for regular anagrams.</p></details>
+    <details><summary>Who shouldn’t play?</summary><p>Anyone under 18, and anyone reading over your shoulder at work.</p></details>
+  </div>
+</section>
+
+<section id="last" class="band">
+  <div class="word" aria-hidden="true"><span class="t">S</span><span class="t">T</span><span class="t g">E</span><span class="t">A</span><span class="t">L</span></div>
+  <h2>They’re already talking shit</h2>
+  <a class="btn" href="play.html">Play free</a>
+</section>
+</main>
+<footer><span>Dirty Anagrams</span><span>18+ only. The CPUs have filthy mouths.</span></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{ // ---------- demo, cast and example table ----------
+const $=id=>document.getElementById(id);
+const tiles=w=>[...w].map(c=>`<span class="t">${c}</span>`).join('');
+const sorted=w=>[...w].sort().join('');
+// Every answer here was checked against the game's own dictionary.
+const ROUNDS=[
+ {who:'Maya',word:'RATE',mid:'S',ok:['STARE','TEARS','ASTER','TARES','TASER','RESAT'],hint:'Think of what you do when someone’s fly is down. Starts with ST.',mad:'Hey, what the fuck?!'},
+ {who:'Dex',word:'FART',mid:'E',ok:['AFTER'],hint:'The opposite of before.',mad:'Bitch, what?!'},
+ {who:'Theo',word:'BONER',mid:'R',ok:['REBORN'],hint:'What you are after a good nap, or a baptism. Starts with RE.',mad:'You absolute bellend'}];
+let at=0,total=0,wait=0;
+const pts=w=>Math.max(1,w.length-3),say=(t,c)=>{$('dMsg').textContent=t;$('dMsg').className=c||'';};
+function deal(){const r=ROUNDS[at];$('dOwner').textContent=r.who+'’s word';$('dStep').textContent=`Steal ${at+1} of 3`;$('dWord').innerHTML=tiles(r.word);$('dMid').innerHTML=tiles(r.mid);$('dIn').value='';}
+$('dForm').onsubmit=e=>{e.preventDefault();if(wait)return;
+ const r=ROUNDS[at],w=$('dIn').value.trim().toUpperCase();if(!w)return say('Type a word first.','bad');
+ if(w===r.word+'S')return say(`You can’t take ${r.word} by just adding an S.`,'bad');
+ if(w===r.word)return say(`${w} is already on the table. Work in the ${r.mid}.`,'bad');
+ if(sorted(w)!==sorted(r.word+r.mid))return say(`Use all of ${r.word} plus the ${r.mid}, and nothing else.`,'bad');
+ if(!r.ok.includes(w))return say(`${w} isn’t in the dictionary.`,'bad');
+ total+=pts(w);$('dWord').innerHTML=tiles(w);$('dMid').innerHTML='';$('dOwner').textContent='Your word now';
+ say(`Stole ${r.word} from ${r.who}! +${pts(w)} points. ${r.who} says: “${r.mad}”`,'good');
+ wait=1;setTimeout(()=>{wait=0;at++;
+  if(at<ROUNDS.length){deal();say('Next one.');return;}
+  $('dPlay').hidden=$('dHint').hidden=true;$('dGo').hidden=false;say(`Three steals, ${total} points, and three people who hate you. You’re ready.`,'good');},2600);
+};
+$('dHint').onclick=()=>{if(!wait)say(ROUNDS[at].hint);};
+deal();
+
+// Lines come from the game. The descriptions match how each character is set up in it.
+const K='#1b0f0a',CAST=[
+ {n:'Maya',c:'#ffd43b',d:'The fast one. Grabs words before you’ve finished reading the tiles.',l:['Too slow, dipshit','Blink and you’re fucked','Easy as fuck','My thumbs are too fucking fat'],x:`<path d="M48 62l44 14M152 62l-44 14" stroke="${K}" stroke-width="10" stroke-linecap="round"/>`},
+ {n:'Theo',c:'#6ea0ff',d:'Slow to speak and rarely wrong. Watches your words more than anyone.',l:['Suck my dick, respectfully','Your word was shit. I fixed it','I demand a fucking recount.','The scotch is fucking working'],x:`<circle cx="134" cy="92" r="31" fill="none" stroke="${K}" stroke-width="6"/><path d="M162 106q14 40 2 84" fill="none" stroke="${K}" stroke-width="4"/><path d="M50 60q18-12 36-2" fill="none" stroke="${K}" stroke-width="8" stroke-linecap="round"/>`},
+ {n:'Rosa',c:'#ff8db4',d:'Sweet as pie and good at everything. She’ll apologize while she robs you.',l:['Sorry, sweetie. Eat shit','Love you! Fuck you! Bye!','Mama’s fucking cooking','I baked you cookies, you asshole'],x:`<path d="M44 78l-14-10M50 66l-9-14M156 78l14-10M150 66l9-14" stroke="${K}" stroke-width="7" stroke-linecap="round"/><circle cx="38" cy="132" r="13" fill="#ff4f8b"/><circle cx="162" cy="132" r="13" fill="#ff4f8b"/>`},
+ {n:'Dex',c:'#7ee03a',d:'Loud, fast and wrong a lot. Shouts words that aren’t there.',l:['Too easy, dipshits','It’s a word in my fucking house','I was busy taking a shit. Doesn’t count.','You cheated, you sweaty ballsack.'],x:`<path d="M44 62q20-18 42-4M114 54l42 0" fill="none" stroke="${K}" stroke-width="10" stroke-linecap="round"/>`,tongue:1}];
+const face=p=>`<svg viewBox="0 0 208 232" aria-hidden="true"><rect x="10" y="14" width="194" height="214" rx="32" fill="${K}"/><rect x="4" y="4" width="192" height="212" rx="32" fill="${p.c}" stroke="${K}" stroke-width="8"/>
+<circle cx="68" cy="92" r="22" fill="#fff" stroke="${K}" stroke-width="6"/><circle cx="134" cy="92" r="22" fill="#fff" stroke="${K}" stroke-width="6"/><circle cx="75" cy="95" r="9" fill="${K}"/><circle cx="141" cy="95" r="9" fill="${K}"/>${p.x}
+<g class="jaw"><path d="M46 138q54 22 108 0q-4 52-54 52t-54-52z" fill="${K}"/>${p.tongue?`<path d="M78 166q22-10 44 0v40a22 22 0 0 1-44 0z" fill="#ff4f8b" stroke="${K}" stroke-width="6"/>`:`<path d="M72 178q28-20 56 0q-12 10-28 10t-28-10z" fill="#ff4f8b"/>`}</g><path d="M62 145q38 12 76 0l-3 13q-35 9-70 0z" fill="#fff"/></svg>`;
+$('castList').innerHTML=CAST.map((p,i)=>`<article><div class="say"><span class="bub" aria-live="polite">${p.l[0]}</span></div><button type="button" data-i="${i}" aria-label="Hear ${p.n} talk trash">${face(p)}</button><h3>${p.n}</h3><p>${p.d}</p></article>`).join('');
+const turn=[0,0,0,0];
+$('castList').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,p=CAST[i];turn[i]=(turn[i]+1)%p.l.length;b.parentNode.querySelector('.bub').textContent=p.l[turn[i]];b.classList.remove('talk');void b.offsetWidth;b.classList.add('talk');};
+
+$('seats').innerHTML=[['You',['BROKEN','AFTER']],['Sam',['THEIRS']],['Priya',['CLOCK','CAT']]].map(([n,ws])=>`<div class="seat"><b><span>${n}</span><span>${ws.reduce((s,w)=>s+pts(w),0)}</span></b>${ws.map(w=>`<div>${tiles(w)}</div>`).join('')}</div>`).join('')+'<div class="seat open">One seat left</div>';
+}
+</script>
+<script>
+{ // ---------- the 3D scroll ----------
+const root=document.documentElement;
+if(root.classList.contains('three')&&!window.THREE)root.classList.remove('three');
+if(root.classList.contains('three'))try{start();}catch(e){console.error(e);root.classList.remove('three');}
+function start(){
+const T=THREE,story=document.getElementById('story'),pin=story.querySelector('.pin'),beats=[...story.querySelectorAll('.beat')],WORDS=beats.map(b=>b.dataset.word);
+const R=new T.WebGLRenderer({canvas:document.getElementById('gl'),antialias:true,alpha:true});
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,60);cam.position.z=9;
+scene.add(new T.AmbientLight(0xffffff,.56));const sun=new T.DirectionalLight(0xffffff,.5);sun.position.set(-3,5,8);scene.add(sun);
+const INK=0x1b0f0a,ink=new T.MeshBasicMaterial({color:INK}),hullMat=new T.MeshBasicMaterial({color:INK,side:T.BackSide});
+function slab(w,h,r,d,b){const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);
+ const g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:b>0,bevelSize:b,bevelThickness:b,bevelSegments:2,curveSegments:8});g.translate(0,0,-d/2);return g;}
+const body=slab(.92,1.04,.14,.3,.04),hull=slab(1.1,1.22,.21,.48,0),plate=new T.PlaneGeometry(1,1.12);
+// letter faces are drawn to a small canvas so they use the game's own lettering
+const skins=[];
+function paint(x,ch,mug){x.clearRect(0,0,256,288);x.fillStyle='#1b0f0a';x.textAlign='center';x.textBaseline='alphabetic';
+ x.font=`${mug?158:204}px "Rubik Dirt",Rubik,Impact,sans-serif`;x.fillText(ch,128,mug?158:217);
+ if(!mug)return;
+ x.beginPath();x.moveTo(34,176);x.quadraticCurveTo(128,212,222,176);x.quadraticCurveTo(214,264,128,264);x.quadraticCurveTo(42,264,34,176);x.fill();
+ x.fillStyle='#fff';for(const [a,b,c] of [[62,188,7],[164,197,-6]]){x.beginPath();x.moveTo(a,b);x.lineTo(a+28,b+c);x.lineTo(a+27,b+c+22);x.lineTo(a+1,b+20);x.fill();}}
+function skin(ch,mug){const c=document.createElement('canvas');c.width=256;c.height=288;const x=c.getContext('2d');paint(x,ch,mug);const t=new T.CanvasTexture(c);t.anisotropy=4;skins.push(()=>{paint(x,ch,mug);t.needsUpdate=true;});return new T.MeshBasicMaterial({map:t,transparent:true});}
+const COL={D:0xffd43b,I:0xfff4df,R:0x7ee03a,T:0xfff4df,Y:0xffd43b,S:0xffd43b,H:0xfff4df,E:0xffd43b},SIDE={0xffd43b:0xd99a12,0xfff4df:0xd9b98c,0x7ee03a:0x4c9c1c};
+const board=new T.Group();scene.add(board);
+const lit=c=>new T.MeshLambertMaterial({color:c});
+let eye,tongue;
+const tiles=Object.keys(COL).map((ch,i)=>{const g=new T.Group(),c=COL[ch];
+ g.add(new T.Mesh(body,[lit(c),lit(SIDE[c])]),new T.Mesh(hull,hullMat));
+ const f=new T.Mesh(plate,skin(ch,ch==='R'));f.position.z=.2;g.add(f);
+ if(ch==='R'){ // the mascot: one eye that follows you, one wink, one tongue
+  const e=new T.Group();e.position.set(-.24,.6,.2);
+  const rim=new T.Mesh(new T.CylinderGeometry(.225,.225,.12,32),ink);rim.rotation.x=Math.PI/2;
+  const white=new T.Mesh(new T.CircleGeometry(.18,32),new T.MeshBasicMaterial({color:0xffffff}));white.position.z=.065;
+  eye=new T.Mesh(new T.CircleGeometry(.082,24),ink);e.add(rim,white,eye);g.add(e);
+  const w=new T.Mesh(new T.TorusGeometry(.16,.042,10,20,Math.PI),ink);w.position.set(.26,.58,.16);g.add(w);
+  const b=new T.Mesh(new T.CylinderGeometry(.042,.042,.32,10),ink);b.position.set(.26,.84,.16);b.rotation.z=Math.PI/2+.22;g.add(b);
+  tongue=new T.Group();tongue.position.set(0,-.36,.2);const tg=slab(.28,.46,.13,.06,.02),th=slab(.4,.58,.18,.16,0);tg.translate(0,-.2,0);th.translate(0,-.2,0);
+  tongue.add(new T.Mesh(tg,lit(0xff4f8b)),new T.Mesh(th,hullMat));g.add(tongue);}
+ board.add(g);const s=n=>{const v=Math.sin((i+1)*n)*43758.5;return v-Math.floor(v);};
+ return {ch,g,a:s(12.9),b:s(78.2),c:s(37.7)};});
+// mud splat behind the word
+const sp=new T.Shape(),N=22,P=[];for(let i=0;i<N;i++){const a=i/N*6.283,r=i%2?1.16+.22*Math.sin(i*5.3):.84;P.push(new T.Vector2(Math.cos(a)*r,Math.sin(a)*r));}
+sp.moveTo((P[0].x+P[N-1].x)/2,(P[0].y+P[N-1].y)/2);P.forEach((p,i)=>{const q=P[(i+1)%N];sp.quadraticCurveTo(p.x,p.y,(p.x+q.x)/2,(p.y+q.y)/2);});
+const mud=new T.Mesh(new T.ShapeGeometry(sp,8),new T.MeshBasicMaterial({color:0x6b3a1e}));mud.position.z=-.9;scene.add(mud);
+// tonal tiles that rush past in the background, pink on pink so the words stay readable
+const farMat=[new T.MeshBasicMaterial({color:0xf23a78}),new T.MeshBasicMaterial({color:0xd92c66})],far=[];
+for(let i=0;i<26;i++){const m=new T.Mesh(body,farMat);m.userData={x:(i%2?1:-1)*(.5+.55*((i*.618)%1)),y:(i*.377)%1,z:-3-(i%6)*1.7,s:1+(i%3)*.35,r:i*1.7};scene.add(m);far.push(m);}
+
+let W=1,H=1,vh=1,vw=1,fit=[];
+function size(){W=pin.clientWidth;H=pin.clientHeight;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();
+ vh=2*9*Math.tan(20*Math.PI/180);vw=vh*cam.aspect;const px=H/vh;
+ fit=WORDS.map((w,i)=>{const end=i===0,s=Math.min(vw*.9/(w.length*1.12),vh*(end?.2:.19)),at=end?Math.max(.27,(60+.95*s*px+14)/H):.43;
+  beats[i].style.setProperty('--low',at*H+(.62*s+(end?.12:.42))*px+'px');beats[i].style.setProperty('--high',(at*H-.95*s*px-18)+'px');beats[i].style.setProperty('--ww',w.length*1.1*s*px+'px');
+  return {s,y:(.5-at)*vh,n:w.length};});}
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,clamp=t=>Math.min(1,Math.max(0,t)),mix=(a,b,t)=>a+(b-a)*t;
+function slot(t,i){const w=WORDS[i],k=w.indexOf(t.ch),f=fit[i];
+ if(k<0)return {out:1,x:(t.a-.5)*vw*1.5,y:(t.b>.5?1:-1)*vh*.35,z:10.5,r:(t.c-.5)*3,s:f.s};  // parked behind the camera
+ return {x:(k-(w.length-1)/2)*1.1*f.s,y:f.y+(k%2?.03:-.03)*f.s,z:0,r:[.06,-.04,.03,-.05,.06,-.04][k],s:f.s*(t.ch==='R'?1.1:1),k};}
+let cur=0,mx=0,my=0,on=true,shown=0;
+function pose(now){
+ const span=story.offsetHeight-pin.offsetHeight,goal=clamp(-story.getBoundingClientRect().top/span)*(WORDS.length-1);
+ cur+=(goal-cur)*(Math.abs(goal-cur)>1.5?1:.16);
+ const i=Math.min(WORDS.length-2,Math.floor(cur)),f=cur-i,j=i+1,sec=now/1000;
+ for(const t of tiles){const A=slot(t,i),B=slot(t,j),d=t.a*.12,e=ease(clamp((f-.22-d)/.46)),arc=Math.sin(Math.PI*e),both=!A.out&&!B.out;
+  const dir=t.b>.5?1:-1;
+  t.g.position.set(mix(A.x,B.x,e)+arc*(t.c-.5)*1.4,mix(A.y,B.y,e)+arc*(t.a-.4)*1.6+Math.sin(sec*1.3+t.a*9)*.025,mix(A.z,B.z,e)+(both?arc*(1+t.b*1.6):0));
+  t.g.rotation.set(e*6.283*(t.a>.5?1:-1),e*6.283*(both?dir:dir*2),mix(A.r,B.r,e)+Math.sin(sec*1.1+t.b*9)*.018);
+  t.g.scale.setScalar(mix(A.s,B.s,e));t.g.visible=t.g.position.z<8.2;}
+ const e=ease(clamp((f-.25)/.5)),a=fit[i],b=fit[j];
+ mud.position.y=mix(a.y,b.y,e);mud.scale.set(mix(a.n*a.s,b.n*b.s,e)*.56,mix(a.s,b.s,e)*(.8-.4*Math.sin(Math.PI*e)),1);mud.rotation.z=Math.sin(cur*2.2)*.05;
+ board.rotation.y+=(mx*.13-board.rotation.y)*.08;board.rotation.x+=(my*.07-board.rotation.x)*.08;
+ const ex=mx*.065+.02,ey=-my*.07;eye.position.set(ex,ey,.072);
+ tongue.rotation.x=-.18+Math.sin(sec*3.2)*.09;tongue.rotation.z=Math.sin(sec*2.1)*.07;
+ for(const m of far){const u=m.userData,h=vh*(9-u.z)/9*1.4;m.position.set(u.x*vw*(9-u.z)/18*1.1,((u.y+cur*.55*(1+(u.z+12)/12))%1-.5)*h,u.z);m.rotation.set(u.r+cur*1.4,u.r*2+cur*1.1+sec*.1,u.r);m.scale.setScalar(u.s*(vw<vh?.75:1));m.visible=vw>vh||Math.abs(u.x)>.72;}
+ beats.forEach((el,k)=>{const o=clamp((.3-Math.abs(cur-k))/.12);el.style.opacity=o;el.style.visibility=o>0?'visible':'hidden';});
+}
+function frame(now){if(on){pose(now);R.render(scene,cam);}requestAnimationFrame(frame);}
+size();new ResizeObserver(size).observe(pin);
+new IntersectionObserver(x=>{on=x[0].isIntersecting;}).observe(story);
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;},{passive:true});
+document.fonts.load('200px "Rubik Dirt"','DIRTYSHE').then(()=>skins.forEach(f=>f())).catch(()=>{});
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
