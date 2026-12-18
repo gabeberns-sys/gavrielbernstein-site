@@ -4,9 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Anagrams</title>
-<meta name="claude:search" content="The classic tile-stealing word game Anagrams, also called Snatch or Grab. Letter tiles flip into the middle on their own, and players grab words from the flipped tiles, and steal each other's words by adding letters and rearranging them. You play against two computer opponents at easy, medium or hard difficulty, with cream letter tiles on a dark green table.">
+<meta name="claude:search" content="The classic tile-stealing word game Anagrams, also called Snatch or Grab. Letter tiles flip into the middle on their own, and players grab words from the flipped tiles, and steal each other's words by adding letters and rearranging them. You play against two computer opponents, or send a link so up to three friends can join, with computer players that match your level or play at easy, medium or hard difficulty, with cream letter tiles on a dark green table.">
 <style>
-:root{--bg:#0e2a1f;--felt:#133a2b;--edge:#1e4d3a;--tile:#f4e3c1;--tt:#3a2a12;--ink:#eef5ef;--muted:#9fbcad;--you:#4ade80;--c1:#f87171;--c2:#60a5fa;--gold:#facc15}
+:root{--bg:#0e2a1f;--felt:#133a2b;--edge:#1e4d3a;--tile:#f4e3c1;--tt:#3a2a12;--ink:#eef5ef;--muted:#9fbcad;--you:#4ade80;--c1:#f87171;--c2:#60a5fa;--c3:#c084fc;--gold:#facc15}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(circle at 50% 30%,#18452f,var(--bg) 75%);color:var(--ink);font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -28,7 +29,7 @@ h1{margin:4px 0 2px;text-align:center;font-size:34px;letter-spacing:6px}
 .players{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
 .pl{background:var(--felt);border:2px solid var(--edge);border-radius:14px;padding:10px;min-height:110px;transition:border-color .2s}
 .pl.turn{border-color:var(--gold)}
-.ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-weight:800}
+.ph{display:flex;flex-wrap:wrap;gap:0 8px;justify-content:space-between;align-items:baseline;margin-bottom:8px;font-weight:800}
 .ph .sc{font-size:13px;color:var(--muted);font-weight:600}
 .words{display:flex;flex-wrap:wrap;gap:8px}
 .word{display:flex;gap:2px;padding:6px 4px;border-radius:6px;border:2px solid transparent;background:none;font:inherit;cursor:pointer}
@@ -52,6 +53,9 @@ h1{margin:4px 0 2px;text-align:center;font-size:34px;letter-spacing:6px}
 .msg{min-height:24px;text-align:center;font-weight:700;margin-bottom:8px}
 .good{color:var(--you)}.bad{color:var(--c1)}
 .you .ph span:first-child{color:var(--you)}.c1 .ph span:first-child{color:var(--c1)}.c2 .ph span:first-child{color:var(--c2)}
+.c3 .ph span:first-child{color:var(--c3)}.players.one{grid-template-columns:minmax(0,1fr)}
+.field{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--edge);background:#0b2018;color:var(--ink);font:600 17px system-ui,sans-serif;padding:0 14px}.field:focus{outline:none;border-color:var(--you)}
+.share{display:flex;gap:8px;margin-top:8px}.share button{flex:1}.people div{padding:8px 0;font-weight:700;border-bottom:1px solid var(--edge)}
 .log{max-height:150px;overflow:auto;font-size:14px;color:var(--muted)}
 .log div{padding:3px 0;border-bottom:1px solid #173f2f}
 .log b{color:var(--ink)}
@@ -64,11 +68,13 @@ h1{margin:4px 0 2px;text-align:center;font-size:34px;letter-spacing:6px}
 <body>
 <div class="wrap">
 <h1>ANAGRAMS</h1>
-<p class="sub">Tiles flip on their own. Grab words, steal words. You vs 2 CPUs.</p>
+<p class="sub">Tiles flip on their own. Grab words, steal words. Play CPUs or friends.</p>
 
 <div id="menu" class="screen on">
+  <div id="menuSettings"><div id="settings">
   <div class="card"><div class="label">CPU difficulty</div>
-    <div class="seg" id="diffSeg"><button data-v="easy">Easy</button><button data-v="medium" class="sel">Medium</button><button data-v="hard">Hard</button></div></div>
+    <div class="seg" id="diffSeg"><button data-v="easy">Easy</button><button data-v="me" class="sel">Like me</button><button data-v="medium">Medium</button><button data-v="hard">Hard</button></div>
+    <div class="hint" style="text-align:left;margin-top:8px">"Like me" learns how long your words usually are and keeps the CPUs near your score. CPU 1 aims a little above you, CPU 2 about even or a little below.</div></div>
   <div class="card"><div class="label">Game speed</div>
     <div class="seg" id="paceSeg"><button data-v="slow">Slow (10s a tile)</button><button data-v="normal" class="sel">Normal (7s)</button><button data-v="fast">Fast (4s)</button></div>
     <div class="hint" style="text-align:left;margin-top:8px">This also sets how quickly the CPUs grab words.</div></div>
@@ -79,20 +85,43 @@ h1{margin:4px 0 2px;text-align:center;font-size:34px;letter-spacing:6px}
   <div class="card"><div class="label">Steal rule</div>
     <div class="seg" id="strictSeg"><button data-v="0" class="sel">Anything goes</button><button data-v="1">Must rearrange</button></div>
     <div class="hint" style="text-align:left;margin-top:8px">"Anything goes" allows easy steals like CAT → CATS. "Must rearrange" blocks them. The CPUs follow the same rule.</div></div>
-  <button class="big" id="startBtn">PLAY</button>
+  </div></div>
+  <button class="big" id="startBtn">PLAY VS CPUS</button>
+  <button class="big alt" id="friendsBtn">PLAY WITH FRIENDS</button>
   <div class="card rules" style="margin-top:12px">
     <b>How to play.</b> Tiles flip into the middle by themselves, one at a time. To skip the wait, hit <b>Flip now</b> or press Space with the box empty.<br>
     At any time, anyone can grab a word. Type it and press Enter. <b>The game freezes while you type</b>, for up to 12 seconds per tile.<br>
     <b>Grab from the middle:</b> make a word using only middle tiles.<br>
     <b>Steal:</b> use <b>every</b> letter of a word on the table (theirs or yours) plus at least one middle tile to make a new word. RATE + S could become STARE or TEARS. You can just type the new word, or tap the word you want first.<br>
-    When the tiles run out, there are 20 more seconds to grab. Most letters in your words wins.
+    When the tiles run out, there are 20 more seconds to grab. Most letters in your words wins.<br>
+    <b>With friends:</b> create a link and send it. Up to 4 people can play, and whoever made the link has to keep the game open.
   </div>
+</div>
+
+<div id="lobby" class="screen">
+  <div class="card"><div class="label" id="lobbyHead">Play with friends</div>
+    <input class="field" id="name" maxlength="14" placeholder="Your name" aria-label="Your name" autocomplete="nickname">
+    <button class="big" id="goBtn" style="margin-top:10px">CREATE LINK</button>
+    <div id="roomBox" hidden>
+      <div id="shareRow"><div class="label" style="margin-top:14px">Send this link</div>
+        <input class="field" id="linkBox" readonly aria-label="Invite link">
+        <div class="share"><button class="flip" id="copyBtn">Copy link</button><button class="flip alt" id="shareBtn">Share</button></div></div>
+      <div class="label" style="margin-top:14px">Players</div><div class="people" id="roomList"></div>
+    </div>
+    <div class="hint" id="waitLine" style="margin-top:10px"></div></div>
+  <div class="msg" id="netMsg"></div>
+  <button class="big" id="lobbyStart" hidden style="margin-bottom:12px">START GAME</button>
+  <div class="card" id="cpuCard"><div class="label">Add CPU players</div>
+    <div class="seg" id="cpuSeg"><button data-v="0" class="sel">None</button><button data-v="1">1 CPU</button><button data-v="2">2 CPUs</button></div></div>
+  <div id="lobbySettings"></div>
+  <button class="big alt" id="lobbyLeave">LEAVE</button>
 </div>
 
 <div id="game" class="screen">
   <div class="players">
     <div class="pl c1" id="p1"></div>
     <div class="pl c2" id="p2"></div>
+    <div class="pl c3" id="p3"></div>
   </div>
   <div class="center">
     <div class="ctop"><span class="turnline" id="turnLine"></span><span class="bag" id="bagLine"></span><span class="btns"><button class="flip alt" id="pauseBtn">Pause</button><button class="flip" id="flipBtn">Flip now</button></span></div>
@@ -110,7 +139,7 @@ h1{margin:4px 0 2px;text-align:center;font-size:34px;letter-spacing:6px}
   <div class="result" id="result"></div>
   <div class="final" id="final"></div>
   <div class="pl you" id="e0" style="margin-bottom:10px"></div>
-  <div class="players"><div class="pl c1" id="e1"></div><div class="pl c2" id="e2"></div></div>
+  <div class="players"><div class="pl c1" id="e1"></div><div class="pl c2" id="e2"></div><div class="pl c3" id="e3"></div></div>
   <div class="hint" id="recLine"></div>
   <button class="big" id="againBtn" style="margin-top:12px">PLAY AGAIN</button>
   <button class="big alt" id="menuBtn">CHANGE SETTINGS</button>
@@ -124,49 +153,66 @@ const T1=D.a.split(' '),T2=D.b.split(' '),T3=D.c.split(' ');
 const VALID=new Set([...T1,...T2,...T3,...D.x.split(' ')]);
 // Scrabble letter mix (no blanks), 98 tiles + 2 extra vowels = 100
 const MIX={a:9,b:2,c:2,d:4,e:12,f:2,g:3,h:2,i:9,j:1,k:1,l:4,m:2,n:6,o:8,p:2,q:1,r:6,s:4,t:6,u:4,v:2,w:2,x:1,y:2,z:1};
+// len: word length a CPU spots easily (longer gets rare fast). eye: how sharp it is. delay: ms to grab once spotted
 const DIFF={
-  easy:{dict:()=>T1,maxLen:5,notice:.45,delay:[5000,9000],greed:.3},
-  medium:{dict:()=>T1.concat(T2),maxLen:7,notice:.7,delay:[2800,5500],greed:.65},
-  hard:{dict:()=>T1.concat(T2,T3),maxLen:10,notice:.92,delay:[1300,3000],greed:1}};
-const NAMES=['You','CPU 1','CPU 2'];
+  easy:{dict:()=>T1,maxLen:5,len:3.2,eye:.06,delay:[5000,9000]},
+  me:{dict:()=>T1,maxLen:7,len:4,eye:.1,delay:[3000,6000]},
+  medium:{dict:()=>T1,maxLen:7,len:4.2,eye:.12,delay:[2800,5500]},
+  hard:{dict:()=>T1.concat(T2),maxLen:9,len:5.2,eye:.2,delay:[1800,3800]}};
 const $=id=>document.getElementById(id);
 const PACE={slow:{flip:10000,cpu:2.4},normal:{flip:7000,cpu:1.7},fast:{flip:4000,cpu:1}};
-const HOLD=12000,GRAB=20000; // longest typing freeze per tile, final grab time
-const S={diff:'medium',pace:'normal',min:3,bag:100,strict:0};
-let bag,pool,words,turn,over=true,cpuDict,cpuCounts,lastWord;
-let clock=0,events=[],due=0,hold=HOLD,paused=false,aim=null,cpuRest=0,lastTick=0;
+const HOLD=12000,GRAB=20000,SEATS=4; // longest typing freeze per tile, final grab time, most players
+const S={diff:'me',pace:'normal',min:3,bag:100,strict:0,cpus:0};
+// me = which seat is yours. mode: solo, host (runs the game for everyone) or guest (shows what the host sends)
+let mode='solo',me=0,names=['You','CPU 1','CPU 2'],cpu=[false,true,true],typing=[],away=[];
+let bag=[],pool=[],words=[[],[],[]],turn=0,over=true,cpuDict,cpuCounts,lastWord,plays=[];
+let clock=0,events=[],due=0,hold=HOLD,held=-1,paused=false,aim=null,cpuRest=0,lastTick=0,uid=0,pending=[];
 
+const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const nm=i=>i===me?'You':names[i]||'Player';
 const cnt=w=>{const a=new Int8Array(26);for(const ch of w)a[ch.charCodeAt(0)-97]++;return a;};
 const poolCnt=()=>cnt(pool.map(t=>t.ch).join(''));
+const score=p=>words[p].reduce((s,w)=>s+w.length,0);
 function seg(id,key){$(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{$(id).querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');S[key]=isNaN(+b.dataset.v)?b.dataset.v:+b.dataset.v;});}
-seg('diffSeg','diff');seg('paceSeg','pace');seg('minSeg','min');seg('bagSeg','bag');seg('strictSeg','strict');
+seg('diffSeg','diff');seg('paceSeg','pace');seg('minSeg','min');seg('bagSeg','bag');seg('strictSeg','strict');seg('cpuSeg','cpus');
 
-function getRec(){try{return JSON.parse(localStorage.getItem('anagramsSteal')||'{}')}catch(e){return{}}}
-function setRec(r){try{localStorage.setItem('anagramsSteal',JSON.stringify(r))}catch(e){}}
+function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function getRec(){try{return JSON.parse(load('anagramsSteal')||'{}')}catch(e){return{}}}
+function setRec(r){save('anagramsSteal',JSON.stringify(r))}
 
-function makeBag(n){let all=[];for(const k in MIX)for(let i=0;i<MIX[k];i++)all.push(k);all.push('a','o');
-  for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]];}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function makeBag(n){let all=['a','o'];for(const k in MIX)for(let i=0;i<MIX[k];i++)all.push(k);shuffle(all);
   if(n<all.length){// keep a fair vowel share in the short game
-    const v=all.filter(c=>'aeiou'.includes(c)),c=all.filter(c=>!'aeiou'.includes(c)),nv=Math.round(n*.4);all=v.slice(0,nv).concat(c.slice(0,n-nv));
-    for(let i=all.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[all[i],all[j]]=[all[j],all[i]];}}
+    const v=all.filter(c=>'aeiou'.includes(c)),c=all.filter(c=>!'aeiou'.includes(c)),nv=Math.round(n*.4);all=shuffle(v.slice(0,nv).concat(c.slice(0,n-nv)));}
   return all;}
 
-let uid=0;
-function start(){
-  bag=makeBag(S.bag);pool=[];words=[[],[],[]];turn=0;over=false;lastWord=null;
-  clock=0;events=[];pending=[null,null,null];hold=HOLD;paused=false;aim=null;cpuRest=0;lastTick=performance.now();due=1500;
+function startSolo(){mode='solo';me=0;names=['You','CPU 1','CPU 2'];cpu=[false,true,true];begin();}
+function begin(){
+  const n=names.length;bag=makeBag(S.bag);pool=[];words=names.map(()=>[]);pending=names.map(()=>null);typing=names.map(()=>false);away=names.map(()=>false);
+  turn=0;over=false;lastWord=null;plays=[];clock=0;events=[];hold=HOLD;held=-1;paused=false;aim=null;cpuRest=0;lastTick=performance.now();due=1500;
   const cfg=DIFF[S.diff];cpuDict=cfg.dict().filter(w=>w.length>=S.min&&w.length<=cfg.maxLen);cpuCounts=cpuDict.map(cnt);
-  $('log').innerHTML='';$('inp').value='';say('');show('game');render();status();$('inp').focus();
+  openTable();
+}
+function openTable(){
+  $('inp').value='';aim=null;say('');
+  $('pauseBtn').hidden=mode==='guest';$('quitBtn').textContent=mode==='guest'?'Leave game':mode==='host'?'End game for everyone':'End game';
+  show('game');drawLog();render();status();$('inp').focus();
 }
 
 // ---- one game clock runs everything, so typing or Pause can freeze it all at once ----
 function later(fn,ms){const e={at:clock+ms,fn};events.push(e);return e;}
-const thinking=()=>!!($('inp').value||aim);
+const iAmTyping=()=>!!($('inp').value||aim);
+let lastSync=0;
 function tick(){
-  const now=performance.now(),dt=Math.min(250,now-lastTick);lastTick=now;
+  const now=performance.now(),gap=now-lastTick,dt=Math.min(mode==='solo'?250:2000,gap);lastTick=now;
   if(over)return;
-  if(paused||document.hidden){status();return;}
-  if(thinking()&&hold>0){hold=Math.max(0,hold-dt);status();return;}
+  if(mode==='guest'){if(!paused){if(held>=0)hold=Math.max(0,hold-dt);else clock=Math.min(due,clock+dt);}status();return;}
+  if(mode==='host'&&now-lastSync>700)sync();
+  if(paused||(mode==='solo'&&document.hidden)){status();return;}
+  typing[me]=iAmTyping();const was=held;held=hold>0?typing.indexOf(true):-1;
+  if(mode==='host'&&was!==held)sync();
+  if(held>=0){hold=Math.max(0,hold-dt);status();return;}
   clock+=dt;
   for(const e of events.filter(e=>e.at<=clock)){if(over)return;events.splice(events.indexOf(e),1);e.fn();}
   if(clock>=due){if(bag.length)flip();else{finish();return;}}
@@ -175,47 +221,46 @@ function tick(){
 setInterval(tick,100);
 function status(){
   if(over)return;
-  const left=Math.max(0,Math.ceil((due-clock)/1000)),held=!paused&&thinking()&&hold>0;
-  $('turnLine').textContent=paused?'Paused':held?`Frozen while you type · ${Math.ceil(hold/1000)}s`:bag.length?`Next tile in ${left}s`:`Last chance to grab · ${left}s`;
-  $('bar').style.width=(held?hold/HOLD:Math.max(0,due-clock)/(bag.length?PACE[S.pace].flip:GRAB))*100+'%';
-  $('bar').parentNode.classList.toggle('held',held);
+  const left=Math.max(0,Math.ceil((due-clock)/1000)),h=!paused&&held>=0&&hold>0;
+  $('turnLine').textContent=paused?'Paused':h?`Frozen while ${held===me?'you type':nm(held)+' types'} · ${Math.ceil(hold/1000)}s`:bag.length?`Next tile in ${left}s`:`Last chance to grab · ${left}s`;
+  $('bar').style.width=(h?hold/HOLD:Math.min(1,Math.max(0,due-clock)/(bag.length?PACE[S.pace].flip:GRAB)))*100+'%';
+  $('bar').parentNode.classList.toggle('held',h);
   $('flipBtn').disabled=!bag.length||paused;$('pauseBtn').textContent=paused?'Resume':'Pause';
 }
 function flip(){
   if(over||paused||!bag.length)return;
+  if(mode==='guest'){toHost({t:'flip'});return;}
   pool.push({ch:bag.pop(),id:++uid,fresh:true});
-  turn=(turn+1)%3;hold=HOLD;due=clock+(bag.length?PACE[S.pace].flip:GRAB);
+  turn=(turn+1)%names.length;hold=HOLD;due=clock+(bag.length?PACE[S.pace].flip:GRAB);
   render();status();cpuThink();
 }
 
 // ---- claiming ----
 // find how a word can be made: from the pool only, or by stealing a word on the table
-function findPlay(w,claimer){
+function findPlay(w,claimer,target){
   if(w.length<S.min)return {err:`Words need ${S.min}+ letters`};
   if(!VALID.has(w))return {err:'Not in the dictionary'};
-  const wc=cnt(w),pc=poolCnt();
-  const opts=[];
-  for(let p=0;p<3;p++)words[p].forEach((old,i)=>{
+  const wc=cnt(w),pc=poolCnt(),opts=[];
+  words.forEach((list,p)=>list.forEach((old,i)=>{
     if(old.length>=w.length)return;
     if(S.strict&&w.includes(old))return;
-    const oc=cnt(old);let ok=true;
-    for(let k=0;k<26;k++){const need=wc[k]-oc[k];if(need<0||need>pc[k]){ok=false;break;}}
-    if(ok)opts.push({type:'steal',from:p,idx:i,old});
-  });
-  // prefer stealing from opponents, then the pool, then extending your own word
-  if(claimer===0&&aim){const t=opts.find(o=>o.from===aim.p&&o.old===aim.w);if(t)return t;}
+    const oc=cnt(old);
+    for(let k=0;k<26;k++){const need=wc[k]-oc[k];if(need<0||need>pc[k])return;}
+    opts.push({type:'steal',from:p,idx:i,old});
+  }));
+  if(target){const t=opts.find(o=>o.from===target.p&&o.old===target.w);if(t)return t;}
+  // otherwise prefer the longest steal from someone else, then the pool, then growing your own word
   opts.sort((a,b)=>b.old.length-a.old.length);
   const opp=opts.find(o=>o.from!==claimer);if(opp)return opp;
-  let fromPool=true;for(let k=0;k<26;k++)if(wc[k]>pc[k]){fromPool=false;break;}
-  if(fromPool)return {type:'pool'};
+  if(wc.every((n,k)=>n<=pc[k]))return {type:'pool'};
   if(opts.length)return opts[0];
-  return {err:whyNot(w,wc,pc)};
+  return {err:whyNot(w,wc,pc,target)};
 }
 // say exactly why a word didn't work, so a failed steal isn't a mystery
-function whyNot(w,wc,pc){
+function whyNot(w,wc,pc,target){
   const W=w.toUpperCase(),up=a=>a.join(', ').toUpperCase();
   const short=(a,b)=>{const o=[];for(let k=0;k<26;k++)for(let n=a[k]-b[k];n>0;n--)o.push(String.fromCharCode(97+k));return o;};
-  const list=aim?[aim.w]:words.flat();
+  const list=target&&words[target.p]&&words[target.p].includes(target.w)?[target.w]:words.flat();
   const info=list.map(old=>{const oc=cnt(old),both=oc.map((n,k)=>n+pc[k]);return {old,O:old.toUpperCase(),unused:short(oc,wc),missing:short(wc,both)};});
   const same=info.find(t=>t.old.length===w.length&&!t.unused.length);
   if(same)return same.old===w?`${W} is already on the table. Add a middle tile to change it`:`${W} only reshuffles ${same.O}. Add at least one middle tile`;
@@ -228,109 +273,305 @@ function whyNot(w,wc,pc){
   return `The middle doesn’t have ${up(short(wc,pc))} for ${W}`;
 }
 function apply(play,w,who){
-  let need=cnt(w);
+  const need=cnt(w);
   if(play.type==='steal'){const oc=cnt(play.old);for(let k=0;k<26;k++)need[k]-=oc[k];words[play.from].splice(play.idx,1);}
-  for(let k=0;k<26;k++)while(need[k]-->0){const i=pool.findIndex(t=>t.ch.charCodeAt(0)-97===k);pool.splice(i,1);}
+  for(let k=0;k<26;k++)while(need[k]-->0)pool.splice(pool.findIndex(t=>t.ch.charCodeAt(0)-97===k),1);
   words[who].push(w);lastWord={who,w};cpuRest=clock+2500*PACE[S.pace].cpu;
-  if(who===0){aim=null;hold=HOLD;}else if(aim&&!words[aim.p].includes(aim.w))aim=null;
-  const n=`<b>${NAMES[who]}</b>`;
-  if(play.type==='pool')log(`${n} grabbed <b>${w.toUpperCase()}</b>`);
-  else if(play.from===who)log(`${n} grew ${play.old.toUpperCase()} into <b>${w.toUpperCase()}</b>`);
-  else log(`${n} stole ${play.old.toUpperCase()} from ${NAMES[play.from]} → <b>${w.toUpperCase()}</b>`);
+  if(!cpu[who]){hold=HOLD;typing[who]=false;}
+  if(who===me)aim=null;else dropAim();
+  plays.push(play.type==='pool'?{who,w}:{who,w,from:play.from,old:play.old});
   if(!bag.length)due=clock+GRAB; // the grab clock restarts after each play at the end
-  render();cpuThink();
+  drawLog();render();cpuThink();
 }
-$('form').onsubmit=e=>{e.preventDefault();if(over)return;const inp=$('inp'),w=inp.value.trim().toLowerCase();
-  if(paused){say('Hit Resume first','bad');return;}
+function dropAim(){if(aim&&!(words[aim.p]||[]).includes(aim.w))aim=null;}
+// one player's try at a word. The host calls this for guests too, so there is one referee
+function attempt(w,who,target){
+  if(paused)return {err:'The game is paused'};
+  if(over)return {err:'The game is over'};
+  if(!/^[a-z]{1,14}$/.test(w))return {err:'Letters only'};
+  const p=findPlay(w,who,target);if(p.err)return {err:p.err};
+  apply(p,w,who);return {ok:1,w,from:p.from,old:p.old};
+}
+function answer(r){ // what you see after trying a word
+  const inp=$('inp');
+  if(r.err){say(r.err,'bad');inp.focus();inp.select();return;}
+  learn(r.w);if(inp.value.trim().toLowerCase()===r.w)inp.value='';aim=null;render();inp.focus();status();
+  say(r.old==null?`+${r.w.length} letters`:r.from===me?`Grew your word: +${r.w.length-r.old.length}`:`Stole ${r.old.toUpperCase()} from ${nm(r.from)}!`,'good');
+}
+$('form').onsubmit=e=>{e.preventDefault();if(over)return;const w=$('inp').value.trim().toLowerCase();
   if(!w){flip();return;}
-  const no=t=>{say(t,'bad');inp.focus();inp.select();};
-  if(!/^[a-z]+$/.test(w)){no('Letters only');return;}
-  const p=findPlay(w,0);if(p.err){no(p.err);return;}
-  inp.value='';apply(p,w,0);inp.focus();status();
-  say(p.type==='pool'?`+${w.length} letters`:p.from===0?`Grew your word: +${w.length-p.old.length}`:`Stole ${p.old.toUpperCase()} from ${NAMES[p.from]}!`,'good');};
+  if(mode==='guest')toHost({t:'word',w,aim});else answer(attempt(w,me,aim));};
 $('inp').addEventListener('keydown',e=>{if(e.key===' '){e.preventDefault();if(!$('inp').value)flip();}
-  else if(e.key==='Escape'){$('inp').value='';aim=null;say('');render();}});
+  else if(e.key==='Escape'){$('inp').value='';aim=null;say('');render();tellTyping();}});
+$('inp').addEventListener('input',()=>tellTyping());
 $('flipBtn').onclick=()=>{flip();$('inp').focus();};
-$('pauseBtn').onclick=()=>{paused=!paused;status();if(!paused)$('inp').focus();};
+$('pauseBtn').onclick=()=>{paused=!paused;status();if(mode==='host')sync();if(!paused)$('inp').focus();};
 // tap a word on the table to aim a steal at it, tap again to cancel
 $('game').addEventListener('click',e=>{const b=e.target.closest('.word');if(!b||over||paused)return;
   const p=+b.dataset.p,w=b.dataset.w;
   if(aim&&aim.p===p&&aim.w===w){aim=null;say('');}
-  else{aim={p,w};say(`${p?'Stealing':'Growing'} ${w.toUpperCase()}: use all ${w.length} letters plus at least one middle tile`);}
-  render();status();$('inp').focus();});
+  else{aim={p,w};say(`${p===me?'Growing':'Stealing'} ${w.toUpperCase()}: use all ${w.length} letters plus at least one middle tile`);}
+  render();status();tellTyping();$('inp').focus();});
 
 // ---- CPU brains ----
-let pending=[null,null,null];
 // a CPU already reaching for a word keeps going; it re-checks the word when its hand lands
-function cpuThink(){for(const c of [1,2])if(!pending[c])planCpu(c);}
+function cpuThink(){cpu.forEach((on,c)=>{if(on&&!pending[c])planCpu(c);});}
 function candidates(c){
-  const cfg=DIFF[S.diff],pc=poolCnt(),out=[];
-  const table=[];for(let p=0;p<3;p++)words[p].forEach((w,i)=>table.push({p,i,w,c:cnt(w)}));
-  let poolSize=pool.length;if(!poolSize)return out;
+  const pc=poolCnt(),out=[],table=[];
+  words.forEach(list=>list.forEach(w=>table.push({w,c:cnt(w)})));
+  const poolSize=pool.length;if(!poolSize)return out;
   for(let j=0;j<cpuDict.length;j++){
     const w=cpuDict[j],wc=cpuCounts[j];
-    if(w.length<=poolSize){let ok=true;for(let k=0;k<26;k++)if(wc[k]>pc[k]){ok=false;break;}if(ok){out.push({w,v:w.length});continue;}}
+    if(w.length<=poolSize){let ok=true;for(let k=0;k<26;k++)if(wc[k]>pc[k]){ok=false;break;}if(ok){out.push({w,add:w.length,old:''});continue;}}
     for(const t of table){
       if(t.w.length>=w.length||w.length-t.w.length>poolSize)continue;
       if(S.strict&&w.includes(t.w))continue;
       let ok=true;for(let k=0;k<26;k++){const n=wc[k]-t.c[k];if(n<0||n>pc[k]){ok=false;break;}}
-      if(ok){out.push({w,v:w.length+(t.p!==c?t.w.length*1.5:0)});break;}
+      if(ok){out.push({w,add:w.length-t.w.length,old:t.w});break;}
     }
   }
   return out;
 }
+// your usual word length, remembered between games
+const myLen=()=>{const m=getRec().myLen;return m>0?m:4;};
+function learn(w){const R=getRec(),n=Math.min(6.5,w.length);R.myLen=Math.min(5.5,Math.max(3.3,myLen()*.93+n*.07));setRec(R);}
+// chance a CPU spots one word in one look: short ones jump out, long ones and big rearrangements rarely do
+function spot(o,eye,len){
+  const fade=Math.exp(-1.25*Math.max(0,o.w.length-len-.2));
+  if(!o.old)return eye*fade;
+  if(o.w.includes(o.old)&&o.add<=2)return eye*1.2*Math.sqrt(fade);
+  return eye*[0,.7,.25,.05][Math.min(3,o.add)]*fade;
+}
+// "Like me" only: above 1 means ease off because it is ahead of you, below 1 means try harder
+function rubber(c){
+  if(S.diff!=='me')return 1;
+  const people=cpu.map((on,i)=>on?-1:i).filter(i=>i>=0),you=people.reduce((s,i)=>s+score(i),0)/people.length;
+  const goal=c===cpu.indexOf(true)?you*1.05+1:you*.9;
+  return Math.min(6,Math.max(.35,1+(score(c)-goal)/(score(c)>goal?4:9)));
+}
 function planCpu(c){
-  if(over)return;const cfg=DIFF[S.diff];
+  if(over)return;const cfg=DIFF[S.diff],len=S.diff==='me'?myLen():cfg.len,ease=rubber(c),slow=PACE[S.pace].cpu*ease;
   const list=candidates(c);if(!list.length)return;
-  if(Math.random()>cfg.notice){pending[c]=later(()=>{pending[c]=null;planCpu(c);},(2500+Math.random()*2500)*PACE[S.pace].cpu);return;}
-  list.sort((a,b)=>b.v-a.v);
-  // greedy CPUs take the best play, weaker ones pick something random
-  const pick=Math.random()<cfg.greed?list[0]:list[Math.floor(Math.random()*list.length)];
-  const [a,b]=cfg.delay;
+  const seen=list.filter(o=>Math.random()<spot(o,cfg.eye/ease,len));
+  if(!seen.length){pending[c]=later(()=>{pending[c]=null;planCpu(c);},(2500+Math.random()*2500)*Math.min(2,slow));return;}
+  const pick=seen[Math.floor(Math.random()*seen.length)],[a,b]=cfg.delay; // takes whatever it saw, not the best word on the table
   const land=()=>{
     if(clock<cpuRest){pending[c]=later(land,cpuRest-clock+Math.random()*800);return;} // breathing room after every grab
     pending[c]=null;const p=findPlay(pick.w,c);if(p.err){planCpu(c);return;}if(!pool.length)return;apply(p,pick.w,c);};
-  pending[c]=later(land,(a+Math.random()*(b-a))*PACE[S.pace].cpu);
+  pending[c]=later(land,(a+Math.random()*(b-a))*slow);
 }
 
 // ---- drawing ----
+const COLS=['var(--you)','var(--c1)','var(--c2)','var(--c3)'];
+const seatAt=k=>(me+k)%names.length; // slot 0 is always you, the rest go around the table
 const tiles=(w,cls)=>[...w].map(ch=>`<span class="tile ${cls}">${ch.toUpperCase()}</span>`).join('');
-const score=p=>words[p].reduce((s,w)=>s+w.length,0);
-function drawPlayer(el,p){
-  const html=`<div class="ph"><span>${NAMES[p]}</span><span class="sc">${words[p].length} words · ${score(p)} letters</span></div><div class="words">${
+function drawPlayer(el,k){
+  el.hidden=k>=names.length;if(el.hidden)return;const p=seatAt(k);
+  const html=`<div class="ph"><span>${esc(nm(p))}${away[p]?' (away)':''}</span><span class="sc">${words[p].length} words · ${score(p)} letters</span></div><div class="words">${
     words[p].map(w=>`<button type="button" class="word${lastWord&&lastWord.who===p&&lastWord.w===w?' flash':''}${aim&&aim.p===p&&aim.w===w?' aim':''}" data-p="${p}" data-w="${w}" aria-label="${w}">${tiles(w,'t-sm')}</button>`).join('')||'<span class="empty">No words yet</span>'}</div>`;
   if(el._html!==html){el._html=html;el.innerHTML=html;}
-  el.classList.toggle('turn',!over&&bag&&bag.length>0&&turn===p&&el.id[0]==='p');
+  el.classList.toggle('turn',!over&&bag.length>0&&turn===p&&el.id[0]==='p');
 }
 function render(){
-  [0,1,2].forEach(p=>drawPlayer($('p'+p),p));
+  for(let k=0;k<SEATS;k++)drawPlayer($('p'+k),k);
+  document.querySelectorAll('.players').forEach(d=>d.classList.toggle('one',names.length===2));
   $('pool').innerHTML=pool.map(t=>`<span class="tile t-md${t.fresh?' t-new':''}">${t.ch.toUpperCase()}</span>`).join('')||'<span class="empty">First tile is coming</span>';
   pool.forEach(t=>t.fresh=false);
   $('bagLine').textContent=`${bag.length} tiles left`;
+  if(mode==='host')sync();
   lastWord=null;
 }
 function say(t,c){$('msg').textContent=t;$('msg').className='msg '+(c||'');}
-function log(h){const d=document.createElement('div');d.innerHTML=h;$('log').prepend(d);}
-
+function drawLog(){
+  $('log').innerHTML=plays.map(e=>{const n=`<b>${esc(nm(e.who))}</b>`,w=`<b>${e.w.toUpperCase()}</b>`;
+    return `<div>${e.old==null?`${n} grabbed ${w}`:e.from===e.who?`${n} grew ${e.old.toUpperCase()} into ${w}`:`${n} stole ${e.old.toUpperCase()} from ${esc(nm(e.from))} → ${w}`}</div>`;}).reverse().join('');
+}
 function finish(){
-  over=true;events=[];aim=null;pending=[null,null,null];
-  const sc=[0,1,2].map(score),best=Math.max(...sc),winners=[0,1,2].filter(p=>sc[p]===best);
-  const R=getRec(),r=R[S.diff]||(R[S.diff]={});let res;
-  if(winners.length===1&&winners[0]===0){res='You win!';r.w=(r.w||0)+1;}
-  else if(winners.includes(0)){res='Tie for first';r.t=(r.t||0)+1;}
-  else{res=`${NAMES[winners[0]]} wins`;r.l=(r.l||0)+1;}
-  setRec(R);
-  $('result').textContent=res;$('result').style.color=winners[0]===0&&winners.length===1?'var(--you)':'var(--ink)';
-  const col=['var(--you)','var(--c1)','var(--c2)'];
-  $('final').innerHTML=[0,1,2].map(p=>`<div><div class="n" style="color:${col[p]}">${sc[p]}</div><div class="t">${NAMES[p]} · letters</div></div>`).join('');
-  [0,1,2].forEach(p=>{const el=$('e'+p);drawPlayer(el,p);el.classList.remove('turn');});
-  $('recLine').textContent=`Your record (${S.diff}): ${r.w||0} wins · ${r.l||0} losses · ${r.t||0} ties`;
+  over=true;events=[];aim=null;lastWord=null;pending=names.map(()=>null);
+  if(mode==='host')sync();
+  const sc=names.map((_,p)=>score(p)),best=Math.max(...sc),win=sc.map((x,p)=>p).filter(p=>sc[p]===best),mine=win.includes(me);
+  $('result').textContent=win.length===1?(mine?'You win!':`${nm(win[0])} wins`):mine?'Tie for first':`${win.map(nm).join(' and ')} tie`;
+  $('result').style.color=mine&&win.length===1?'var(--you)':'var(--ink)';
+  $('recLine').textContent='';
+  if(mode==='solo'){const R=getRec(),r=R[S.diff]||(R[S.diff]={}),k=!mine?'l':win.length>1?'t':'w';r[k]=(r[k]||0)+1;setRec(R);
+    $('recLine').textContent=`Your record (${{easy:'Easy',me:'Like me',medium:'Medium',hard:'Hard'}[S.diff]}): ${r.w||0} wins · ${r.l||0} losses · ${r.t||0} ties`;}
+  $('final').style.gridTemplateColumns=`repeat(${names.length},minmax(0,1fr))`;
+  $('final').innerHTML=names.map((_,k)=>{const p=seatAt(k);return `<div><div class="n" style="color:${COLS[k]}">${sc[p]}</div><div class="t">${esc(nm(p))} · letters</div></div>`;}).join('');
+  for(let k=0;k<SEATS;k++){const el=$('e'+k);drawPlayer(el,k);el.classList.remove('turn');}
+  $('againBtn').hidden=mode==='guest';$('menuBtn').textContent=mode==='guest'?'LEAVE':mode==='host'?'BACK TO ROOM':'CHANGE SETTINGS';
+  if(mode==='guest')$('recLine').textContent='Waiting for the host to start another game';
   show('over');
 }
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0);}
-$('startBtn').onclick=start;$('againBtn').onclick=start;$('menuBtn').onclick=()=>show('menu');
-window.__g={whyNot,get clock(){return clock},get bag(){return bag},get over(){return over},candidates,poolCnt,cnt,VALID,get words(){return words},get pool(){return pool}};
-$('quitBtn').onclick=()=>{if(!over)finish();};
+
+// ---- playing with friends ----
+// Browsers connect straight to each other (PeerJS). The host's browser is the referee and sends everyone the table.
+const PEERJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',SRI='sha384-nlUQ8ZqCbvStErob+biJNzSgltf6urV3VGqhfIfzhmg9RXmpeRm76ELw0pYnKlTR',PREFIX='gb-anagrams-';
+const rand=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+let peer=null,code='',room=[],link=null,lastHeard=0,tries=0,attemptNo=0,myId;
+try{myId=sessionStorage.getItem('anagramsSeat')||rand(12);sessionStorage.setItem('anagramsSeat',myId);}catch(e){myId=rand(12);}
+const cleanName=n=>String(n||'').replace(/[^\p{L}\p{N} ._'-]/gu,'').trim().slice(0,14);
+const note=(t,bad)=>{$('netMsg').textContent=t;$('netMsg').className='msg'+(bad?' bad':'');};
+function loadPeer(){
+  if(window.Peer)return Promise.resolve();
+  return new Promise((ok,no)=>{const s=document.createElement('script');s.src=PEERJS;if(SRI){s.integrity=SRI;s.crossOrigin='anonymous';}s.onload=ok;s.onerror=()=>{s.remove();no();};document.head.append(s);});
+}
+const inPreview=()=>!/^https?:$/.test(location.protocol)||/claude/.test(location.hostname);
+function drop(){attemptNo++;if(peer){const p=peer;peer=null;try{p.destroy()}catch(e){}}link=null;}
+
+function openLobby(asGuest){
+  $('name').value=load('anagramsName')||'';$('roomBox').hidden=true;$('goBtn').hidden=false;$('lobbyStart').hidden=true;$('waitLine').textContent='';
+  $('goBtn').textContent=asGuest?'JOIN GAME':'CREATE LINK';$('lobbyHead').textContent=asGuest?'You’ve been invited to a game':'Play with friends';$('cpuCard').hidden=asGuest;
+  if(!asGuest)$('lobbySettings').append($('settings'));$('lobbySettings').hidden=asGuest;
+  $('goBtn').disabled=false;note(inPreview()?'Multiplayer only works on your website. This preview blocks it.':'');
+  mode=asGuest?'guest':'host';over=true;show('lobby');
+}
+function leave(){
+  if(mode==='guest')toHost({t:'bye'});
+  const p=peer;peer=null;attemptNo++;link=null;if(p)setTimeout(()=>{try{p.destroy()}catch(e){}},300); // let the goodbye go out first
+  room=[];code='';mode='solo';over=true;me=0;names=['You','CPU 1','CPU 2'];
+  if(/[?&]join=/.test(location.search))try{history.replaceState(null,'',location.pathname)}catch(e){}
+  $('menuSettings').append($('settings'));show('menu');
+}
+$('goBtn').onclick=async()=>{
+  const n=cleanName($('name').value);if(!n){note('Type your name first',1);$('name').focus();return;}
+  save('anagramsName',n);$('goBtn').disabled=true;note('Connecting…');
+  try{await loadPeer();}catch(e){note(inPreview()?'Multiplayer only works on your website. This preview blocks it.':'Couldn’t load multiplayer. Check your connection and try again.',1);$('goBtn').disabled=false;return;}
+  if(mode==='host'){room=[{name:n,on:true,seat:0}];code=rand(6);hostOpen();}
+  else if(mode==='guest'){tries=0;guestOpen();}
+};
+$('name').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('goBtn').hidden)$('goBtn').click();});
+
+// host side
+function hostOpen(){
+  drop();const my=attemptNo,p=peer=new Peer(PREFIX+code);let opened=false;
+  const again=ms=>setTimeout(()=>{if(my===attemptNo)hostOpen();},ms);
+  setTimeout(()=>{if(my===attemptNo&&!opened)note('Still trying to reach the connection server…',1);},9000);
+  p.on('open',()=>{if(my!==attemptNo)return;opened=true;note('');$('goBtn').hidden=true;$('roomBox').hidden=false;$('lobbyStart').hidden=false;
+    $('linkBox').value=`${location.origin}${location.pathname}?join=${code}`;$('shareBtn').hidden=!navigator.share;drawLobby();});
+  p.on('connection',c=>{
+    c.on('data',m=>{if(my===attemptNo)fromGuest(c,m);});
+    c.on('close',()=>{const g=room.find(r=>r.conn===c);if(g)setAway(g,true);});
+    c.on('error',()=>{});
+  });
+  p.on('disconnected',()=>setTimeout(()=>{if(my===attemptNo&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch(e){}},1500));
+  p.on('error',e=>{if(my!==attemptNo)return;
+    if(e.type==='unavailable-id'&&!opened&&$('roomBox').hidden){code=rand(6);again(200);}
+    else if(p.destroyed)again(4000);});
+}
+const tell=(g,m)=>{if(g.conn&&g.conn.open)try{g.conn.send(m)}catch(e){}};
+function fromGuest(c,m){
+  if(!m||typeof m!=='object')return;let g=room.find(r=>r.conn===c);
+  if(m.t==='hello'){
+    const id=String(m.id||'').slice(0,20),name=cleanName(m.name)||'Player';if(id.length<6)return;
+    g=room.find(r=>r.id===id);
+    if(!g){
+      room=room.filter(r=>r.on||!r.conn||(!over&&r.seat!=null));
+      if(room.length>=SEATS){c.send({t:'no',m:'That game is full'});return;}
+      g={id,seat:null};room.push(g);
+    }
+    const old=g.conn;g.conn=c;g.name=name;g.heard=performance.now();setAway(g,false);if(old&&old!==c)try{old.close()}catch(e){}
+    if(over)drawLobby();else if(g.seat!=null){names[g.seat]=uniq(name,g.seat);render();}else tell(g,{t:'lobby',wait:1,names:room.filter(r=>r.on).map(r=>r.name)});
+    return;
+  }
+  if(!g)return;g.heard=performance.now();if(!g.on)setAway(g,false);
+  if(m.t==='bye'){setAway(g,true);if(over){room=room.filter(r=>r!==g);drawLobby();}return;}
+  if(over||g.seat==null)return;
+  if(m.t==='flip')flip();
+  else if(m.t==='typing')typing[g.seat]=!!m.on;
+  else if(m.t==='word'&&typeof m.w==='string'){const a=m.aim,t=a&&Number.isInteger(a.p)&&typeof a.w==='string'?{p:a.p,w:a.w}:null;tell(g,{t:'res',r:attempt(m.w,g.seat,t)});}
+}
+const uniq=(n,i)=>names.some((x,j)=>j!==i&&x===n)?`${n} ${i+1}`:n;
+function setAway(g,gone){
+  if(g.on===!gone)return;g.on=!gone;
+  if(!over&&g.seat!=null){away[g.seat]=gone;typing[g.seat]=false;render();}else drawLobby();
+}
+setInterval(()=>{if(mode!=='host'||!code)return;const now=performance.now();
+  for(const g of room)if(g.conn&&g.on&&now-g.heard>9000)setAway(g,true);
+  if(over)sendLobby();},2000);
+function sendLobby(){for(const g of room)if(g.conn)tell(g,{t:'lobby',names:room.filter(r=>r.on).map(r=>r.name)});}
+function drawLobby(){
+  if(mode!=='host')return;const on=room.filter(r=>r.on);if(on.length>1)note('');
+  $('roomList').innerHTML=on.map((r,i)=>`<div>${esc(r.name)}${i?'':' (you)'}</div>`).join('');
+  $('waitLine').textContent=on.length<2?'Waiting for someone to join…':`${on.length} players here. Start when you’re ready.`;sendLobby();
+}
+function startRoom(){
+  room=room.filter(r=>!r.conn||r.on);
+  if(room.length<2){show('lobby');drawLobby();note('Nobody else is here yet',1);return;}
+  mode='host';me=0;names=[];cpu=[];room.forEach((r,i)=>{r.seat=i;names.push(r.name);cpu.push(false);});
+  names=names.map((n,i)=>names.indexOf(n)<i?`${n} ${i+1}`:n);
+  for(let i=1;i<=S.cpus&&names.length<SEATS;i++){names.push('CPU '+i);cpu.push(true);}
+  note('');begin();
+}
+function sync(){
+  lastSync=performance.now();
+  const base={t:'table',names,cpu,away,words,pool:pool.map(t=>[t.ch,t.id]),bag:bag.length,turn,left:due-clock,hold,held,paused,over,last:lastWord,plays,pace:S.pace,min:S.min};
+  for(const g of room)if(g.conn&&g.on&&g.seat!=null)tell(g,{...base,me:g.seat});
+}
+
+// guest side
+const toHost=m=>{if(link&&link.open)try{link.send(m)}catch(e){}};
+let toldTyping=false;
+function tellTyping(){if(mode!=='guest')return;const on=iAmTyping();if(on!==toldTyping){toldTyping=on;toHost({t:'typing',on});}}
+function guestOpen(){
+  drop();const my=attemptNo,p=peer=new Peer();let up=false;
+  const retry=()=>{if(my!==attemptNo)return;drop();const again=attemptNo;tries++;
+    netWarn(tries>5?'Still can’t reach the game. Make sure the host has it open, or try another network.':'Looking for the game…');
+    setTimeout(()=>{if(again===attemptNo&&mode==='guest')guestOpen();},2500);};
+  setTimeout(()=>{if(!up)retry();},14000);
+  p.on('error',()=>{if(!up)retry();});
+  p.on('open',()=>{if(my!==attemptNo)return;
+    const c=link=p.connect(PREFIX+code,{reliable:true});
+    c.on('open',()=>{if(my!==attemptNo)return;up=true;tries=0;lastHeard=performance.now();toldTyping=false;toHost({t:'hello',id:myId,name:cleanName($('name').value)});note('');if(!over)say('');tellTyping();});
+    c.on('data',m=>{if(my===attemptNo){lastHeard=performance.now();fromHost(m);}});
+    c.on('close',retry);c.on('error',retry);
+  });
+}
+const netWarn=t=>{if($('game').classList.contains('on'))say(t,'bad');else note(t,1);};
+setInterval(()=>{if(mode!=='guest'||!link||!link.open)return;toHost({t:'ping'});
+  if(performance.now()-lastHeard>9000){netWarn('Lost the host. Reconnecting…');lastHeard=performance.now();guestOpen();}},2000);
+// everything from the host is checked before it reaches the page
+const okWord=w=>typeof w==='string'&&/^[a-z]{1,14}$/.test(w);
+function fromHost(m){
+  if(!m||typeof m!=='object')return;
+  if(m.t==='no'){drop();note('That game is full',1);$('goBtn').disabled=false;return;}
+  if(m.t==='res'&&m.r){const r=m.r;if(r.err)answer({err:String(r.err).slice(0,160)});else if(okWord(r.w)){answer({w:r.w,from:r.from,old:okWord(r.old)?r.old:null});toldTyping=false;tellTyping();}return;}
+  if(m.t==='lobby'&&Array.isArray(m.names)){
+    if($('game').classList.contains('on'))return;
+    $('roomBox').hidden=false;$('shareRow').hidden=true;$('goBtn').hidden=true;
+    $('roomList').innerHTML=m.names.slice(0,SEATS).map(n=>`<div>${esc(cleanName(n))}</div>`).join('');
+    $('waitLine').textContent=m.wait?'A game is already going. You’ll be in the next one.':'You’re in. Waiting for the host to start…';return;
+  }
+  if(m.t!=='table'||!Array.isArray(m.names)||m.names.length<2||m.names.length>SEATS)return;
+  const n=m.names.length,seat=x=>Number.isInteger(x)&&x>=0&&x<n,fresh=over&&!m.over;
+  if(over&&m.over)return;
+  const seen=new Set(fresh?[]:pool.map(t=>t.id));
+  names=m.names.map(x=>cleanName(x)||'Player');me=seat(m.me)?m.me:0;cpu=names.map((_,i)=>!!(m.cpu||[])[i]);away=names.map((_,i)=>!!(m.away||[])[i]);
+  words=names.map((_,i)=>((m.words||[])[i]||[]).filter(okWord));
+  pool=(m.pool||[]).filter(t=>/^[a-z]$/.test(t[0])).map(([ch,id])=>({ch,id,fresh:!seen.has(id)}));
+  bag=Array(Math.min(200,Math.max(0,m.bag|0))).fill('');turn=seat(m.turn)?m.turn:0;S.pace=PACE[m.pace]?m.pace:'normal';
+  clock=0;due=+m.left||0;hold=+m.hold||0;held=seat(m.held)?m.held:-1;paused=!!m.paused;
+  lastWord=m.last&&seat(m.last.who)&&okWord(m.last.w)?{who:m.last.who,w:m.last.w}:null;
+  const before=plays.length;plays=(m.plays||[]).filter(e=>e&&seat(e.who)&&okWord(e.w)).map(e=>okWord(e.old)&&seat(e.from)?{who:e.who,w:e.w,from:e.from,old:e.old}:{who:e.who,w:e.w});
+  if(m.over){finish();return;}
+  if(fresh){over=false;lastTick=performance.now();toldTyping=false;openTable();return;}
+  dropAim();if(plays.length!==before)drawLog();render();status();
+}
+
+// ---- buttons ----
+$('startBtn').onclick=startSolo;
+$('friendsBtn').onclick=()=>openLobby(false);
+$('lobbyStart').onclick=startRoom;$('lobbyLeave').onclick=leave;
+$('againBtn').onclick=()=>mode==='host'?startRoom():startSolo();
+$('menuBtn').onclick=()=>{if(mode==='guest')leave();else if(mode==='host'){room=room.filter(r=>!r.conn||r.on);show('lobby');drawLobby();}else show('menu');};
+$('quitBtn').onclick=()=>{if(mode==='guest')leave();else if(!over)finish();};
+$('copyBtn').onclick=async()=>{let ok=true;const l=$('linkBox');try{await navigator.clipboard.writeText(l.value)}catch(e){l.focus();l.select();ok=document.execCommand('copy');}
+  $('copyBtn').textContent=ok?'Copied':'Press copy';setTimeout(()=>$('copyBtn').textContent='Copy link',2500);};
+$('shareBtn').onclick=()=>navigator.share({title:'Anagrams',text:'Play Anagrams with me',url:$('linkBox').value}).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='host'&&peer&&!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch(e){}});
+window.__g={candidates,get words(){return words},get pool(){return pool},get bag(){return bag},get clock(){return clock},get over(){return over},get me(){return me}};
+const invite=/[?&]join=([a-z0-9]{6})\b/.exec(location.search);
+if(invite){code=invite[1];openLobby(true);}
 }
 </script>
 </body>
