@@ -17,7 +17,7 @@ body{margin:0;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://
 button,input{font-family:inherit}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .wrap{max-width:760px;margin:0 auto;padding:12px 14px 40px}
-h1{margin:0;text-align:center;line-height:0}.logo{width:min(100%,500px);height:auto;transition:width .25s}
+h1{margin:0;text-align:center;line-height:0}#home{display:block;width:min(100%,500px);margin:0 auto;border-radius:16px}#home:focus-visible{outline:3px solid #fff}.logo{width:min(100%,500px);height:auto;transition:width .25s}
 .logo .eye{animation:look 5s infinite}@keyframes look{0%,45%,100%{transform:none}50%,90%{transform:translate(-9px,3px)}}
 body.playing .logo{width:200px}body.playing .sub,body.playing .adult{display:none}
 .sub{text-align:center;margin:4px 0 4px;font-size:20px;font-weight:800}
@@ -89,7 +89,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 </head>
 <body>
 <div class="wrap">
-<h1><svg class="logo" viewBox="0 0 640 330" role="img" aria-label="Dirty Anagrams"><g fill="#6b3a1e"><path d="M585 132Q548 150 546 163Q543 177 524 187Q505 197 530 224Q555 251 495 240Q435 230 412 235Q390 239 370 253Q349 267 323 255Q296 244 263 254Q230 264 210 253Q190 241 168 233Q145 225 125 215Q104 205 81 193Q59 181 66 166Q73 150 48 132Q23 115 72 107Q121 100 121 82Q121 65 161 66Q200 66 213 48Q225 29 258 32Q291 34 318 44Q344 54 387 32Q429 11 458 22Q487 33 481 58Q476 83 490 93Q505 103 563 109Q622 114 585 132Z"/><circle cx="34" cy="70" r="9"/><circle cx="60" cy="36" r="5"/><circle cx="588" cy="60" r="8"/><circle cx="612" cy="96" r="5"/><circle cx="22" cy="210" r="6"/><circle cx="604" cy="232" r="10"/><circle cx="566" cy="272" r="5"/><circle cx="48" cy="268" r="8"/><path d="M106 225h28q-7.0 6 -7.0 63.0a7.0 7.0 0 0 1 -14 0q0 -56 -7.0 -63.0z"/><path d="M488 215h34q-8.5 6 -8.5 83.5a8.5 8.5 0 0 1 -17 0q0 -75 -8.5 -83.5z"/><path d="M530 215h20q-5.0 6 -5.0 45.0a5.0 5.0 0 0 1 -10 0q0 -40 -5.0 -45.0z"/></g>
+<h1><a id="home" href="index.html" aria-label="Dirty Anagrams website"><svg class="logo" viewBox="0 0 640 330" role="img" aria-label="Dirty Anagrams"><g fill="#6b3a1e"><path d="M585 132Q548 150 546 163Q543 177 524 187Q505 197 530 224Q555 251 495 240Q435 230 412 235Q390 239 370 253Q349 267 323 255Q296 244 263 254Q230 264 210 253Q190 241 168 233Q145 225 125 215Q104 205 81 193Q59 181 66 166Q73 150 48 132Q23 115 72 107Q121 100 121 82Q121 65 161 66Q200 66 213 48Q225 29 258 32Q291 34 318 44Q344 54 387 32Q429 11 458 22Q487 33 481 58Q476 83 490 93Q505 103 563 109Q622 114 585 132Z"/><circle cx="34" cy="70" r="9"/><circle cx="60" cy="36" r="5"/><circle cx="588" cy="60" r="8"/><circle cx="612" cy="96" r="5"/><circle cx="22" cy="210" r="6"/><circle cx="604" cy="232" r="10"/><circle cx="566" cy="272" r="5"/><circle cx="48" cy="268" r="8"/><path d="M106 225h28q-7.0 6 -7.0 63.0a7.0 7.0 0 0 1 -14 0q0 -56 -7.0 -63.0z"/><path d="M488 215h34q-8.5 6 -8.5 83.5a8.5 8.5 0 0 1 -17 0q0 -75 -8.5 -83.5z"/><path d="M530 215h20q-5.0 6 -5.0 45.0a5.0 5.0 0 0 1 -10 0q0 -40 -5.0 -45.0z"/></g>
 <g font-family="Rubik Dirt,Rubik,Impact,sans-serif" text-anchor="middle" fill="#1b0f0a">
 <g transform="translate(96 134) rotate(-9)"><rect x="-45.0" y="-50.0" width="104" height="116" rx="16" fill="#1b0f0a"/><rect x="-52.0" y="-58.0" width="104" height="116" rx="16" fill="#ffd43b" stroke="#1b0f0a" stroke-width="6"/><text y="33" font-size="92">D</text></g>
 <g transform="translate(204 116) rotate(5)"><rect x="-43.0" y="-48.0" width="100" height="112" rx="16" fill="#1b0f0a"/><rect x="-50.0" y="-56.0" width="100" height="112" rx="16" fill="#fff4df" stroke="#1b0f0a" stroke-width="6"/><text y="33" font-size="92">I</text></g>
@@ -100,7 +100,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <path d="M-46 26q46 22 92 0q-4 44-46 44t-46-44z" fill="#1b0f0a"/><path d="M-30 33.500l12 3v10l-11-3zM18 36.500l12-3-1 10-11 3z" fill="#fff"/>
 <path d="M-20 52q20-10 40 0v48a20 20 0 0 1-40 0z" fill="#ff4f8b" stroke="#1b0f0a" stroke-width="5"/><path d="M0 60v38" stroke="#1b0f0a" stroke-width="4" stroke-linecap="round"/>
 <circle cx="-24" cy="-80" r="21" fill="#fff" stroke="#1b0f0a" stroke-width="6"/><circle class="eye" cx="-18" cy="-76" r="8"/><path d="M6-74q20-20 40 0" fill="none" stroke="#1b0f0a" stroke-width="8" stroke-linecap="round"/><path d="M10-92l34-8" stroke="#1b0f0a" stroke-width="7" stroke-linecap="round"/></g></g>
-<g transform="translate(496 34) rotate(20)"><ellipse cx="-6" cy="-7" rx="8" ry="5" fill="#fff" stroke="#1b0f0a" stroke-width="2" transform="rotate(35 -6 -7)"/><ellipse cx="6" cy="-7" rx="8" ry="5" fill="#fff" stroke="#1b0f0a" stroke-width="2" transform="rotate(-35 6 -7)"/><ellipse rx="6" ry="8" fill="#1b0f0a"/></g><g transform="translate(130 42) rotate(-25)"><ellipse cx="-6" cy="-7" rx="8" ry="5" fill="#fff" stroke="#1b0f0a" stroke-width="2" transform="rotate(35 -6 -7)"/><ellipse cx="6" cy="-7" rx="8" ry="5" fill="#fff" stroke="#1b0f0a" stroke-width="2" transform="rotate(-35 6 -7)"/><ellipse rx="6" ry="8" fill="#1b0f0a"/></g></svg></h1>
+<g transform="translate(496 34) rotate(20)"><ellipse cx="-6" cy="-7" rx="8" ry="5" fill="#fff" stroke="#1b0f0a" stroke-width="2" transform="rotate(35 -6 -7)"/><ellipse cx="6" cy="-7" rx="8" ry="5" fill="#fff" stroke="#1b0f0a" stroke-width="2" transform="rotate(-35 6 -7)"/><ellipse rx="6" ry="8" fill="#1b0f0a"/></g><g transform="translate(130 42) rotate(-25)"><ellipse cx="-6" cy="-7" rx="8" ry="5" fill="#fff" stroke="#1b0f0a" stroke-width="2" transform="rotate(35 -6 -7)"/><ellipse cx="6" cy="-7" rx="8" ry="5" fill="#fff" stroke="#1b0f0a" stroke-width="2" transform="rotate(-35 6 -7)"/><ellipse rx="6" ry="8" fill="#1b0f0a"/></g></svg></a></h1>
 <p class="sub">Grab words. Steal words. Get cussed out.</p>
 <p class="adult">18+ only. The CPUs have filthy mouths.</p>
 
@@ -543,6 +543,8 @@ function finish(){
   show('over');
   if(mine&&win.length===1)fireworks();
 }
+// The logo goes to the website. It's off during a game, and opens a new tab from a lobby or the end screen so the room stays open.
+function homeLink(id){const a=$('home');if(id==='game')a.removeAttribute('href');else a.href='index.html';if(id==='menu')a.removeAttribute('target');else a.target='_blank';}
 let fwRun=0;
 function fireworks(){
   const run=++fwRun,cv=$('fw'),x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight,cols=['#7ee03a','#ffd43b','#fff','#1f57c9','#6b3a1e','#1b0f0a'];
@@ -563,7 +565,7 @@ function fireworks(){
     if(t<6000||sparks.length||rockets.length)requestAnimationFrame(frame);else cv.hidden=true;};
   requestAnimationFrame(frame);
 }
-function show(id){if(id!=='over'){fwRun++;$('fw').hidden=true;}document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');document.body.classList.toggle('playing',id==='game');window.scrollTo(0,0);}
+function show(id){if(id!=='over'){fwRun++;$('fw').hidden=true;}document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');document.body.classList.toggle('playing',id==='game');homeLink(id);window.scrollTo(0,0);}
 
 // ---- playing with friends ----
 // Browsers connect straight to each other (PeerJS). The host's browser is the referee and sends everyone the table.
