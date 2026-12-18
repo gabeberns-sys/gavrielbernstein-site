@@ -63,6 +63,9 @@ h1{margin:4px 0 2px;text-align:center;font-size:34px;letter-spacing:6px}
 .final{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;margin-bottom:12px}
 .final .n{font-size:30px;font-weight:800}.final .t{font-size:13px;color:var(--muted)}
 .hint{color:var(--muted);font-size:13px;text-align:center}
+.bub{height:28px;margin-bottom:6px}.bub span{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#0b2018;border-radius:10px 10px 10px 2px;padding:3px 9px;font-size:13px;line-height:20px}.tag{font-style:normal;font:600 11px system-ui,sans-serif;color:var(--muted);margin-left:5px}.log .aside{font-style:italic}
+@media(max-width:560px){.bub{height:44px}.bub span{white-space:normal;line-height:17px;padding:4px 9px}}
+#fw{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9}
 </style>
 </head>
 <body>
@@ -74,7 +77,7 @@ h1{margin:4px 0 2px;text-align:center;font-size:34px;letter-spacing:6px}
   <div id="menuSettings"><div id="settings">
   <div class="card"><div class="label">CPU difficulty</div>
     <div class="seg" id="diffSeg"><button data-v="easy">Easy</button><button data-v="me" class="sel">Like me</button><button data-v="medium">Medium</button><button data-v="hard">Hard</button></div>
-    <div class="hint" style="text-align:left;margin-top:8px">"Like me" learns how long your words usually are and keeps the CPUs near your score. CPU 1 aims a little above you, CPU 2 about even or a little below.</div></div>
+    <div class="hint" style="text-align:left;margin-top:8px">The CPUs use everyday words and try to keep the score close. Easy stays just behind you, Like me stays about even, Medium pushes ahead, and Hard never lets up. You get two of four characters each game, and each one plays differently.</div></div>
   <div class="card"><div class="label">Game speed</div>
     <div class="seg" id="paceSeg"><button data-v="slow">Slow (10s a tile)</button><button data-v="normal" class="sel">Normal (7s)</button><button data-v="fast">Fast (4s)</button></div>
     <div class="hint" style="text-align:left;margin-top:8px">This also sets how quickly the CPUs grab words.</div></div>
@@ -84,7 +87,7 @@ h1{margin:4px 0 2px;text-align:center;font-size:34px;letter-spacing:6px}
     <div class="seg" id="bagSeg"><button data-v="60">Short (60 tiles)</button><button data-v="100" class="sel">Full (100 tiles)</button></div></div>
   <div class="card"><div class="label">Steal rule</div>
     <div class="seg" id="strictSeg"><button data-v="0" class="sel">Anything goes</button><button data-v="1">Must rearrange</button></div>
-    <div class="hint" style="text-align:left;margin-top:8px">"Anything goes" allows easy steals like CAT → CATS. "Must rearrange" blocks them. The CPUs follow the same rule.</div></div>
+    <div class="hint" style="text-align:left;margin-top:8px">You can never take a word by just adding an S (CAT → CATS). "Must rearrange" also blocks steals like RATE → RATED. The CPUs follow the same rules.</div></div>
   </div></div>
   <button class="big" id="startBtn">PLAY VS CPUS</button>
   <button class="big alt" id="friendsBtn">PLAY WITH FRIENDS</button>
@@ -92,7 +95,7 @@ h1{margin:4px 0 2px;text-align:center;font-size:34px;letter-spacing:6px}
     <b>How to play.</b> Tiles flip into the middle by themselves, one at a time. To skip the wait, hit <b>Flip now</b> or press Space with the box empty.<br>
     At any time, anyone can grab a word. Type it and press Enter. <b>The game freezes while you type</b>, for up to 12 seconds per tile.<br>
     <b>Grab from the middle:</b> make a word using only middle tiles.<br>
-    <b>Steal:</b> use <b>every</b> letter of a word on the table (theirs or yours) plus at least one middle tile to make a new word. RATE + S could become STARE or TEARS. You can just type the new word, or tap the word you want first.<br>
+    <b>Steal:</b> use <b>every</b> letter of a word on the table (theirs or yours) plus at least one middle tile to make a new word. RATE + S could become STARE or TEARS. Just adding an S doesn’t count. You can just type the new word, or tap the word you want first.<br>
     When the tiles run out, there are 20 more seconds to grab. Most letters in your words wins.<br>
     <b>With friends:</b> create a link and send it. Up to 4 people can play, and whoever made the link has to keep the game open.
   </div>
@@ -135,6 +138,7 @@ h1{margin:4px 0 2px;text-align:center;font-size:34px;letter-spacing:6px}
   <button class="big alt" id="quitBtn">End game</button>
 </div>
 
+<canvas id="fw" hidden aria-hidden="true"></canvas>
 <div id="over" class="screen">
   <div class="result" id="result"></div>
   <div class="final" id="final"></div>
@@ -153,12 +157,14 @@ const T1=D.a.split(' '),T2=D.b.split(' '),T3=D.c.split(' ');
 const VALID=new Set([...T1,...T2,...T3,...D.x.split(' ')]);
 // Scrabble letter mix (no blanks), 98 tiles + 2 extra vowels = 100
 const MIX={a:9,b:2,c:2,d:4,e:12,f:2,g:3,h:2,i:9,j:1,k:1,l:4,m:2,n:6,o:8,p:2,q:1,r:6,s:4,t:6,u:4,v:2,w:2,x:1,y:2,z:1};
-// len: word length a CPU spots easily (longer gets rare fast). eye: how sharp it is. delay: ms to grab once spotted
+// everyday words, most used first. The CPUs think in these, so their words are ones people know
+const EVERY="the and that for you with was this are have not from but your all his they one can will just like about what out when has more who were their had there which her time get would been she people new how some them also now other our its than only good into him first after two see know think over make then any could want these back well because way said where very much most should even may really need here years year work right did too day being going why off before take still made never many got those world say life great down through while last such best man love use look long home used same every both three state part come between around find better always since old little high help things own does another under thing game during school place house give next again without each show must found end against team sure feel big put please might keep family ever money someone second free number left away until play night name lot days city real let few doing company thought set having called however done women top public looking group god getting week times system start care today person nothing case already yet told read point making live full enough change tell support once mean hard four bad water stop states seen power music white took small men head call believe based yes went try though side job far came service says run party order line less later thank season open country using united trying general whole war makes law black area working story per maybe kind five face car within news means least hope health games course young video thanks post local friends early book able talk social others ago single often mind level hand half guys given fact court true south problem pay office hours guy food control coming body become wrong win taking started several room lost large known history almost pretty matter girl else anyone along saying playing nice needs hit friend bit air wanted past looks idea comes close class woman wait series move months members human happy due cause watch special saw north leave late data ask taken stay short police morning million low light future either whether turn third soon report red reason rather deal buy age myself minutes heart further form check players phone media major living fun fire child asked act works west talking six quite plan near market easy behind art street son ready list kids front former final type program meet heard example current college bring word study song process march father chance baby words self outside month himself gets gave clear action across wants town seems road mother moment main instead held field cut cost board wife term summer space shows running results rest price points played issue hear force fine fight energy strong site shot project miss land goes date total similar record period parents include eyes account won share perfect likely lead knew film common club above weeks view test star sense rights return private player issues inside hold happen couple county wish takes sorry result present needed middle member hour higher event break society policy learn king guess gone gold girls finally design boy answer worth worked tried sent role press park movie medical longer hot hands east church certain brought bank average alone added value usually source sound provide meeting ground giving exactly cool books bill became areas tax stuff stand save round reading rate lives follow trust step size picture model match league green felt feeling federal fast fall eat drive blue amount various upon trade science review range paid page key hey groups forward changes central vote style send quality natural lower looked led hate cup chief cannot brother title terms stage serious related oil lord itself dog blood amazing written turned release poor perhaps met french entire enjoy decided born attack article add walk union super staff simply simple sign seven seem race pick lose legal hair foreign events door cover council code choice writing whose voice version systems safe popular parts paper ones modern loss knows figure daily crazy changed career built began bed ways waiting towards success sir sea rules listen huge goal forget earth army truth ten table sleep schools risk pass offer missing mark deep created below base access wrote wall visit seeing recent piece percent note mine dark cases card build box ball write tonight speak shall rock river respect places pain officer married growth gives fans culture boys allowed weight via track student store spent sales peace network moving limited funny eye except eight effect create cold charge century album western text station radio plans normal moved island gas expect double capital brown beat allow ahead travel speed sort section region quickly nearly miles message loved leading kept join ice husband focus female despite cross credit content welcome tour sale link kid feet fair drop contact winning unless studies sell quick numbers nature minute leaving jobs forces extra earlier beyond teams sun spend sounds sold scene safety posted photo manager levels justice income episode clean agree wow wide train subject search heavy happens costs coach calling asking ability workers unit stories sister regular product plus nobody named lines letter leader lady judge hotel goals global fit fear claim author stupid sports rule reach opinion opening meant image hurt growing floor degree brain battle bar annual worst wonder weekend stock ship reasons none master dance civil cancer biggest active wear telling spring senior secret protect passed older latest lack impact imagine fan ended effort clearly cash beach band touch thus sweet skin rich names luck grand finish easily dream direct details choose calls bought anyway address trip sit shown reports records overall notice machine largest grow greater glad fish feels driving drink doubt doctor disease damage closed caught worse winter spot reality plant parties male laws holding highly fully explain effects crime cars carry captain basic uses theory teacher sick showing shop rates purpose primary prices nation lots lived holy helped comment caused broken block award advice weather truly trial status ran pop nine mission meaning mass hall foot economy coast cell catch camera avoid agency walking stars sitting showed seconds queen putting offered located library highest heat freedom flight evening complex coffee claims whom wearing types tree traffic speech species slow signed serve screen royal ride receive reached prior placed opened mobile losing glass finding fell fat eating channel broke attempt appear actual accept worry wind twice stopped square sources songs sad runs raised plays partner notes lie keeping ideas famous engine demand cities bottom begin appears animals airport agreed wedding views totally throw surface starts smart score scale remain photos owner mouth mostly missed mental lake fresh fourth forced digital covered count cent bus brand becomes village target seemed seat rose push pull profile metal larger jack hill hearing fund feature fashion faith failed estate click budget benefit arms actions acting weird waste supply spread soul silver served selling rise ring prime memory leaders gain follows enter draw basis apply animal agent winner window wild users stone smaller remains prison option nations method healthy grade edition artist adult trouble till spirit removed prevent movies leaves indeed improve handle firm correct cast camp bet bag arrived wood van thinks tells shut require proud produce nor items herself helping gift fifth eastern dollars dinner decide cat aware apart units tough skills setting rare prove patient onto neither lucky length journal housing host garden efforts dogs dear copy concept classes carried bridge birth wake volume vehicle turns stick request owned net map managed magic liked knowing horse fellow easier dress cards boss balance apple alive youth yours weapons variety unique treat suggest roll raise paying images guide fly fix file farm ends driver develop corner cells buying busy billion beauty aid wine stated sites ordered offers models mad lovely iron injury helps funds forever excited evil edge dry bigger victory tea taste stress steps sport solid sides shoot reduce port orders nuclear mention likes lies joined issued honest guard forms figures exist dropped core closer bay arm zone windows willing watched valley useful upper toward sky shape session quarter proper prince plenty plane pieces picked pair matters massive mail links kick initial ill houses hello fuel flat failure facts entered clothes classic warm vice turning treated tired steel signs remove rain promise plants path options museum mix joint hundred flying duty climate cheap boat bear awards wins suit proof profit powers ocean moon limit forest fixed filled ensure enemy dating crowd crew command border beer arts afraid younger yellow writer user update trees survey supreme sets planned noted native minimum listed launch jump homes grew debt chair bodies banks taught sugar stuck soft shared planet methods loan joke illegal hero formed flow express ending charges attacks ancient walked values tests testing teach squad smoke shoes saved route pulled pool mistake lying legs lawyer keeps hoping heads grown grant golden feed factor era entry drama device artists applied appeal allows affairs adding weak studio strike streets storm snow sharing sector perform payment pack milk lunch loves liberal letters leg laugh holiday hole falling discuss concern angry urban twenty taxes task split quiet posts owners measure leads kitchen journey hits finance fake equal cute cook chapter chain advance actor votes truck troops talent strange smile secure sat revenue reduced pure phase mixed lights lay ladies flowers films fill fault faster factors escape debate claimed acts zero worried vision trading surgery stores slowly shots shirt scored passing obvious novel noticed neck mode meat funding forgot fired false falls elected dying display context chicken causes bowl bob blame bird besides wave walls voting voted usual tiny theme talked stream signal serving pages orange moments minor mayor kingdom jail giant editor crisis cream charged begins wing upset unable ticket talks stands spoke solo sending seek papers medium markets largely humans guilty granted finds fail drunk draft desire cutting chosen capable brings bright alcohol tickets threat switch shares scared salt row returns reserve maximum mainly info holds hang goods fields extreme dealing cycle birds answers wars warning typical tools singing sees saving rural prize moves motion mile matches gender folks faces enjoyed empty dreams dollar devices deserve deals danger cry careful bond blow bell aside armed affect adults trained tips teeth seeking scenes reviews replace rent random plot load kiss heaven guest frame flag drawing decades branch admit yard weekly unlike tight tend tank storage stood shift scheme prefer parent mess lane item index harder fruit diet detail cheese chat bunch bottle assume afford achieve victims victim tool suppose severe rooms promote pattern object mining latter laid grace golf expert excuse drivers defined crying crown counter combat button assets anybody writers updated tip surely staying ships shame roof roads rice retail relief prepare plate panel origin noise nearby mate manner joy headed factory error earned doctors dirty deputy depth deliver crash concert circle chose carbon ban attend arrest agents widely wet weapon sing sight refused quit print manage linked hide heavily empire dumb driven doors degrees dates client checked calm cable bible unknown tries stayed somehow solar seats sample respond regions reform raw puts protein pounds portion peak motor loud letting invited hidden height hat hardly fees drawn depends deaths contest closely causing cake burn broad ages witness therapy tall survive steam smoking singer rising pink pilot paint license grab fantasy experts engaged destroy decade conduct chest brief breath blind bills battery balls yards wise wealth trend tie swear suspect quote plastic opposed objects nose musical lock loans lets kinds injured fee fed exposed exact defeat covers comedy clubs chances cap campus aim adopted wheel visual visited tower sons shower roman rid reply racing operate monthly marked lift islands inner hanging gang founded fingers fairly facing eggs dancing contain burning bread aspects aged wanting vast topic tone studied speaker sought smell rough riding repeat pride monster marks jury junior inch hunt highway gained fought filed faced coal cabinet bush barely authors trick tested stable sharp rush rescue proved pocket pants offices meal ignore heading guitar finger exists earn tied thin tears shortly rolling parking occur nights mount mirror loving limits lesson joining harm gotten gate gap format fishing extent divided defend circuit chart chamber bone audio wash voters violent tons threw thick soldier silence shock server railway poverty pointed package moral loose hitting hip hills gear files element egg courts courses cloud closing choices cats breaks bound belief bedroom awful argue accused woods waters unusual uncle trail tracks temple suffer spoken silent select refer rating protest phones pet penalty passes palace mystery minds losses hungry horses gross formula formal flash finals curious cooking compare clients charity castle bonus bars babies angel acid wings wage thread tape tag singles shadow settled savings sand roles retired rank pushing pleased picking passion muscle mood legend ideal hearts fiction deeply bath badly assault asks arrival worker wire winners welfare stages speaks scores reveal rear raising pushed plain pizza pitch persons output opens naked locked label horror helpful grounds farmers ear drinks desk denied custom crimes copies clock boring blocks beating bags whoever virus ugly trash struck stomach solve soil skill rarely prayer odd newly nervous maps lab kit judges hunting handed guests ghost flower dressed cuts comic capture belt behalf assist anger whereas ups titles stolen steal saint root repair remote readers rail mum lowest lately knife kings illness hired foods dust dragon demands deck crack cousin comfort boost banned aspect amounts thrown sudden string stops smooth signing sheet sake recall printed pray pot poetry organic obtain nurse nowhere marry layer landing insane hopes hire gods forth enemies elite desert delay decline decent crystal confirm cares butter buried bid actors visible towns silly shell serves refuse reflect posting physics pan narrow liquid lawyers keys intense idiot figured fallen equally damaged critics cricket compete citizen bye bother bench assumed abroad whilst vital valid thirty styles spin sixth shaped rocks rapid races pope pen pace mill lists lessons kicked hence grass gifts forum firms females designs connect bishop belong arrive angle adds waves ward tongue sword summary spell sin settle seed routine reverse resort remind regret ratio monitor merely log lands hook honey genuine funeral fraud collect bands alleged writes tube strip script scoring salary roughly regard profits privacy meets logic juice glory gene fate engage ears drove divorce consent coat begun asleep argued wolf wishes voices virgin twelve ties tennis tear stretch risks removal pulling poll painted outcome ought masters lyrics luxury lips leather knock input inches holes heroes fancy expand exit epic engines dozen crossed cotton cant awarded twin texts tail swing sum shops samples roots reveals reader rapidly occurs liberty kills instant glasses genetic flood fame extend ease deny couples cameras bull boxes blues bears ate absence wooden uniform trap spots shake rings reward radical proven priest pretend premium periods parks knee jokes greatly genius fleet ethnic drops density commit column brave boots boom arena alert walks virtual versus trials trends romance purple punch pound painful ongoing mothers manual listing jacket invest hiding guards frozen fighter faculty duties cure courage brands bones blast bang viewed updates triple treaty toilet symbol stones steady slave secrets ruin rocket praise piano packed mouse mask jazz grave fewer explore edited dynamic domain define dare chip checks burned boards blocked bite wisdom visits toy touched tiger throat stem slide seal sauce ruled rounds rivers regime rated racial phrase partly nuts invite hurts goodbye gates fortune failing enable edit devil deeper craft bow bat agenda affair worthy worship wore ton timing targets tale tables succeed sole ruling rely relax recover polish loop jet funded fool fifty existed drag derived default dated cited carrier beef beast awkward alien threats tap submit stocks spare spaces slip signals revenge replied pump pin odds mature logo knight involve intent hoped gulf grades galaxy filter feeding dual drives crucial creates counts con bass alarm acted vessel utility tune trains topics tanks stroke sized shocked quest pit passage opera margin ignored huh gardens fits firing editing dispute dawn credits copper chaos allies worn waited venture terror stays segment scope ruined rip pursue peoples pays panic oral mutual mounted menu lover fiscal fails exam coins clip breathe bold backed autumn angels wheels wages venue vary trigger toys suits strikes sooner shelter seventh screw rude refers reads racism quotes powered powder poem pipe oxygen outer mercy lonely loaded lion jumped handled garage gains forgive errors brick boats beliefs arguing alpha aimed aids wound wider warrant upgrade unions tunnel spy springs shoe sacred robot relate picks pat oldest noble neutral lazy laughed landed knocked jealous habit gather fastest export divine diverse dirt deposit burns bullet beneath belongs worlds usage trips tasks strict shed serial rubber rolls recipe ranks pub pole maker jumping hosts hiring graphic expense essay earning charter casual carries burden brush blessed backing asset applies woke winds useless unity ugh twist tension slight shorter safely reminds plates permit nasty magical longest loads leaf folk fluid fever dig delete cruise climb cheaper briefly biology bin beats bearing appeals amateur wealthy swim stole souls sorts skip sink rolled quoted poet phoenix owns nail meters males lied legally ken hung holder habits gravity forming forcing fence excess duck dish creator closest clinic clever chips blown bitter beaten arc aims wrap volumes trusted trucks transit tourist stepped solely resist regards radar patch loyal laser kidding hated forty flip flesh eighth dose depend delayed dealt cleared cave caring bug bored blowing beta attract wasted trapped trace tobacco themes taxi spotted slaves sheep routes ranging ram raid qualify poster pie nerve meals lit insight filming filling fights ethics emotion distant deemed dealer customs cried corn coin camps bulk bucks bottles boot blade beside beings albums adopt warned vintage verse suite stored spray soap slept sizes sits sadly rival restore pupils proceed patent mixture mines metro liver knees heating grows grid grain gospel garbage examine escaped endless devoted deleted codes clue ceiling carpet cancel bits bias bases bare advised unfair tactics shine scandal resolve rat placing partial notion lens layers jam grammar gentle genre fires fears crush comics cinema bless beloved beds barrel adapted yield worries vocal thou spirits shy sheets shade scratch retain remarks react reaches planes parade ours makers laying kicking inter imposed icon hammer flew exhibit emerged desired decides deadly counsel clouds charts buyers bubble aunt ash affects wrapped wallet urgent twins tricks traded torture tackle strain stating stake soup smiling sends quietly par minded lovers lesbian ion inform hates grants finest farmer elderly crop cattle casting caps burst bombs blacks barrier tragedy teenage sweat sticks staring stairs scream rod revised plug pile pig peer organ nurses muscles missile logical lecture lean justify install immune hurry horn heights harsh genes flows fifteen dining curve cow corrupt commons blank binding beans beam awake accent washing valve theft skilled seeks precise owe mud miracle mere lip lesser keen guilt gaining fitted eaten eagle dozens dishes disc damages combine closet circles cheers cage breach bend arrow alike acquire zones tribe tends streams sounded sealed resume pursuit pressed prayers linear jungle ham entity eleven divide dive delta cruel cookies colony chasing charm blew banner witch wasting voter urge thy stamp selfish rage potato poems pairs openly noon nearest mixing minimal mild loses locally lasting hurting humble harmony happily handful grip generic freeze eternal enabled drum cups cooked convert closure chains cared arrives ace watches washed tales sang rewards purely publish pour pose poorly polls novels mighty lung loading lifted lemon import hardest fitting fatal draws cycling cliff cam brutal bridges backs array ally wont vacuum tender smash slot skull servant sells safer riot mice meter lighter leak lasted jeans intend heated flies flags fixing evolved entries edges drill diary darling cult bombing anxious advise wives wears viewing tragic torn tooth toll throws tastes subtle solved shaking repairs prints predict poison pockets pale myth merit lords lodge lined layout laughs lacking labels grief gently freak fold fathers fairy fabric essays dump console coke cartoon careers breed approve agrees valued tops toe sunny span shorts scare scan saves rises reign rainbow quantum ports petty penny outlook optical notable nicely nest monkey matrix kicks ink hostile horizon hint grabbed fruits freely forests flame ethical drain curse cookie bucket brains blanket beard basket avoided assured assess adjust whites unhappy treats shout rope ripped rides reforms realm queens pulse proves panels packing observe lifting heels happier guinea guided fried filmed donated corners cooling compact cheer cheat ballot assure ashamed warming travels thesis symbols subway static stance stack speeds slim shook servers rhythm retire rats ranges raises rabbit planets pills murders lamp judging hatred hack graph frankly foul filing dresses dot dip diesel detect declare crops brass bout booked beg apology alter trades thee strings sponsor spite smells sketch sins shallow renewed pricing planted origins nut newest nails joking joins induced gloves floors enhance editors echo dried donate crashed counted cope comply collar clips bust bugs bolt blows argues verdict varied trunk tribes tires tin thereby".split(' ');
+// words: how many everyday words it knows. len: length it spots easily. eye: how sharp. delay: ms to grab. goal: score it aims for next to yours (CPU 1, CPU 2). ease: how much it slows when ahead
 const DIFF={
-  easy:{dict:()=>T1,maxLen:5,len:3.2,eye:.06,delay:[5000,9000]},
-  me:{dict:()=>T1,maxLen:7,len:4,eye:.1,delay:[3000,6000]},
-  medium:{dict:()=>T1,maxLen:7,len:4.2,eye:.12,delay:[2800,5500]},
-  hard:{dict:()=>T1.concat(T2),maxLen:9,len:5.2,eye:.2,delay:[1800,3800]}};
+  easy:{dict:()=>EVERY.slice(0,1500),maxLen:5,len:3.3,eye:.12,delay:[3200,6000],goal:[.95,.8],ease:8},
+  me:{dict:()=>EVERY.slice(0,2300),maxLen:6,len:3.7,eye:.14,delay:[2600,5000],goal:[1.08,.95],ease:8},
+  medium:{dict:()=>EVERY,maxLen:6,len:4,eye:.16,delay:[2200,4500],goal:[1.25,1.1],ease:3},
+  hard:{dict:()=>T1,maxLen:8,len:4.6,eye:.22,delay:[1500,3300],goal:[1.5,1.35],ease:1}};
 const $=id=>document.getElementById(id);
 const PACE={slow:{flip:10000,cpu:2.4},normal:{flip:7000,cpu:1.7},fast:{flip:4000,cpu:1}};
 const HOLD=12000,GRAB=20000,SEATS=4; // longest typing freeze per tile, final grab time, most players
@@ -167,6 +173,7 @@ const S={diff:'me',pace:'normal',min:3,bag:100,strict:0,cpus:0};
 let mode='solo',me=0,names=['You','CPU 1','CPU 2'],cpu=[false,true,true],typing=[],away=[];
 let bag=[],pool=[],words=[[],[],[]],turn=0,over=true,cpuDict,cpuCounts,lastWord,plays=[];
 let clock=0,events=[],due=0,hold=HOLD,held=-1,paused=false,aim=null,cpuRest=0,lastTick=0,uid=0,pending=[];
+let chars=[],mood=[],grudge=[],bubble=[],missAt=0; // per CPU: personality, focus, who it's mad at, what it's saying
 
 const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const nm=i=>i===me?'You':names[i]||'Player';
@@ -187,10 +194,17 @@ function makeBag(n){let all=['a','o'];for(const k in MIX)for(let i=0;i<MIX[k];i+
     const v=all.filter(c=>'aeiou'.includes(c)),c=all.filter(c=>!'aeiou'.includes(c)),nv=Math.round(n*.4);all=shuffle(v.slice(0,nv).concat(c.slice(0,n-nv)));}
   return all;}
 
-function startSolo(){mode='solo';me=0;names=['You','CPU 1','CPU 2'];cpu=[false,true,true];begin();}
+// seat n CPUs, each a different character, never sharing a name with a real player
+function addCpus(n){
+  const taken=names.map(x=>x.toLowerCase());chars=[];
+  for(const c of shuffle(CAST.filter(c=>!taken.includes(c.name.toLowerCase()))).slice(0,n)){chars[names.length]=c;names.push(c.name);cpu.push(true);}
+}
+function startSolo(){mode='solo';me=0;names=['You'];cpu=[false];addCpus(2);begin();}
 function begin(){
   const n=names.length;bag=makeBag(S.bag);pool=[];words=names.map(()=>[]);pending=names.map(()=>null);typing=names.map(()=>false);away=names.map(()=>false);
   turn=0;over=false;lastWord=null;plays=[];clock=0;events=[];hold=HOLD;held=-1;paused=false;aim=null;cpuRest=0;lastTick=performance.now();due=1500;
+  mood=names.map(()=>MOODS.ok);grudge=names.map(()=>null);bubble=names.map(()=>null);missAt=0;
+  cpu.forEach((on,c)=>{if(on)later(()=>shiftMood(c),(20+Math.random()*30)*1000);});
   const cfg=DIFF[S.diff];cpuDict=cfg.dict().filter(w=>w.length>=S.min&&w.length<=cfg.maxLen);cpuCounts=cpuDict.map(cnt);
   openTable();
 }
@@ -215,6 +229,7 @@ function tick(){
   if(held>=0){hold=Math.max(0,hold-dt);status();return;}
   clock+=dt;
   for(const e of events.filter(e=>e.at<=clock)){if(over)return;events.splice(events.indexOf(e),1);e.fn();}
+  if(bubble.some((b,c)=>b&&clock>=b.until&&!(bubble[c]=null)))render();
   if(clock>=due){if(bag.length)flip();else{finish();return;}}
   status();
 }
@@ -236,6 +251,7 @@ function flip(){
 }
 
 // ---- claiming ----
+const justS=(w,old)=>w===old+'s'; // CAT → CATS never counts, for anyone
 // find how a word can be made: from the pool only, or by stealing a word on the table
 function findPlay(w,claimer,target){
   if(w.length<S.min)return {err:`Words need ${S.min}+ letters`};
@@ -243,7 +259,7 @@ function findPlay(w,claimer,target){
   const wc=cnt(w),pc=poolCnt(),opts=[];
   words.forEach((list,p)=>list.forEach((old,i)=>{
     if(old.length>=w.length)return;
-    if(S.strict&&w.includes(old))return;
+    if(justS(w,old)||S.strict&&w.includes(old))return;
     const oc=cnt(old);
     for(let k=0;k<26;k++){const need=wc[k]-oc[k];if(need<0||need>pc[k])return;}
     opts.push({type:'steal',from:p,idx:i,old});
@@ -264,6 +280,8 @@ function whyNot(w,wc,pc,target){
   const info=list.map(old=>{const oc=cnt(old),both=oc.map((n,k)=>n+pc[k]);return {old,O:old.toUpperCase(),unused:short(oc,wc),missing:short(wc,both)};});
   const same=info.find(t=>t.old.length===w.length&&!t.unused.length);
   if(same)return same.old===w?`${W} is already on the table. Add a middle tile to change it`:`${W} only reshuffles ${same.O}. Add at least one middle tile`;
+  const s1=info.find(t=>justS(w,t.old)&&!t.missing.length);
+  if(s1)return `You can’t take ${s1.O} by just adding an S`;
   const plain=info.find(t=>!t.unused.length&&!t.missing.length&&S.strict&&w.includes(t.old));
   if(plain)return `“Must rearrange” is on, so ${plain.O} → ${W} is blocked`;
   const part=info.filter(t=>t.unused.length&&!t.missing.length).sort((a,b)=>a.unused.length-b.unused.length)[0];
@@ -273,14 +291,23 @@ function whyNot(w,wc,pc,target){
   return `The middle doesn’t have ${up(short(wc,pc))} for ${W}`;
 }
 function apply(play,w,who){
+  // which CPUs were about to call a word that this play takes away?
+  const close=cpu[who]?[]:cpu.map((on,c)=>c).filter(c=>{const e=pending[c];return cpu[c]&&e&&e.pick&&e.at-clock<4000&&e.pick.w!==w&&!findPlay(e.pick.w,c).err;});
   const need=cnt(w);
   if(play.type==='steal'){const oc=cnt(play.old);for(let k=0;k<26;k++)need[k]-=oc[k];words[play.from].splice(play.idx,1);}
   for(let k=0;k<26;k++)while(need[k]-->0)pool.splice(pool.findIndex(t=>t.ch.charCodeAt(0)-97===k),1);
-  words[who].push(w);lastWord={who,w};cpuRest=clock+2500*PACE[S.pace].cpu;
-  if(!cpu[who]){hold=HOLD;typing[who]=false;}
+  words[who].push(w);lastWord={who,w};cpuRest=clock+(cpu[who]?1800:700)*PACE[S.pace].cpu;
+  if(!cpu[who])typing[who]=false;
   if(who===me)aim=null;else dropAim();
   plays.push(play.type==='pool'?{who,w}:{who,w,from:play.from,old:play.old});
-  if(!bag.length)due=clock+GRAB; // the grab clock restarts after each play at the end
+  if(play.type==='steal'&&play.from!==who&&cpu[play.from]){grudge[play.from]={p:who,until:clock+30000};react(play.from,'robbed',play.old);}
+  if(cpu[who])react(who,play.type==='steal'&&play.from!==who?'steal':'grab',w);
+  for(const c of close){
+    const e=pending[c];if(clock<missAt||!findPlay(e.pick.w,c).err)continue;
+    missAt=clock+12000;plays.push({who:c,w:e.pick.w,k:'miss'});react(c,'miss',e.pick.w);
+    events.splice(events.indexOf(e),1);pending[c]=null;
+  }
+  if(!bag.length){due=clock+GRAB;hold=HOLD;} // the grab clock restarts after each play at the end
   drawLog();render();cpuThink();
 }
 function dropAim(){if(aim&&!(words[aim.p]||[]).includes(aim.w))aim=null;}
@@ -295,7 +322,7 @@ function attempt(w,who,target){
 function answer(r){ // what you see after trying a word
   const inp=$('inp');
   if(r.err){say(r.err,'bad');inp.focus();inp.select();return;}
-  learn(r.w);if(inp.value.trim().toLowerCase()===r.w)inp.value='';aim=null;render();inp.focus();status();
+  if(inp.value.trim().toLowerCase()===r.w)inp.value='';aim=null;render();inp.focus();status();
   say(r.old==null?`+${r.w.length} letters`:r.from===me?`Grew your word: +${r.w.length-r.old.length}`:`Stole ${r.old.toUpperCase()} from ${nm(r.from)}!`,'good');
 }
 $('form').onsubmit=e=>{e.preventDefault();if(over)return;const w=$('inp').value.trim().toLowerCase();
@@ -318,47 +345,82 @@ $('game').addEventListener('click',e=>{const b=e.target.closest('.word');if(!b||
 function cpuThink(){cpu.forEach((on,c)=>{if(on&&!pending[c])planCpu(c);});}
 function candidates(c){
   const pc=poolCnt(),out=[],table=[];
-  words.forEach(list=>list.forEach(w=>table.push({w,c:cnt(w)})));
+  words.forEach((list,p)=>list.forEach(w=>table.push({w,p,c:cnt(w)})));
+  const g=mad(c);if(g>=0)table.sort((a,b)=>(b.p===g)-(a.p===g)); // looks at the thief's words first
   const poolSize=pool.length;if(!poolSize)return out;
   for(let j=0;j<cpuDict.length;j++){
     const w=cpuDict[j],wc=cpuCounts[j];
     if(w.length<=poolSize){let ok=true;for(let k=0;k<26;k++)if(wc[k]>pc[k]){ok=false;break;}if(ok){out.push({w,add:w.length,old:''});continue;}}
     for(const t of table){
       if(t.w.length>=w.length||w.length-t.w.length>poolSize)continue;
-      if(S.strict&&w.includes(t.w))continue;
+      if(justS(w,t.w)||S.strict&&w.includes(t.w))continue;
       let ok=true;for(let k=0;k<26;k++){const n=wc[k]-t.c[k];if(n<0||n>pc[k]){ok=false;break;}}
-      if(ok){out.push({w,add:w.length-t.w.length,old:t.w});break;}
+      if(ok){out.push({w,add:w.length-t.w.length,old:t.w,from:t.p});break;}
     }
   }
   return out;
 }
-// your usual word length, remembered between games
-const myLen=()=>{const m=getRec().myLen;return m>0?m:4;};
-function learn(w){const R=getRec(),n=Math.min(6.5,w.length);R.myLen=Math.min(5.5,Math.max(3.3,myLen()*.93+n*.07));setRec(R);}
-// chance a CPU spots one word in one look: short ones jump out, long ones and big rearrangements rarely do
-function spot(o,eye,len){
-  const fade=Math.exp(-1.25*Math.max(0,o.w.length-len-.2));
-  if(!o.old)return eye*fade;
-  if(o.w.includes(o.old)&&o.add<=2)return eye*1.2*Math.sqrt(fade);
-  return eye*[0,.7,.25,.05][Math.min(3,o.add)]*fade;
+// the characters. eye: how sharp, delay: how slow to speak, steal: how much it watches others' words, err: how often it blurts a word that doesn't work
+const CAST=[
+  {name:'Maya',eye:1.2,delay:.75,steal:.8,err:.1,say:{grab:['Quick one','Mine','{W}, easy'],steal:['Yoink','Thanks for {W}'],robbed:['Hey! That was mine','Rude'],miss:['I was typing {W}!','Ugh, {W}! So close'],oops:['Too fast, my bad','Wait, no'],hot:['I’m on a roll'],cold:['Hang on, got a text']}},
+  {name:'Theo',eye:.9,delay:1.2,steal:1.6,err:.05,say:{grab:['I’ll take {W}','That works'],steal:['I’ve been watching that one','{W}. Sorry'],robbed:['I’m getting that back','Oh, it’s on'],miss:['I had {W} ready','Was about to say {W}'],oops:['Hm, miscounted','Never mind'],hot:['Okay, I see it now'],cold:['Need more coffee']}},
+  {name:'Rosa',eye:1,delay:1,steal:1.1,err:.06,say:{grab:['Ooh, {W}','There we go'],steal:['Don’t hate me','{W}! Love it'],robbed:['Nooo, my word','Wow. Okay'],miss:['Aw, I saw {W}','{W} was right there!'],oops:['Oops, can’t do that','Wishful thinking'],hot:['Feeling good'],cold:['Brain’s fried']}},
+  {name:'Dex',eye:1.1,delay:.9,steal:1.3,err:.14,say:{grab:['Boom. {W}','Too easy'],steal:['Mine now','{W}. You’re welcome'],robbed:['You’ll regret that','Seriously?'],miss:['{W} was MINE','Robbed. I had {W}'],oops:['Close enough, right?','Don’t look at me'],hot:['Nobody’s stopping me'],cold:['Whatever, I’m bored']}}];
+const style=c=>chars[c]||CAST[2];
+// focus drifts through the game: sharp for a while, then distracted
+const MOODS={ok:{eye:1,delay:1},hot:{eye:1.6,delay:.7},cold:{eye:.45,delay:1.5}};
+function shiftMood(c){
+  const next=mood[c]!==MOODS.ok?'ok':Math.random()<.5?'hot':'cold';mood[c]=MOODS[next];
+  if(next!=='ok'){react(c,next);render();}
+  later(()=>shiftMood(c),(next==='ok'?25+Math.random()*35:20+Math.random()*25)*1000);
 }
-// "Like me" only: above 1 means ease off because it is ahead of you, below 1 means try harder
+const mad=c=>grudge[c]&&grudge[c].until>clock?grudge[c].p:-1; // seat this CPU wants revenge on
+function react(c,kind,w){
+  const old=bubble[c],big=kind==='miss'||kind==='robbed'||kind==='oops';
+  if(!big&&(old||Math.random()>(kind==='steal'?.6:kind==='grab'?.22:.8)))return;
+  const L=style(c).say[kind];bubble[c]={t:L[Math.floor(Math.random()*L.length)].replace('{W}',(w||'').toUpperCase()),until:clock+4500};
+}
+// a believable wrong call: an everyday word that is one letter short
+function blunder(){
+  const pc=poolCnt();if(pool.length<3)return null;
+  for(let i=0;i<400;i++){
+    const w=cpuDict[Math.floor(Math.random()*cpuDict.length)];if(w.length<4||w.length>5)continue;
+    const wc=cnt(w);let miss=0,ch='';for(let k=0;k<26;k++)if(wc[k]>pc[k]){miss+=wc[k]-pc[k];ch=String.fromCharCode(97+k);}
+    if(miss===1&&findPlay(w,-1).err)return {w,no:ch};
+  }
+  return null;
+}
+// chance a CPU spots one word in one look: short everyday words jump out, long ones and big rearrangements rarely do
+function spot(o,eye,len,st){
+  const fade=Math.exp(-1.4*Math.max(0,o.w.length-len));
+  if(!o.old)return eye*fade;
+  if(o.w.includes(o.old)&&o.add<=2)return eye*st.steal*Math.sqrt(fade);
+  return eye*st.steal*[0,.6,.2,.03][Math.min(3,o.add)]*Math.sqrt(fade);
+}
+// keeps it a contest: above 1 means ease off because it is ahead, below 1 means it bears down because it is behind
 function rubber(c){
-  if(S.diff!=='me')return 1;
   const people=cpu.map((on,i)=>on?-1:i).filter(i=>i>=0),you=people.reduce((s,i)=>s+score(i),0)/people.length;
-  const goal=c===cpu.indexOf(true)?you*1.05+1:you*.9;
-  return Math.min(6,Math.max(.35,1+(score(c)-goal)/(score(c)>goal?4:9)));
+  const cfg=DIFF[S.diff],goal=you*cfg.goal[c===cpu.indexOf(true)?0:1]+2,d=score(c)-goal;
+  return Math.min(cfg.ease,Math.max(.15,d>0?1+d/4:1+d/10));
 }
 function planCpu(c){
-  if(over)return;const cfg=DIFF[S.diff],len=S.diff==='me'?myLen():cfg.len,ease=rubber(c),slow=PACE[S.pace].cpu*ease;
+  if(over)return;const cfg=DIFF[S.diff],st=style(c),md=mood[c],ease=rubber(c),slow=PACE[S.pace].cpu*ease*st.delay*md.delay,foe=mad(c);
   const list=candidates(c);if(!list.length)return;
-  const seen=list.filter(o=>Math.random()<spot(o,cfg.eye/ease,len));
-  if(!seen.length){pending[c]=later(()=>{pending[c]=null;planCpu(c);},(2500+Math.random()*2500)*Math.min(2,slow));return;}
-  const pick=seen[Math.floor(Math.random()*seen.length)],[a,b]=cfg.delay; // takes whatever it saw, not the best word on the table
+  const seen=list.filter(o=>Math.random()<spot(o,cfg.eye*st.eye*md.eye/ease,cfg.len,st)*(o.old&&o.from===foe?3:1));
+  if(!seen.length){pending[c]=later(()=>{pending[c]=null;planCpu(c);},(1200+Math.random()*1800)*Math.min(2,Math.max(.5,slow)));return;}
+  const revenge=seen.filter(o=>o.old&&o.from===foe),from=revenge.length?revenge:seen;
+  const pick=from[Math.floor(Math.random()*from.length)],[a,b]=cfg.delay; // takes whatever it saw, not the best word on the table
   const land=()=>{
-    if(clock<cpuRest){pending[c]=later(land,cpuRest-clock+Math.random()*800);return;} // breathing room after every grab
-    pending[c]=null;const p=findPlay(pick.w,c);if(p.err){planCpu(c);return;}if(!pool.length)return;apply(p,pick.w,c);};
-  pending[c]=later(land,(a+Math.random()*(b-a))*slow);
+    if(clock<cpuRest){pending[c]=later(land,cpuRest-clock+Math.random()*800);pending[c].pick=pick;return;} // breathing room after every grab
+    pending[c]=null;
+    const bad=Math.random()<st.err&&blunder();
+    if(bad){ // blurts something wrong and has to collect itself
+      plays.push({who:c,w:bad.w,k:'oops',no:bad.no});react(c,'oops',bad.w);drawLog();render();
+      pending[c]=later(()=>{pending[c]=null;planCpu(c);},5000+Math.random()*3000);return;
+    }
+    const p=findPlay(pick.w,c,pick.old?{p:pick.from,w:pick.old}:null);if(p.err){planCpu(c);return;}if(!pool.length)return;apply(p,pick.w,c);};
+  pending[c]=later(land,Math.max(900,(a+Math.random()*(b-a))*slow));
+  pending[c].pick=pick;
 }
 
 // ---- drawing ----
@@ -367,7 +429,7 @@ const seatAt=k=>(me+k)%names.length; // slot 0 is always you, the rest go around
 const tiles=(w,cls)=>[...w].map(ch=>`<span class="tile ${cls}">${ch.toUpperCase()}</span>`).join('');
 function drawPlayer(el,k){
   el.hidden=k>=names.length;if(el.hidden)return;const p=seatAt(k);
-  const html=`<div class="ph"><span>${esc(nm(p))}${away[p]?' (away)':''}</span><span class="sc">${words[p].length} words · ${score(p)} letters</span></div><div class="words">${
+  const html=`<div class="ph"><span>${esc(nm(p))}${cpu[p]?'<i class="tag">CPU</i>':''}${away[p]?' (away)':''}</span><span class="sc">${words[p].length} word${words[p].length===1?'':'s'} · ${score(p)} letters</span></div>${cpu[p]&&el.id[0]==='p'?`<div class="bub">${bubble[p]?`<span>${esc(bubble[p].t)}</span>`:''}</div>`:''}<div class="words">${
     words[p].map(w=>`<button type="button" class="word${lastWord&&lastWord.who===p&&lastWord.w===w?' flash':''}${aim&&aim.p===p&&aim.w===w?' aim':''}" data-p="${p}" data-w="${w}" aria-label="${w}">${tiles(w,'t-sm')}</button>`).join('')||'<span class="empty">No words yet</span>'}</div>`;
   if(el._html!==html){el._html=html;el.innerHTML=html;}
   el.classList.toggle('turn',!over&&bag.length>0&&turn===p&&el.id[0]==='p');
@@ -377,13 +439,15 @@ function render(){
   document.querySelectorAll('.players').forEach(d=>d.classList.toggle('one',names.length===2));
   $('pool').innerHTML=pool.map(t=>`<span class="tile t-md${t.fresh?' t-new':''}">${t.ch.toUpperCase()}</span>`).join('')||'<span class="empty">First tile is coming</span>';
   pool.forEach(t=>t.fresh=false);
-  $('bagLine').textContent=`${bag.length} tiles left`;
+  $('bagLine').textContent=`${bag.length} tile${bag.length===1?'':'s'} left`;
   if(mode==='host')sync();
   lastWord=null;
 }
 function say(t,c){$('msg').textContent=t;$('msg').className='msg '+(c||'');}
 function drawLog(){
   $('log').innerHTML=plays.map(e=>{const n=`<b>${esc(nm(e.who))}</b>`,w=`<b>${e.w.toUpperCase()}</b>`;
+    if(e.k==='miss')return `<div class="aside">${n} was going for ${w}!</div>`;
+    if(e.k==='oops')return `<div class="aside">${n} called ${w}, but there’s no ${(e.no||'').toUpperCase()} for it</div>`;
     return `<div>${e.old==null?`${n} grabbed ${w}`:e.from===e.who?`${n} grew ${e.old.toUpperCase()} into ${w}`:`${n} stole ${e.old.toUpperCase()} from ${esc(nm(e.from))} → ${w}`}</div>`;}).reverse().join('');
 }
 function finish(){
@@ -401,8 +465,29 @@ function finish(){
   $('againBtn').hidden=mode==='guest';$('menuBtn').textContent=mode==='guest'?'LEAVE':mode==='host'?'BACK TO ROOM':'CHANGE SETTINGS';
   if(mode==='guest')$('recLine').textContent='Waiting for the host to start another game';
   show('over');
+  if(mine&&win.length===1)fireworks();
 }
-function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0);}
+let fwRun=0;
+function fireworks(){
+  const run=++fwRun,cv=$('fw'),x=cv.getContext('2d'),W=cv.width=innerWidth,H=cv.height=innerHeight,cols=['#4ade80','#facc15','#f87171','#60a5fa','#c084fc','#f4e3c1'];
+  cv.hidden=false;let rockets=[],sparks=[],t0=performance.now(),last=t0,next=0;
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  if(calm){cv.hidden=true;return;}
+  const frame=now=>{
+    if(run!==fwRun)return;
+    const t=now-t0,dt=Math.min(.05,(now-last)/1000);last=now;x.clearRect(0,0,W,H);
+    if(t>next&&t<6000){next=t+250+Math.random()*350;rockets.push({x:W*(.15+Math.random()*.7),y:H,top:H*(.12+Math.random()*.35),c:cols[Math.floor(Math.random()*cols.length)]});}
+    rockets=rockets.filter(r=>{r.y-=H*1.1*dt;x.fillStyle=r.c;x.fillRect(r.x-1.5,r.y,3,14);
+      if(r.y>r.top)return true;
+      for(let i=0;i<70;i++){const a=Math.random()*6.283,v=(60+Math.random()*200)*Math.min(1.3,W/600+.4);sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,c:i%6?r.c:'#fff'});}
+      return false;});
+    sparks=sparks.filter(p=>{p.life-=dt*.75;p.vx*=1-1.2*dt;p.vy=p.vy*(1-1.2*dt)+130*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.life<=0)return false;
+      x.globalAlpha=p.life;x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.6,0,6.283);x.fill();return true;});
+    x.globalAlpha=1;
+    if(t<6000||sparks.length||rockets.length)requestAnimationFrame(frame);else cv.hidden=true;};
+  requestAnimationFrame(frame);
+}
+function show(id){if(id!=='over'){fwRun++;$('fw').hidden=true;}document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');window.scrollTo(0,0);}
 
 // ---- playing with friends ----
 // Browsers connect straight to each other (PeerJS). The host's browser is the referee and sends everyone the table.
@@ -500,12 +585,12 @@ function startRoom(){
   if(room.length<2){show('lobby');drawLobby();note('Nobody else is here yet',1);return;}
   mode='host';me=0;names=[];cpu=[];room.forEach((r,i)=>{r.seat=i;names.push(r.name);cpu.push(false);});
   names=names.map((n,i)=>names.indexOf(n)<i?`${n} ${i+1}`:n);
-  for(let i=1;i<=S.cpus&&names.length<SEATS;i++){names.push('CPU '+i);cpu.push(true);}
+  chars=[];addCpus(Math.min(S.cpus,SEATS-names.length));
   note('');begin();
 }
 function sync(){
   lastSync=performance.now();
-  const base={t:'table',names,cpu,away,words,pool:pool.map(t=>[t.ch,t.id]),bag:bag.length,turn,left:due-clock,hold,held,paused,over,last:lastWord,plays,pace:S.pace,min:S.min};
+  const base={t:'table',names,cpu,away,words,pool:pool.map(t=>[t.ch,t.id]),bag:bag.length,turn,left:due-clock,hold,held,paused,over,last:lastWord,plays,bub:bubble.map(b=>b?b.t:null),pace:S.pace,min:S.min};
   for(const g of room)if(g.conn&&g.on&&g.seat!=null)tell(g,{...base,me:g.seat});
 }
 
@@ -552,7 +637,8 @@ function fromHost(m){
   bag=Array(Math.min(200,Math.max(0,m.bag|0))).fill('');turn=seat(m.turn)?m.turn:0;S.pace=PACE[m.pace]?m.pace:'normal';
   clock=0;due=+m.left||0;hold=+m.hold||0;held=seat(m.held)?m.held:-1;paused=!!m.paused;
   lastWord=m.last&&seat(m.last.who)&&okWord(m.last.w)?{who:m.last.who,w:m.last.w}:null;
-  const before=plays.length;plays=(m.plays||[]).filter(e=>e&&seat(e.who)&&okWord(e.w)).map(e=>okWord(e.old)&&seat(e.from)?{who:e.who,w:e.w,from:e.from,old:e.old}:{who:e.who,w:e.w});
+  bubble=names.map((_,i)=>{const t=(m.bub||[])[i];return typeof t==='string'?{t:t.slice(0,60),until:Infinity}:null;});
+  const before=plays.length;plays=(m.plays||[]).filter(e=>e&&seat(e.who)&&okWord(e.w)).map(e=>e.k==='miss'?{who:e.who,w:e.w,k:'miss'}:e.k==='oops'?{who:e.who,w:e.w,k:'oops',no:/^[a-z]$/.test(e.no)?e.no:''}:okWord(e.old)&&seat(e.from)?{who:e.who,w:e.w,from:e.from,old:e.old}:{who:e.who,w:e.w});
   if(m.over){finish();return;}
   if(fresh){over=false;lastTick=performance.now();toldTyping=false;openTable();return;}
   dropAim();if(plays.length!==before)drawLog();render();status();
@@ -569,7 +655,7 @@ $('copyBtn').onclick=async()=>{let ok=true;const l=$('linkBox');try{await naviga
   $('copyBtn').textContent=ok?'Copied':'Press copy';setTimeout(()=>$('copyBtn').textContent='Copy link',2500);};
 $('shareBtn').onclick=()=>navigator.share({title:'Anagrams',text:'Play Anagrams with me',url:$('linkBox').value}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='host'&&peer&&!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch(e){}});
-window.__g={candidates,get words(){return words},get pool(){return pool},get bag(){return bag},get clock(){return clock},get over(){return over},get me(){return me}};
+window.__g={get bubble(){return bubble},get plays(){return plays},get names(){return names},candidates,get words(){return words},get pool(){return pool},get bag(){return bag},get clock(){return clock},get over(){return over},get me(){return me}};
 const invite=/[?&]join=([a-z0-9]{6})\b/.exec(location.search);
 if(invite){code=invite[1];openLobby(true);}
 }
