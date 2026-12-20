@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chad Analyzer</title>
+<meta name="claude:search" content="A face rating tool: upload a front-facing photo and it maps about 70 facial landmarks in the browser, then scores eyes, brows, jaw, cheekbones, nose, lips, symmetry, facial harmony, hair and skin from 1 to 10 against proportion ideals. Shows the measurements behind each score, the most changeable areas to work on, and a saved score history. Looksmaxxing analyzer, face rater, attractiveness calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4fa,#0c1129);--ink:light-dark(#10142b,#eef0fb);--mut:light-dark(#555b78,#a7adcc);--card:light-dark(#fff,#151b3d);--line:light-dark(#dfe2ef,#262e5c);--blue:#1e3bd8;--deep:#0f1f8a;--hot:#ff5a36;--ok:#14a36b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:900;line-height:1.05;margin:0}
+h2{font-size:clamp(26px,4vw,38px)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,.btn{font:600 16px Archivo,sans-serif;border:0;border-radius:10px;padding:12px 18px;min-height:44px;cursor:pointer;background:var(--hot);color:#fff}
+button:focus-visible,.btn:focus-within,label:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+.ghost{background:transparent;color:inherit;border:2px solid currentColor}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--blue);color:#fff;padding:28px 0 36px}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(40px,6vw,64px)}
+.hero p{color:#dfe5ff;max-width:52ch}
+.brand{font-weight:800;font-size:15px;color:#c9d3ff;margin-bottom:18px}
+.drop{position:relative;background:var(--deep);border-radius:18px;min-height:420px;display:grid;place-items:center;overflow:hidden;border:2px dashed #5f78ff}
+.drop.over{border-color:#ffd23f}
+.drop canvas{max-width:100%;max-height:560px;display:block}
+.drop .empty{text-align:center;padding:24px;color:#c9d3ff}
+.drop .empty svg{width:140px;height:auto;margin-bottom:10px}
+.status{margin-top:14px;font-weight:600;color:#ffd23f;min-height:1.5em}
+.priv{font-size:14px;color:#b9c4ff}
+.big{display:flex;align-items:baseline;gap:12px;margin:18px 0 6px}
+.big b{font-size:clamp(56px,9vw,92px);font-weight:900;line-height:1}
+.big span{font-size:18px;color:#dfe5ff}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.drop{min-height:320px}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="brand">Chad Analyzer</div>
+      <h1 id="headline">Rate every part of your face, 1 to 10</h1>
+      <div class="big" id="overallBox" hidden><b id="overall">–</b><span id="overallTxt">overall</span></div>
+      <p id="lede">Upload a straight-on photo. The page maps about 70 points on your face and scores eyes, brows, jaw, cheekbones, nose, lips, symmetry, harmony, hair and skin against proportion ideals, then tells you which ones you can actually move.</p>
+      <div class="acts">
+        <label class="btn" for="file" tabindex="0" id="pick">Upload a photo</label>
+        <input type="file" id="file" accept="image/*">
+        <button class="ghost" id="tipsBtn" type="button">Photo tips</button>
+      </div>
+      <div class="status" id="status">Loading the face model…</div>
+      <p class="priv">Your photo stays on your device. Nothing is uploaded anywhere.</p>
+    </div>
+    <div class="drop" id="drop">
+      <div class="empty" id="empty">
+        <svg viewBox="0 0 120 150" fill="none" stroke="#8fa2ff" stroke-width="3"><path d="M60 8c-28 0-44 20-44 50 0 34 20 62 44 74 24-12 44-40 44-74 0-30-16-50-44-50z"/><path d="M34 62q10-6 20 0M66 62q10-6 20 0" stroke="#ffd23f"/><circle cx="44" cy="72" r="3" fill="#8fa2ff"/><circle cx="76" cy="72" r="3" fill="#8fa2ff"/><path d="M60 74v22l-7 4M48 112q12 7 24 0"/><path d="M16 60L4 60M104 60l12 0M60 8V0" stroke-dasharray="3 4"/></svg>
+        <div>Drop a photo here or tap Upload</div>
+      </div>
+      <canvas id="view" hidden></canvas>
+    </div>
+  </div>
+</header>
+
+<style>
+.tips{background:var(--card);border-bottom:1px solid var(--line)}
+.tips .wrap{padding-top:22px;padding-bottom:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 28px}
+.tips b{display:block}
+.tips p{margin:2px 0 0;color:var(--mut);font-size:15px}
+</style>
+<section class="tips" id="tips" hidden>
+  <div class="wrap">
+    <div><b>Face the camera dead on</b><p>Even a small head turn shifts symmetry and width scores by a point or more.</p></div>
+    <div><b>Hold the phone at arm's length</b><p>Close-up selfies make the nose look bigger and the face narrower. Use the back camera with a timer if you can.</p></div>
+    <div><b>Even, front light</b><p>Harsh side light hides the jaw on one side and fakes skin texture.</p></div>
+    <div><b>Neutral face, mouth closed</b><p>Smiling moves the cheeks, eyes and lips out of their resting positions.</p></div>
+    <div><b>Hairline visible</b><p>Push hair off the forehead for the hair score, and keep the top of your head in frame.</p></div>
+    <div><b>Same setup every time</b><p>To track progress, retake in the same spot, light and distance. Then the history below means something.</p></div>
+  </div>
+</section>
+
+<style>
+.res{padding:40px 0}
+.res .note{color:var(--mut);max-width:70ch;margin:10px 0 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.card h3{font-size:20px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.card h3 b{font-size:34px;color:var(--blue)}
+:root[data-theme=dark] .card h3 b{color:#8fa2ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .card h3 b{color:#8fa2ff}}
+.card h3 b.low{color:var(--hot)!important}
+.bar{height:8px;background:var(--line);border-radius:6px;margin:10px 0 14px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue)}
+.bar i.low{background:var(--hot)}
+.m{font-size:14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:6px 0;border-top:1px solid var(--line)}
+.m span{color:var(--mut)}
+.m em{font-style:normal;font-weight:600;text-align:right}
+.lev{display:inline-block;font-size:13px;font-weight:600;border-radius:6px;padding:2px 8px;margin-top:10px;background:var(--line)}
+.lev.hi{background:var(--ok);color:#fff}
+.card p{font-size:15px;color:var(--mut);margin:8px 0 0}
+.warn{background:#ffd23f;color:#1a1400;border-radius:12px;padding:12px 16px;margin-bottom:18px;font-weight:600}
+</style>
+<section class="res" id="results" hidden>
+  <div class="wrap">
+    <h2 id="resTitle">Your breakdown</h2>
+    <p class="note">Each score compares your measurements with rough averages from attractiveness research and looksmax norms. Expect about a point of wobble from angle, lens and lighting, so a 6 and a 7 are basically the same. Hair and skin are rough pixel guesses, not landmark measurements.</p>
+    <div id="warns"></div>
+    <div class="grid" id="cards"></div>
+  </div>
+</section>
+
+<style>
+.plan{background:var(--hot);color:#fff;padding:40px 0}
+.plan ol{margin:18px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.plan li{background:rgba(255,255,255,.14);border-radius:14px;padding:16px}
+.plan li b{display:block;font-size:22px;font-weight:900}
+.plan li p{margin:6px 0 0;color:#fff4f0}
+.plan .sub{color:#ffe7df;max-width:70ch;margin-top:10px}
+</style>
+<section class="plan" id="plan" hidden>
+  <div class="wrap">
+    <h2 id="planTitle">Where your points are</h2>
+    <p class="sub">Your lowest scores among the features you can actually change. Bone structure scores (nose, cheekbones, symmetry, harmony) are left out because grooming and habits barely move them.</p>
+    <ol id="planList"></ol>
+  </div>
+</section>
+
+<style>
+.hist{padding:40px 0 56px}
+.hist table{width:100%;border-collapse:collapse;margin-top:16px;font-size:15px}
+.hist th,.hist td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+.hist th{color:var(--mut);font-weight:600}
+.hist .up{color:var(--ok);font-weight:700}.hist .dn{color:var(--hot);font-weight:700}
+.hist .empty{color:var(--mut);margin-top:10px}
+</style>
+<section class="hist">
+  <div class="wrap">
+    <h2>Progress</h2>
+    <p class="empty" id="histEmpty">Each analysis is saved here in this browser (scores only, never the photo), so you can see if your changes move the numbers.</p>
+    <div class="scroll"><table id="histTable" hidden><thead><tr><th>Date</th><th>Overall</th><th>Change</th><th>Lowest</th></tr></thead><tbody id="histBody"></tbody></table></div>
+    <div class="acts"><button class="ghost" id="clearHist" type="button" hidden>Clear history</button></div>
+  </div>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/clmtrackr@1.1.2/build/clmtrackr.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const status = t => $('status').textContent = t;
+let ready = false;
+
+let ct = null;
+function boot() {
+  try {
+    ct = new clm.tracker({ stopOnConvergence: true });
+    ct.init();
+    ready = true;
+    status('Ready. Upload a photo.');
+  } catch (e) { status('The face model failed to load: ' + e.message); }
+}
+
+// Fit the face model to a still image; resolves to the point list or null
+function fit(canvas) {
+  return new Promise(res => {
+    let done = false;
+    const evs = ['clmtrackrConverged', 'clmtrackrNotFound', 'clmtrackrLost'];
+    const finish = ok => {
+      if (done) return; done = true;
+      ct.stop(); evs.forEach((e, i) => document.removeEventListener(e, hs[i]));
+      const p = ok && ct.getCurrentPosition();
+      res(p && p.length ? p : null);
+    };
+    const hs = [() => finish(true), () => finish(false), () => finish(false)];
+    evs.forEach((e, i) => document.addEventListener(e, hs[i]));
+    setTimeout(() => finish(true), 9000);
+    ct.reset(); ct.start(canvas);
+  });
+}
+
+// Resample a polyline of points to n evenly spaced points
+function resample(pts, n) {
+  const seg = []; let tot = 0;
+  for (let i = 1; i < pts.length; i++) { const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y); seg.push(d); tot += d; }
+  const out = [];
+  for (let k = 0; k < n; k++) {
+    let t = tot * k / (n - 1), i = 0;
+    while (i < seg.length - 1 && t > seg[i]) { t -= seg[i]; i++; }
+    const f = seg[i] ? Math.min(1, t / seg[i]) : 0;
+    out.push({ x: pts[i].x + (pts[i + 1].x - pts[i].x) * f, y: pts[i].y + (pts[i + 1].y - pts[i].y) * f });
+  }
+  return out;
+}
+
+// Convert the 71-point model to the standard 68-point layout used for the measurements
+function to68(raw) {
+  const C = raw.map(p => ({ x: p[0], y: p[1] }));
+  const g = i => C[i];
+  const jaw = resample(C.slice(0, 15), 17);
+  const bL = resample([g(19), g(20), g(21), g(22)], 5);
+  const bR = resample([g(18), g(17), g(16), g(15)], 5);
+  const nose = [g(33), mid(g(33), g(41)), g(41), g(62)];
+  const nb = [g(35), g(42), g(37), g(43), g(39)];
+  const eyeL = [g(23), g(63), g(64), g(25), g(65), g(66)];
+  const eyeR = [g(30), g(68), g(67), g(28), g(70), g(69)];
+  const mo = [44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55].map(g);
+  const mi = [g(44), g(61), g(60), g(59), g(50), g(58), g(57), g(56)];
+  return [...jaw, ...bL, ...bR, ...nose, ...nb, ...eyeL, ...eyeR, ...mo, ...mi];
+}
+
+// ---------- geometry helpers ----------
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const mid = (...ps) => ({ x: ps.reduce((s, p) => s + p.x, 0) / ps.length, y: ps.reduce((s, p) => s + p.y, 0) / ps.length });
+const lerp = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+const deg = r => r * 180 / Math.PI;
+// 1 to 10: 10 at the ideal, about 6.5 one tolerance away, about 2 at two tolerances
+const sc = (x, ideal, tol, lowOk, highOk) => {
+  if ((lowOk && x < ideal) || (highOk && x > ideal)) return 10;
+  return 1 + 9 * Math.exp(-0.5 * ((x - ideal) / tol) ** 2);
+};
+const avg = a => a.reduce((s, v) => s + v, 0) / a.length;
+const r1 = v => Math.round(v * 10) / 10;
+
+// ---------- feature definitions ----------
+const LEVER = {
+  Eyes: [true, 'Sleep 7 to 9 hours, cut late salt and alcohol for less puffiness, and treat dark circles. Brow grooming changes how the eye area reads. The shape and tilt themselves are bone and soft tissue.'],
+  Brows: [true, 'Brows are very changeable. Get them shaped once by a pro (clean up the middle and under the arch, keep them thick), then maintain. A straighter, lower-looking brow reads more masculine.'],
+  Jaw: [true, 'Body fat is the big lever: getting leaner shows the jaw angle. Posture matters too (chin forward, not up). A short boxed beard can square a soft jaw in photos.'],
+  Cheekbones: [false, 'Mostly bone. Getting leaner adds hollows under the cheekbones, which makes them look higher. Nothing else in grooming moves this much.'],
+  Nose: [false, 'Bone and cartilage. Lens distance changes it a lot, so retake from farther back before you worry about this score.'],
+  Lips: [true, 'Hydration and lip balm help texture. Fullness ratio is mostly genetic. A trimmed mustache line keeps the upper lip visible.'],
+  Symmetry: [false, 'Mostly fixed. Check your angle first. Chewing on one side and sleeping on one side can add small asymmetry over years.'],
+  Harmony: [false, 'Overall proportions are bone structure. Lower body fat and good hair framing change how width and height read.'],
+  Hair: [true, 'Highly changeable. Get a cut that suits your face shape and hairline from a good barber. If the temples are receding, a dermatologist can talk through treatment options early.'],
+  Skin: [true, 'Daily sunscreen, a gentle cleanser, moisturizer, and a retinoid at night (start slow). For acne that sticks around, see a dermatologist. Sleep and diet show up here.']
+};
+
+function measure(L, img) {
+  // Undo head roll so vertical measures are true
+  const eL = mid(...L.slice(36, 42)), eR = mid(...L.slice(42, 48));
+  const roll = Math.atan2(eR.y - eL.y, eR.x - eL.x);
+  const c = mid(eL, eR), cs = Math.cos(-roll), sn = Math.sin(-roll);
+  const P = L.map(p => ({ x: c.x + (p.x - c.x) * cs - (p.y - c.y) * sn, y: c.y + (p.x - c.x) * sn + (p.y - c.y) * cs }));
+
+  const FW = dist(P[0], P[16]);
+  const browY = (P[19].y + P[24].y) / 2;
+  const warns = [];
+  const yaw = (P[30].x - (P[0].x + P[16].x) / 2) / FW;
+  if (Math.abs(yaw) > 0.06) warns.push('Your head is turned ' + (yaw > 0 ? 'to one side' : 'to the other side') + ' a bit. Symmetry, width and nose scores will be off. Retake facing the camera dead on.');
+  if (Math.abs(deg(roll)) > 8) warns.push('Your head is tilted ' + Math.round(Math.abs(deg(roll))) + '°. The page corrects for tilt, but straighter is more accurate.');
+  const mouthOpen = (P[66].y - P[62].y) / FW;
+  if (mouthOpen > 0.04) warns.push('Your mouth looks open. Lip scores assume a closed, relaxed mouth.');
+
+  const F = {};
+  const add = (name, metrics) => { F[name] = { metrics, score: avg(metrics.map(m => m.s)) }; };
+
+  // Eyes
+  const tiltL = deg(Math.atan2(P[39].y - P[36].y, Math.abs(P[39].x - P[36].x)));
+  const tiltR = deg(Math.atan2(P[42].y - P[45].y, Math.abs(P[45].x - P[42].x)));
+  const tilt = (tiltL + tiltR) / 2;
+  const ewL = dist(P[36], P[39]), ewR = dist(P[42], P[45]);
+  const ehL = (dist(P[37], P[41]) + dist(P[38], P[40])) / 2, ehR = (dist(P[43], P[47]) + dist(P[44], P[46])) / 2;
+  const aspect = (ehL / ewL + ehR / ewR) / 2;
+  const spacing = dist(P[39], P[42]) / ((ewL + ewR) / 2);
+  add('Eyes', [
+    { n: 'Canthal tilt', v: r1(tilt) + '°', i: '+4 to +8°', s: sc(tilt, 6, 4.5) },
+    { n: 'Eye openness (height ÷ width)', v: aspect.toFixed(2), i: '≈ 0.27 (hooded, "hunter")', s: sc(aspect, 0.27, 0.07) },
+    { n: 'Spacing (gap ÷ eye width)', v: spacing.toFixed(2), i: '≈ 1.5', s: sc(spacing, 1.5, 0.2) }
+  ]);
+
+  // Brows
+  const gap = (((P[37].y + P[38].y) / 2 - P[19].y) + ((P[43].y + P[44].y) / 2 - P[24].y)) / 2 / FW;
+  const bAsym = Math.abs(P[19].y - P[24].y) / FW;
+  add('Brows', [
+    { n: 'Brow-to-eye gap ÷ face width', v: gap.toFixed(3), i: '≈ 0.10 (low-set)', s: sc(gap, 0.10, 0.025) },
+    { n: 'Height difference L vs R', v: (bAsym * 100).toFixed(1) + '%', i: 'under 1%', s: sc(bAsym, 0.01, 0.015, true) }
+  ]);
+
+  // Jaw
+  const jawR = dist(P[4], P[12]) / FW;
+  const taper = dist(P[6], P[10]) / dist(P[4], P[12]);
+  add('Jaw', [
+    { n: 'Jaw width ÷ face width', v: jawR.toFixed(2), i: '≈ 0.82', s: sc(jawR, 0.82, 0.06) },
+    { n: 'Squareness (chin ÷ jaw width)', v: taper.toFixed(2), i: '≈ 0.72', s: sc(taper, 0.72, 0.1) }
+  ]);
+
+  // Cheekbones & midface
+  const cheek = dist(P[1], P[15]) / dist(P[5], P[11]);
+  const ipd = dist(eL, eR);
+  const midH = P[51].y - (eL.y + eR.y) / 2;
+  const midR = ipd / midH;
+  add('Cheekbones', [
+    { n: 'Cheek width ÷ lower face width', v: cheek.toFixed(2), i: '≈ 1.40', s: sc(cheek, 1.4, 0.1) },
+    { n: 'Midface ratio (pupil gap ÷ pupil-to-lip)', v: midR.toFixed(2), i: '≈ 1.0 (compact)', s: sc(midR, 1.0, 0.12) }
+  ]);
+
+  // Nose
+  const nW = dist(P[31], P[35]) / dist(P[39], P[42]);
+  const nL = (P[33].y - P[27].y) / (P[8].y - P[27].y);
+  add('Nose', [
+    { n: 'Nose width ÷ eye gap', v: nW.toFixed(2), i: '≈ 1.0', s: sc(nW, 1.0, 0.18) },
+    { n: 'Nose length ÷ lower 2/3 of face', v: nL.toFixed(2), i: '≈ 0.40', s: sc(nL, 0.40, 0.05) }
+  ]);
+
+  // Lips
+  const mW = dist(P[48], P[54]) / dist(P[31], P[35]);
+  const up = Math.max(1e-3, P[62].y - P[51].y), lo = P[57].y - P[66].y;
+  const lipR = lo / up;
+  add('Lips', [
+    { n: 'Mouth width ÷ nose width', v: mW.toFixed(2), i: '≈ 1.5', s: sc(mW, 1.5, 0.3) },
+    { n: 'Lower ÷ upper lip', v: lipR.toFixed(2), i: '≈ 1.6', s: sc(lipR, 1.6, 0.5) }
+  ]);
+
+  // Symmetry
+  const mx = avg([27, 28, 29, 30, 33, 51, 57, 8].map(i => P[i].x));
+  const pairs = [[0,16],[1,15],[2,14],[3,13],[4,12],[5,11],[6,10],[7,9],[17,26],[18,25],[19,24],[20,23],[21,22],[36,45],[37,44],[38,43],[39,42],[40,47],[41,46],[31,35],[32,34],[48,54],[49,53],[50,52],[59,55],[58,56]];
+  const asym = avg(pairs.map(([a, b]) => Math.hypot(P[a].x - (2 * mx - P[b].x), P[a].y - P[b].y) / 2)) / FW;
+  add('Symmetry', [
+    { n: 'Average mirror mismatch', v: (asym * 100).toFixed(1) + '% of face width', i: 'under 1%', s: sc(asym, 0.01, 0.012, true) }
+  ]);
+
+  // Harmony
+  const fwhr = FW / (P[51].y - browY);
+  const thirds = (P[8].y - P[33].y) / (P[33].y - browY);
+  add('Harmony', [
+    { n: 'Width-to-height (FWHR)', v: fwhr.toFixed(2), i: '≈ 1.95', s: sc(fwhr, 1.95, 0.2) },
+    { n: 'Lower third ÷ middle third', v: thirds.toFixed(2), i: '≈ 1.0', s: sc(thirds, 1.0, 0.15) }
+  ]);
+
+  // Pixel-based: skin and hair (use un-rotated points on the real image)
+  const k = 220 / dist(L[0], L[16]);
+  const cw = Math.round(img.width * k), ch = Math.round(img.height * k);
+  const cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  cx.drawImage(img, 0, 0, cw, ch);
+  const D = cx.getImageData(0, 0, cw, ch).data;
+  const px = (x, y) => { x = Math.round(x); y = Math.round(y); if (x < 1 || y < 1 || x >= cw - 1 || y >= ch - 1) return null; const o = (y * cw + x) * 4; return [D[o], D[o + 1], D[o + 2]]; };
+  const S = L.map(p => ({ x: p.x * k, y: p.y * k })), fw = 220;
+
+  // Skin: texture (Laplacian) and redness evenness in both cheek patches
+  let lap = [], red = [], tone = [0, 0, 0], tn = 0;
+  for (const [a, b] of [[31, 2], [35, 14]]) {
+    const cc = lerp(S[a], S[b], 0.45); cc.y -= 0.03 * fw;
+    const r = Math.round(0.06 * fw);
+    for (let y = cc.y - r; y <= cc.y + r; y++) for (let x = cc.x - r; x <= cc.x + r; x++) {
+      const p = px(x, y), n1 = px(x - 1, y), n2 = px(x + 1, y), n3 = px(x, y - 1), n4 = px(x, y + 1);
+      if (!p || !n1 || !n2 || !n3 || !n4) continue;
+      const g = q => 0.299 * q[0] + 0.587 * q[1] + 0.114 * q[2];
+      lap.push(Math.abs(4 * g(p) - g(n1) - g(n2) - g(n3) - g(n4)));
+      red.push(p[0] - p[1]);
+      tone[0] += p[0]; tone[1] += p[1]; tone[2] += p[2]; tn++;
+    }
+  }
+  if (tn) {
+    tone = tone.map(v => v / tn);
+    const tex = avg(lap);
+    const rm = avg(red), rsd = Math.sqrt(avg(red.map(v => (v - rm) ** 2)));
+    add('Skin', [
+      { n: 'Texture (lower = smoother)', v: tex.toFixed(1), i: 'under 3', s: sc(tex, 3, 3, true) },
+      { n: 'Redness evenness (spread)', v: rsd.toFixed(1), i: 'under 5', s: sc(rsd, 5, 5, true) }
+    ]);
+  }
+
+  // Hair: find the hairline by scanning up from the brows for where skin colour stops
+  if (tn) {
+    const lum = q => q[0] + q[1] + q[2];
+    const tl = lum(tone), tc = [tone[0] / tl, tone[1] / tl];
+    const isSkin = q => { const l = lum(q); if (!l) return false; const r = l / tl; return Math.hypot(q[0] / l - tc[0], q[1] / l - tc[1]) < 0.035 && r > 0.6 && r < 1.45; };
+    const findLine = (x0, x1) => {
+      let run = 0;
+      for (let y = Math.round(Math.min(S[19].y, S[24].y) - 0.06 * fw); y > 1; y--) {
+        let s = 0, n = 0;
+        for (let x = x0; x <= x1; x += 2) { const p = px(x, y); if (p) { n++; if (isSkin(p)) s++; } }
+        if (n && s / n < 0.35) { if (++run >= 4) return y + 3; } else run = 0;
+      }
+      return null;
+    };
+    const yC = findLine(S[20].x, S[23].x);
+    const yS1 = findLine(S[17].x, S[18].x), yS2 = findLine(S[25].x, S[26].x);
+    const midThird = P[33].y - browY;
+    const bY = (S[19].y + S[24].y) / 2;
+    if (yC !== null && yC > 4) {
+      const fore = (bY - yC) / k;
+      const upper = fore / midThird;
+      const sides = [yS1, yS2].filter(v => v !== null);
+      const rec = sides.length ? (yC - avg(sides)) / fw : 0;
+      add('Hair', [
+        { n: 'Forehead ÷ middle third', v: upper.toFixed(2), i: '≈ 1.0', s: sc(upper, 1.0, 0.25) },
+        { n: 'Temple recession', v: (rec * 100).toFixed(1) + '%', i: 'under 4%', s: sc(rec, 0.04, 0.06, true) }
+      ]);
+    } else {
+      warns.push('Couldn\'t find your hairline (hair is covering the forehead, the top of the head is cropped, or the head is shaved), so there\'s no hair score. Push hair back and keep the top of your head in frame.');
+    }
+  }
+  return { F, warns };
+}
+
+const W = { Eyes: 1.2, Brows: 0.6, Jaw: 1.2, Cheekbones: 1, Nose: 0.8, Lips: 0.7, Symmetry: 1, Harmony: 1.2, Hair: 0.8, Skin: 0.8 };
+const ORDER = ['Eyes', 'Jaw', 'Cheekbones', 'Hair', 'Brows', 'Nose', 'Lips', 'Skin', 'Symmetry', 'Harmony'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+function render(res) {
+  const names = ORDER.filter(n => res.F[n]);
+  let tw = 0, ts = 0;
+  names.forEach(n => { tw += W[n]; ts += W[n] * res.F[n].score; });
+  const overall = ts / tw;
+  $('overall').textContent = overall.toFixed(1);
+  $('overallTxt').textContent = 'overall out of 10';
+  $('overallBox').hidden = false;
+  $('headline').textContent = 'Your face, scored';
+  $('lede').textContent = 'Scroll down for each feature, the numbers behind it, and the changes worth making.';
+  $('warns').innerHTML = res.warns.map(w => '<div class="warn">' + esc(w) + '</div>').join('');
+  $('cards').innerHTML = names.map(n => {
+    const f = res.F[n], s = f.score, low = s < 5 ? ' low' : '';
+    return '<article class="card"><h3>' + n + ' <b class="' + low + '">' + s.toFixed(1) + '</b></h3>' +
+      '<div class="bar"><i class="' + low + '" style="width:' + (s * 10) + '%"></i></div>' +
+      f.metrics.map(m => '<div class="m"><span>' + esc(m.n) + '</span><em>' + esc(m.v) + '</em><span>ideal ' + esc(m.i) + '</span><em>' + m.s.toFixed(1) + '</em></div>').join('') +
+      '<span class="lev' + (LEVER[n][0] ? ' hi' : '') + '">' + (LEVER[n][0] ? 'You can change this' : 'Mostly bone structure') + '</span>' +
+      '<p>' + esc(LEVER[n][1]) + '</p></article>';
+  }).join('');
+  $('results').hidden = false;
+
+  const fixable = names.filter(n => LEVER[n][0]).sort((a, b) => res.F[a].score - res.F[b].score).slice(0, 3);
+  $('planList').innerHTML = fixable.map(n => '<li><b>' + n + ' · ' + res.F[n].score.toFixed(1) + '</b><p>' + esc(LEVER[n][1]) + '</p></li>').join('');
+  $('plan').hidden = false;
+
+  const scores = {}; names.forEach(n => scores[n] = r1(res.F[n].score));
+  saveHist({ d: new Date().toLocaleString(), o: r1(overall), s: scores });
+  $('results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function draw(img, L) {
+  const v = $('view'), m = 1100 / Math.max(img.width, img.height), s = Math.min(1, m);
+  v.width = Math.round(img.width * s); v.height = Math.round(img.height * s);
+  const c = v.getContext('2d');
+  c.drawImage(img, 0, 0, v.width, v.height);
+  if (!L) return;
+  const groups = [[0, 17], [17, 22], [22, 27], [27, 31], [31, 36], [36, 42, 1], [42, 48, 1], [48, 60, 1], [60, 68, 1]];
+  c.lineWidth = Math.max(1.5, v.width / 400);
+  c.strokeStyle = '#ffd23f';
+  for (const [a, b, close] of groups) {
+    c.beginPath();
+    for (let i = a; i < b; i++) { const p = L[i]; i === a ? c.moveTo(p.x * s, p.y * s) : c.lineTo(p.x * s, p.y * s); }
+    if (close) c.closePath();
+    c.stroke();
+  }
+  c.fillStyle = '#ff5a36';
+  L.forEach(p => { c.beginPath(); c.arc(p.x * s, p.y * s, c.lineWidth * 1.2, 0, 7); c.fill(); });
+}
+
+async function handle(file) {
+  if (!file || !file.type.startsWith('image/')) { status('That file isn\'t an image.'); return; }
+  if (!ready) { status('Still loading the face model. Try again in a few seconds.'); return; }
+  status('Analyzing…');
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = async () => {
+    // work on a size-capped copy
+    const sc0 = Math.min(1, 800 / Math.max(img.width, img.height));
+    const work = document.createElement('canvas');
+    work.width = Math.round(img.width * sc0); work.height = Math.round(img.height * sc0);
+    work.getContext('2d').drawImage(img, 0, 0, work.width, work.height);
+    URL.revokeObjectURL(url);
+    $('empty').hidden = true; $('view').hidden = false;
+    try {
+      draw(work, null);
+      const raw = await fit(work);
+      if (!raw) { status('No face found. Use a clear, front-facing photo with your whole face in frame.'); return; }
+      const L = to68(raw);
+      draw(work, L);
+      render(measure(L, work));
+      status('Done. Upload another photo to compare.');
+    } catch (e) { status('Something went wrong: ' + e.message); }
+  };
+  img.onerror = () => status('Couldn\'t read that image. Try a JPG or PNG.');
+  img.src = url;
+}
+
+// ---------- history ----------
+const KEY = 'chad-analyzer-history';
+const loadHist = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+function saveHist(entry) {
+  const h = loadHist(); h.unshift(entry);
+  try { localStorage.setItem(KEY, JSON.stringify(h.slice(0, 30))); } catch (e) {}
+  showHist(h.slice(0, 30));
+}
+function showHist(h) {
+  const has = h.length > 0;
+  $('histTable').hidden = !has; $('clearHist').hidden = !has; $('histEmpty').hidden = has;
+  $('histBody').innerHTML = h.map((e, i) => {
+    const prev = h[i + 1], d = prev ? e.o - prev.o : null;
+    const lowest = Object.entries(e.s).sort((a, b) => a[1] - b[1])[0];
+    const ch = d === null ? '–' : '<span class="' + (d >= 0 ? 'up' : 'dn') + '">' + (d >= 0 ? '+' : '') + d.toFixed(1) + '</span>';
+    return '<tr><td>' + esc(e.d) + '</td><td><b>' + esc(e.o) + '</b></td><td>' + ch + '</td><td>' + (lowest ? esc(lowest[0] + ' ' + lowest[1]) : '') + '</td></tr>';
+  }).join('');
+}
+$('clearHist').addEventListener('click', () => { try { localStorage.removeItem(KEY); } catch (e) {} showHist([]); });
+
+// ---------- inputs ----------
+$('file').addEventListener('change', e => { handle(e.target.files[0]); e.target.value = ''; });
+$('pick').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+$('tipsBtn').addEventListener('click', () => { $('tips').hidden = !$('tips').hidden; });
+const drop = $('drop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => handle(e.dataTransfer.files[0]));
+
+showHist(loadHist());
+if (window.clm) boot(); else status('The face model script didn\'t load. Refresh the page.');
+}
+</script>
+</body>
+</html>
