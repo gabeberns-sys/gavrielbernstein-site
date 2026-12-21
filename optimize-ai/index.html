@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Optimizing AI</title>
 <meta name="description" content="Free prompts that get better answers out of Claude. Build your own custom instructions or copy a ready-made prompt.">
+<meta property="og:title" content="Optimizing AI">
+<meta property="og:description" content="Free prompts that get better answers out of Claude. Build your own instructions or copy a ready-made prompt.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#06070b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23cfc8ff'/%3E%3Cpath d='M8 10h16M8 16h16M8 22h8' stroke='%2306070b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
@@ -37,7 +41,7 @@ mark{background:#fff;color:var(--dark);border-radius:4px;padding:0 4px}
 .nav a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .nav a:hover{text-decoration:underline}.nav a:first-child{margin-right:auto;font-weight:600}
 .top{padding-block:20px 28px;display:grid;gap:10px}.top p{color:var(--soft);max-width:62ch;font-size:17px}
-.build{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:20px;overflow:hidden;background:var(--panel)}
+.build{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:20px;overflow:clip;background:var(--panel)}
 .ask{padding:clamp(18px,3vw,32px);display:grid;gap:20px;align-content:start}
 .ask label,.ask legend{font-weight:600;padding:0;margin-bottom:8px;display:block}
 fieldset{border:0;margin:0;padding:0}
@@ -52,7 +56,12 @@ fieldset{border:0;margin:0;padding:0}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .plain{background:transparent;border:1px solid currentColor}
 .sheet small{font-size:14px}
-@media(max-width:800px){.build{grid-template-columns:minmax(0,1fr)}.sheet>div{position:static}}
+.link{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.sheet :focus-visible,.text :focus-visible{outline-color:var(--dark)}
+.dock{display:none}
+@media(max-width:800px){.build{grid-template-columns:minmax(0,1fr)}.sheet>div{position:static}
+.dock{display:flex;gap:16px;align-items:center;position:sticky;bottom:0;z-index:1;margin:0 calc(-1*clamp(18px,3vw,32px)) calc(-1*clamp(18px,3vw,32px));padding:12px clamp(18px,3vw,32px);background:var(--panel);border-top:1px solid var(--line)}
+#toast{bottom:88px!important}}
 </style>
 <header class="wrap nav">
   <a href="https://gavrielbernstein.com">Gabe Bernstein</a>
@@ -69,12 +78,13 @@ fieldset{border:0;margin:0;padding:0}
       <div><label for="use">What do you use Claude for?</label><input id="use" maxlength="300" placeholder="School papers, meal plans, coding help"></div>
       <div id="questions" style="display:grid;gap:20px"></div>
       <div><label for="never">Anything it should never do?</label><input id="never" maxlength="300" placeholder="Use emojis, repeat my question back to me"></div>
+      <div class="dock"><button class="copy" id="copyDock">Copy instructions</button><a class="link" href="#sheet">Read them</a></div>
     </div>
-    <div class="sheet"><div>
+    <div class="sheet" id="sheet"><div>
       <h2>Your instructions</h2>
       <pre id="out" aria-live="off"></pre>
-      <div class="row"><button class="copy" id="copyOut">Copy instructions</button><button class="plain" id="reset">Start over</button></div>
-      <small>In Claude, open Settings, then Your Claude, and paste this under Instructions. It applies to all your chats.</small>
+      <div class="row"><button class="copy" id="copyOut">Copy instructions</button><button class="plain" id="reset">Start over</button><a class="link" href="https://claude.ai" target="_blank" rel="noopener">Open Claude</a></div>
+      <small>In Claude, open Settings, then Your Claude, and paste this under Instructions. It applies to all your chats. Your choices are saved in this browser only.</small>
     </div></div>
   </div>
 </section>
@@ -113,7 +123,7 @@ details[open] summary::after{content:"\2212"}
 .places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:28px}
 .places h3{font-size:21px;margin-bottom:8px}
 footer{padding-block:32px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;color:var(--soft);font-size:15px}
-#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:#fff;color:#111;font-weight:600;padding:12px 18px;border-radius:10px;max-width:calc(100vw - 32px);box-shadow:0 8px 30px #000a;visibility:hidden}
+#toast{position:fixed;width:max-content;left:50%;bottom:24px;translate:-50% 0;background:#fff;color:#111;font-weight:600;padding:12px 18px;border-radius:10px;max-width:calc(100vw - 32px);box-shadow:0 8px 30px #000a;visibility:hidden}
 #toast.on{visibility:visible}
 @media(max-width:800px){.places{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -157,6 +167,7 @@ const QUESTIONS=[
 ];
 
 // ---------- PROMPTS: words in {curly braces} become boxes people can fill in ----------
+// End a blank with ? to make it optional, like {rubric?}. Left empty, it copies as "none".
 // w = where it goes: 'all' (every chat), 'project', or 'chat'
 const PROMPTS=[
  {c:'Set up Claude',w:'chat',t:'Interview me and write my instructions',s:'Claude asks about you, then writes custom instructions from your answers.',p:
@@ -196,7 +207,7 @@ After 12 questions, tell me which ideas I know, which are shaky, and what to stu
 
 Start with the main idea in two sentences and one everyday example. Then build it up one step at a time. After each step, ask me to explain it back in my own words, and correct what I get wrong before you move on. At the end, show me the mistake people make most often with this idea.`},
  {c:'School',w:'chat',t:'Grade my draft without rewriting it',s:'Real feedback while the writing stays yours.',p:
-`Read my draft the way a strict professor would. The assignment is {assignment}. The rubric, if I have one: {rubric}.
+`Read my draft the way a strict professor would. The assignment is {assignment}. The rubric, if I have one: {rubric?}.
 
 Don't rewrite any of it. Tell me the three changes that would raise the grade most, in order, and quote the sentence each one applies to. Point out claims that need a source, places where the argument skips a step, and anything the assignment asks for that's missing. Then ask me questions that would help me fix the weakest paragraph myself.
 
@@ -250,7 +261,7 @@ Use original sources where you can, such as studies, official pages or company d
 
 Before building, ask me the questions that would change the result, one at a time, and guess the rest. Then give me the complete file every time, never pieces to insert. Tell me in plain words what it does, exactly where to put it, and how to check that it works. List anything you added that I didn't ask for and the parts you're least sure about.`},
  {c:'Building',w:'chat',t:'Fix what\'s broken',s:'Finds the cause before changing things.',p:
-`Something isn't working. What I expected: {what should happen}. What happens instead: {what happens}. Error message, if any: {error}.
+`Something isn't working. What I expected: {what should happen}. What happens instead: {what happens}. Error message, if any: {error?}.
 
 Tell me the most likely cause and how sure you are before you change anything. If you need to see something to be certain, ask for it. Then give me the full corrected file, say what was wrong in one line, and tell me how to test it. Don't change anything unrelated without telling me.
 
@@ -264,12 +275,16 @@ Give it to me in a code block, then tell me which of my corrections were one-tim
 ];
 const WHERE={all:'Paste under Instructions in Settings, so it applies to every chat.',project:'Paste into a chat. The result goes in your project instructions.',chat:'Paste as a message in a chat.'};
 
-// ---------- saved in this browser only ----------
-const KEY='optimize-ai-v1';
+// ---------- builder choices stay in this browser; prompt blanks are forgotten when the tab closes ----------
+const KEY='optimizing-ai-v1',FILL='optimizing-ai-blanks';
 let state={};
 try{state=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-state={pick:state.pick||{},use:state.use||'',never:state.never||'',fill:state.fill||{}};
+state={pick:state.pick||{},use:state.use||'',never:state.never||''};
+let fill={};
+try{fill=JSON.parse(sessionStorage.getItem(FILL))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+save(); // also clears drafts that the older version of this page stored
+const saveFill=()=>{try{sessionStorage.setItem(FILL,JSON.stringify(fill))}catch(e){}};
 
 let timer;
 const toast=m=>{$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('on'),2600)};
@@ -299,26 +314,30 @@ function drawBuilder(){
 $('questions').innerHTML=QUESTIONS.map(x=>`<fieldset><legend>${esc(x.q)}</legend><div class="opts">${x.o.map((o,i)=>`<button type="button" data-q="${x.id}" data-i="${i}">${esc(o[0])}</button>`).join('')}</div></fieldset>`).join('');
 $('questions').onclick=e=>{const b=e.target.closest('button');if(b){state.pick[b.dataset.q]=+b.dataset.i;save();drawBuilder()}};
 for(const id of['use','never']){$(id).value=state[id];$(id).oninput=e=>{state[id]=e.target.value;save();drawBuilder()}}
-$('copyOut').onclick=()=>copy(buildText(),'Copied. Paste it in Settings, under Instructions.');
+$('copyOut').onclick=$('copyDock').onclick=()=>copy(buildText(),'Copied. Paste it in Settings, under Instructions.');
 $('reset').onclick=()=>{state.pick={};state.use=state.never=$('use').value=$('never').value='';save();drawBuilder();toast('Back to the starting options')};
 drawBuilder();
 
 // ---------- prompt library ----------
 const blanks=p=>[...new Set([...p.p.matchAll(/\{(.+?)\}/g)].map(m=>m[1]))];
-const val=(p,b)=>((state.fill[p.t]||{})[b]||'').trim();
+const opt=b=>b.endsWith('?');
+const label=b=>b.replace(/\?$/,'');
+const slug=p=>p.t.normalize('NFD').toLowerCase().replace(/[^a-z0-9 ]/g,'').replace(/ +/g,'-');
+const val=(p,b)=>((fill[p.t]||{})[b]||'').trim()||(opt(b)?'none':'');
 const fillText=p=>p.p.replace(/\{(.+?)\}/g,(m,b)=>val(p,b)||'['+b+']');
-const fillHTML=p=>p.p.split(/(\{.+?\})/).map(s=>{const m=s.match(/^\{(.+)\}$/);return m?`<mark>${esc(val(p,m[1])||m[1])}</mark>`:esc(s)}).join('');
+const fillHTML=p=>p.p.split(/(\{.+?\})/).map(s=>{const m=s.match(/^\{(.+)\}$/);return m?`<mark>${esc(val(p,m[1])||label(m[1]))}</mark>`:esc(s)}).join('');
 const cap=s=>s[0].toUpperCase()+s.slice(1);
-$('list').innerHTML=PROMPTS.map((p,i)=>`<details data-n="${i}"><summary><h3>${esc(p.t)}</h3><p>${esc(p.s)}</p></summary><div class="open"><div class="side">${
-  blanks(p).map((b,j)=>`<label>${esc(cap(b))}<${/^paste/.test(b)?'textarea rows="3"':'input'} id="f${i}-${j}" data-b="${esc(b)}"${/^paste/.test(b)?'></textarea>':'>'}</label>`).join('')
-}<p>${WHERE[p.w]}</p></div><div class="text"><pre>${fillHTML(p)}</pre><button class="copy">Copy prompt</button></div></div></details>`).join('');
-document.querySelectorAll('#list [data-b]').forEach(e=>{e.value=(state.fill[PROMPTS[e.closest('details').dataset.n].t]||{})[e.dataset.b]||''});
+$('list').innerHTML=PROMPTS.map((p,i)=>`<details data-n="${i}" id="${slug(p)}"><summary><h3>${esc(p.t)}</h3><p>${esc(p.s)}</p></summary><div class="open"><div class="side">${
+  blanks(p).map((b,j)=>`<label>${esc(cap(label(b)))}${opt(b)?" (optional)":""}<${/^paste/.test(b)?'textarea rows="3"':'input'} id="f${i}-${j}" data-b="${esc(b)}"${/^paste/.test(b)?'></textarea>':'>'}</label>`).join('')
+}<p>${WHERE[p.w]}</p></div><div class="text"><pre>${fillHTML(p)}</pre><div class="row"><button class="copy">Copy prompt</button><button class="plain share">Copy link</button></div></div></div></details>`).join('');
+document.querySelectorAll('#list [data-b]').forEach(e=>{e.value=(fill[PROMPTS[e.closest('details').dataset.n].t]||{})[e.dataset.b]||''});
 $('list').oninput=e=>{
   const d=e.target.closest('details'),p=PROMPTS[d.dataset.n];
-  (state.fill[p.t]=state.fill[p.t]||{})[e.target.dataset.b]=e.target.value;save();
+  (fill[p.t]=fill[p.t]||{})[e.target.dataset.b]=e.target.value;saveFill();
   d.querySelector('pre').innerHTML=fillHTML(p);
 };
 $('list').onclick=e=>{
+  if(e.target.closest('.share'))return copy(location.href.split('#')[0]+'#'+e.target.closest('details').id,'Link to this prompt copied');
   if(!e.target.closest('.copy'))return;
   const p=PROMPTS[e.target.closest('details').dataset.n],left=blanks(p).filter(b=>!val(p,b)).length;
   copy(fillText(p),left?`Copied, with ${left} blank${left>1?'s':''} left to fill in`:'Copied');
@@ -326,15 +345,22 @@ $('list').onclick=e=>{
 const CATS=['All',...new Set(PROMPTS.map(p=>p.c))];
 let cat='All';
 $('cats').innerHTML=CATS.map(c=>`<button type="button" aria-pressed="${c===cat}">${c}</button>`).join('');
+const flat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 function filter(){
-  const q=$('q').value.trim().toLowerCase();let n=0;
+  const words=flat($('q').value).split(/\s+/).filter(Boolean);let n=0;
   document.querySelectorAll('#list details').forEach(d=>{const p=PROMPTS[d.dataset.n];
-    const show=(cat==='All'||p.c===cat)&&(p.t+p.s+p.c+p.p).toLowerCase().includes(q);d.hidden=!show;n+=show});
+    const show=(cat==='All'||p.c===cat)&&words.every(w=>flat([p.t,p.s,p.c,p.p].join(' ')).includes(w));d.hidden=!show;n+=show});
   $('none').hidden=n>0;
 }
 $('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;[...$('cats').children].forEach(x=>x.setAttribute('aria-pressed',x===b));filter()};
 $('q').oninput=filter;
-document.querySelector('#list details').open=true;
+function openLinked(){
+  const d=PROMPTS.some(p=>'#'+slug(p)===location.hash)&&$(location.hash.slice(1));
+  if(d){d.hidden=false;d.open=true;d.scrollIntoView()}
+  return d;
+}
+if(!openLinked())document.querySelector('#list details').open=true;
+addEventListener('hashchange',openLinked);
 }
 </script>
 </body>
