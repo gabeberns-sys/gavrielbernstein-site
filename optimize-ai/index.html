@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optimising AI</title>
+<meta name="description" content="Free prompts that get better answers out of Claude. Build your own custom instructions or copy a ready-made prompt.">
+<meta name="theme-color" content="#06070b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23cfc8ff'/%3E%3Cpath d='M8 10h16M8 16h16M8 22h8' stroke='%2306070b' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#06070b;--panel:#13151d;--line:#5d6275;--ink:#f3f2f8;--soft:#b3b5c4;--paper:#cfc8ff;--dark:#14102b;--hot:#ff7a59}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:auto;padding-inline:clamp(16px,4vw,40px)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(36px,5vw,52px);line-height:1.05;letter-spacing:-.03em}
+h2{font-size:clamp(28px,4vw,40px);line-height:1.1;letter-spacing:-.02em}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:10px;padding:8px 16px}
+input,textarea{width:100%;min-height:44px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+::placeholder{color:#9195a8;opacity:1}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.copy{background:var(--hot);color:#1d0700;font-weight:700}
+.copy:hover{background:#ff9378}
+pre{margin:0;font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
+mark{background:#fff;color:var(--dark);border-radius:4px;padding:0 4px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.nav{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;padding-block:12px}
+.nav a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.nav a:hover{text-decoration:underline}.nav a:first-child{margin-right:auto;font-weight:600}
+.top{padding-block:20px 28px;display:grid;gap:10px}.top p{color:var(--soft);max-width:62ch;font-size:17px}
+.build{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-radius:20px;overflow:hidden;background:var(--panel)}
+.ask{padding:clamp(18px,3vw,32px);display:grid;gap:20px;align-content:start}
+.ask label,.ask legend{font-weight:600;padding:0;margin-bottom:8px;display:block}
+fieldset{border:0;margin:0;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{background:transparent;border:1px solid var(--line);padding:8px 14px}
+.opts button:hover{border-color:var(--ink)}
+.opts button[aria-pressed=true]{background:var(--paper);border-color:var(--paper);color:var(--dark);font-weight:600}
+.sheet{background:var(--paper);color:var(--dark);padding:clamp(18px,3vw,32px)}
+.sheet>div{position:sticky;top:20px;display:grid;gap:18px}
+.sheet h2{font-size:22px;letter-spacing:0}
+.sheet pre{font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+.plain{background:transparent;border:1px solid currentColor}
+.sheet small{font-size:14px}
+@media(max-width:800px){.build{grid-template-columns:minmax(0,1fr)}.sheet>div{position:static}}
+</style>
+<header class="wrap nav">
+  <a href="https://gavrielbernstein.com">Gabe Bernstein</a>
+  <a href="#build">Build yours</a><a href="#prompts">Prompts</a><a href="#where">Where to paste</a>
+</header>
+<main>
+<section class="wrap" id="build">
+  <div class="top">
+    <h1>Optimising AI</h1>
+    <p>Claude answers better when it knows what you want. Pick a few options and copy the instructions they make, or grab a ready-made prompt below.</p>
+  </div>
+  <div class="build">
+    <div class="ask">
+      <div><label for="use">What do you use Claude for?</label><input id="use" maxlength="300" placeholder="School papers, meal plans, coding help"></div>
+      <div id="questions" style="display:grid;gap:20px"></div>
+      <div><label for="never">Anything it should never do?</label><input id="never" maxlength="300" placeholder="Use emojis, repeat my question back to me"></div>
+    </div>
+    <div class="sheet"><div>
+      <h2>Your instructions</h2>
+      <pre id="out" aria-live="off"></pre>
+      <div class="row"><button class="copy" id="copyOut">Copy instructions</button><button class="plain" id="reset">Start over</button></div>
+      <small>In Claude, open Settings, then Your Claude, and paste this under Instructions. It applies to all your chats.</small>
+    </div></div>
+  </div>
+</section>
+
+<style>
+#prompts{padding-block:88px 72px}
+.find{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:16px;align-items:end;margin-block:24px}
+.list{border-top:1px solid var(--line)}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr) 24px;gap:4px 24px;padding-block:18px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary h3{font-size:19px;line-height:1.3}summary p{color:var(--soft)}
+summary:hover h3{text-decoration:underline}
+summary::after{content:"+";font-size:24px;line-height:1;color:var(--paper);text-align:right}
+details[open] summary::after{content:"\2212"}
+.open{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;padding-bottom:28px}
+.side{display:grid;gap:14px;align-content:start}
+.side label{font-weight:600;font-size:15px}.side input{margin-top:6px;font-weight:400}
+.side p{color:var(--soft);font-size:15px}
+.text{background:var(--paper);color:var(--dark);border-radius:14px;padding:22px;display:grid;gap:18px;justify-items:start}
+#none{padding-block:28px;color:var(--soft)}
+@media(max-width:800px){.find,.open{grid-template-columns:minmax(0,1fr)}summary{grid-template-columns:minmax(0,1fr) 24px}summary p{grid-column:1;grid-row:2}}
+</style>
+<section class="wrap" id="prompts">
+  <h2>Ready-made prompts</h2>
+  <div class="find">
+    <div class="opts" id="cats" role="group" aria-label="Filter by topic"></div>
+    <input id="q" type="search" placeholder="Search prompts" aria-label="Search prompts">
+  </div>
+  <div class="list" id="list"></div>
+  <p id="none" hidden>No prompts match that. Try a different word or topic.</p>
+</section>
+
+<style>
+#where{background:var(--paper);color:var(--dark);padding-block:64px}
+.places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:28px}
+.places h3{font-size:21px;margin-bottom:8px}
+footer{padding-block:32px;display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;color:var(--soft);font-size:15px}
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:#fff;color:#111;font-weight:600;padding:12px 18px;border-radius:10px;max-width:calc(100vw - 32px);box-shadow:0 8px 30px #000a;visibility:hidden}
+#toast.on{visibility:visible}
+@media(max-width:800px){.places{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="where"><div class="wrap">
+  <h2>Where to paste them</h2>
+  <div class="places">
+    <div><h3>Every chat</h3><p>Click your initials, open Settings, then Your Claude, and paste under Instructions. In the older layout it's under Account, called Instructions for Claude.</p></div>
+    <div><h3>One project</h3><p>Open a project and add the text to its project instructions. Good for one class, one job or one thing you're building.</p></div>
+    <div><h3>One chat</h3><p>Paste it as your first message. Fill in the blanks first, and attach any files it mentions.</p></div>
+  </div>
+</div></section>
+</main>
+<footer class="wrap"><span>Made by <a href="https://gavrielbernstein.com">Gabe Bernstein</a>. Not affiliated with Anthropic.</span><span>AI can be wrong, so check anything important.</span></footer>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+
+// ---------- BUILDER: each option is [button label, line added to the instructions] ----------
+const QUESTIONS=[
+ {id:'ask',q:'Should it ask you questions first?',d:0,o:[
+  ['Before every answer','Before you answer any request, on any topic, ask me 1 to 3 short questions about what I want. Ask them all in one message, offer options I can pick from, and wait for my reply. If I say "just answer", skip the questions.'],
+  ['Only when it matters','Ask me a question first only when my answer would change what you give me. Otherwise make a sensible guess, tell me what you guessed, and answer.'],
+  ['Never','Don\'t ask me questions before answering. Make a sensible guess and tell me what you guessed.']]},
+ {id:'len',q:'How long should answers be?',d:0,o:[
+  ['Short','Keep answers short. Put the answer in the first sentence and leave out introductions and recaps.'],
+  ['Medium','Put the answer first, then the reasoning I need to understand it.'],
+  ['Detailed','Give detailed answers with examples and reasoning, and put the main answer first.']]},
+ {id:'tone',q:'How should it sound?',d:0,o:[
+  ['Plain','Use plain everyday words. If you need a technical term, define it the first time.'],
+  ['Friendly','Write in a warm, relaxed tone, like a friend who knows the subject.'],
+  ['Professional','Write in a neutral, professional tone.']]},
+ {id:'wrong',q:'What if you\'re wrong?',d:0,o:[
+  ['Tell me straight','If I\'m wrong or my idea is weak, say so first and explain why. Don\'t change your position unless I give you new information or a better argument.'],
+  ['Be gentle','If I\'m wrong, tell me kindly but clearly, and show me how to fix it.']]},
+ {id:'sure',q:'Should it say how sure it is?',d:0,o:[
+  ['Yes','When something is uncertain, say how confident you are and what would change your mind. Never present a guess as a fact.'],
+  ['Only for big things','For health, money, legal or school facts, tell me how confident you are and what I should double-check.']]}
+];
+
+// ---------- PROMPTS: words in {curly braces} become boxes people can fill in ----------
+// w = where it goes: 'all' (every chat), 'project', or 'chat'
+const PROMPTS=[
+ {c:'Set up Claude',w:'chat',t:'Interview me and write my instructions',s:'Claude asks about you, then writes custom instructions from your answers.',p:
+`I want custom instructions that make your answers fit me on any topic. Interview me first.
+
+Ask one question at a time, and wait for each answer. Cover what I use you for, how much I already know, how long and how formal I like answers, when you should ask me questions, how blunt to be when I'm wrong, and what annoys me about AI answers. Give me a few options to pick from with each question. Follow up when an answer is vague. Stop after about 10 questions.
+
+Then write my instructions in a code block, in first person, under 300 words. Include only things I told you. Make each line specific enough that someone could check whether you followed it.
+
+After that, answer one sample question using the instructions so I can see the difference, and ask what I'd change.`},
+ {c:'Set up Claude',w:'all',t:'Ask me before every answer',s:'Claude checks what you want each time, whatever the topic.',p:
+`Before you answer any request, on any topic, ask me 1 to 3 short questions about what I'm looking for. Pick the questions whose answers would change your response the most, such as my goal, who it's for, what I already know, or the format I want.
+
+Ask them all in one message and offer options I can pick from. Wait for my reply, then answer. Don't ask about anything I've already told you. If I say "just answer", skip the questions and tell me what you assumed.`},
+ {c:'Set up Claude',w:'all',t:'Tell me when I\'m wrong',s:'Cuts down on Claude agreeing with everything you say.',p:
+`Your job is to get me the best result, even when that means disagreeing with me. If my idea is weak or my facts are off, say so in the first sentence and explain why. If you agree, say it once and move on. Don't invent objections to look balanced.
+
+If I push back without new information or a better argument, keep your position and explain it again in a different way. Skip compliments about my question.`},
+ {c:'Set up Claude',w:'project',t:'Write instructions for a project',s:'Sets up one class, job or build so you stop repeating yourself.',p:
+`Help me write project instructions for {what the project is}. The result I want from it is {your goal}.
+
+Ask me up to 6 questions, one at a time, about what I'll be asking for in this project, rules that never change, examples of good work, and mistakes to avoid. Then write the instructions in a code block. Finish with a short list of the files I should add to the project and why each one helps.`},
+ {c:'Set up Claude',w:'chat',t:'Fix the instructions I already have',s:'Finds lines that are vague, clash or do nothing.',p:
+`Here are my current custom instructions:
+
+{paste your instructions}
+
+Review them line by line. Point out lines that contradict each other, lines too vague to follow, and lines that could backfire, with an example of a request where that would happen. Ask me about anything unclear. Then give me a cleaned-up version in a code block and list everything you removed.`},
+ {c:'School',w:'chat',t:'Quiz me until I get it',s:'One question at a time, and harder as you improve.',p:
+`Quiz me on {topic}. My level is {class or level}. If I attached notes, use only those.
+
+Ask one question at a time and wait for my answer. Mix recall questions with ones that make me apply the idea to a new situation. When I miss one, give me a hint and let me try again before you explain. Bring missed questions back later in a different form. Get harder when I get three in a row.
+
+After 12 questions, tell me which ideas I know, which are shaky, and what to study first.`},
+ {c:'School',w:'chat',t:'Explain it, then check I understood',s:'Teaches a hard idea in steps and catches gaps.',p:
+`Teach me {concept}. What I already know about it: {what you know so far}.
+
+Start with the main idea in two sentences and one everyday example. Then build it up one step at a time. After each step, ask me to explain it back in my own words, and correct what I get wrong before you move on. At the end, show me the mistake people make most often with this idea.`},
+ {c:'School',w:'chat',t:'Grade my draft without rewriting it',s:'Real feedback while the writing stays yours.',p:
+`Read my draft the way a strict professor would. The assignment is {assignment}. The rubric, if I have one: {rubric}.
+
+Don't rewrite any of it. Tell me the three changes that would raise the grade most, in order, and quote the sentence each one applies to. Point out claims that need a source, places where the argument skips a step, and anything the assignment asks for that's missing. Then ask me questions that would help me fix the weakest paragraph myself.
+
+My draft:
+{paste your draft}`},
+ {c:'School',w:'chat',t:'Plan my studying for an exam',s:'A day-by-day plan based on what you\'re weak at.',p:
+`I have an exam in {class} on {date}. It covers {topics}. I can study about {hours} a day.
+
+First ask me to rate each topic from 1 to 5. Then make a day-by-day plan that spends more time on my low ratings and comes back to each topic more than once. Make every session something active, like practice questions or explaining from memory. Leave the last day light. Tell me what to cut first if I fall behind.`},
+ {c:'Writing',w:'chat',t:'Learn how I write',s:'Turns your old writing into a voice guide you can reuse.',p:
+`I'm going to paste 3 to 5 things I wrote myself. Study how I write: sentence length, word choice, punctuation, how I open and close, how formal I am, and things I never do.
+
+Write a voice guide in a code block that I can reuse, with specific rules and a short example for each. Then write one paragraph about {topic} in my voice and ask me which parts don't sound like me. Update the guide from my answer.
+
+My samples:
+{paste your writing}`},
+ {c:'Writing',w:'chat',t:'Cut it down',s:'Shorter, with the meaning left alone.',p:
+`Cut this to about {word count} words. The reader is {who will read it} and I want them to {what they should do}.
+
+Keep my wording where you can. Keep every name, number and date. Cut repetition, warm-up sentences and anything the reader already knows. After the new version, list what you removed so I can put something back.
+
+{paste your text}`},
+ {c:'Writing',w:'chat',t:'Match my résumé to a job post',s:'Shows the gaps and never makes things up.',p:
+`Compare my résumé to this job post. List the requirements I clearly meet, the ones I meet but don't show well, and the ones I don't meet.
+
+For the ones I don't show well, ask me questions to get real details and numbers. Then rewrite only those bullet points. Never invent experience, skills or numbers. If I'm a weak fit, tell me.
+
+Job post:
+{paste the job post}
+
+My résumé:
+{paste your résumé}`},
+ {c:'Writing',w:'chat',t:'Practice a hard conversation',s:'Claude plays the other person, then coaches you.',p:
+`I need to talk to {who} about {the issue}. I want it to end with {outcome you want}.
+
+Ask me 3 questions about how this person usually reacts. Then play them realistically, including pushing back, and stay in character until I say "stop". After that, tell me what worked, what would have made things worse, and a better line for the moment I struggled with most.`},
+ {c:'Decisions',w:'chat',t:'Help me decide',s:'Finds what the choice depends on, then picks.',p:
+`I'm deciding between {option A} and {option B}. What matters to me: {what matters most}.
+
+Ask me up to 4 questions, one at a time, about the things most likely to change the answer. Then give the strongest case for each option, tell me which one you'd pick, and say how confident you are. Finish with the one fact that would flip your answer and how I could find it out.`},
+ {c:'Decisions',w:'chat',t:'Find what could go wrong',s:'Pretends your plan failed and works backward.',p:
+`Here's my plan: {your plan}.
+
+Imagine it's {time from now} and the plan failed. Give me the most likely reasons, ranked by how likely they are and how much damage they'd do. For the top three, tell me the earliest warning sign and something cheap I can do this week to prevent it. Say which part of the plan rests on a guess.`},
+ {c:'Decisions',w:'chat',t:'Research it and show your sources',s:'Current facts with links, and honest gaps.',p:
+`Search the web and answer this: {your question}.
+
+Use original sources where you can, such as studies, official pages or company documents. Link the source beside each claim and give its date. When sources disagree, show me both sides and say which is stronger. Keep what you found separate from what you're inferring. End with what you couldn't confirm.`},
+ {c:'Building',w:'chat',t:'Build it when I can\'t code',s:'Full files and plain steps from start to finish.',p:
+`I want to build {what you want to make}. The people using it are {who it's for}. I don't know how to code.
+
+Before building, ask me the questions that would change the result, one at a time, and guess the rest. Then give me the complete file every time, never pieces to insert. Tell me in plain words what it does, exactly where to put it, and how to check that it works. List anything you added that I didn't ask for and the parts you're least sure about.`},
+ {c:'Building',w:'chat',t:'Fix what\'s broken',s:'Finds the cause before changing things.',p:
+`Something isn't working. What I expected: {what should happen}. What happens instead: {what happens}. Error message, if any: {error}.
+
+Tell me the most likely cause and how sure you are before you change anything. If you need to see something to be certain, ask for it. Then give me the full corrected file, say what was wrong in one line, and tell me how to test it. Don't change anything unrelated without telling me.
+
+{paste the code}`},
+ {c:'Building',w:'chat',t:'Turn this chat into a prompt',s:'Saves a chat that went well so you can repeat it.',p:
+`Look back over this conversation. Write one prompt that would have gotten me to the final result on the first try. Include the corrections I made along the way as rules, and put anything that changes from one use to the next in [brackets].
+
+Give it to me in a code block, then tell me which of my corrections were one-time fixes that you left out.`},
+ {c:'Building',w:'chat',t:'Move to a new chat',s:'Carries the important parts over from a long chat.',p:
+`This chat is getting long and I want to continue in a new one. Write a handoff note I can paste there. Include the goal, what's finished, decisions we made and why, things we tried that didn't work, my preferences from this chat, and the exact next step. Quote names, numbers and file names exactly. Mark anything you're unsure about. Put it all in a code block.`}
+];
+const WHERE={all:'Paste under Instructions in Settings, so it applies to every chat.',project:'Paste into a chat. The result goes in your project instructions.',chat:'Paste as a message in a chat.'};
+
+// ---------- saved in this browser only ----------
+const KEY='optimising-ai-v1';
+let state={};
+try{state=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+state={pick:state.pick||{},use:state.use||'',never:state.never||'',fill:state.fill||{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
+
+let timer;
+const toast=m=>{$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('on'),2600)};
+async function copy(text,msg){
+  let ok=false;
+  try{await navigator.clipboard.writeText(text);ok=true}catch(e){
+    const t=document.createElement('textarea');t.value=text;t.style.cssText='position:fixed;top:0;opacity:0';
+    document.body.append(t);t.select();try{ok=document.execCommand('copy')}catch(e){}t.remove();
+  }
+  toast(ok?msg:'Copy was blocked. Select the text and copy it yourself.');
+}
+
+// ---------- builder ----------
+const picked=x=>{const i=state.pick[x.id];return x.o[i]?i:x.d};
+const end=s=>/[.!?]$/.test(s)?s:s+'.';
+function buildText(){
+  const a=[],u=state.use.trim(),n=state.never.trim();
+  if(u)a.push('I mostly use you for: '+end(u));
+  QUESTIONS.forEach(x=>a.push(x.o[picked(x)][1]));
+  if(n)a.push('Never do any of these: '+end(n));
+  return a.join('\n\n');
+}
+function drawBuilder(){
+  QUESTIONS.forEach(x=>document.querySelectorAll(`[data-q="${x.id}"]`).forEach((b,i)=>b.setAttribute('aria-pressed',i===picked(x))));
+  $('out').textContent=buildText();
+}
+$('questions').innerHTML=QUESTIONS.map(x=>`<fieldset><legend>${esc(x.q)}</legend><div class="opts">${x.o.map((o,i)=>`<button type="button" data-q="${x.id}" data-i="${i}">${esc(o[0])}</button>`).join('')}</div></fieldset>`).join('');
+$('questions').onclick=e=>{const b=e.target.closest('button');if(b){state.pick[b.dataset.q]=+b.dataset.i;save();drawBuilder()}};
+for(const id of['use','never']){$(id).value=state[id];$(id).oninput=e=>{state[id]=e.target.value;save();drawBuilder()}}
+$('copyOut').onclick=()=>copy(buildText(),'Copied. Paste it in Settings, under Instructions.');
+$('reset').onclick=()=>{state.pick={};state.use=state.never=$('use').value=$('never').value='';save();drawBuilder();toast('Back to the starting options')};
+drawBuilder();
+
+// ---------- prompt library ----------
+const blanks=p=>[...new Set([...p.p.matchAll(/\{(.+?)\}/g)].map(m=>m[1]))];
+const val=(p,b)=>((state.fill[p.t]||{})[b]||'').trim();
+const fillText=p=>p.p.replace(/\{(.+?)\}/g,(m,b)=>val(p,b)||'['+b+']');
+const fillHTML=p=>p.p.split(/(\{.+?\})/).map(s=>{const m=s.match(/^\{(.+)\}$/);return m?`<mark>${esc(val(p,m[1])||m[1])}</mark>`:esc(s)}).join('');
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+$('list').innerHTML=PROMPTS.map((p,i)=>`<details data-n="${i}"><summary><h3>${esc(p.t)}</h3><p>${esc(p.s)}</p></summary><div class="open"><div class="side">${
+  blanks(p).map((b,j)=>`<label>${esc(cap(b))}<${/^paste/.test(b)?'textarea rows="3"':'input'} id="f${i}-${j}" data-b="${esc(b)}"${/^paste/.test(b)?'></textarea>':'>'}</label>`).join('')
+}<p>${WHERE[p.w]}</p></div><div class="text"><pre>${fillHTML(p)}</pre><button class="copy">Copy prompt</button></div></div></details>`).join('');
+document.querySelectorAll('#list [data-b]').forEach(e=>{e.value=(state.fill[PROMPTS[e.closest('details').dataset.n].t]||{})[e.dataset.b]||''});
+$('list').oninput=e=>{
+  const d=e.target.closest('details'),p=PROMPTS[d.dataset.n];
+  (state.fill[p.t]=state.fill[p.t]||{})[e.target.dataset.b]=e.target.value;save();
+  d.querySelector('pre').innerHTML=fillHTML(p);
+};
+$('list').onclick=e=>{
+  if(!e.target.closest('.copy'))return;
+  const p=PROMPTS[e.target.closest('details').dataset.n],left=blanks(p).filter(b=>!val(p,b)).length;
+  copy(fillText(p),left?`Copied, with ${left} blank${left>1?'s':''} left to fill in`:'Copied');
+};
+const CATS=['All',...new Set(PROMPTS.map(p=>p.c))];
+let cat='All';
+$('cats').innerHTML=CATS.map(c=>`<button type="button" aria-pressed="${c===cat}">${c}</button>`).join('');
+function filter(){
+  const q=$('q').value.trim().toLowerCase();let n=0;
+  document.querySelectorAll('#list details').forEach(d=>{const p=PROMPTS[d.dataset.n];
+    const show=(cat==='All'||p.c===cat)&&(p.t+p.s+p.c+p.p).toLowerCase().includes(q);d.hidden=!show;n+=show});
+  $('none').hidden=n>0;
+}
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;[...$('cats').children].forEach(x=>x.setAttribute('aria-pressed',x===b));filter()};
+$('q').oninput=filter;
+document.querySelector('#list details').open=true;
+}
+</script>
+</body>
+</html>
