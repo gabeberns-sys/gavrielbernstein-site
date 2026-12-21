@@ -73,6 +73,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .pl.turn{background:#fffbe9}
 .log{max-height:150px;overflow:auto;font-size:15px}
 .log div{padding:4px 0;border-bottom:2px dotted #dcc7a8}.log .aside{font-style:italic;color:var(--muted)}
+.gone{max-height:210px;overflow:auto;font-size:15px}.gone>div{padding:7px 0;border-bottom:2px dotted #dcc7a8}.gone>div:last-child{border-bottom:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.chip{background:#fff;border:2px solid var(--line);border-radius:9px;padding:3px 8px;font-size:14px;font-weight:600}.chip b{font-weight:900;letter-spacing:.5px}.chip i{font-style:normal;color:var(--you);font-weight:800}
 .share{display:flex;gap:8px;margin-top:8px}.share button{flex:1}.people div{padding:8px 0;font-weight:700;border-bottom:2px dotted #dcc7a8}
 #endCard{text-align:center}.result{font-size:38px;line-height:1.1;font-weight:900}
 .quip{font-size:18px;font-weight:700;margin:10px auto 0;background:var(--ink);color:#fff;border-radius:14px;padding:8px 14px;width:fit-content;max-width:100%}
@@ -129,6 +131,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <b>Steal:</b> use <b>every</b> letter of a word on the table (theirs or yours) plus at least one middle tile to make a new word. RATE + S could become STARE or TEARS. Just adding an S doesn’t count. You can just type the new word, or tap the word you want first.<br>
     When the tiles run out, there are 20 more seconds to grab. Most points wins.<br>
     <b>Scoring:</b> a word is worth 1 point, plus 1 for every letter past four. CAT = 1, RATE = 1, STARE = 2, TEASER = 3.<br>
+    <b>What you missed:</b> when someone else takes letters from the middle, you see the words you just lost the chance to make.<br>
     <b>With friends:</b> create a link and send it. Up to 4 people can play, and whoever made the link has to keep the game open.
   </div>
 </div>
@@ -166,7 +169,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <div class="msg" id="msg"></div>
   <form class="entry" id="form" autocomplete="off"><input id="inp" placeholder="Type a word" autocapitalize="characters" spellcheck="false" maxlength="14"><button>Grab</button></form>
   <div class="pl you" id="p0"></div>
-  <div class="card" style="margin-top:10px"><div class="label">Play by play</div><div class="log" id="log"></div></div>
+  <div class="card" style="margin-top:14px"><div class="label">What you missed</div><div class="gone" id="gone"></div></div>
+  <div class="card"><div class="label">Play by play</div><div class="log" id="log"></div></div>
   <button class="big alt" id="quitBtn">End game</button>
 </div>
 
@@ -207,6 +211,7 @@ const S={diff:'me',pace:'normal',min:3,bag:100,strict:0,cpus:0};
 let mode='solo',me=0,names=['You','CPU 1','CPU 2'],cpu=[false,true,true],typing=[],away=[];
 let bag=[],pool=[],words=[[],[],[]],turn=0,over=true,cpuDict,cpuCounts,lastWord,plays=[];
 let clock=0,events=[],due=0,hold=HOLD,held=-1,paused=false,aim=null,cpuRest=0,lastTick=0,uid=0,pending=[];
+let missed=[],house=null; // words you lost the chance to make, newest first. house = the host's word rules, for guests
 let chars=[],mood=[],grudge=[],bubble=[],missAt=0; // per CPU: personality, focus, who it's mad at, what it's saying
 
 const esc=t=>String(t).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
@@ -239,7 +244,7 @@ function startSolo(){mode='solo';me=0;names=['You'];cpu=[false];addCpus(2);begin
 function begin(){
   const n=names.length;bag=makeBag(S.bag);pool=[];words=names.map(()=>[]);pending=names.map(()=>null);typing=names.map(()=>false);away=names.map(()=>false);
   turn=0;over=false;lastWord=null;plays=[];clock=0;events=[];hold=HOLD;held=-1;paused=false;aim=null;cpuRest=0;lastTick=performance.now();due=1500;
-  mood=names.map(()=>MOODS.ok);grudge=names.map(()=>null);bubble=names.map(()=>null);missAt=0;
+  missed=[];house=null;mood=names.map(()=>MOODS.ok);grudge=names.map(()=>null);bubble=names.map(()=>null);missAt=0;
   cpu.forEach((on,c)=>{if(on)later(()=>shiftMood(c),(20+Math.random()*30)*1000);});
   const cfg=DIFF[S.diff];cpuDict=[...new Set(RUDE.concat(cfg.dict()))].filter(w=>!NOPE.has(w)&&w.length>=S.min&&w.length<=cfg.maxLen);cpuCounts=cpuDict.map(cnt);
   openTable();
@@ -247,7 +252,7 @@ function begin(){
 function openTable(){
   $('inp').value='';aim=null;say('');
   $('pauseBtn').hidden=mode==='guest';$('quitBtn').textContent=mode==='guest'?'Leave game':mode==='host'?'End game for everyone':'End game';
-  show('game');drawLog();render();status();$('inp').focus();
+  show('game');drawLog();drawMissed();render();status();$('inp').focus();
 }
 
 // ---- one game clock runs everything, so typing or Pause can freeze it all at once ----
@@ -329,7 +334,7 @@ function whyNot(w,wc,pc,target){
 function apply(play,w,who){
   // which CPUs were about to call a word that this play takes away?
   const close=cpu[who]?[]:cpu.map((on,c)=>c).filter(c=>{const e=pending[c];return cpu[c]&&e&&e.pick&&e.at-clock<4000&&e.pick.w!==w&&!findPlay(e.pick.w,c).err;});
-  const need=cnt(w);
+  const need=cnt(w),before=words.map(l=>[...l]),beforeMid=pool.map(t=>t.ch).join('');
   if(play.type==='steal'){const oc=cnt(play.old);for(let k=0;k<26;k++)need[k]-=oc[k];words[play.from].splice(play.idx,1);}
   for(let k=0;k<26;k++)while(need[k]-->0)pool.splice(pool.findIndex(t=>t.ch.charCodeAt(0)-97===k),1);
   words[who].push(w);lastWord={who,w};cpuRest=clock+(cpu[who]?1800:700)*PACE[S.pace].cpu;
@@ -344,8 +349,47 @@ function apply(play,w,who){
     missAt=clock+12000;plays.push({who:c,w:e.pick.w,k:'miss'});react(c,'miss',e.pick.w);
     events.splice(events.indexOf(e),1);pending[c]=null;
   }
+  if(who!==me)noteMissed({who,w,old:play.old},before,beforeMid);
   if(!bag.length){due=clock+GRAB;hold=HOLD;} // the grab clock restarts after each play at the end
   drawLog();render();cpuThink();
+}
+// ---- what you missed ----
+// everyday words only, so it never scolds you for a word nobody knows
+let known=null;
+function knownWords(){
+  if(!known)known=[...new Set([...RUDE,...EVERY,...T1])].filter(w=>w.length>2&&w.length<15&&VALID.has(w)&&!NOPE.has(w)).map(w=>({w,c:cnt(w)}));
+  return known;
+}
+// every everyday word you could make from a table (words + middle), and what it would add to your score
+function options(table,mid){
+  const min=house?house.min:S.min,strict=house?house.strict:S.strict,pc=cnt(mid),size=mid.length,out=new Map();
+  const olds=table.flatMap((list,p)=>list.map(w=>({w,p,c:cnt(w)}))).sort((a,b)=>(a.p===me)-(b.p===me)||b.w.length-a.w.length);
+  const fits=(wc,oc)=>{for(let k=0;k<26;k++){const n=wc[k]-(oc?oc[k]:0);if(n<0&&oc||n>pc[k])return false;}return true;};
+  for(const {w,c} of knownWords()){
+    if(w.length<min)continue;
+    // same order the game uses: steal from someone, then the middle, then grow your own
+    const can=o=>o.w.length<w.length&&w.length-o.w.length<=size&&!justS(w,o.w)&&!(strict&&w.includes(o.w))&&fits(c,o.c);
+    const st=olds.find(o=>o.p!==me&&can(o));
+    if(st){out.set(w,{w,old:st.w,from:st.p,gain:points(w)});continue;}
+    if(w.length<=size&&fits(c)){out.set(w,{w,gain:points(w)});continue;}
+    const own=olds.find(o=>o.p===me&&can(o));
+    if(own)out.set(w,{w,old:own.w,from:me,gain:points(w)-points(own.w)});
+  }
+  return out;
+}
+// compare the table before and after someone's play. Words you can still make are left out, so it never gives away a live one
+function noteMissed(play,before,beforeMid){
+  const now=options(words,pool.map(t=>t.ch).join('')),lost=[...options(before,beforeMid).values()].filter(o=>o.w!==play.w&&!now.has(o.w));
+  const worth=o=>o.gain+(o.old&&o.from!==me?points(o.old):0); // a steal also costs them points
+  lost.sort((a,b)=>worth(b)-worth(a)||b.w.length-a.w.length);
+  const all=new Set(lost.map(o=>o.w)),list=lost.filter(o=>!all.has(o.w+'s')); // TRAINS covers TRAIN
+  missed.unshift({who:play.who,w:play.w,old:play.old,list:list.slice(0,6),more:Math.max(0,list.length-6)});missed.length=Math.min(missed.length,8);
+  drawMissed();
+}
+function drawMissed(){
+  $('gone').innerHTML=missed.map(m=>`<div><b>${esc(nm(m.who))}</b> ${m.old?`turned ${m.old.toUpperCase()} into`:'grabbed'} <b>${m.w.toUpperCase()}</b>. ${m.list.length?`You could’ve had:<div class="chips">${
+    m.list.map(o=>`<span class="chip"><b>${o.w.toUpperCase()}</b>${o.old?` from ${o.from===me?'your ':''}${o.old.toUpperCase()}`:''} <i>+${o.gain}</i></span>`).join('')}${m.more?`<span class="chip">${m.more} more</span>`:''}</div>`:'<span class="empty">No other everyday words were lost.</span>'}</div>`).join('')||'<span class="empty">When someone else takes letters from the middle, the words you could’ve made show up here.</span>';
+  $('gone').scrollTop=0;
 }
 function dropAim(){if(aim&&!(words[aim.p]||[]).includes(aim.w))aim=null;}
 // one player's try at a word. The host calls this for guests too, so there is one referee
@@ -668,7 +712,7 @@ function startRoom(){
 }
 function sync(){
   lastSync=performance.now();
-  const base={t:'table',names,cpu,away,words,pool:pool.map(t=>[t.ch,t.id]),bag:bag.length,turn,left:due-clock,hold,held,paused,over,last:lastWord,plays,quip:over?quip:null,bub:bubble.map(b=>b?b.t:null),pace:S.pace,min:S.min};
+  const base={t:'table',names,cpu,away,words,pool:pool.map(t=>[t.ch,t.id]),bag:bag.length,turn,left:due-clock,hold,held,paused,over,last:lastWord,plays,quip:over?quip:null,bub:bubble.map(b=>b?b.t:null),pace:S.pace,min:S.min,strict:S.strict};
   for(const g of room)if(g.conn&&g.on&&g.seat!=null)tell(g,{...base,me:g.seat});
 }
 
@@ -708,7 +752,8 @@ function fromHost(m){
   if(m.t!=='table'||!Array.isArray(m.names)||m.names.length<2||m.names.length>SEATS)return;
   const n=m.names.length,seat=x=>Number.isInteger(x)&&x>=0&&x<n,fresh=over&&!m.over;
   if(over&&m.over)return;
-  const seen=new Set(fresh?[]:pool.map(t=>t.id));
+  const seen=new Set(fresh?[]:pool.map(t=>t.id)),was=words,wasMid=pool.map(t=>t.ch).join('');
+  house={min:m.min===4?4:3,strict:m.strict?1:0};if(fresh)missed=[];
   names=m.names.map(x=>cleanName(x)||'Player');me=seat(m.me)?m.me:0;cpu=names.map((_,i)=>!!(m.cpu||[])[i]);away=names.map((_,i)=>!!(m.away||[])[i]);
   words=names.map((_,i)=>((m.words||[])[i]||[]).filter(okWord));
   pool=(m.pool||[]).filter(t=>/^[a-z]$/.test(t[0])).map(([ch,id])=>({ch,id,fresh:!seen.has(id)}));
@@ -720,6 +765,7 @@ function fromHost(m){
   quip=m.quip&&seat(m.quip.c)&&typeof m.quip.t==='string'?{c:m.quip.c,t:m.quip.t.slice(0,90)}:null;
   if(m.over){finish();return;}
   if(fresh){over=false;lastTick=performance.now();toldTyping=false;openTable();return;}
+  const news=plays.slice(before).filter(e=>!e.k);if(news.length===1&&news[0].who!==me)noteMissed(news[0],was,wasMid);
   dropAim();if(plays.length!==before)drawLog();render();status();
 }
 
@@ -734,7 +780,7 @@ $('copyBtn').onclick=async()=>{let ok=true;const l=$('linkBox');try{await naviga
   $('copyBtn').textContent=ok?'Copied':'Press copy';setTimeout(()=>$('copyBtn').textContent='Copy link',2500);};
 $('shareBtn').onclick=()=>navigator.share({title:'Dirty Anagrams',text:'Play Dirty Anagrams with me',url:$('linkBox').value}).catch(()=>{});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode==='host'&&peer&&!peer.destroyed&&peer.disconnected)try{peer.reconnect()}catch(e){}});
-window.__g={score,get bubble(){return bubble},get plays(){return plays},get names(){return names},candidates,get words(){return words},get pool(){return pool},get bag(){return bag},get clock(){return clock},get over(){return over},get me(){return me}};
+window.__g={score,get bubble(){return bubble},get plays(){return plays},get missed(){return missed},options,get names(){return names},candidates,get words(){return words},get pool(){return pool},get bag(){return bag},get clock(){return clock},get over(){return over},get me(){return me}};
 const invite=/[?&]join=([a-z0-9]{6})\b/.exec(location.search);
 if(invite){code=invite[1];openLobby(true);}
 }
