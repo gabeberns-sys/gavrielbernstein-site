@@ -123,6 +123,11 @@ body.nogl .hint{display:none}
 .hero .day .sm{margin:0;max-width:none;font-size:13px;line-height:1.4;color:var(--mute)}
 .tm{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:36px;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
 .tm small{font-size:16px;margin-left:6px;color:var(--accent)}
+/* live dot: sits beside the clock, outside #tm, because the clock script rewrites #tm */
+.clk{display:flex;align-items:center;gap:11px}
+.live{position:relative;flex:none;width:10px;height:10px;border-radius:50%;background:#35e06f;box-shadow:0 0 8px rgba(53,224,111,.65);animation:live 2s ease-in-out infinite}
+.live::after{content:"";position:absolute;inset:-5px;border-radius:50%;background:radial-gradient(circle,rgba(53,224,111,.5),transparent 70%)}
+@keyframes live{0%,100%{opacity:1}50%{opacity:.3}}
 .dt{font-size:14.5px;font-weight:600;line-height:1.4}
 .wx{margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
 .wx .now{font-size:15px;line-height:1.35}.wx .now b{font-size:18px;font-weight:600;margin-right:7px}
@@ -169,7 +174,7 @@ body.nogl #stage{min-height:0}
     <div id="stage" aria-hidden="true"></div>
     <aside class="day rv" aria-label="Today in New York">
       <div class="dc">
-        <div class="tm" id="tm">--:--</div><div class="dt" id="dt"></div><p class="sm">New York time</p>
+        <div class="clk"><div class="tm" id="tm">--:--</div><i class="live" aria-hidden="true"></i></div><div class="dt" id="dt"></div><p class="sm">New York time</p>
         <div class="wx" id="wx" aria-live="polite"><p class="sm">Loading New York weather…</p></div>
       </div>
       <div class="dc">
