@@ -1,0 +1,110 @@
+# News robot for gavrielbernstein.com
+# Once an hour it reads the public news feeds below, picks the 5 biggest stories, and saves them in news.json.
+# No keys, no accounts, no cost on a public repository.
+name: Update news
+
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/news.yml"
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: news
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Pick the top 5 stories
+        run: |
+          cat > "$RUNNER_TEMP/news.mjs" <<'SCRIPT'
+          import fs from 'node:fs';
+          const FEEDS = [
+            ['NPR', 'https://feeds.npr.org/1001/rss.xml', 'npr.org'],
+            ['ABC News', 'https://abcnews.com/abcnews/topstories', 'abcnews.com abcnews.go.com'],
+            ['CBS News', 'https://www.cbsnews.com/latest/rss/main', 'cbsnews.com'],
+            ['PBS News', 'https://www.pbs.org/newshour/feeds/rss/headlines', 'pbs.org'],
+          ];
+          const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', ndash: '–', mdash: '—', hellip: '…' };
+          const decode = s => s.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) =>
+            e[0] === '#' ? String.fromCodePoint(/^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1)) : NAMED[e.toLowerCase()] ?? m);
+          const field = (xml, tag) => {
+            const m = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, 'i').exec(xml);
+            return m ? decode(decode(m[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1'))).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() : '';
+          };
+          const COMMON = new Set('a an the and or but of to in on at for from by with as is are was were be been has have had will would could can may after before over under into amid new says say said how why what who when where its his her their this that not no more than up out off about us u.s news year years day first one two people'.split(' '));
+          const words = t => new Set(t.toLowerCase().replace(/['’]s\b/g, '').replace(/[^a-z0-9. ]/g, ' ').split(/\s+/)
+            .map(w => w.replace(/^\.+|\.+$/g, '').replace(/(?<=[a-z]{3})s$/, '')).filter(w => w.length > 2 && !COMMON.has(w)));
+          const same = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n >= 3 || (n >= 2 && n / Math.min(a.size, b.size) >= 0.4); };
+
+          const lists = await Promise.all(FEEDS.map(async ([source, url, hosts]) => {
+            try {
+              const r = await fetch(url, { headers: { 'user-agent': 'gavrielbernstein.com news reader' }, signal: AbortSignal.timeout(20000) });
+              if (!r.ok) throw new Error('HTTP ' + r.status);
+              const xml = await r.text();
+              const items = [...xml.matchAll(/<item[\s>][\s\S]*?<\/item>/gi)].map(m => ({
+                title: field(m[0], 'title'), link: field(m[0], 'link'), when: Date.parse(field(m[0], 'pubDate')), source,
+              })).filter(x => {
+                let u; try { u = new URL(x.link); } catch { return false; }
+                const ours = hosts.split(' ').some(h => u.hostname === h || u.hostname.endsWith('.' + h));
+                const age = Date.now() - x.when;
+                return x.title && u.protocol === 'https:' && ours && !/\/videos?\//.test(u.pathname) && !/^(live|watch|video)\b\s*:/i.test(x.title) && age > -36e5 && age < 864e5;
+              }).slice(0, 25);
+              console.log(source + ': ' + items.length + ' stories');
+              return items;
+            } catch (e) { console.log(source + ' did not load: ' + e.message); return []; }
+          }));
+
+          // Group the same story across outlets. More outlets covering it = bigger story. Ties go to whatever sits higher in its feed.
+          const groups = [];
+          lists.forEach(list => list.forEach((x, place) => {
+            x.place = place; x.words = words(x.title);
+            const g = groups.find(g => g.some(y => same(x.words, y.words)));
+            if (g) g.push(x); else groups.push([x]);
+          }));
+          const outlets = g => new Set(g.map(x => x.source)).size, best = g => Math.min(...g.map(x => x.place));
+          groups.sort((a, b) => outlets(b) - outlets(a) || best(a) - best(b));
+          const used = {}, items = [];
+          for (const limit of [2, 5]) for (const g of groups) {
+            if (items.length === 5 || g.done) continue;
+            const x = g.filter(x => (used[x.source] || 0) < limit).sort((a, b) => (used[a.source] || 0) - (used[b.source] || 0) || a.place - b.place)[0];
+            if (!x) continue;
+            g.done = true; used[x.source] = (used[x.source] || 0) + 1;
+            items.push({ title: x.title, link: x.link, source: x.source });
+          }
+          if (items.length < 5) { console.error('Only ' + items.length + ' stories found. Keeping the old news.json.'); process.exit(1); }
+
+          let old = {}; try { old = JSON.parse(fs.readFileSync('news.json', 'utf8')); } catch {}
+          const fresh = JSON.stringify(old.items) === JSON.stringify(items) && Date.now() - Date.parse(old.updated) < 3 * 36e5;
+          if (fresh) console.log('Same headlines as last time, nothing to save.');
+          else fs.writeFileSync('news.json', JSON.stringify({ updated: new Date().toISOString(), items }, null, 2) + '\n');
+          items.forEach(x => console.log('- ' + x.title + ' (' + x.source + ')'));
+          SCRIPT
+          node "$RUNNER_TEMP/news.mjs"
+
+      - name: Save news.json and refresh the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add news.json
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git config user.name "news-robot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update news"
+          for i in 1 2 3; do
+            git pull --rebase && git push && break
+            if [ "$i" = 3 ]; then exit 1; fi
+            sleep 5
+          done
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || echo "::warning::Saved the news, but could not ask GitHub Pages to rebuild."
