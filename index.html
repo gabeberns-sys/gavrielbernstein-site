@@ -1,571 +1,110 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gabe Bernstein | Psychology Student at Towson</title>
-<meta name="description" content="Gabe Bernstein is a psychology student at Towson University (B.A. expected May 2028) who builds web tools and is moving back to New York City after graduation.">
-<link rel="canonical" href="https://gavrielbernstein.com/">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://gavrielbernstein.com/">
-<meta property="og:site_name" content="Gabe Bernstein">
-<meta property="og:title" content="Gabe Bernstein | Psychology Student at Towson">
-<meta property="og:description" content="Psychology student at Towson (May 2028), web builder and musician, moving back to New York City after graduation.">
-<meta property="og:image" content="https://gavrielbernstein.com/gabe.png">
-<meta property="og:image:alt" content="Gabe Bernstein smiling">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:image" content="https://gavrielbernstein.com/gabe.png">
-<meta name="theme-color" content="#06070b">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306070b'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='700' text-anchor='middle' fill='%234a6cff'%3EGB%3C/text%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Person","name":"Gabe Bernstein","alternateName":"Gavriel Bernstein","url":"https://gavrielbernstein.com/","image":"https://gavrielbernstein.com/gabe.png","email":"mailto:gabe.berns@gmail.com","affiliation":{"@type":"CollegeOrUniversity","name":"Towson University"},"sameAs":["https://www.linkedin.com/in/gabe-bernstein-a59680119/","https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie"]}
-</script>
-<script>document.documentElement.classList.add('js')</script>
-<style>
-:root{color-scheme:dark;--bg:#06070b;--ink:#f2f3f7;--mute:#a1a7b8;--line:rgba(255,255,255,.11);--card:rgba(12,14,22,.74);--blue:#3553e6;--blue2:#aab9ff}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
-body.nogl{background:radial-gradient(60% 50% at 75% 40%,#1a2466,transparent),var(--bg)}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0;letter-spacing:-.02em}
-a{color:inherit}
-#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
-header,main,footer,.rail,.bar{position:relative;z-index:2}
-.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,44px)}
-.col{width:min(620px,100%)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,3.6vw,40px);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.kick{color:var(--blue2);font-weight:600;font-size:15px;margin-bottom:14px}
-.rv{transition:opacity .8s ease,transform .8s ease}
-.js .rv{opacity:0;transform:translateY(22px)}
-.js .rv.in{opacity:1;transform:none}
-a:focus-visible,button:focus-visible{outline:2px solid var(--blue2);outline-offset:3px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.chips span{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:15px}
-.skip{position:fixed;left:12px;top:-60px;z-index:10;padding:10px 16px;border-radius:10px;background:var(--blue);color:#fff;font-weight:600;text-decoration:none;transition:top .2s}
-.skip:focus{top:12px}
-main:focus{outline:none}
-@media(max-width:760px){.card,.stat,.tl li,.pj{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:rgba(12,14,22,.9)}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.js .rv{opacity:1;transform:none}}
-</style>
-</head>
-<body>
-<a class="skip" href="#top">Skip to content</a>
-<canvas id="gl" aria-hidden="true"></canvas>
+# News robot for gavrielbernstein.com
+# Once an hour it reads the public news feeds below, picks the 5 biggest stories, and saves them in news.json.
+# No keys, no accounts, no cost on a public repository.
+name: Update news
 
-<style>
-.bar{position:fixed;top:0;left:0;height:2px;width:0;background:var(--blue);z-index:5}
-header{position:sticky;top:0;background:rgba(6,7,11,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:4}
-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
-.logo{font-family:Fraunces,serif;font-weight:600;font-size:20px;text-decoration:none;white-space:nowrap}
-@media(max-width:350px){.logo{font-size:18px}header .wrap{gap:8px}}
-header nav{display:flex;gap:2px;align-items:center}
-.links{display:flex;gap:2px;align-items:center}
-header nav a{text-decoration:none;color:var(--mute);font-size:15px;padding:10px 12px;border-radius:8px;white-space:nowrap}
-header nav a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
-header nav .cta{color:#fff;background:var(--blue);font-weight:600;margin-left:6px}
-header nav .cta:hover{background:#fff;color:#06070b}
-.menu{display:none;align-items:center;justify-content:center;width:44px;height:44px;margin-left:6px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
-@media(max-width:900px){
-  .menu{display:inline-flex}
-  .links{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:8px clamp(18px,4vw,44px) 14px;background:rgba(6,7,11,.97);border-bottom:1px solid var(--line)}
-  .links.open{display:flex}
-  header nav .links a{padding:14px 12px;font-size:17px;color:var(--ink)}
-}
-.rail{position:fixed;right:clamp(14px,2vw,28px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:3}
-.rail a{display:flex;align-items:center;justify-content:flex-end;gap:10px;text-decoration:none;color:var(--mute);font-size:13px;min-height:22px}
-.rail span{opacity:0;transition:opacity .3s}
-.rail i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);transition:all .3s}
-.rail a:hover span,.rail a:focus-visible span,.rail a.on span{opacity:1}
-.rail a.on{color:var(--ink)}.rail a.on i{background:var(--blue);transform:scale(1.5)}
-@media(max-width:1000px){.rail{display:none}}
-</style>
-<div class="bar" id="bar"></div>
-<header>
-  <div class="wrap">
-    <a class="logo" href="#top">Gabe Bernstein</a>
-    <nav aria-label="Main">
-      <div class="links" id="links">
-        <a href="#about">About</a><a href="#nyc">New York</a><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#essays">Essays</a><a href="#skills">Skills</a><a href="#music">Music</a>
-      </div>
-      <a class="cta" href="#contact">Contact</a>
-      <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links">☰</button>
-    </nav>
-  </div>
-</header>
-<nav class="rail" id="rail" aria-label="Sections"></nav>
+on:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/news.yml"
 
-<main id="top" tabindex="-1">
-<style>
-section{padding:16vh 0}
-.hero{min-height:calc(100svh - 64px);display:grid;align-items:center;padding:8vh 0 12vh}
-.route{display:inline-flex;gap:10px;align-items:center;font-weight:600;font-size:14px;padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);margin-bottom:28px}
-.route b{color:var(--blue2)}
-.hero .wrap{width:100%}
-.hero h1{font-size:clamp(44px,7.2vw,92px);max-width:12ch}
-.hero h1 em{font-style:italic;color:var(--blue2)}
-.hero p{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:46ch;margin:26px 0 34px}
-.hero p b{color:var(--ink);font-weight:600}
-.btns{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:rgba(255,255,255,.05);transition:transform .2s,background .2s,border-color .2s}
-.btn:hover{transform:translateY(-1px);border-color:var(--ink)}
-.btn.main{background:var(--blue);border-color:var(--blue);color:#fff}
-.btn.main:hover{background:#fff;color:#06070b;border-color:#fff}
-.hint{margin-top:40px;color:var(--mute);font-size:14px;display:flex;align-items:center;gap:10px}
-.hint i{display:block;width:1px;height:34px;background:linear-gradient(var(--blue2),transparent)}
-body.nogl .hint{display:none}
-</style>
-<section class="hero" data-shape="brain" data-label="Intro">
-  <div class="wrap"><div class="col">
-    <div class="route rv">Towson, MD <b>→</b> New York, NY</div>
-    <h1 class="rv">I study how people think, then I <em>build</em> for them.</h1>
-    <p class="rv">Hi, I'm Gavriel. Most people call me Gabe. I'm a psychology major at <b>Towson University</b>, graduating in <b>May 2028</b>. I also design and build websites, a skill I taught myself with help from AI tools.</p>
-    <div class="btns rv">
-      <a class="btn main" href="#projects">See my work</a>
-      <a class="btn" href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">Résumé ↗</a>
-    </div>
-    <div class="hint rv"><i></i>Scroll and watch the shape change</div>
-  </div></div>
-</section>
+permissions:
+  contents: write
+  pages: write
 
-<style>
-.card h2{font-size:clamp(32px,4.4vw,50px)}
-.lede{color:var(--mute);font-size:clamp(16.5px,1.4vw,18px);margin-top:22px}
-.lede p{margin:0 0 16px}.lede p:last-child{margin:0}.lede b{color:var(--ink);font-weight:600}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
-.stat{border-radius:18px;padding:20px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.stat:first-child{background:var(--blue)!important;border-color:var(--blue)}
-.stat b{display:block;font-family:Fraunces,serif;font-size:clamp(30px,3.6vw,42px);line-height:1;margin-bottom:8px}
-.stat span{font-size:14px;opacity:.8}.stat:first-child span{opacity:1}
-@media(max-width:520px){.stats{grid-template-columns:minmax(0,1fr)}}
-.me{display:flex;align-items:center;gap:18px;margin-bottom:22px}
-.me img{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid var(--blue);box-shadow:0 0 0 6px rgba(74,108,255,.18);flex:none;background:#11131c}
-.me .kick{margin:0}
-.me span{display:block;color:var(--mute);font-size:14px}
-@media(max-width:520px){.me img{width:84px;height:84px}}
-.want{margin-top:12px}
-.want h3{font-size:clamp(24px,2.6vw,30px)}
-.want p{margin:14px 0 0;color:var(--mute)}.want b{color:var(--ink);font-weight:600}
-</style>
-<section id="about" data-shape="knot" data-label="About">
-  <div class="wrap"><div class="col">
-    <div class="card rv">
-      <div class="me">
-        <img src="/gabe.png" alt="Gabe Bernstein" width="104" height="104" loading="lazy" onerror="this.style.display='none'">
-        <div><div class="kick">About</div><span>Gabe Bernstein · Towson, MD</span></div>
-      </div>
-<h2>I'm interested in people and in building tools that make their lives easier.</h2>
-      <div class="lede">
-     <p>I'm a <b>junior</b> at Towson University studying psychology. I previously lived in New York for nearly four years, where I worked in customer-facing roles and learned to stay composed and efficient under pressure.</p>
-<p>I also design and build websites that solve everyday problems. I use AI tools in development and manage the domain and hosting myself.</p>
-      </div>
-    </div>
-    <div class="card want rv">
-      <h3>What I want to work on</h3>
-      <p>I'm most interested in research and data collection for <b>marketing and business</b>. I want to know why people choose what they choose, and I like the work of gathering the data that shows it.</p>
-      <p>I'm also curious about a few other areas:</p>
-      <div class="chips"><span>Education</span><span>Human development</span><span>Drug development</span><span>Therapy techniques</span></div>
-    </div>
-    <div class="stats rv">
-      <div class="stat"><b data-count="3">3</b><span>live web projects shipped</span></div>
-      <div class="stat"><b>May '28</b><span>B.A. Psychology, expected</span></div>
-      <div class="stat"><b>3+ yrs</b><span>working with customers</span></div>
-    </div>
-  </div></div>
-</section>
+concurrency:
+  group: news
+  cancel-in-progress: false
 
-<style>
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
-.facts div{border:1px solid var(--line);border-radius:16px;padding:18px}
-.facts b{display:block;font-family:Fraunces,serif;font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin-bottom:4px}
-.facts span{color:var(--mute);font-size:14px}
-.facts .hot{background:var(--blue);border-color:var(--blue)}.facts .hot span{color:#fff}
-@media(max-width:520px){.facts{grid-template-columns:minmax(0,1fr)}}
-</style>
-<section id="nyc" data-shape="city" data-label="New York">
-  <div class="wrap"><div class="col">
-    <div class="card rv">
-      <div class="kick">New York</div>
-<h2>I'm moving back to New York after I graduate.</h2>
-      <div class="lede">
-<p>I lived in New York for nearly four years, most recently working at <b>Levain Bakery</b> in Flatiron.</p>
-<p>I'm now in Maryland completing my degree at Towson and will move back after I graduate in May 2028.</p>
-      </div>
-      <div class="facts">
-        <div><b>Levain Bakery @ Flatiron</b><span>my most recent New York job</span></div>
-        <div class="hot"><b>Summer 2028</b><span>planned move back</span></div>
-      </div>
-    </div>
-  </div></div>
-</section>
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
 
-<style>
-.tl{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px}
-.tl li{padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.tl time{color:var(--mute);font-size:14px;font-weight:500}
-.tl h3{font-size:22px;margin:6px 0 2px}
-.tl .org{font-weight:500;margin-bottom:8px}
-.tl p{margin:0;color:var(--mute)}
-.tl li.now{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
-.tl li.now time::after{content:"Current";margin-left:10px;font-size:12px;color:#fff;background:var(--blue);border-radius:999px;padding:2px 9px}
-.head{display:inline-block}
-</style>
-<section id="experience" data-shape="helix" data-label="Experience">
-  <div class="wrap"><div class="col">
-    <div class="card head rv"><div class="kick">Experience</div><h2>Where I've worked</h2></div>
-    <ol class="tl">
-      <li class="rv now"><time>Apr 2026 to now</time><h3>Barista</h3><div class="org">Aveley Farms Coffee Roasters · Maryland</div><p>I prepare drinks and keep service moving during busy shifts. The job takes speed, and customers still expect a friendly experience.</p></li>
-    <li class="rv"><time>Sep 2025 to Apr 2026</time><h3>Team Member</h3><div class="org">Levain Bakery · Flatiron, NYC</div><p>Served customers at a high-volume bakery where orders had to be fast and accurate. Enjoyed meeting and working with people from all walks of life.</p></li>
-      <li class="rv"><time>2023 to 2025</time><h3>Concierge, fundraising, and food service</h3><div class="org">New York City</div><p>I worked as a front desk concierge, did fundraising outreach and held several food service jobs. Each one involved talking with and meeting new people every day, which I loved.</p></li>
-      <li class="rv"><time>B.A. expected May 2028</time><h3>Psychology student</h3><div class="org">Towson University</div><p>Completed coursework includes behavioral statistics, human development, social psychology and psychopathology. Next up are research methods, industrial-organizational psychology and educational psychology.</p></li>
-    </ol>
-  </div></div>
-</section>
+      - name: Pick the top 5 stories
+        run: |
+          cat > "$RUNNER_TEMP/news.mjs" <<'SCRIPT'
+          import fs from 'node:fs';
+          const FEEDS = [
+            ['NPR', 'https://feeds.npr.org/1001/rss.xml', 'npr.org'],
+            ['ABC News', 'https://abcnews.com/abcnews/topstories', 'abcnews.com abcnews.go.com'],
+            ['CBS News', 'https://www.cbsnews.com/latest/rss/main', 'cbsnews.com'],
+            ['PBS News', 'https://www.pbs.org/newshour/feeds/rss/headlines', 'pbs.org'],
+          ];
+          const NAMED = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', ndash: '–', mdash: '—', hellip: '…' };
+          const decode = s => s.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (m, e) =>
+            e[0] === '#' ? String.fromCodePoint(/^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1)) : NAMED[e.toLowerCase()] ?? m);
+          const field = (xml, tag) => {
+            const m = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)</${tag}>`, 'i').exec(xml);
+            return m ? decode(decode(m[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1'))).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim() : '';
+          };
+          const COMMON = new Set('a an the and or but of to in on at for from by with as is are was were be been has have had will would could can may after before over under into amid new says say said how why what who when where its his her their this that not no more than up out off about us u.s news year years day first one two people'.split(' '));
+          const words = t => new Set(t.toLowerCase().replace(/['’]s\b/g, '').replace(/[^a-z0-9. ]/g, ' ').split(/\s+/)
+            .map(w => w.replace(/^\.+|\.+$/g, '').replace(/(?<=[a-z]{3})s$/, '')).filter(w => w.length > 2 && !COMMON.has(w)));
+          const same = (a, b) => { let n = 0; for (const w of a) if (b.has(w)) n++; return n >= 3 || (n >= 2 && n / Math.min(a.size, b.size) >= 0.4); };
 
-<style>
-.pgrid{display:grid;gap:10px;margin-top:22px}
-.pj{display:flex;flex-direction:column;gap:8px;padding:26px;border-radius:20px;border:1px solid var(--line);background:var(--card);text-decoration:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .3s,border-color .3s}
-a.pj:hover{transform:translateY(-3px);border-color:var(--blue2)}
-.shot{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;margin-bottom:10px}
-.pj .tag{font-size:13px;font-weight:600;color:var(--blue2)}
-.pj h3{font-size:clamp(24px,2.6vw,30px)}
-.pj p{margin:0;color:var(--mute)}
-.pj .go{font-weight:600;margin-top:6px}
-.pj .go.off{color:var(--mute);font-weight:500;font-size:14px}
-.pj.big{background:var(--blue)!important;border-color:var(--blue)}
-.pj.big .tag,.pj.big p{color:#fff}
-.pj.big:hover{border-color:#fff}
-</style>
-<section id="projects" data-shape="grid" data-label="Projects">
-  <div class="wrap"><div class="col">
-    <div class="card head rv"><div class="kick">Projects</div><h2>Things I've made</h2></div>
-    <div class="pgrid" id="cards">
-      <a class="pj rv big" href="https://gavrielbernstein.com/orryx/" target="_blank" rel="noopener">
-        <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
-<defs><radialGradient id="oOrb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff0b8"/><stop offset=".3" stop-color="#ffd04a"/><stop offset=".65" stop-color="#e0a000"/><stop offset="1" stop-color="#4d3200"/></radialGradient><radialGradient id="oGlow"><stop offset="0" stop-color="#ffbb00" stop-opacity=".28"/><stop offset="1" stop-color="#ffbb00" stop-opacity="0"/></radialGradient></defs>
-<rect width="640" height="360" fill="#0e1011"/><circle cx="460" cy="180" r="230" fill="url(#oGlow)"/>
-<rect x="36" y="30" width="30" height="30" rx="8" fill="#ffbb00"/><circle cx="51" cy="46" r="7.5" fill="none" stroke="#0e1011" stroke-width="4"/><text x="78" y="53" font-size="23" font-weight="600" fill="#f7f2e6">Orryx</text>
-<g font-size="46" font-weight="600" letter-spacing="-2" fill="#f7f2e6"><text x="34" y="140">Just ask.</text><text x="34" y="190">Orryx has your</text><text x="34" y="240">semester.</text></g>
-<rect x="36" y="276" width="236" height="48" rx="24" fill="#ffbb00"/><text x="154" y="307" font-size="19" font-weight="600" text-anchor="middle" fill="#0e1011">Set up my semester</text>
-<ellipse cx="490" cy="186" rx="134" ry="38" fill="none" stroke="#a88422" stroke-width="2" transform="rotate(-16 490 186)"/><circle cx="490" cy="186" r="88" fill="url(#oOrb)"/>
-<g stroke="#343a42" fill="#191d22"><rect x="392" y="40" width="190" height="62" rx="13"/><rect x="432" y="264" width="180" height="62" rx="13"/></g>
-<g font-size="15" fill="#aaa79f"><text x="408" y="65">Due Thursday</text><text x="448" y="289">Chem 111 final</text></g><g font-size="18" fill="#f7f2e6"><text x="408" y="89">Calc II problem set</text><text x="448" y="313">Need <tspan fill="#ffcf4d" font-weight="600">81%</tspan> for a B</text></g>
-        </svg>
-        <span class="tag">Student planner</span><h3>Orryx</h3><p>A planner for Towson students that keeps classes, work, money and health in one place. AI helps import each syllabus, so students don't have to enter every due date by hand.</p>
-        <span class="go">Open project ↗</span>
-      </a>
-      <a class="pj rv" href="https://gavrielbernstein.com/optimize-ai/" target="_blank" rel="noopener">
-        <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
-<rect width="640" height="360" fill="#06070b"/><text x="34" y="66" font-size="42" font-weight="600" letter-spacing="-1.5" fill="#fff">Optimizing AI</text>
-<path d="M34 114a20 20 0 0 1 20-20H320V360H34Z" fill="#12151d"/><path d="M320 94H586a20 20 0 0 1 20 20V360H320Z" fill="#cfc6ff"/>
-<g font-size="17" font-weight="600" fill="#fff"><text x="56" y="132">How long should answers be?</text><text x="56" y="216">How should it sound?</text><text x="56" y="300">What if you're wrong?</text></g>
-<g fill="#cfc6ff"><rect x="56" y="145" width="74" height="38" rx="9"/><rect x="56" y="229" width="70" height="38" rx="9"/><rect x="56" y="313" width="146" height="38" rx="9"/></g>
-<g fill="none" stroke="#5b606e"><rect x="138" y="145" width="92" height="38" rx="9"/><rect x="134" y="229" width="98" height="38" rx="9"/></g>
-<g font-size="17" text-anchor="middle"><g fill="#15122a" font-weight="600"><text x="93" y="170">Short</text><text x="91" y="254">Plain</text><text x="129" y="338">Tell me straight</text></g><g fill="#fff"><text x="184" y="170">Medium</text><text x="183" y="254">Friendly</text></g></g>
-<g fill="#15122a"><text x="344" y="134" font-size="22" font-weight="600">Your instructions</text><g font-size="17"><text x="344" y="170">Keep answers short. Put the</text><text x="344" y="194">answer in the first sentence.</text><text x="344" y="230">If I'm wrong, say so first</text><text x="344" y="254">and explain why.</text></g></g>
-<rect x="344" y="284" width="176" height="46" rx="10" fill="#ff7a59"/><text x="432" y="313" font-size="18" font-weight="600" text-anchor="middle" fill="#15122a">Copy instructions</text>
-        </svg>
-        <span class="tag">AI tool</span><h3>Optimizing AI</h3><p>Get better answers from Claude. Build your own custom instructions in a few clicks, or copy one of 20 ready-made prompts for school, writing, decisions and building things.</p>
-        <span class="go">Open project ↗</span>
-      </a>
-      <div class="pj rv">
-        <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
-<rect width="640" height="360" fill="#dfe6ea"/><path d="M60 40 236 58V330L60 312Z" fill="#fff"/><path d="M236 58 404 40V312L236 330Z" fill="#f3f0e8"/><path d="M404 40 580 58V330L404 312Z" fill="#17505a"/>
-<g transform="translate(84 0) skewY(5.8)"><text y="84" font-size="19" font-weight="600" fill="#b23a2e">Myth</text><g font-size="17" font-weight="600" fill="#1d2a30"><text y="116">Everyone with</text><text y="142">ASPD is violent.</text></g><path d="M36 190 92 246M92 190 36 246" stroke="#b23a2e" stroke-width="13" stroke-linecap="round"/></g>
-<g transform="translate(256 0) skewY(-6.1)"><text y="108" font-size="19" font-weight="600" fill="#17705f">Fact</text><g font-size="17" font-weight="600" fill="#1d2a30"><text y="140">Research says</text><text y="166">otherwise.</text></g><path d="M30 246 54 270 100 214" fill="none" stroke="#17705f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g>
-<g transform="translate(428 0) skewY(5.8)" fill="#fff"><g font-family="Fraunces,Georgia,serif" font-weight="600"><text y="110" font-size="46">ASPD</text><text y="150" font-size="20">Myth vs. Fact</text></g><path d="M0 178H60" stroke="#f0b95a" stroke-width="5"/><g font-size="14"><text y="212">Antisocial</text><text y="234">personality disorder</text></g></g>
-        </svg>
-        <span class="tag">Psychology · PSYC 261</span><h3>ASPD: Myth vs. Fact</h3><p>A group brochure on antisocial personality disorder for my psychopathology course. Many people assume that everyone with ASPD is violent. We took common myths like that one and answered them with research.</p>
-        <span class="go off">Class project</span>
-      </div>
-      <a class="pj rv" href="https://gavrielbernstein.com/gratitude-jar/" target="_blank" rel="noopener">
-        <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
-<defs><radialGradient id="jGlow"><stop offset="0" stop-color="#f9dc98"/><stop offset="1" stop-color="#fdfaf2" stop-opacity="0"/></radialGradient></defs>
-<rect width="640" height="360" fill="#fdfaf2"/><circle cx="488" cy="196" r="190" fill="url(#jGlow)"/>
-<g font-size="42" font-weight="600" letter-spacing="-1.5" fill="#2b1d3d"><text x="34" y="112">One good thing</text><text x="34" y="160">a day.</text></g>
-<g font-size="19" fill="#665a78"><text x="36" y="202">Write one sentence. Drop it in.</text><text x="36" y="229">Shake the jar on a hard day.</text></g>
-<rect x="36" y="262" width="186" height="52" rx="15" fill="#c9432d"/><text x="129" y="295" font-size="20" font-weight="600" text-anchor="middle" fill="#fff">Start your jar</text>
-<rect x="418" y="54" width="140" height="42" rx="10" fill="#c9843f"/><rect x="406" y="94" width="164" height="206" rx="38" fill="#e5f0f4" stroke="#b7d1de" stroke-width="9"/>
-<g><rect x="426" y="262" width="42" height="23" rx="5" fill="#f4b52e"/><rect x="474" y="264" width="42" height="23" rx="5" fill="#f28a6b"/><rect x="514" y="246" width="40" height="23" rx="5" fill="#9fd3c5" transform="rotate(-14 534 257)"/><rect x="430" y="228" width="42" height="23" rx="5" fill="#c6b3ef" transform="rotate(9 451 239)"/><rect x="478" y="226" width="42" height="23" rx="5" fill="#f7a8c6" transform="rotate(-8 499 237)"/><rect x="452" y="194" width="42" height="23" rx="5" fill="#9fd3c5" transform="rotate(12 473 205)"/><rect x="500" y="190" width="42" height="23" rx="5" fill="#f4b52e" transform="rotate(-20 521 201)"/></g>
-        </svg>
-        <span class="tag">Daily habit</span><h3>Gratitude Jar</h3><p>A daily habit tool. Users write down one good thing each day, then shake the jar to bring back an old entry when they need a reminder.</p>
-        <span class="go">Open project ↗</span>
-      </a>
-      <a class="pj rv" href="#top">
-        <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
-<rect width="640" height="360" fill="#06070b"/><path d="M0 52H640" stroke="#22242c"/><text x="34" y="34" font-family="Fraunces,Georgia,serif" font-size="20" font-weight="600" fill="#f2f3f7">Gabe Bernstein</text><rect x="524" y="11" width="84" height="31" rx="8" fill="#3553e6"/><text x="566" y="32" font-size="15" font-weight="600" text-anchor="middle" fill="#fff">Contact</text>
-<g fill="none" stroke="#7f96ff" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="0 8.5" transform="rotate(-14 470 180) translate(0 24)"><ellipse cx="470" cy="180" rx="8" ry="112"/><ellipse cx="470" cy="180" rx="42" ry="112"/><ellipse cx="470" cy="180" rx="74" ry="112"/><ellipse cx="470" cy="180" rx="98" ry="112"/><ellipse cx="470" cy="180" rx="112" ry="112"/><ellipse cx="470" cy="96" rx="74" ry="9"/><ellipse cx="470" cy="136" rx="103" ry="12"/><ellipse cx="470" cy="180" rx="112" ry="13"/><ellipse cx="470" cy="224" rx="103" ry="12"/><ellipse cx="470" cy="264" rx="74" ry="9"/></g>
-<g font-family="Fraunces,Georgia,serif" font-size="42" font-weight="600" letter-spacing="-1" fill="#f2f3f7"><text x="34" y="124">I study how</text><text x="34" y="170">people think,</text><text x="34" y="216">then I <tspan font-style="italic" fill="#aab9ff">build</tspan></text><text x="34" y="262">for them.</text></g>
-<rect x="34" y="292" width="142" height="42" rx="21" fill="#3553e6"/><text x="105" y="319" font-size="17" font-weight="600" text-anchor="middle" fill="#fff">See my work</text>
-        </svg>
-        <span class="tag">Ongoing</span><h3>This website</h3><p>I built this site with help from AI. The 3D shape in the background changes as you scroll.</p>
-        <span class="go">Back to top ↑</span>
-      </a>
-    </div>
-  </div></div>
-</section>
+          const lists = await Promise.all(FEEDS.map(async ([source, url, hosts]) => {
+            try {
+              const r = await fetch(url, { headers: { 'user-agent': 'gavrielbernstein.com news reader' }, signal: AbortSignal.timeout(20000) });
+              if (!r.ok) throw new Error('HTTP ' + r.status);
+              const xml = await r.text();
+              const items = [...xml.matchAll(/<item[\s>][\s\S]*?<\/item>/gi)].map(m => ({
+                title: field(m[0], 'title'), link: field(m[0], 'link'), when: Date.parse(field(m[0], 'pubDate')), source,
+              })).filter(x => {
+                let u; try { u = new URL(x.link); } catch { return false; }
+                const ours = hosts.split(' ').some(h => u.hostname === h || u.hostname.endsWith('.' + h));
+                const age = Date.now() - x.when;
+                return x.title && u.protocol === 'https:' && ours && !/\/videos?\//.test(u.pathname) && !/^(live|watch|video)\b\s*:/i.test(x.title) && age > -36e5 && age < 864e5;
+              }).slice(0, 25);
+              console.log(source + ': ' + items.length + ' stories');
+              return items;
+            } catch (e) { console.log(source + ' did not load: ' + e.message); return []; }
+          }));
 
-<!-- ESSAYS: one <a class="pj rv"> card per essay. Copy a whole card to add another. -->
-<style>
-#essays{min-height:100vh}
-.es .tag{display:flex;flex-wrap:wrap;gap:4px 10px}
-.es time,.es .date{color:var(--mute);font-weight:500}
-.es .todo{align-self:flex-start;font-size:12px;font-weight:600;color:#06070b;background:#ffcf4d;border-radius:999px;padding:3px 10px}
-</style>
-<section id="essays" data-shape="book" data-label="Essays">
-  <div class="wrap"><div class="col">
-    <div class="card head rv"><div class="kick">Essays</div><h2>Things I've written</h2></div>
-    <div class="pgrid es">
-      <a class="pj rv" href="/essays/essay-name/">
-        <span class="tag">AI and society <span class="date">December 22, 2026</span></span><h3>Kaczynski's Warning About AI, Checked Against 2026</h3><p>Ted Kaczynski warned in 1995 that people would drift into depending on machines. I check that warning against what AI is doing now, and explain why his case for revolution fails.</p>
-        <span class="go">Read essay →</span>
-      </a>
-    </div>
-  </div></div>
-</section>
+          // Group the same story across outlets. More outlets covering it = bigger story. Ties go to whatever sits higher in its feed.
+          const groups = [];
+          lists.forEach(list => list.forEach((x, place) => {
+            x.place = place; x.words = words(x.title);
+            const g = groups.find(g => g.some(y => same(x.words, y.words)));
+            if (g) g.push(x); else groups.push([x]);
+          }));
+          const outlets = g => new Set(g.map(x => x.source)).size, best = g => Math.min(...g.map(x => x.place));
+          groups.sort((a, b) => outlets(b) - outlets(a) || best(a) - best(b));
+          const used = {}, items = [];
+          for (const limit of [2, 5]) for (const g of groups) {
+            if (items.length === 5 || g.done) continue;
+            const x = g.filter(x => (used[x.source] || 0) < limit).sort((a, b) => (used[a.source] || 0) - (used[b.source] || 0) || a.place - b.place)[0];
+            if (!x) continue;
+            g.done = true; used[x.source] = (used[x.source] || 0) + 1;
+            items.push({ title: x.title, link: x.link, source: x.source });
+          }
+          if (items.length < 5) { console.error('Only ' + items.length + ' stories found. Keeping the old news.json.'); process.exit(1); }
 
-<style>
-.groups{display:grid;gap:22px;margin-top:26px}
-.groups h3{font-size:20px}
-</style>
-<section id="skills" data-shape="orbit" data-label="Skills">
-  <div class="wrap"><div class="col">
-    <div class="card rv">
-      <div class="kick">Skills</div><h2>What I'm good at</h2>
-      <div class="groups" id="skills-list">
-        <div><h3>People</h3><div class="chips"><span>Customer service under pressure</span><span>Clear, friendly communication</span><span>Fundraising and outreach</span><span>Teamwork on busy shifts</span></div></div>
-        <div><h3>Psychology</h3><div class="chips"><span>Writing from research sources</span><span>Explaining research in plain language</span><span>Behavioral statistics</span></div></div>
-        <div><h3>Building</h3><div class="chips"><span>Website design and launch</span><span>AI-assisted development</span><span>3D on the web (Three.js)</span><span>GitHub Pages, domains and DNS</span></div></div>
-      </div>
-    </div>
-  </div></div>
-</section>
+          let old = {}; try { old = JSON.parse(fs.readFileSync('news.json', 'utf8')); } catch {}
+          const fresh = JSON.stringify(old.items) === JSON.stringify(items) && Date.now() - Date.parse(old.updated) < 3 * 36e5;
+          if (fresh) console.log('Same headlines as last time, nothing to save.');
+          else fs.writeFileSync('news.json', JSON.stringify({ updated: new Date().toISOString(), items }, null, 2) + '\n');
+          items.forEach(x => console.log('- ' + x.title + ' (' + x.source + ')'));
+          SCRIPT
+          node "$RUNNER_TEMP/news.mjs"
 
-<style>
-.music{background:linear-gradient(135deg,rgba(74,108,255,.28),rgba(12,14,22,.8))!important}
-.music p{color:var(--mute);margin:16px 0 24px;max-width:46ch}
-.music iframe{display:block;width:100%;height:352px;border:0;border-radius:14px;margin-bottom:20px;background:rgba(0,0,0,.3)}
-.music .btn{background:#fff;color:#06070b;border-color:#fff}
-.music .btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
-</style>
-<section id="music" data-shape="wave" data-label="Music">
-  <div class="wrap"><div class="col">
-    <div class="card music rv">
-      <div class="kick">Music</div>
-      <h2>I make my own music.</h2>
-      <p>I write and release my own songs on Spotify. Finishing a song is hard and sharing it is harder, but I keep putting them out.</p>
-      <iframe src="https://open.spotify.com/embed/artist/1iZTH9G8xPuWK9AmPCMnie?utm_source=generator&theme=0" title="Gabe Bernstein on Spotify" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
-      <a class="btn" href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Open in Spotify ↗</a>
-    </div>
-  </div></div>
-</section>
-
-<style>
-#contact{padding:18vh 0 14vh}
-#contact h2{font-size:clamp(40px,6vw,72px);max-width:14ch}
-#contact p{color:var(--mute);margin:20px 0 30px;max-width:48ch}
-.mail{display:flex;align-items:center;gap:10px;width:fit-content;margin-top:20px;padding:4px 0;background:none;border:0;font:inherit;font-weight:600;color:var(--blue2);cursor:pointer;text-align:left}
-.mail small{font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 10px;transition:color .2s,border-color .2s}
-.mail:hover small{color:var(--ink);border-color:var(--ink)}
-</style>
-<section id="contact" data-shape="globe" data-label="Contact">
-  <div class="wrap"><div class="col">
-    <div class="card rv">
-      <div class="kick">Contact</div>
-      <h2>Looking for an intern? Let's talk.</h2>
-      <p>I'm looking for an internship or part-time work now, ideally in research or data collection for marketing or business. I'm also open to other roles that involve working with people, and I can build websites. I'm moving back to New York in summer 2028 and will be looking for a full-time position there.</p>
-      <div class="btns">
-        <a class="btn main" href="mailto:gabe.berns@gmail.com">Email me</a>
-        <a class="btn" href="https://www.linkedin.com/in/gabe-bernstein-a59680119/" target="_blank" rel="noopener">LinkedIn ↗</a>
-        <a class="btn" href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">View résumé ↗</a>
-      </div>
-      <button class="mail" id="copy" type="button" data-email="gabe.berns@gmail.com" aria-label="Copy email address gabe.berns@gmail.com">gabe.berns@gmail.com <small aria-live="polite">Copy</small></button>
-    </div>
-  </div></div>
-</section>
-</main>
-
-<style>
-footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mute);font-size:14px;background:rgba(6,7,11,.85)}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
-footer a{text-decoration:none}footer a:hover{color:var(--ink)}
-</style>
-<footer>
-  <div class="wrap"><span>© <span id="yr">2026</span> Gavriel Bernstein · Towson, MD</span><span><a href="https://www.linkedin.com/in/gabe-bernstein-a59680119/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">Résumé</a> · <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Spotify</a></span></div>
-</footer>
-
-<script>
-{
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-// live project count counts the project cards that open a live site
-const countEl=document.querySelector('[data-count]');
-if(countEl){const live=document.querySelectorAll('#cards a[target="_blank"]').length;countEl.dataset.count=live;countEl.textContent=live}
-
-const menu=document.getElementById('menu'),links=document.getElementById('links');
-function setMenu(open){links.classList.toggle('open',open);menu.setAttribute('aria-expanded',open);menu.setAttribute('aria-label',open?'Close menu':'Open menu');menu.textContent=open?'✕':'☰'}
-menu.addEventListener('click',()=>setMenu(!links.classList.contains('open')));
-links.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
-addEventListener('keydown',e=>{if(e.key==='Escape'&&links.classList.contains('open')){setMenu(false);menu.focus()}});
-document.addEventListener('click',e=>{if(links.classList.contains('open')&&!e.target.closest('header nav'))setMenu(false)});
-const desk=matchMedia('(min-width:901px)');
-(desk.addEventListener?desk.addEventListener.bind(desk,'change'):desk.addListener.bind(desk))(e=>{if(e.matches)setMenu(false)});
-
-const secs=[...document.querySelectorAll('[data-shape]')];
-const rail=document.getElementById('rail');
-rail.innerHTML=secs.map((s,i)=>`<a href="#${s.id||'top'}" data-i="${i}"><span>${s.dataset.label}</span><i></i></a>`).join('');
-const dots=[...rail.querySelectorAll('a')];
-
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');io.unobserve(e.target);
-  const c=e.target.querySelector('[data-count]');
-  if(c&&!reduce){const n=+c.dataset.count;let k=0;c.textContent=0;const t=setInterval(()=>{c.textContent=++k;if(k>=n)clearInterval(t)},160)}}),{threshold:.15});
-document.querySelectorAll('.rv').forEach(el=>io.observe(el));
-
-const bar=document.getElementById('bar');
-const clamp=x=>Math.max(0,Math.min(1,x));
-function progress(){const mid=innerHeight*.5;let i=0;
-  for(let k=0;k<secs.length;k++)if(secs[k].getBoundingClientRect().top<=mid)i=k;
-  if(i>=secs.length-1)return secs.length-1;
-  const a=secs[i].getBoundingClientRect().top,b=secs[i+1].getBoundingClientRect().top;
-  return i+clamp((mid-a)/(b-a))}
-window.__progress=progress;
-let active=-1;
-function onScroll(){const h=document.documentElement;bar.style.width=(100*h.scrollTop/Math.max(1,h.scrollHeight-innerHeight))+'%';
-  const r=Math.round(progress());if(r===active)return;active=r;
-  dots.forEach((d,i)=>{const on=i===r;d.classList.toggle('on',on);if(on)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')})}
-let ticking=false;
-addEventListener('scroll',()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{ticking=false;onScroll()})},{passive:true});
-onScroll();
-
-const cp=document.getElementById('copy'),cpLabel=cp.querySelector('small');let cpTimer;
-cp.addEventListener('click',async()=>{const email=cp.dataset.email;
-  try{await navigator.clipboard.writeText(email);cpLabel.textContent='Copied'}
-  catch(err){location.href='mailto:'+email;return}
-  clearTimeout(cpTimer);cpTimer=setTimeout(()=>{cpLabel.textContent='Copy'},1800)});
-
-document.getElementById('yr').textContent=new Date().getFullYear();
-}
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
-{
-const canvas=document.getElementById('gl');
-let ok=!!window.THREE;
-let renderer;
-if(ok){try{renderer=new THREE.WebGLRenderer({canvas,antialias:innerWidth>=760})}catch(e){ok=false}}
-if(!ok){document.body.classList.add('nogl');canvas.remove()}
-else{
-let alive=true;
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();alive=false;document.body.classList.add('nogl');canvas.style.display='none'});
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const small=innerWidth<760;
-const N=small?2500:8000;
-renderer.setPixelRatio(Math.min(devicePixelRatio,small?1.5:2));
-renderer.setClearColor(0x06070b,1);
-const scene=new THREE.Scene();
-const cam=new THREE.PerspectiveCamera(50,1,.1,100);cam.position.set(0,0,9);
-const group=new THREE.Group();scene.add(group);
-const rnd=Math.random,TAU=Math.PI*2;
-const clamp=x=>Math.max(0,Math.min(1,x));
-function make(fn){const a=new Float32Array(N*3);for(let i=0;i<N;i++){const p=fn(i);a[i*3]=p[0];a[i*3+1]=p[1];a[i*3+2]=p[2]}return a}
-
-// one shape per section, in page order
-const blocks=[];for(let gx=-5;gx<=5;gx++)for(let gz=-3;gz<=3;gz++){const d=Math.hypot(gx*.6,gz);
-  blocks.push([gx*.44,gz*.44,.34,.4+Math.pow(rnd(),2)*3*Math.max(.3,1-d/6)+(gx===0&&gz===0?1.7:0)])}
-const centers=[[-1.55,-.95,0],[1.55,-.95,0],[0,1.6,0]];
-const shapes={
- brain:()=>make(()=>{const u=rnd()*2-1,th=rnd()*TAU,s=Math.sqrt(1-u*u);let x=s*Math.cos(th),y=u,z=s*Math.sin(th);
-   const f=1+.08*Math.sin(x*9+y*4)*Math.cos(z*8-y*3),k=.88+rnd()*.12;x*=f*k;y*=f*k;z*=f*k;
-   return[(x*1.2+(x>0?.13:-.13))*1.7,y*1.45,z*1.5*1.5]}),
- knot:()=>make(()=>{const t=rnd()*TAU,r=Math.cos(3*t)+2.2,a=rnd()*TAU,rad=.3*Math.sqrt(rnd());
-   return[(r*Math.cos(2*t)+Math.cos(a)*rad)*.8,(r*Math.sin(2*t)+Math.sin(a)*rad)*.8,(-Math.sin(3*t)*1.2+(rnd()-.5)*.3)*.8]}),
- city:()=>make(()=>{const b=blocks[(rnd()*blocks.length)|0],w=b[2],h=b[3];let x=(rnd()-.5)*w,z=(rnd()-.5)*w,y=rnd()*h;
-   if(rnd()<.15)y=h;else{const s=(rnd()*4)|0;if(s===0)x=w/2;else if(s===1)x=-w/2;else if(s===2)z=w/2;else z=-w/2;y=Math.round(y*7)/7}
-   return[b[0]+x,y-1.7,b[1]+z]}),
- helix:()=>make(()=>{const r=1.1;
-   if(rnd()<.2){const t=Math.floor(rnd()*26)/26,a=t*Math.PI*6,m=rnd()*2-1;return[Math.cos(a)*r*m,(t-.5)*5.2,Math.sin(a)*r*m]}
-   const t=rnd(),a=t*Math.PI*6+(rnd()<.5?0:Math.PI);return[Math.cos(a)*r+(rnd()-.5)*.08,(t-.5)*5.2,Math.sin(a)*r+(rnd()-.5)*.08]}),
- grid:()=>make(()=>{const c=[0,1,2].map(()=>((rnd()*3)|0)-1),p=[rnd()-.5,rnd()-.5,rnd()-.5],ax=(rnd()*3)|0;
-   [0,1,2].filter(k=>k!==ax).forEach(k=>p[k]=rnd()<.5?-.5:.5);return[c[0]*1.2+p[0]*.8,c[1]*1.2+p[1]*.8,c[2]*1.2+p[2]*.8]}),
- // open book: two curved pages with lines of text, page edges and a cover
- book:()=>make(()=>{const W=2.15,H=1.5,side=rnd()<.5?-1:1,q=rnd();
-   const at=(u,y,d)=>[side*u*W,y,.62*Math.sin(Math.PI*Math.pow(u,.62))*(1-.3*u)-d];
-   if(q<.5){const row=(rnd()*7)|0,end=row===6?.5:row===2?.66:.86;let u,n=0;
-     do{u=.15+rnd()*(end-.15)}while(n++<8&&Math.sin(u*31+row*5.3+side*2)>.8);
-     return at(u,1.08-row*.36+(rnd()-.5)*.03,0)}
-   if(q<.52)return at(rnd(),(rnd()*2-1)*H,0);
-   if(q<.6)return at(.01*rnd(),(rnd()*2-1)*H,rnd()*.3);
-   const cover=q>.88,g=cover?.1:0,d=cover?.36:((rnd()*3)|0)*.09,r=rnd();
-   if(r<.42)return at(1+g/W,(rnd()*2-1)*(H+g),d);
-   return at(rnd()*(1+g/W),(rnd()<.5?-1:1)*(H+g),d)}),
- orbit:()=>make(i=>{const c=centers[i%3];
-   if(rnd()<.78){const u=rnd()*2-1,th=rnd()*TAU,s=Math.sqrt(1-u*u),r=.8;return[c[0]+s*Math.cos(th)*r,c[1]+u*r,c[2]+s*Math.sin(th)*r]}
-   const d=centers[(i+1)%3],t=rnd();return[c[0]+(d[0]-c[0])*t,c[1]+(d[1]-c[1])*t,(rnd()-.5)*.05]}),
- wave:()=>make(()=>{const x=(rnd()-.5)*7,z=(rnd()-.5)*3.2;return[x,Math.sin(x*1.6)*Math.cos(z*1.2)*.6,z]}),
- globe:()=>make(i=>{const y=1-(i/(N-1))*2,r=Math.sqrt(1-y*y),th=i*2.39996;return[Math.cos(th)*r*2.3,y*2.3,Math.sin(th)*r*2.3]})
-};
-const secs=[...document.querySelectorAll('[data-shape]')];
-const S=secs.map(s=>shapes[s.dataset.shape]());
-const MUSIC=secs.findIndex(s=>s.dataset.shape==='wave');
-const BOOK=secs.findIndex(s=>s.dataset.shape==='book');let turn=0;
-
-const pos=new Float32Array(N*3),col=new Float32Array(N*3),size=new Float32Array(N),ph=new Float32Array(N);
-const pal=[new THREE.Color('#4a6cff'),new THREE.Color('#7f96ff'),new THREE.Color('#e4e9ff')];
-for(let i=0;i<N;i++){const r=rnd(),c=pal[r<.55?0:r<.86?1:2];col.set([c.r,c.g,c.b],i*3);size[i]=(small?1.1:.7)+rnd()*(r<.86?1.1:1.8);ph[i]=rnd()*TAU}
-pos.set(S[0]);
-function points(p,c,s,op){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
-  g.setAttribute('aColor',new THREE.BufferAttribute(c,3));g.setAttribute('aSize',new THREE.BufferAttribute(s,1));
-  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-    uniforms:{uPR:{value:renderer.getPixelRatio()},uOp:{value:op}},
-    vertexShader:`attribute vec3 aColor;attribute float aSize;uniform float uPR;varying vec3 vC;varying float vA;
-      void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=aSize*uPR*(28./-mv.z);vC=aColor;vA=smoothstep(18.,5.,-mv.z);}`,
-    fragmentShader:`uniform float uOp;varying vec3 vC;varying float vA;
-      void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,d);gl_FragColor=vec4(vC,a*a*vA*uOp);}`});
-  const o=new THREE.Points(g,m);o.frustumCulled=false;return o}
-const cloud=points(pos,col,size,small?.75:.95);group.add(cloud);
-
-// faint dust that fills the whole background
-const D=small?300:1000,dp=new Float32Array(D*3),dc=new Float32Array(D*3),ds=new Float32Array(D);
-for(let i=0;i<D;i++){dp.set([(rnd()-.5)*30,(rnd()-.5)*18,-rnd()*14+3],i*3);dc.set([.6,.68,1],i*3);ds[i]=.5+rnd()*.8}
-const dust=points(dp,dc,ds,.35);scene.add(dust);
-
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
-  const wide=w>=1000;group.position.x=wide?2.7:0;group.scale.setScalar(wide?1:w<760?.72:.85);cloud.material.uniforms.uOp.value=wide?.95:.55;
-  if(reduce)requestAnimationFrame(frame)}
-
-let target=window.__progress(),cur=target,mx=0,my=0;
-addEventListener('scroll',()=>{target=window.__progress()},{passive:true});
-addEventListener('resize',()=>{target=window.__progress()});
-addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
-const ease=x=>x*x*x*(x*(x*6-15)+10);
-const clock=new THREE.Clock();
-function frame(){
-  if(!alive)return;
-  const t=reduce?0:clock.getElapsedTime();
-  cur=reduce?target:cur+(target-cur)*.07;
-  const i=Math.min(Math.floor(cur),S.length-1),f=cur-i,A=S[i],B=S[Math.min(i+1,S.length-1)];
-  const k=ease(clamp((f-.3)/.7)),burst=Math.sin(k*Math.PI)*.9,mw=MUSIC<0?0:clamp(1-Math.abs(cur-MUSIC));
-  for(let n=0;n<N;n++){const j=n*3,p=ph[n];
-    let x=A[j]+(B[j]-A[j])*k,y=A[j+1]+(B[j+1]-A[j+1])*k,z=A[j+2]+(B[j+2]-A[j+2])*k;
-    x+=Math.cos(p)*Math.sin(p*1.7)*burst+Math.sin(t*.7+p)*.025;
-    y+=Math.sin(p*2.3)*burst+Math.cos(t*.6+p)*.025+mw*Math.sin(t*2.2+x*1.8)*.3;
-    z+=Math.cos(p*1.3)*burst;
-    pos[j]=x;pos[j+1]=y;pos[j+2]=z}
-  cloud.geometry.attributes.position.needsUpdate=true;
-  // the book turns to face the reader; every other shape keeps its slow spin
-  const spin=t*.07+cur*.85,bk=BOOK<0?0:i===BOOK?1-k:i+1===BOOK?k:0;
-  if(bk===0||bk===1)turn=Math.round(spin/TAU)*TAU;
-  group.rotation.y=spin+(turn+Math.sin(t*.4)*.22-spin)*bk+mx*.35;
-  group.rotation.x=.12+my*.2+Math.sin(t*.3)*.04-bk*.42;
-  dust.rotation.y=t*.01;dust.position.y=-cur*.6;
-  renderer.render(scene,cam);
-  if(!reduce||Math.abs(target-cur)>.001)requestAnimationFrame(frame)}
-addEventListener('resize',resize);resize();
-frame();
-if(reduce)addEventListener('scroll',()=>requestAnimationFrame(frame),{passive:true});
-}
-}
-</script>
-</body>
-</html>
+      - name: Save news.json and refresh the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add news.json
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git config user.name "news-robot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update news"
+          for i in 1 2 3; do
+            git pull --rebase && git push && break
+            if [ "$i" = 3 ]; then exit 1; fi
+            sleep 5
+          done
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent || echo "::warning::Saved the news, but could not ask GitHub Pages to rebuild."
