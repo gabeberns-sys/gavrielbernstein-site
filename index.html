@@ -669,15 +669,62 @@ addEventListener('resize',()=>{target=window.__progress()});
 addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
 const ease=x=>x*x*x*(x*(x*6-15)+10);
 const clock=new THREE.Clock();
+// ===== FIRST SCREEN: a moving sphere that turns into objects on its own =====
+// Order: sphere, brain (psychology), coffee cup (barista), laptop (websites), skyscraper (New York), music notes, and around again.
+const ball=(x,y,z,r,sx=1,sy=1)=>()=>{const u=rnd()*2-1,a=rnd()*TAU,s=Math.sqrt(1-u*u);return[x+s*Math.cos(a)*r*sx,y+u*r*sy,z+s*Math.sin(a)*r]};
+const curve=(f,r)=>()=>{const c=f(rnd()),p=ball(0,0,0,r)();return[c[0]+p[0],c[1]+p[1],(c[2]||0)+p[2]]};
+const line=(a,b,r=.04)=>curve(t=>[0,1,2].map(k=>a[k]+(b[k]-a[k])*t),r);
+const ring=(x,y,r)=>()=>{const a=rnd()*TAU;return[x+Math.cos(a)*r,y+(rnd()-.5)*.05,Math.sin(a)*r]};
+const wall=(x,y0,r0,y1,r1)=>()=>{const t=rnd(),a=rnd()*TAU,r=r0+(r1-r0)*t;return[x+Math.cos(a)*r,y0+(y1-y0)*t,Math.sin(a)*r]};
+const box=(x,y,z,w,h,d,edge=.5)=>()=>{const p=[rnd()-.5,rnd()-.5,rnd()-.5],a=(rnd()*3)|0;p[a]=rnd()<.5?-.5:.5;if(rnd()<edge){const b=(a+1+((rnd()*2)|0))%3;p[b]=rnd()<.5?-.5:.5}return[x+p[0]*w,y+p[1]*h,z+p[2]*d]};
+const blend=parts=>{const sum=parts.reduce((a,p)=>a+p[0],0);return make(()=>{let r=rnd()*sum,k=0;while(k<parts.length-1&&r>parts[k][0])r-=parts[k++][0];return parts[k][1]()})};
+const tower=(y0,y1,w)=>()=>{const h=y1-y0;let p=box(0,(y0+y1)/2,0,w,h,w,.35)();if(rnd()<.6){p[0]=Math.round(p[0]/.13)*.13;p[0]=Math.max(-w/2,Math.min(w/2,p[0]))}return p};
+const HERO=[
+ make(i=>{const y=1-(i/(N-1))*2,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r*1.75,y*1.75,Math.sin(a)*r*1.75]}),
+ (b=>{for(let j=0;j<b.length;j+=3){const x=b[j],z=b[j+2];b[j]=(x*.75+z*.66)*.88;b[j+1]*=.88;b[j+2]=(z*.75-x*.66)*.88}return b})(shapes.brain()),
+ blend([[5,wall(-.25,-1,.72,.65,1.08)],[1.3,ring(-.25,.65,1.08)],[.5,ring(-.25,-1,.72)],[1.3,()=>{const a=rnd()*TAU,r=1*Math.sqrt(rnd());return[-.25+Math.cos(a)*r,.48,Math.sin(a)*r]}],[1.2,curve(t=>{const a=-1.35+t*2.7;return[.72+Math.cos(a)*.62,-.12+Math.sin(a)*.5]},.07)],[1.5,()=>{const a=rnd()*TAU,r=.7+rnd()*.95;return[-.25+Math.cos(a)*r,-1.1+(r-.7)*.14,Math.sin(a)*r]}],[.7,ring(-.25,-.97,1.65)],...[-.7,-.25,.2].map((x,k)=>[.5,curve(t=>[x+.13*Math.sin(t*7+k),.85+t*(k===1?1.15:.85)],.03)])]),
+ blend([[1.9,box(0,.45,-.55,3.1,2,.06,.8)],[1.1,box(0,.45,-.5,2.8,1.72,.02,1)],[3.2,()=>{const x=(rnd()-.5)*3.5,z=(rnd()-.5)*1.9;return rnd()<.45?[x,-.62-(z+.95)*.24,z+.4]:[(rnd()<.5?-1:1)*(rnd()<.6?1.75:rnd()*1.75),-.62-(z+.95)*.24,rnd()<.4?1.35:z+.4]}],
+  ...[[[-.45,.95],[-.95,.45],[-.45,-.05]],[[.45,.95],[.95,.45],[.45,-.05]]].flatMap(q=>[[.75,line([...q[0],-.45],[...q[1],-.45],.045)],[.75,line([...q[1],-.45],[...q[2],-.45],.045)]]),[.85,line([.2,1.05,-.45],[-.2,-.15,-.45],.045)]]),
+ blend([[3.4,tower(-2,-1.25,2)],[4.2,tower(-1.25,.7,1.25)],[1.6,tower(.7,1.15,.9)],[.8,tower(1.15,1.45,.55)],[.5,line([0,1.45,0],[0,2.25,0],.035)],[1.1,box(-1.45,-1.45,-.2,.7,1.1,.7)],[1.1,box(1.45,-1.55,-.1,.75,.9,.75)]]),
+ blend([[2.2,ball(-.95,-1.15,0,.5,1.15,.8)],[2.2,ball(1.05,-.85,0,.5,1.15,.8)],[1.5,line([-.45,-1.1,0],[-.45,1.3,0],.055)],[1.5,line([1.55,-.8,0],[1.55,1.6,0],.055)],[2.6,()=>{const t=rnd(),v=rnd();return[-.45+t*2,1.02+t*.3+v*.36,(rnd()-.5)*.18]}]])
+];
+// how long things take, in seconds
+const MORPH=1.6,REST_BALL=1.2,REST_SHAPE=3.2;
+const heroPos=new Float32Array(N*3);let from=0,to=0,next=0,since=0,over=false;
+function step(t){ // sphere, object, sphere, next object...
+  from=to;if(to===0||over){next=next%(HERO.length-1)+1;to=next}else to=0;since=t}
+function mold(t){
+  if(reduce){heroPos.set(HERO[1]);return}
+  const took=over?.9:MORPH,rest=over?.9:to===0?REST_BALL:REST_SHAPE;
+  if(t-since>took+rest)step(t);
+  const k=ease(clamp((t-since)/took)),swell=Math.sin(k*Math.PI)*.4,A=HERO[from],B=HERO[to],c=Math.cos(t*.55),s=Math.sin(t*.55);
+  const wa=from===0?1-k:0,wb=to===0?k:0,ballness=wa+wb;
+  for(let n=0;n<N;n++){const j=n*3,p=ph[n];
+    let ax=A[j],ay=A[j+1],az=A[j+2],bx=B[j],by=B[j+1],bz=B[j+2];
+    if(from===0){const x=ax;ax=x*c+az*s;az=az*c-x*s}
+    if(to===0){const x=bx;bx=x*c+bz*s;bz=bz*c-x*s}
+    let x=ax+(bx-ax)*k,y=ay+(by-ay)*k,z=az+(bz-az)*k;
+    // slow ripples keep the sphere alive
+    const w=1+ballness*.045*Math.sin(x*2.3+t*1.5)*Math.cos(y*2.6-t*1.1);
+    heroPos[j]=x*w+Math.cos(p*3)*swell*.5;heroPos[j+1]=y*w+Math.sin(p*2.3)*swell*.5;heroPos[j+2]=z*w+Math.cos(p*1.3)*swell*.5}}
+// pointing at it flips through the objects faster; a tap on a phone jumps to the next one
+const onStage=e=>{const r=stage.getBoundingClientRect();return cur<.6&&e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom};
+const settled=t=>t-since>(over?.9:MORPH);
+if(!reduce){
+  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const now=onStage(e);if(now&&!over){const t=clock.getElapsedTime(),done=settled(t);over=true;if(done)step(t)}else if(!now)over=false},{passive:true});
+  document.documentElement.addEventListener('pointerleave',()=>{over=false});
+  addEventListener('click',e=>{if(!onStage(e)||e.target.closest('a,button'))return;const t=clock.getElapsedTime();if(settled(t)){const o=over;over=true;step(t);over=o}});
+}
 function frame(){
   if(!alive)return;
   const t=reduce?0:clock.getElapsedTime();
   cur=reduce?target:cur+(target-cur)*.07;
-  const i=Math.min(Math.floor(cur),S.length-1),f=cur-i,A=S[i],B=S[Math.min(i+1,S.length-1)];
+  const i=Math.min(Math.floor(cur),S.length-1),f=cur-i,A=i?S[i]:heroPos,B=S[Math.min(i+1,S.length-1)];
   // first screen: find the open space between the intro and the panel, in 3D units
-  const sr=stage.getBoundingClientRect(),px=innerHeight/8.394,sx=(sr.left+sr.width/2-innerWidth/2)/px,sy=(innerHeight/2-(sr.top+sr.height/2))/px,ss=Math.min(1,sr.width/px/4.9,sr.height/px/4);
+  const sr=stage.getBoundingClientRect(),px=innerHeight/8.394,sx=(sr.left+sr.width/2-innerWidth/2)/px,sy=(innerHeight/2-(sr.top+sr.height/2))/px,ss=Math.min(1,sr.width/px/4.3,sr.height/px/4.6);
   const s0=secs[0].getBoundingClientRect(),hold=i?.3:Math.min(.8,Math.max(.6,(Math.min(sr.bottom,s0.bottom)-s0.top)/Math.max(1,s0.height)*.8));
   const k=ease(clamp((f-hold)/(1-hold))),burst=Math.sin(k*Math.PI)*.9,mw=MUSIC<0?0:clamp(1-Math.abs(cur-MUSIC));
+  if(i===0)mold(t);
   for(let n=0;n<N;n++){const j=n*3,p=ph[n];
     let x=A[j]+(B[j]-A[j])*k,y=A[j+1]+(B[j+1]-A[j+1])*k,z=A[j+2]+(B[j+2]-A[j+2])*k;
     x+=Math.cos(p)*Math.sin(p*1.7)*burst+Math.sin(t*.7+p)*.025;
@@ -688,10 +735,10 @@ function frame(){
   const h0=i===0?1-k:0;group.position.x=baseX+(sx-baseX)*h0;group.position.y=sy*h0;group.scale.setScalar(baseS+(ss-baseS)*h0);
   cloud.material.uniforms.uOp.value=baseOp+(.95-baseOp)*h0;
   // the book turns to face the reader; every other shape keeps its slow spin
-  const spin=t*.07+cur*.85,bk=BOOK<0?0:i===BOOK?1-k:i+1===BOOK?k:0;
+  const spin=t*.07+cur*.85,bk=h0||(BOOK<0?0:i===BOOK?1-k:i+1===BOOK?k:0);
   if(bk===0||bk===1)turn=Math.round(spin/TAU)*TAU;
   group.rotation.y=spin+(turn+Math.sin(t*.4)*.22-spin)*bk+mx*.35;
-  group.rotation.x=.12+my*.2+Math.sin(t*.3)*.04-bk*.42;
+  group.rotation.x=.12+my*.2+Math.sin(t*.3)*.04-(h0?0:bk*.42);
   dust.rotation.y=t*.01;dust.position.y=-cur*.6;
   renderer.render(scene,cam);
   if(!reduce||Math.abs(target-cur)>.001)requestAnimationFrame(frame)}
