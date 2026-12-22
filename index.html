@@ -59,7 +59,8 @@ main:focus{outline:none}
 .bar{position:fixed;top:0;left:0;height:2px;width:0;background:var(--blue);z-index:5}
 header{position:sticky;top:0;background:rgba(6,7,11,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:4}
 header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
-.logo{font-family:Fraunces,serif;font-weight:600;font-size:20px;text-decoration:none}
+.logo{font-family:Fraunces,serif;font-weight:600;font-size:20px;text-decoration:none;white-space:nowrap}
+@media(max-width:350px){.logo{font-size:18px}header .wrap{gap:8px}}
 header nav{display:flex;gap:2px;align-items:center}
 .links{display:flex;gap:2px;align-items:center}
 header nav a{text-decoration:none;color:var(--mute);font-size:15px;padding:10px 12px;border-radius:8px;white-space:nowrap}
@@ -67,7 +68,7 @@ header nav a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
 header nav .cta{color:#fff;background:var(--blue);font-weight:600;margin-left:6px}
 header nav .cta:hover{background:#fff;color:#06070b}
 .menu{display:none;align-items:center;justify-content:center;width:44px;height:44px;margin-left:6px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
-@media(max-width:860px){
+@media(max-width:900px){
   .menu{display:inline-flex}
   .links{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:8px clamp(18px,4vw,44px) 14px;background:rgba(6,7,11,.97);border-bottom:1px solid var(--line)}
   .links.open{display:flex}
@@ -87,7 +88,7 @@ header nav .cta:hover{background:#fff;color:#06070b}
     <a class="logo" href="#top">Gabe Bernstein</a>
     <nav aria-label="Main">
       <div class="links" id="links">
-        <a href="#about">About</a><a href="#nyc">New York</a><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#skills">Skills</a><a href="#music">Music</a>
+        <a href="#about">About</a><a href="#nyc">New York</a><a href="#experience">Experience</a><a href="#projects">Projects</a><a href="#essays">Essays</a><a href="#skills">Skills</a><a href="#music">Music</a>
       </div>
       <a class="cta" href="#contact">Contact</a>
       <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links">☰</button>
@@ -102,6 +103,7 @@ section{padding:16vh 0}
 .hero{min-height:calc(100svh - 64px);display:grid;align-items:center;padding:8vh 0 12vh}
 .route{display:inline-flex;gap:10px;align-items:center;font-weight:600;font-size:14px;padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);margin-bottom:28px}
 .route b{color:var(--blue2)}
+.hero .wrap{width:100%}
 .hero h1{font-size:clamp(44px,7.2vw,92px);max-width:12ch}
 .hero h1 em{font-style:italic;color:var(--blue2)}
 .hero p{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:46ch;margin:26px 0 34px}
@@ -305,6 +307,28 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--blue2)}
   </div></div>
 </section>
 
+<!-- ESSAYS: one <a class="pj rv"> card per essay. Copy a whole card to add another. -->
+<style>
+#essays{min-height:100vh}
+.es .tag{display:flex;flex-wrap:wrap;gap:4px 10px}
+.es time,.es .date{color:var(--mute);font-weight:500}
+.es .todo{align-self:flex-start;font-size:12px;font-weight:600;color:#06070b;background:#ffcf4d;border-radius:999px;padding:3px 10px}
+</style>
+<section id="essays" data-shape="book" data-label="Essays">
+  <div class="wrap"><div class="col">
+    <div class="card head rv"><div class="kick">Essays</div><h2>Things I've written</h2></div>
+    <div class="pgrid es">
+      <!-- PLACEHOLDER CARD START -->
+      <a class="pj rv" href="/essays/essay-name/">
+        <span class="todo">Placeholder</span>
+        <span class="tag">CLASS OR TOPIC <span class="date">MONTH DAY, YEAR</span></span><h3>ESSAY TITLE</h3><p>ONE OR TWO SENTENCE DESCRIPTION</p>
+        <span class="go">Read essay →</span>
+      </a>
+      <!-- PLACEHOLDER CARD END -->
+    </div>
+  </div></div>
+</section>
+
 <style>
 .groups{display:grid;gap:22px;margin-top:26px}
 .groups h3{font-size:20px}
@@ -388,7 +412,7 @@ menu.addEventListener('click',()=>setMenu(!links.classList.contains('open')));
 links.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&links.classList.contains('open')){setMenu(false);menu.focus()}});
 document.addEventListener('click',e=>{if(links.classList.contains('open')&&!e.target.closest('header nav'))setMenu(false)});
-const desk=matchMedia('(min-width:861px)');
+const desk=matchMedia('(min-width:901px)');
 (desk.addEventListener?desk.addEventListener.bind(desk,'change'):desk.addListener.bind(desk))(e=>{if(e.matches)setMenu(false)});
 
 const secs=[...document.querySelectorAll('[data-shape]')];
@@ -467,6 +491,17 @@ const shapes={
    const t=rnd(),a=t*Math.PI*6+(rnd()<.5?0:Math.PI);return[Math.cos(a)*r+(rnd()-.5)*.08,(t-.5)*5.2,Math.sin(a)*r+(rnd()-.5)*.08]}),
  grid:()=>make(()=>{const c=[0,1,2].map(()=>((rnd()*3)|0)-1),p=[rnd()-.5,rnd()-.5,rnd()-.5],ax=(rnd()*3)|0;
    [0,1,2].filter(k=>k!==ax).forEach(k=>p[k]=rnd()<.5?-.5:.5);return[c[0]*1.2+p[0]*.8,c[1]*1.2+p[1]*.8,c[2]*1.2+p[2]*.8]}),
+ // open book: two curved pages with lines of text, page edges and a cover
+ book:()=>make(()=>{const W=2.15,H=1.5,side=rnd()<.5?-1:1,q=rnd();
+   const at=(u,y,d)=>[side*u*W,y,.62*Math.sin(Math.PI*Math.pow(u,.62))*(1-.3*u)-d];
+   if(q<.5){const row=(rnd()*7)|0,end=row===6?.5:row===2?.66:.86;let u,n=0;
+     do{u=.15+rnd()*(end-.15)}while(n++<8&&Math.sin(u*31+row*5.3+side*2)>.8);
+     return at(u,1.08-row*.36+(rnd()-.5)*.03,0)}
+   if(q<.52)return at(rnd(),(rnd()*2-1)*H,0);
+   if(q<.6)return at(.01*rnd(),(rnd()*2-1)*H,rnd()*.3);
+   const cover=q>.88,g=cover?.1:0,d=cover?.36:((rnd()*3)|0)*.09,r=rnd();
+   if(r<.42)return at(1+g/W,(rnd()*2-1)*(H+g),d);
+   return at(rnd()*(1+g/W),(rnd()<.5?-1:1)*(H+g),d)}),
  orbit:()=>make(i=>{const c=centers[i%3];
    if(rnd()<.78){const u=rnd()*2-1,th=rnd()*TAU,s=Math.sqrt(1-u*u),r=.8;return[c[0]+s*Math.cos(th)*r,c[1]+u*r,c[2]+s*Math.sin(th)*r]}
    const d=centers[(i+1)%3],t=rnd();return[c[0]+(d[0]-c[0])*t,c[1]+(d[1]-c[1])*t,(rnd()-.5)*.05]}),
@@ -476,6 +511,7 @@ const shapes={
 const secs=[...document.querySelectorAll('[data-shape]')];
 const S=secs.map(s=>shapes[s.dataset.shape]());
 const MUSIC=secs.findIndex(s=>s.dataset.shape==='wave');
+const BOOK=secs.findIndex(s=>s.dataset.shape==='book');let turn=0;
 
 const pos=new Float32Array(N*3),col=new Float32Array(N*3),size=new Float32Array(N),ph=new Float32Array(N);
 const pal=[new THREE.Color('#4a6cff'),new THREE.Color('#7f96ff'),new THREE.Color('#e4e9ff')];
@@ -520,8 +556,11 @@ function frame(){
     z+=Math.cos(p*1.3)*burst;
     pos[j]=x;pos[j+1]=y;pos[j+2]=z}
   cloud.geometry.attributes.position.needsUpdate=true;
-  group.rotation.y=t*.07+cur*.85+mx*.35;
-  group.rotation.x=.12+my*.2+Math.sin(t*.3)*.04;
+  // the book turns to face the reader; every other shape keeps its slow spin
+  const spin=t*.07+cur*.85,bk=BOOK<0?0:i===BOOK?1-k:i+1===BOOK?k:0;
+  if(bk===0||bk===1)turn=Math.round(spin/TAU)*TAU;
+  group.rotation.y=spin+(turn+Math.sin(t*.4)*.22-spin)*bk+mx*.35;
+  group.rotation.x=.12+my*.2+Math.sin(t*.3)*.04-bk*.42;
   dust.rotation.y=t*.01;dust.position.y=-cur*.6;
   renderer.render(scene,cam);
   if(!reduce||Math.abs(target-cur)>.001)requestAnimationFrame(frame)}
