@@ -1,1 +1,80 @@
-aa
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10110f">
+  <title>WESTON — Design Studies</title>
+  <meta name="description" content="An independent collection of mobility and product design studies. WESTON — American by nature, engineered for what’s next.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#10110f;--panel:#171916;--panel2:#1d201c;--ink:#f1f0e9;--muted:#92958b;--line:#30332d;--accent:#d2a65b;--max:1440px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Manrope,Arial,sans-serif;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}button{font:inherit;color:inherit}.mono{font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.12em;font-size:10px;color:var(--muted)}
+    .shell{max-width:var(--max);margin:auto;padding:0 5.1vw}.topbar{height:82px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.wordmark{font-size:20px;font-weight:800;letter-spacing:.22em}.wordmark span{color:var(--accent)}.nav{display:flex;gap:34px;align-items:center}.nav a{font-size:11px;color:#c4c5bc;letter-spacing:.08em;text-transform:uppercase}.nav a:hover{color:var(--accent)}.status{display:flex;align-items:center;gap:9px}.dot{width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 12px #d2a65b88}
+    .hero{padding:92px 0 72px;display:grid;grid-template-columns:1.3fr .7fr;gap:50px;align-items:end}.eyebrow{display:flex;align-items:center;gap:13px;margin-bottom:24px}.eyebrow:before{content:'';height:1px;width:35px;background:var(--accent)}h1{font-size:clamp(54px,8.2vw,116px);line-height:.91;letter-spacing:-.085em;font-weight:600;margin:0;max-width:850px}h1 em{font-style:normal;color:var(--accent)}.hero-copy{max-width:350px;padding-bottom:8px}.hero-copy p{font-size:14px;line-height:1.85;color:#b2b4aa;margin:0 0 28px}.hero-meta{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:15px}
+    .section-head{display:flex;align-items:end;justify-content:space-between;border-top:1px solid var(--line);padding:24px 0 20px}.section-head h2{font-size:21px;letter-spacing:-.04em;font-weight:600;margin:0}.filters{display:flex;gap:7px;flex-wrap:wrap}.filter{border:1px solid var(--line);background:transparent;padding:9px 13px;border-radius:2px;color:var(--muted);font:10px 'DM Mono',monospace;text-transform:uppercase;letter-spacing:.08em;cursor:pointer;transition:.2s}.filter:hover,.filter.active{border-color:var(--accent);color:var(--ink);background:#d2a65b12}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.project{background:var(--panel);border:1px solid #262923;min-width:0;transition:transform .3s,border-color .3s;cursor:pointer}.project:hover{transform:translateY(-3px);border-color:#656044}.visual{height:clamp(220px,29vw,410px);position:relative;overflow:hidden;background:#20231f;display:flex;align-items:center;justify-content:center}.visual:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,#10110f66)}.visual img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(.72) brightness(.8);transition:transform .7s,filter .7s}.project:hover img{transform:scale(1.035);filter:saturate(.9) brightness(.9)}
+    .visual .placeholder{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 55%,#55594b 0,#292d27 35%,#1b1e1a 72%)}.placeholder:before{content:'';position:absolute;width:62%;height:38%;border:1px solid #a7a58c55;border-radius:50%;transform:perspective(300px) rotateX(64deg);box-shadow:0 20px 80px #0008}.placeholder span{font:11px 'DM Mono',monospace;letter-spacing:.18em;color:#b4b5a8;z-index:1}.visual-label{position:absolute;left:19px;top:18px;z-index:2}.visual-number{position:absolute;right:19px;top:18px;z-index:2}.project-info{padding:19px 20px 21px;display:flex;justify-content:space-between;align-items:end;gap:20px}.project-type{font:10px 'DM Mono',monospace;letter-spacing:.12em;color:var(--accent);text-transform:uppercase;margin-bottom:8px}.project h3{font-size:25px;letter-spacing:-.055em;font-weight:600;margin:0}.project-desc{font-size:11px;color:var(--muted);margin-top:7px}.arrow{border:1px solid var(--line);width:36px;height:36px;display:grid;place-items:center;font-size:17px;flex:none;transition:.2s}.project:hover .arrow{background:var(--accent);border-color:var(--accent);color:#111}
+    .headphones{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;background:#191b18;border:1px solid #292c26;min-height:300px}.headphones-art{position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at center,#41443a 0,#22251f 42%,#191b18 75%)}.headphones-art:before{content:'';width:190px;height:210px;border:13px solid #a7a79b;border-bottom-color:transparent;border-radius:100px 100px 25px 25px;position:absolute;transform:rotate(0deg);filter:drop-shadow(0 16px 20px #0008)}.headphones-art:after{content:'';position:absolute;width:240px;height:2px;background:#c1bda8;opacity:.25;transform:rotate(-22deg)}.ear{position:absolute;z-index:1;top:54%;width:45px;height:92px;border-radius:12px;background:linear-gradient(90deg,#343832,#85877a 48%,#252923);box-shadow:0 12px 25px #0008}.ear.left{margin-left:-180px}.ear.right{margin-left:180px}.headphones-copy{padding:42px;display:flex;flex-direction:column;justify-content:center}.headphones-copy h3{font-size:clamp(32px,4vw,54px);line-height:1;letter-spacing:-.07em;font-weight:600;margin:15px 0}.headphones-copy p{max-width:380px;color:#aeb0a6;font-size:12px;line-height:1.8}.tbd{display:inline-block;border:1px solid #655b42;color:var(--accent);padding:6px 9px;font:9px 'DM Mono',monospace;letter-spacing:.1em;width:max-content;margin-top:14px}
+    .principles{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;padding:70px 0 78px;border-bottom:1px solid var(--line)}.principle{border-top:1px solid var(--line);padding-top:17px}.principle strong{font-size:14px;font-weight:600;display:block;margin-bottom:9px}.principle p{font-size:11px;line-height:1.8;color:var(--muted);max-width:280px;margin:0}.footer{padding:27px 0 34px;display:flex;justify-content:space-between;gap:20px}.footer-mark{font-size:12px;font-weight:800;letter-spacing:.2em}.footer p{font:9px 'DM Mono',monospace;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin:0}
+    .modal{position:fixed;inset:0;background:#090a08eF;z-index:10;display:none;align-items:center;justify-content:center;padding:22px}.modal.open{display:flex}.modal-card{width:min(700px,100%);background:var(--panel);border:1px solid #44483e;padding:34px;position:relative}.close{position:absolute;right:17px;top:14px;background:none;border:0;color:var(--muted);font-size:24px;cursor:pointer}.modal-card h3{font-size:38px;letter-spacing:-.06em;margin:13px 0}.modal-card p{color:#b4b6ac;font-size:13px;line-height:1.8}.modal-bottom{border-top:1px solid var(--line);margin-top:25px;padding-top:16px;display:flex;justify-content:space-between}
+    @media(max-width:760px){.shell{padding:0 22px}.topbar{height:68px}.nav{gap:15px}.nav a{font-size:9px}.status{display:none}.hero{grid-template-columns:1fr;padding:65px 0 48px;gap:30px}.hero-copy{max-width:500px}.grid{grid-template-columns:1fr}.visual{height:65vw;max-height:390px}.headphones{grid-template-columns:1fr}.headphones-art{min-height:260px}.headphones-copy{padding:30px}.principles{grid-template-columns:1fr;gap:24px;padding:48px 0}.section-head{align-items:start;gap:18px;flex-direction:column}.footer{flex-direction:column}.project h3{font-size:23px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="shell topbar">
+    <a class="wordmark" href="#top" aria-label="Weston home">WEST<span>O</span>N</a>
+    <nav class="nav" aria-label="Main navigation"><a href="#collection">Collection</a><a href="#approach">Approach</a></nav>
+    <div class="status mono"><i class="dot"></i> Independent design studies</div>
+  </header>
+  <main id="top" class="shell">
+    <section class="hero">
+      <div><div class="eyebrow mono">A new American design language · Est. 2026</div><h1>Built for<br>the <em>open</em><br>road ahead.</h1></div>
+      <div class="hero-copy"><p>A collection of ideas across land, snow, sky, and sound. Different machines, one point of view: purposeful design, honest engineering, and a distinctly American spirit.</p><div class="hero-meta mono"><span>Design exploration</span><span>01 — 05</span></div></div>
+    </section>
+    <section id="collection">
+      <div class="section-head"><div><div class="mono" style="margin-bottom:8px">01 / The collection</div><h2>Objects in motion.</h2></div><div class="filters" role="group" aria-label="Filter projects"><button class="filter active" data-filter="all">All projects</button><button class="filter" data-filter="weston">WESTON</button><button class="filter" data-filter="audio">Audio</button></div></div>
+      <div class="grid">
+        <article class="project" data-category="weston" data-name="Automobile" data-detail="A modern American car study. Clean proportions, confident surfacing, and a driver-first interior. The aim is timeless rather than trend-led: restrained, capable, and unmistakably its own."><div class="visual"><div class="placeholder"><span>FORM STUDY / 001</span></div><span class="visual-label mono">WESTON / MOBILITY</span><span class="visual-number mono">01</span></div><div class="project-info"><div><div class="project-type">Automotive · Road</div><h3>Automobile</h3><div class="project-desc">A new expression of American motoring.</div></div><span class="arrow">↗</span></div></article>
+        <article class="project" data-category="weston" data-name="Motorcycle" data-detail="A focused two-wheel machine with mechanical character. The design balances a compact silhouette, purposeful hardware, and an uncluttered rider interface."><div class="visual"><div class="placeholder"><span>FORM STUDY / 002</span></div><span class="visual-label mono">WESTON / MOBILITY</span><span class="visual-number mono">02</span></div><div class="project-info"><div><div class="project-type">Powersports · Two wheel</div><h3>Motorcycle</h3><div class="project-desc">Mechanical character, reduced to its essentials.</div></div><span class="arrow">↗</span></div></article>
+        <article class="project" data-category="weston" data-name="Snowmobile" data-detail="A purpose-built winter machine. Rugged capability and cold-weather function, shaped with the same restraint and attention to proportion as the road-going collection."><div class="visual"><div class="placeholder"><span>FORM STUDY / 003</span></div><span class="visual-label mono">WESTON / MOBILITY</span><span class="visual-number mono">03</span></div><div class="project-info"><div><div class="project-type">Powersports · Snow</div><h3>Snowmobile</h3><div class="project-desc">Designed for the places roads don't reach.</div></div><span class="arrow">↗</span></div></article>
+        <article class="project" data-category="weston" data-name="Flying Car" data-detail="An early exploration of personal air mobility. A grounded, believable design study focused on clear architecture, practical proportions, and a calm user experience—not science-fiction styling."><div class="visual"><div class="placeholder"><span>FORM STUDY / 004</span></div><span class="visual-label mono">WESTON / MOBILITY</span><span class="visual-number mono">04</span></div><div class="project-info"><div><div class="project-type">Aerospace · Personal flight</div><h3>Flying car</h3><div class="project-desc">A different way to think about getting there.</div></div><span class="arrow">↗</span></div></article>
+      </div>
+      <article class="headphones" data-category="audio">
+        <div class="headphones-art" aria-label="Abstract headphone form study"><span class="ear left"></span><span class="ear right"></span></div>
+        <div class="headphones-copy"><div class="mono">05 / Personal audio</div><h3>Sound,<br>considered.</h3><p>A separate product identity in development. Exploring a quieter, more tactile approach to personal audio—comfortable forms, thoughtful materials, and a focus on the listening experience.</p><span class="tbd">BRAND NAME — TBD</span></div>
+      </article>
+    </section>
+    <section id="approach" class="principles">
+      <div class="principle"><div class="mono">01 / Character</div><strong>American by nature.</strong><p>Confident, independent, and grounded in the spirit of making things that matter.</p></div>
+      <div class="principle"><div class="mono">02 / Form</div><strong>Less, but better.</strong><p>Simple silhouettes. Clear proportions. Details that earn their place.</p></div>
+      <div class="principle"><div class="mono">03 / Purpose</div><strong>Designed to do.</strong><p>Every surface and decision should serve the machine, the person, or the experience.</p></div>
+    </section>
+    <footer class="footer"><div class="footer-mark">WESTON<span style="color:var(--accent)">.</span></div><p>Independent design explorations · 2026</p><p>Working name / Subject to evolve</p></footer>
+  </main>
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-card"><button class="close" aria-label="Close">×</button><div class="mono" id="modal-type">WESTON / DESIGN STUDY</div><h3 id="modal-title"></h3><p id="modal-detail"></p><div class="modal-bottom mono"><span>Concept exploration</span><span>WESTON · 2026</span></div></div></div>
+  <script>
+    const filters=[...document.querySelectorAll('.filter')];
+    filters.forEach(button=>button.addEventListener('click',()=>{
+      filters.forEach(item=>item.classList.toggle('active',item===button));
+      const filter=button.dataset.filter;
+      document.querySelectorAll('.project').forEach(card=>card.hidden=filter!=='all'&&card.dataset.category!==filter);
+      document.querySelector('.headphones').hidden=filter==='weston';
+    }));
+    const modal=document.querySelector('#modal');
+    document.querySelectorAll('.project').forEach(card=>card.addEventListener('click',()=>{
+      document.querySelector('#modal-title').textContent=card.dataset.name;
+      document.querySelector('#modal-detail').textContent=card.dataset.detail;
+      document.querySelector('#modal-type').textContent=card.dataset.category==='weston'?'WESTON / DESIGN STUDY':'AUDIO / DESIGN STUDY';
+      modal.classList.add('open');document.querySelector('.close').focus();
+    }));
+    function closeModal(){modal.classList.remove('open')}
+    document.querySelector('.close').addEventListener('click',closeModal);
+    modal.addEventListener('click',event=>{if(event.target===modal)closeModal()});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape')closeModal()});
+  </script>
+</body>
+</html>
