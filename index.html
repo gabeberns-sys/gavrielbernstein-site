@@ -32,7 +32,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,syste
 body.nogl{background:radial-gradient(60% 50% at 75% 40%,#1a2466,transparent),var(--bg)}
 h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0;letter-spacing:-.02em}
 a{color:inherit}
-#gl{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block}
+#gl{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;display:block}
 header,main,footer,.rail,.bar{position:relative;z-index:2}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,44px)}
 .col{width:min(620px,100%)}
@@ -578,173 +578,411 @@ setInterval(poll,6e4);document.addEventListener('visibilitychange',poll);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
+// ===== 3D BACKGROUND =====
+// One cloud of dots. JavaScript builds each shape once, then the graphics card moves every dot.
+// To reorder sections just move them in the page: each one names its shape with data-shape="...".
 const canvas=document.getElementById('gl');
 let ok=!!window.THREE;
 let renderer;
-if(ok){try{renderer=new THREE.WebGLRenderer({canvas,antialias:innerWidth>=760})}catch(e){ok=false}}
+const small=innerWidth<760;
+if(ok){try{renderer=new THREE.WebGLRenderer({canvas,antialias:!small,powerPreference:'high-performance'})}catch(e){ok=false}}
 if(!ok){document.body.classList.add('nogl');canvas.remove()}
 else{
 let alive=true;
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();alive=false;document.body.classList.add('nogl');canvas.style.display='none'});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const small=innerWidth<760;
-const N=small?2500:8000;
-renderer.setPixelRatio(Math.min(devicePixelRatio,small?1.5:2));
+
+// ---- settings that are safe to change ----
+const N=small?6000:16000;          // number of dots
+const MORPH=1.6,REST_BALL=1.2,REST_SHAPE=3.2; // first screen: seconds to change, to rest as a sphere, to rest as an object
+const FOLLOW=6.5;                  // how closely the shapes follow the scroll (higher = tighter)
+// each section: turn, tilt, camera distance, and its main color (all blues)
+const LOOK={
+  hero: [0,.12,9,'#4a6cff'],  grid:[.62,.5,8.8,'#3f74ff'],  knot:[.18,.1,8.6,'#6468ff'],
+  city: [.5,.13,8.2,'#3b66ff'], helix:[0,.04,8.8,'#3f94ff'], book:[0,-.42,8.6,'#7488ff'],
+  orbit:[.1,.3,8.9,'#4f7dff'], wave:[-.3,.12,8.8,'#7070ff'], globe:[0,.42,8.7,'#3d86ff']};
+
+let ratio=Math.min(devicePixelRatio||1,small?1.5:2);
+renderer.setPixelRatio(ratio);
 renderer.setClearColor(0x06070b,1);
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(50,1,.1,100);cam.position.set(0,0,9);
 const group=new THREE.Group();scene.add(group);
-const rnd=Math.random,TAU=Math.PI*2;
-const clamp=x=>Math.max(0,Math.min(1,x));
-function make(fn){const a=new Float32Array(N*3);for(let i=0;i<N;i++){const p=fn(i);a[i*3]=p[0];a[i*3+1]=p[1];a[i*3+2]=p[2]}return a}
-
-// one shape per section, in page order
-const blocks=[];for(let gx=-5;gx<=5;gx++)for(let gz=-3;gz<=3;gz++){const d=Math.hypot(gx*.6,gz);
-  blocks.push([gx*.44,gz*.44,.34,.4+Math.pow(rnd(),2)*3*Math.max(.3,1-d/6)+(gx===0&&gz===0?1.7:0)])}
-const centers=[[-1.55,-.95,0],[1.55,-.95,0],[0,1.6,0]];
-const shapes={
- brain:()=>make(()=>{const u=rnd()*2-1,th=rnd()*TAU,s=Math.sqrt(1-u*u);let x=s*Math.cos(th),y=u,z=s*Math.sin(th);
-   const f=1+.08*Math.sin(x*9+y*4)*Math.cos(z*8-y*3),k=.88+rnd()*.12;x*=f*k;y*=f*k;z*=f*k;
-   return[(x*1.2+(x>0?.13:-.13))*1.7,y*1.45,z*1.5*1.5]}),
- knot:()=>make(()=>{const t=rnd()*TAU,r=Math.cos(3*t)+2.2,a=rnd()*TAU,rad=.3*Math.sqrt(rnd());
-   return[(r*Math.cos(2*t)+Math.cos(a)*rad)*.8,(r*Math.sin(2*t)+Math.sin(a)*rad)*.8,(-Math.sin(3*t)*1.2+(rnd()-.5)*.3)*.8]}),
- city:()=>make(()=>{const b=blocks[(rnd()*blocks.length)|0],w=b[2],h=b[3];let x=(rnd()-.5)*w,z=(rnd()-.5)*w,y=rnd()*h;
-   if(rnd()<.15)y=h;else{const s=(rnd()*4)|0;if(s===0)x=w/2;else if(s===1)x=-w/2;else if(s===2)z=w/2;else z=-w/2;y=Math.round(y*7)/7}
-   return[b[0]+x,y-1.7,b[1]+z]}),
- helix:()=>make(()=>{const r=1.1;
-   if(rnd()<.2){const t=Math.floor(rnd()*26)/26,a=t*Math.PI*6,m=rnd()*2-1;return[Math.cos(a)*r*m,(t-.5)*5.2,Math.sin(a)*r*m]}
-   const t=rnd(),a=t*Math.PI*6+(rnd()<.5?0:Math.PI);return[Math.cos(a)*r+(rnd()-.5)*.08,(t-.5)*5.2,Math.sin(a)*r+(rnd()-.5)*.08]}),
- grid:()=>make(()=>{const c=[0,1,2].map(()=>((rnd()*3)|0)-1),p=[rnd()-.5,rnd()-.5,rnd()-.5],ax=(rnd()*3)|0;
-   [0,1,2].filter(k=>k!==ax).forEach(k=>p[k]=rnd()<.5?-.5:.5);return[c[0]*1.2+p[0]*.8,c[1]*1.2+p[1]*.8,c[2]*1.2+p[2]*.8]}),
- // open book: two curved pages with lines of text, page edges and a cover
- book:()=>make(()=>{const W=2.15,H=1.5,side=rnd()<.5?-1:1,q=rnd();
-   const at=(u,y,d)=>[side*u*W,y,.62*Math.sin(Math.PI*Math.pow(u,.62))*(1-.3*u)-d];
-   if(q<.5){const row=(rnd()*7)|0,end=row===6?.5:row===2?.66:.86;let u,n=0;
-     do{u=.15+rnd()*(end-.15)}while(n++<8&&Math.sin(u*31+row*5.3+side*2)>.8);
-     return at(u,1.08-row*.36+(rnd()-.5)*.03,0)}
-   if(q<.52)return at(rnd(),(rnd()*2-1)*H,0);
-   if(q<.6)return at(.01*rnd(),(rnd()*2-1)*H,rnd()*.3);
-   const cover=q>.88,g=cover?.1:0,d=cover?.36:((rnd()*3)|0)*.09,r=rnd();
-   if(r<.42)return at(1+g/W,(rnd()*2-1)*(H+g),d);
-   return at(rnd()*(1+g/W),(rnd()<.5?-1:1)*(H+g),d)}),
- orbit:()=>make(i=>{const c=centers[i%3];
-   if(rnd()<.78){const u=rnd()*2-1,th=rnd()*TAU,s=Math.sqrt(1-u*u),r=.8;return[c[0]+s*Math.cos(th)*r,c[1]+u*r,c[2]+s*Math.sin(th)*r]}
-   const d=centers[(i+1)%3],t=rnd();return[c[0]+(d[0]-c[0])*t,c[1]+(d[1]-c[1])*t,(rnd()-.5)*.05]}),
- wave:()=>make(()=>{const x=(rnd()-.5)*7,z=(rnd()-.5)*3.2;return[x,Math.sin(x*1.6)*Math.cos(z*1.2)*.6,z]}),
- globe:()=>make(i=>{const y=1-(i/(N-1))*2,r=Math.sqrt(1-y*y),th=i*2.39996;return[Math.cos(th)*r*2.3,y*2.3,Math.sin(th)*r*2.3]})
-};
-const secs=[...document.querySelectorAll('[data-shape]')];
-const S=secs.map(s=>shapes[s.dataset.shape]());
-const MUSIC=secs.findIndex(s=>s.dataset.shape==='wave');
-const BOOK=secs.findIndex(s=>s.dataset.shape==='book');let turn=0;
-
-const pos=new Float32Array(N*3),col=new Float32Array(N*3),size=new Float32Array(N),ph=new Float32Array(N);
-const pal=[new THREE.Color('#4a6cff'),new THREE.Color('#7f96ff'),new THREE.Color('#e4e9ff')];
-for(let i=0;i<N;i++){const r=rnd(),c=pal[r<.55?0:r<.86?1:2];col.set([c.r,c.g,c.b],i*3);size[i]=(small?1.1:.7)+rnd()*(r<.86?1.1:1.8);ph[i]=rnd()*TAU}
-pos.set(S[0]);
-function points(p,c,s,op){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
-  g.setAttribute('aColor',new THREE.BufferAttribute(c,3));g.setAttribute('aSize',new THREE.BufferAttribute(s,1));
-  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
-    uniforms:{uPR:{value:renderer.getPixelRatio()},uOp:{value:op}},
-    vertexShader:`attribute vec3 aColor;attribute float aSize;uniform float uPR;varying vec3 vC;varying float vA;
-      void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;gl_PointSize=aSize*uPR*(28./-mv.z);vC=aColor;vA=smoothstep(18.,5.,-mv.z);}`,
-    fragmentShader:`uniform float uOp;varying vec3 vC;varying float vA;
-      void main(){float d=length(gl_PointCoord-.5);float a=smoothstep(.5,0.,d);gl_FragColor=vec4(vC,a*a*vA*uOp);}`});
-  const o=new THREE.Points(g,m);o.frustumCulled=false;return o}
-const cloud=points(pos,col,size,small?.75:.95);group.add(cloud);
-
-// faint dust that fills the whole background
-const D=small?300:1000,dp=new Float32Array(D*3),dc=new Float32Array(D*3),ds=new Float32Array(D);
-for(let i=0;i<D;i++){dp.set([(rnd()-.5)*30,(rnd()-.5)*18,-rnd()*14+3],i*3);dc.set([.6,.68,1],i*3);ds[i]=.5+rnd()*.8}
-const dust=points(dp,dc,ds,.35);scene.add(dust);
-
-let baseX=0,baseS=1,baseOp=.95;const stage=document.getElementById('stage');
-function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
-  const wide=w>=1000;group.position.x=wide?2.7:0;group.scale.setScalar(wide?1:w<760?.72:.85);baseX=group.position.x;baseS=group.scale.x;baseOp=wide?.95:.55;
-  if(reduce)requestAnimationFrame(frame)}
-
-let target=window.__progress(),cur=target,mx=0,my=0;
-addEventListener('scroll',()=>{target=window.__progress()},{passive:true});
-addEventListener('resize',()=>{target=window.__progress()});
-addEventListener('pointermove',e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+const TAU=Math.PI*2,rnd=Math.random;
+const clamp=x=>Math.max(0,Math.min(1,x)),mix=(a,b,k)=>a+(b-a)*k;
 const ease=x=>x*x*x*(x*(x*6-15)+10);
-const clock=new THREE.Clock();
-// ===== FIRST SCREEN: a moving sphere that turns into objects on its own =====
-// Order: sphere, brain (psychology), coffee cup (barista), laptop (websites), skyscraper (New York), music notes, and around again.
+
+// ---------- SHAPES ----------
+// every dot is [x, y, z, tag]. The tag tells the graphics card what the dot is part of (a window, a car, a page...).
 const ball=(x,y,z,r,sx=1,sy=1)=>()=>{const u=rnd()*2-1,a=rnd()*TAU,s=Math.sqrt(1-u*u);return[x+s*Math.cos(a)*r*sx,y+u*r*sy,z+s*Math.sin(a)*r]};
 const curve=(f,r)=>()=>{const c=f(rnd()),p=ball(0,0,0,r)();return[c[0]+p[0],c[1]+p[1],(c[2]||0)+p[2]]};
 const line=(a,b,r=.04)=>curve(t=>[0,1,2].map(k=>a[k]+(b[k]-a[k])*t),r);
 const ring=(x,y,r)=>()=>{const a=rnd()*TAU;return[x+Math.cos(a)*r,y+(rnd()-.5)*.05,Math.sin(a)*r]};
 const wall=(x,y0,r0,y1,r1)=>()=>{const t=rnd(),a=rnd()*TAU,r=r0+(r1-r0)*t;return[x+Math.cos(a)*r,y0+(y1-y0)*t,Math.sin(a)*r]};
 const box=(x,y,z,w,h,d,edge=.5)=>()=>{const p=[rnd()-.5,rnd()-.5,rnd()-.5],a=(rnd()*3)|0;p[a]=rnd()<.5?-.5:.5;if(rnd()<edge){const b=(a+1+((rnd()*2)|0))%3;p[b]=rnd()<.5?-.5:.5}return[x+p[0]*w,y+p[1]*h,z+p[2]*d]};
-const blend=parts=>{const sum=parts.reduce((a,p)=>a+p[0],0);return make(()=>{let r=rnd()*sum,k=0;while(k<parts.length-1&&r>parts[k][0])r-=parts[k++][0];return parts[k][1]()})};
+const blend=parts=>{const sum=parts.reduce((a,p)=>a+p[0],0);return()=>{let r=rnd()*sum,k=0;while(k<parts.length-1&&r>parts[k][0])r-=parts[k++][0];return parts[k][1]()}};
 const tower=(y0,y1,w)=>()=>{const h=y1-y0;let p=box(0,(y0+y1)/2,0,w,h,w,.35)();if(rnd()<.6){p[0]=Math.round(p[0]/.13)*.13;p[0]=Math.max(-w/2,Math.min(w/2,p[0]))}return p};
+
+// the brain faces left: folded cortex, temporal lobe, cerebellum and stem
+const fold=(x,y,z)=>{const a=Math.sin(5.2*x+2.4*Math.sin(2.6*y+1.7*z)+1.3*Math.sin(4.1*z)),b=Math.sin(5.6*y+2.2*Math.sin(2.9*x-1.1*z)+.8);return 1-Math.min(Math.abs(a),Math.abs(b)*1.15)};
+const brain=()=>{for(let n=0;n<40;n++){const q=rnd(),u=rnd()*2-1,a=rnd()*TAU,s=Math.sqrt(1-u*u),dx=s*Math.cos(a),dy=u,dz=s*Math.sin(a),side=dz<0?-1:1;
+  if(q<.74){let x=dx*1.95,y=dy*1.3,z=Math.abs(dz)*1.3;if(y<0)y*=.55;y-=.1*x*x*.35;
+    const f=fold(x,y,z*side);if(f<.62&&rnd()>.1)continue;
+    if(Math.abs(y+.2-.16*x)<.07&&x<.75&&z>.5)continue; // the long side groove
+    const k=.95+.07*f;return[x*k,y*k+.35,side*(z*k+.05)]}
+  if(q<.86){const x=-.1+dx*1.12,y=-.42+dy*.42,z=.62+Math.abs(dz)*.52,f=fold(x*1.2,y*1.3,z);if(y>-.14||(f<.6&&rnd()>.12))continue;return[x,y+.12,side*z]}
+  if(q<.96){const y=dy*.44;if(Math.sin(y*46+dx*2)<-.1)continue;return[1.22+dx*.62,-.62+y,dz*.85]}
+  const t=rnd();return[.62+.22*t+Math.cos(a)*(.2-.06*t),-.55-1.15*t,Math.sin(a)*(.2-.06*t)]}
+  return[.7,-.9,0]};
+
+// first screen order: sphere, brain (psychology), coffee cup (barista), laptop (websites), skyscraper (New York), music notes
 const HERO=[
- make(i=>{const y=1-(i/(N-1))*2,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r*1.75,y*1.75,Math.sin(a)*r*1.75]}),
- (b=>{for(let j=0;j<b.length;j+=3){const x=b[j],z=b[j+2];b[j]=(x*.75+z*.66)*.88;b[j+1]*=.88;b[j+2]=(z*.75-x*.66)*.88}return b})(shapes.brain()),
+ i=>{const y=1-(i/(N-1))*2,r=Math.sqrt(1-y*y),a=i*2.39996;return[Math.cos(a)*r*1.75,y*1.75,Math.sin(a)*r*1.75]},
+ ()=>{const p=brain(),c=Math.cos(.42),s=Math.sin(.42);return[(p[0]*c+p[2]*s)*.98,p[1]*.98,(p[2]*c-p[0]*s)*.98]},
  blend([[5,wall(-.25,-1,.72,.65,1.08)],[1.3,ring(-.25,.65,1.08)],[.5,ring(-.25,-1,.72)],[1.3,()=>{const a=rnd()*TAU,r=1*Math.sqrt(rnd());return[-.25+Math.cos(a)*r,.48,Math.sin(a)*r]}],[1.2,curve(t=>{const a=-1.35+t*2.7;return[.72+Math.cos(a)*.62,-.12+Math.sin(a)*.5]},.07)],[1.5,()=>{const a=rnd()*TAU,r=.7+rnd()*.95;return[-.25+Math.cos(a)*r,-1.1+(r-.7)*.14,Math.sin(a)*r]}],[.7,ring(-.25,-.97,1.65)],...[-.7,-.25,.2].map((x,k)=>[.5,curve(t=>[x+.13*Math.sin(t*7+k),.85+t*(k===1?1.15:.85)],.03)])]),
  blend([[1.9,box(0,.45,-.55,3.1,2,.06,.8)],[1.1,box(0,.45,-.5,2.8,1.72,.02,1)],[3.2,()=>{const x=(rnd()-.5)*3.5,z=(rnd()-.5)*1.9;return rnd()<.45?[x,-.62-(z+.95)*.24,z+.4]:[(rnd()<.5?-1:1)*(rnd()<.6?1.75:rnd()*1.75),-.62-(z+.95)*.24,rnd()<.4?1.35:z+.4]}],
   ...[[[-.45,.95],[-.95,.45],[-.45,-.05]],[[.45,.95],[.95,.45],[.45,-.05]]].flatMap(q=>[[.75,line([...q[0],-.45],[...q[1],-.45],.045)],[.75,line([...q[1],-.45],[...q[2],-.45],.045)]]),[.85,line([.2,1.05,-.45],[-.2,-.15,-.45],.045)]]),
  blend([[3.4,tower(-2,-1.25,2)],[4.2,tower(-1.25,.7,1.25)],[1.6,tower(.7,1.15,.9)],[.8,tower(1.15,1.45,.55)],[.5,line([0,1.45,0],[0,2.25,0],.035)],[1.1,box(-1.45,-1.45,-.2,.7,1.1,.7)],[1.1,box(1.45,-1.55,-.1,.75,.9,.75)]]),
  blend([[2.2,ball(-.95,-1.15,0,.5,1.15,.8)],[2.2,ball(1.05,-.85,0,.5,1.15,.8)],[1.5,line([-.45,-1.1,0],[-.45,1.3,0],.055)],[1.5,line([1.55,-.8,0],[1.55,1.6,0],.055)],[2.6,()=>{const t=rnd(),v=rnd();return[-.45+t*2,1.02+t*.3+v*.36,(rnd()-.5)*.18]}]])
 ];
-// how long things take, in seconds
-const MORPH=1.6,REST_BALL=1.2,REST_SHAPE=3.2;
-const heroPos=new Float32Array(N*3);let from=0,to=0,next=0,since=0,over=false;
-function step(t){ // sphere, object, sphere, next object...
-  from=to;if(to===0||over){next=next%(HERO.length-1)+1;to=next}else to=0;since=t}
-function mold(t){
-  if(reduce){heroPos.set(HERO[1]);return}
-  const took=over?.9:MORPH,rest=over?.9:to===0?REST_BALL:REST_SHAPE;
-  if(t-since>took+rest)step(t);
-  const k=ease(clamp((t-since)/took)),swell=Math.sin(k*Math.PI)*.4,A=HERO[from],B=HERO[to],c=Math.cos(t*.55),s=Math.sin(t*.55);
-  const wa=from===0?1-k:0,wb=to===0?k:0,ballness=wa+wb;
-  for(let n=0;n<N;n++){const j=n*3,p=ph[n];
-    let ax=A[j],ay=A[j+1],az=A[j+2],bx=B[j],by=B[j+1],bz=B[j+2];
-    if(from===0){const x=ax;ax=x*c+az*s;az=az*c-x*s}
-    if(to===0){const x=bx;bx=x*c+bz*s;bz=bz*c-x*s}
-    let x=ax+(bx-ax)*k,y=ay+(by-ay)*k,z=az+(bz-az)*k;
-    // slow ripples keep the sphere alive
-    const w=1+ballness*.045*Math.sin(x*2.3+t*1.5)*Math.cos(y*2.6-t*1.1);
-    heroPos[j]=x*w+Math.cos(p*3)*swell*.5;heroPos[j+1]=y*w+Math.sin(p*2.3)*swell*.5;heroPos[j+2]=z*w+Math.cos(p*1.3)*swell*.5}}
-// pointing at it flips through the objects faster; a tap on a phone jumps to the next one
-const onStage=e=>{const r=stage.getBoundingClientRect();return cur<.6&&e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top&&e.clientY<r.bottom};
-const settled=t=>t-since>(over?.9:MORPH);
+
+// New York: the Empire State Building in the middle of a street grid
+const GROUND=-1.9,CELL=.8;
+const BLOCKS=(()=>{const b=[];let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  for(let gx=-2;gx<=2;gx++)for(let gz=-2;gz<=2;gz++){if(!gx&&!gz)continue;const d=Math.hypot(gx,gz),w=.46+r()*.1;
+    b.push([gx*CELL,gz*CELL,w,0,.45+Math.pow(r(),1.2)*2.2*Math.max(.35,1-d/4),w])}
+  [[.62,0,.8],[.5,.8,2.3],[.37,2.3,2.75],[.22,2.75,3.05]].forEach(([w,a,c])=>b.push([0,0,w,a,c,w]));return b})();
+const areas=BLOCKS.map(b=>(b[4]-b[3])*b[2]+.05),areaSum=areas.reduce((a,b)=>a+b,0);
+const city=()=>{const q=rnd();
+  if(q<.025)return[(rnd()-.5)*.03,GROUND+3.05+rnd()*.95,(rnd()-.5)*.03,2.6];
+  if(q<.1){const along=(rnd()-.5)*5*CELL,lane=(((rnd()*4)|0)-1.5)*CELL+(rnd()<.5?-.05:.05);return rnd()<.5?[along,GROUND,lane,3+rnd()*.99]:[lane,GROUND,along,4+rnd()*.99]}
+  let r=rnd()*areaSum,k=0;while(k<BLOCKS.length-1&&r>areas[k])r-=areas[k++];
+  const[bx,bz,w,y0,y1]=BLOCKS[k],h=y1-y0,face=(rnd()*4)|0;let u,y,tag;
+  if(rnd()<.5){const t=rnd()*(h*2+w);tag=2.2;if(t<h*2){u=(t<h?-.5:.5)*w;y=y0+rnd()*h}else{u=(rnd()-.5)*w;y=y1}}
+  else{const cols=Math.max(3,Math.round(w/.125)),rows=Math.max(2,Math.round(h/.16)),c=(rnd()*cols)|0,o=(rnd()*rows)|0;
+    u=((c+.5)/cols-.5)*w*.94+(rnd()-.5)*.035;y=y0+((o+.5)/rows)*h+(rnd()-.5)*.05;tag=.02+(((c*7.13+o*3.71+face*1.93+k*5.37)*.6180339)%1)*.96}
+  const e=w/2;return[bx+(face<2?u:face===2?e:-e),GROUND+y,bz+(face===0?e:face===1?-e:u),tag]};
+
+// Earth, from a small land map (Natural Earth, public domain), turned so New York faces you
+const LAND=atob('AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAf8Af/AAAAAAAAAAAAAAAAAAAAAAAA//////+AAAAAAAADgAAAAAAAAAAAABf+f///4AA+AAAAAB8AAAAAAAAAABwAz4f///wAAYAAAEAAGAAAAAAAAAAAPi/wAf//wAAAAADAAf/4AHAAAAAAAH4n38AP//gAAAAAMBD///8DAAAgDwACfw3/wP//gAAA4AMH///////wAf///////////////wAf2GwAAAAAAAAP///////////////gANAAgAAAAAAAAj////////////////////////////+AP/////4g4D4AAAH9/////////////Af/////gHgA4AAAP5///////////PwAHgP///gH0AAAAAH4/////////+CMAADAB///4H+AAAAGCx/////////8A8AAAAA////n/gAAAODj/////////wA4AAAAAf///v/wAAAbP///////////AwAAAAAP/////wAAAH////////////AAAAAAAH////8YAAAB///////////9AAAAAAAD////8EAAAB///////////9AAAAAAAD////+AAAAB//5fP//////4AAAAAAAD////gAAAAPxvwPP//////jAAAAAAAD////AAAAAfib//n/////+CAAAAAAAD///+AAAAAfADf/n////+MCAAAAAAAB///8AAAAAOeRP/3/////mOAAAAAAAA///8AAAAAH+AA///////E8AAAAAAAAf//wAAAAAP/gB///////hgAAAAAAAAP//gAAAAAf/7////////gAAAAAAAAAH/gwAAAAAf////f/////gAAAAAAAAAF+AQAAAAB///+/v/////AAAAAAAAAAC+AAAAAAD/////0X////AAAAAAAAAAAeAQAAAAD////f/D///8gAAAAAAAAAAfEEAAAAH////v/B/z/QAAAAAAAAAAAPMBgAAAD////v+A/B+gAAAAAAAAAAAD8AAAAAD////34AeB/AgAAAAAAAAAAAPAAAAAH////3wAcAfggAAAAAAAAAAADAAAAAD////+AAcAfgAAAAAAAAAAAABDwAAAD////9wAMATAYAAAAAAAAAAAA//AAAB/////gAOAQAIAAAAAAAAAAAAH/gAAA/////gACAIAIAAAAAAAAAAAAH/8AAAfH///AAAAsGAAAAAAAAAAAAAH/+AAAAB//+AAAAcOAAAAAAAAAAAAAP/+AAAAB//8AAAAc+gAAAAAAAAAAAAP//gAAAD//4AAAAMeggAAAAAAAAAAAP//8AAAB//wAAAAGdg+AAAAAAAAAAAf///AAAA//wAAAACAAPkAAAAAAAAAAP///gAAA//wAAAABwAHwAAAAAAAAAAP///AAAA//wAAAAAAIDYAAAAAAAAAAH///AAAAf/wAAAAAAAAAAAAAAAAAAAD//+AAAA//wgAAAAABxAAAAAAAAAAAD//+AAAA//xgAAAAAPxgAAAAAAAAAAA//+AAAA//zgAAAAAf/gAAAAAAAAAAAf/8AAAA//DgAAAAAf/wAAAAAAAAAAAf/8AAAAf/DAAAAAD//4CAAAAAAAAAAf/4AAAAf/DAAAAAH//8AAAAAAAAAAAf/AAAAAf+CAAAAAH//8AAAAAAAAAAA//AAAAAf8AAAAAAH//+AAAAAAAAAAA/+AAAAAP8AAAAAAH//+AAAAAAAAAAA/+AAAAAH4AAAAAAD//+AAAAAAAAAAA/8AAAAAHwAAAAAADwf8AAAAAAAAAAA/4AAAAAAAAAAAAACAH4AAAAAAAAAAB/wAAAAAAAAAAAAAAAD4AEAAAAAAAAB/AAAAAAAAAAAAAAAAAAAGAAAAAAAAB+AAAAAAAAAAAAAAAAAQAMAAAAAAAAB8AAAAAAAAAAAAAAAAAQAYAAAAAAAAB4AAAAAAAAAAAAAAAAAAAwAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAAD4AAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAA+AA//+//gAAAAAAAAAAAMAAAAAAADP/+H//////AAAAAAAAAAB+AAAAJf////8////////gAAAAAAPGB/AAAD///////////////gAAAf/////8AAAH//////////////+AABn/////+AAAH///////////////8AAE//////4ABw////////////////8AAAX//////nHg////////////////4AAAf/////////////////////////+AAAPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');
+const isLand=(lon,lat)=>{const c=Math.min(179,((lon+180)/2)|0),r=Math.min(89,((90-lat)/2)|0),i=r*180+c;return LAND.charCodeAt(i>>3)>>(7-(i&7))&1};
+const RAD=Math.PI/180,NYLON=-74;
+const onEarth=(lon,lat,tag)=>{const a=(lon-NYLON)*RAD,b=lat*RAD;return[Math.sin(a)*Math.cos(b)*2.2,Math.sin(b)*2.2,Math.cos(a)*Math.cos(b)*2.2,tag]};
+const globe=()=>{const q=rnd();
+  if(q<.045){const a=rnd()*TAU;return[Math.cos(a),Math.sin(a),0,3+((rnd()*3)|0)/3]}
+  if(q<.065){const a=rnd()*TAU,r=Math.sqrt(rnd())*1.7;return onEarth(NYLON+Math.cos(a)*r*1.3,40.7+Math.sin(a)*r,2)}
+  if(q<.27)return rnd()<.5?onEarth(((rnd()*12)|0)*30-180,Math.asin(rnd()*2-1)/RAD,0):onEarth(rnd()*360-180,((rnd()*5)|0)*30-60,0);
+  for(;;){const lon=rnd()*360-180,lat=Math.asin(rnd()*2-1)/RAD;if(lat>-60&&isLand(lon,lat))return onEarth(lon,lat,1)}};
+
+const TILT=[[.35,.2],[1.25,-.55],[-1.05,.35]]; // the three orbits
+const tilt=(p,k)=>{const[a,b]=TILT[k];let[x,y,z]=p,c=Math.cos(a),s=Math.sin(a);[y,z]=[y*c-z*s,y*s+z*c];c=Math.cos(b);s=Math.sin(b);[x,y]=[x*c-y*s,x*s+y*c];return[x,y,z]};
+const SHAPES={
+ hero:HERO[1],
+ // a 3 by 3 puzzle cube, outside faces only
+ grid:()=>{const ax=(rnd()*3)|0,c=[0,1,2].map(()=>((rnd()*3)|0)-1),p=[0,0,0],solid=((c[0]*5+c[1]*3+c[2]*7+ax*4+40)%4)===0;
+   let u=rnd()-.5,v=rnd()-.5;if(rnd()<(solid?.3:.86)){const m=.5/Math.max(Math.abs(u),Math.abs(v));u*=m;v*=m;const r=Math.hypot(u,v);if(r>.6){u*=.6/r;v*=.6/r}}
+   c[ax]=rnd()<.5?-1:1;const o=[0,1,2].filter(k=>k!==ax);p[ax]=c[ax]*1.72;p[o[0]]=c[o[0]]*1.15+u*.98;p[o[1]]=c[o[1]]*1.15+v*.98;return[...p,solid?1:0]},
+ // a rope of three strands tied in a knot
+ knot:()=>{const w=rnd(),t=w*TAU,at=t=>{const r=Math.cos(3*t)+2.2;return[r*Math.cos(2*t)*.72,r*Math.sin(2*t)*.72,-Math.sin(3*t)*.72]};
+   const c=at(t),d=at(t+.002),T=[d[0]-c[0],d[1]-c[1],d[2]-c[2]],l=Math.hypot(...T);T.forEach((v,k)=>T[k]=v/l);
+   const m=Math.hypot(T[1],T[0]),A=[T[1]/m,-T[0]/m,0],B=[T[1]*A[2]-T[2]*A[1],T[2]*A[0]-T[0]*A[2],T[0]*A[1]-T[1]*A[0]];
+   const a=((rnd()*3)|0)*TAU/3+t*11,b=rnd()*TAU,p=Math.cos(a)*.16+Math.cos(b)*.125,q=Math.sin(a)*.16+Math.sin(b)*.125;
+   return[c[0]+A[0]*p+B[0]*q,c[1]+A[1]*p+B[1]*q,c[2]+A[2]*p+B[2]*q,w]},
+ city,
+ // DNA: two rails and the rungs between them
+ helix:()=>{const at=(y,k)=>{const a=y*2.35+(k?2.5:0);return[Math.cos(a)*1.15,y,Math.sin(a)*1.15]};
+   if(rnd()<.36){const y=((rnd()*21|0)-10)*.235,a=at(y,0),b=at(y,1),m=rnd(),r=ball(0,0,0,.035)();return[mix(a[0],b[0],m)+r[0],y+r[1],mix(a[2],b[2],m)+r[2],m<.5?.6:.9]}
+   const k=rnd()<.5?0:1,p=at((rnd()-.5)*5,k),r=ball(0,0,0,.12)();return[p[0]+r[0],p[1]+r[1],p[2]+r[2],k?.3:0]},
+ // an open book with one page that keeps turning
+ book:()=>{const W=2.15,H=1.5,side=rnd()<.5?-1:1,q=rnd();
+   const at=(u,y,d)=>[side*u*W,y,.62*Math.sin(Math.PI*Math.pow(u,.62))*(1-.3*u)-d,0];
+   if(q<.15){const e=rnd();let u=rnd(),y=(rnd()*2-1)*H;if(e<.3)u=1;else if(e<.62)y=(rnd()<.5?-1:1)*H;else{u=.15+rnd()*.7;y=1.08-((rnd()*7)|0)*.36+(rnd()-.5)*.03}
+     return[u*W,y*.985,.5*Math.sin(Math.PI*u)*.6,1+u*.9]}
+   if(q<.55){const row=(rnd()*7)|0,end=row===6?.5:row===2?.66:.86;let u,n=0;
+     do{u=.15+rnd()*(end-.15)}while(n++<8&&Math.sin(u*31+row*5.3+side*2)>.8);
+     const p=at(u,1.08-row*.36+(rnd()-.5)*.03,0);p[3]=.5;return p}
+   if(q<.57)return at(rnd(),(rnd()*2-1)*H,0);
+   if(q<.64)return at(.01*rnd(),(rnd()*2-1)*H,rnd()*.3);
+   const cover=q>.88,g=cover?.1:0,d=cover?.36:((rnd()*3)|0)*.09;
+   if(rnd()<.42)return at(1+g/W,(rnd()*2-1)*(H+g),d);
+   return at(rnd()*(1+g/W),(rnd()<.5?-1:1)*(H+g),d)},
+ // three skills in orbit around one center
+ orbit:()=>{const q=rnd();
+   if(q<.24){const u=rnd()*2-1,a=rnd()*TAU,s=Math.sqrt(1-u*u);return[s*Math.cos(a)*.62,u*.62,s*Math.sin(a)*.62,0]}
+   const k=(rnd()*3)|0;let p;
+   if(q<.52){const a=rnd()*TAU;p=[Math.cos(a)*2.2,0,Math.sin(a)*2.2];return[...tilt(p,k),1+k]}
+   if(q<.72){const a=-Math.pow(rnd(),1.6)*1.5,r=ball(0,0,0,.13*(1+a/1.5))();p=[Math.cos(a)*2.2+r[0],r[1],Math.sin(a)*2.2+r[2]]}
+   else p=ball(2.2,0,0,.31)();
+   return[...tilt(p,k),1.5+k]},
+ // sound bars, like a song playing
+ wave:()=>{const q=rnd(),row=q<.62?0:q<.84?1:2,b=((rnd()*23)|0)-11,f=(rnd()*4)|0,u=(rnd()-.5)*.12,e=.06;
+   return[b*.2+(f<2?u:f===2?e:-e),rnd()<.16?(rnd()<.5?-1:1):rnd()*2-1,-row*.75+.5+(f===0?e:f===1?-e:u),row]},
+ globe};
+
+// dots are matched by position between shapes, so a change looks like one thing becoming another
+const order=new Uint32Array(N);for(let i=0;i<N;i++)order[i]=i;
+for(let i=N-1;i>0;i--){const j=(rnd()*(i+1))|0,t=order[i];order[i]=order[j];order[j]=t}
+function build(fn){const pts=new Array(N);for(let i=0;i<N;i++)pts[i]=fn(i);
+  const cols=Math.round(Math.sqrt(N/2)),per=Math.ceil(N/cols),a=new Float32Array(N*4);
+  pts.sort((p,q)=>p[0]-q[0]);
+  for(let c=0;c<cols;c++){const s=pts.slice(c*per,(c+1)*per).sort((p,q)=>p[1]-q[1]);for(let k=0;k<s.length;k++)pts[c*per+k]=s[k]}
+  for(let i=0;i<N;i++){const p=pts[i],j=order[i]*4;a[j]=p[0];a[j+1]=p[1];a[j+2]=p[2];a[j+3]=p[3]||0}
+  return new THREE.BufferAttribute(a,4)}
+const secs=[...document.querySelectorAll('[data-shape]')];
+const NAMES=secs.map((s,i)=>i===0?'hero':SHAPES[s.dataset.shape]?s.dataset.shape:'globe');
+const made={};
+const heroShape=k=>made['h'+k]||(made['h'+k]=build(HERO[k]));
+const shapeOf=name=>name==='hero'?heroShape(1):made[name]||(made[name]=build(SHAPES[name]));
+// build what the first screen needs now, the rest in small pieces so the page never stalls
+const queue=[...NAMES.slice(1).map(n=>()=>shapeOf(n))];if(!reduce)queue.splice(1,0,...HERO.map((_,k)=>()=>heroShape(k)));
+(function more(){const f=queue.shift();if(f){f();setTimeout(more,30)}})();
+
+// ---------- THE GRAPHICS CARD PROGRAM ----------
+const ID={hero:0,grid:1,knot:2,city:3,helix:4,book:5,orbit:6,wave:7,globe:8};
+const VERT=`
+precision highp float;
+attribute vec4 position,aB,aC,aInfo; // position = shape now, aB = next first-screen object, aC = next section's shape
+uniform mat4 modelViewMatrix,projectionMatrix;
+uniform float uPR,uT,uK,uM,uBallA,uBallB,uVel,uTurn,uAnchor;
+uniform int uA,uC;
+uniform vec3 uTintA,uTintC;
+varying vec3 vC;varying float vA;
+float gGlow; // brightness of this dot, set by the shape it is in
+vec3 gN;     // which way the dot faces, so the far side of solid shapes can be hidden (0 = not solid)
+const float TAU=6.2831853;
+float S(float a,float b,float x){x=clamp((x-a)/(b-a),0.,1.);return x*x*(3.-2.*x);}
+vec2 rot(vec2 p,float a){float c=cos(a),s=sin(a);return vec2(p.x*c-p.y*s,p.x*s+p.y*c);}
+float hash(float n){return fract(sin(n*12.9898)*43758.5453);}
+
+vec3 tiltTo(vec3 p,vec2 a){p.yz=rot(p.yz,a.x);p.xy=rot(p.xy,a.y);return p;}
+vec3 tiltBack(vec3 p,vec2 a){p.xy=rot(p.xy,-a.y);p.yz=rot(p.yz,-a.x);return p;}
+
+// f says how finished the shape is: 0 = its raw parts, 1 = complete
+vec3 grid(vec4 q,float f){ // cube blocks slide together, then layers twist
+  vec3 c=clamp(floor(q.xyz/1.15+.5),-1.,1.),p=q.xyz;
+  vec3 q3=abs(q.xyz);gN=q3.x>1.71?vec3(c.x,0.,0.):q3.y>1.71?vec3(0.,c.y,0.):vec3(0.,0.,c.z);
+  float d=1.-f;p=p*(1.-.1*d)+c*d*.75;p.xy=rot(p.xy,d*c.z*1.1);gN.xy=rot(gN.xy,d*c.z*1.1);
+  float n=floor(uT/2.6),e=S(0.,.62,fract(uT/2.6)),pair=floor(n/2.),ax=mod(pair,3.),lay=mod(pair*2.+floor(pair/3.),3.)-1.;
+  float a=(mod(n,2.)<.5?e:1.-e)*TAU/4.*f,hit=0.;
+  if(ax<.5){if(abs(c.x-lay)<.5){p.yz=rot(p.yz,a);gN.yz=rot(gN.yz,a);hit=1.;}}
+  else if(ax<1.5){if(abs(c.y-lay)<.5){p.xz=rot(p.xz,a);gN.xz=rot(gN.xz,a);hit=1.;}}
+  else if(abs(c.z-lay)<.5){p.xy=rot(p.xy,a);gN.xy=rot(gN.xy,a);hit=1.;}
+  gGlow=.8+q.w*.35+hit*.5*sin(e*3.14159);
+  p.xz=rot(p.xz,uT*.16);gN.xz=rot(gN.xz,uT*.16);return p*.84;}
+
+vec3 knot(vec4 q,float f){ // a loose loop that ties itself, with light running along the rope
+  float t=q.w*TAU,g=f*(1.-.05*(.5+.5*sin(uT*.9))),r1=cos(3.*t),r=2.2+g*r1;
+  vec3 full=vec3((r1+2.2)*vec2(cos(2.*t),sin(2.*t))*.72,-sin(3.*t)*.72),now=vec3(r*vec2(cos(2.*t),sin(2.*t))*.72,-sin(3.*t)*.72*g);
+  vec3 p=q.xyz-full+now;
+  gGlow=1.05+.8*pow(.5+.5*cos(t*2.-uT*1.5),14.);
+  p.xy=rot(p.xy,uT*.13);return p;}
+
+vec3 city(vec4 q,float f){ // starts as a street map, buildings rise from the middle out
+  vec3 p=q.xyz;vec2 cell=floor(p.xz/.8+.5);float w=q.w;
+  float wait=length(cell)*.14+hash(cell.x*3.1+cell.y*7.7)*.12,up=S(wait,wait+.52,f);
+  up+=sin(up*3.14159)*.07;p.y=-1.9+(p.y+1.9)*up;
+  if(w<1.)gGlow=.5+1.5*S(.1,.5,sin(uT*(.25+w*.45)+w*61.));
+  else if(w<2.5)gGlow=1.2;
+  else if(w<3.)gGlow=1.2+.7*sin(uT*2.);
+  else{float s=(hash(floor(w)+floor(p.x*0.+w*37.))<.5?-1.:1.)*(.25+fract(w*7.)*.35),span=4.;
+    if(w<4.)p.x=mod(p.x+uT*s+span*.5,span)-span*.5;else p.z=mod(p.z+uT*s+span*.5,span)-span*.5;gGlow=1.7;}
+  if(w<2.5){vec2 o=q.xz-cell*.8;gN=abs(o.x)>abs(o.y)?vec3(sign(o.x),0.,0.):vec3(0.,0.,sign(o.y));}
+  float t=sin(uT*.12)*.35;gN.xz=rot(gN.xz,t);p.xz=rot(p.xz,t);return p*.88;}
+
+vec3 helix(vec4 q,float f){ // a straight ladder that twists into DNA and turns with the scroll
+  vec3 p=q.xyz;p.xz=rot(p.xz,-p.y*2.35*(1.-f)+(uT*.22+uTurn*2.2)*f);
+  gGlow=(q.w<.5?.85:q.w<.75?.55:.95)+.9*pow(.5+.5*cos(p.y*1.4-uT*1.3),12.);
+  p.xy=rot(p.xy,-.2*f);return p;}
+
+vec3 book(vec4 q,float f){ // opens like a real book, then one page turns and light reads down the lines
+  vec3 p=q.xyz;float shut=(1.-f)*1.45;
+  if(q.w>=1.){float c=fract(uT/6.),a=S(.12,.62,c)*3.14159,z=p.z*cos(a),bend=sin(a)*.35*(q.w-1.);
+    p=vec3(cos(a+bend)*p.x,p.y,abs(sin(a+bend))*p.x+max(z,0.)+.08+.5*sin(a)*.1);
+    gGlow=1.15*S(0.,.1,c)*(1.-S(.64,.8,c));}
+  else gGlow=q.w>.2?.7+1.1*pow(.5+.5*cos(p.y*1.7+uT*1.1+(p.x>0.?1.6:0.)),6.):.8;
+  float s=p.x<0.?-1.:1.;p.xz=rot(p.xz,s*shut);
+  p.xz=rot(p.xz,sin(uT*.4)*.16*f);return p;}
+
+vec3 orbit(vec4 q,float f){ // three planets thrown out from the center
+  vec3 p=q.xyz;float wind=(1.-f)*4.;
+  if(q.w<.5){p*=1.+.05*sin(uT*1.7);p.xz=rot(p.xz,uT*.5);gGlow=1.;return p*mix(.6,1.,f);}
+  float k=floor(q.w)-1.;vec2 a=k<.5?vec2(.35,.2):k<1.5?vec2(1.25,-.55):vec2(-1.05,.35);
+  p=tiltBack(p,a);p.xz=rot(p.xz,uT*(.62-k*.11)+k*2.1-wind);p*=mix(.3,1.,f);p=tiltTo(p,a);
+  gGlow=fract(q.w)>.2?1.25:.6;return p;}
+
+vec3 wave(vec4 q,float f){ // a flat line that starts playing
+  float b=floor(q.x/.2+.5),t=uT*1.25-q.w*.55;
+  float beat=.28+.42*abs(sin(t*1.7+b*.83))+.4*abs(sin(t*2.6-b*.41)*sin(t*1.1+b*1.7));
+  float h=(exp(-q.x*q.x*.3)*1.75+.12)*beat*(1.+abs(uVel)*.35)*(1.-q.w*.12);
+  gGlow=(1.15-q.w*.38)*(.65+.55*abs(q.y));
+  return vec3(q.x,q.y*mix(.03,h,f),mix(0.,q.z,f));}
+
+vec3 globe(vec4 q,float f){ // a flat map that wraps into the Earth, with a signal going out from New York
+  float R=2.2;vec3 u=q.xyz/R;float g=1.;
+  if(q.w>=2.9){float r=fract(uT*.32+(q.w-3.)),k=tan(r*.42);
+    u=normalize(vec3(0.,.6521,.7581)+k*(q.x*vec3(1.,0.,0.)+q.y*vec3(0.,.7581,-.6521)));g=2.*(1.-r)*S(0.,.08,r);}
+  else g=q.w>1.5?2.2+.6*sin(uT*4.):q.w>.5?1.1:.42;
+  gGlow=g;float b=asin(clamp(u.y,-1.,1.)),a=atan(u.x,u.z),e=max(f,.02);
+  vec3 p=vec3(sin(a*e)*cos(b*e),sin(b*e),cos(a*e)*cos(b*e)-1.)/e;p.z+=f;p*=R*mix(.4,1.,f);
+  float t=(sin(uT*.16)*.5-.1)*f;gN=normalize(vec3(sin(a*e)*cos(b*e),sin(b*e),cos(a*e)*cos(b*e)));gN.xz=rot(gN.xz,t);p.xz=rot(p.xz,t);return p;}
+
+vec3 shape(int id,vec4 q,float f){gGlow=1.;gN=vec3(0.);
+  if(id==1)return grid(q,f);if(id==2)return knot(q,f);if(id==3)return city(q,f);if(id==4)return helix(q,f);
+  if(id==5)return book(q,f);if(id==6)return orbit(q,f);if(id==7)return wave(q,f);if(id==8)return globe(q,f);return q.xyz;}
+
+vec3 heroAt(){ // the first screen: sphere, object, sphere, next object
+  vec3 a=position.xyz,b=aB.xyz;
+  if(uBallA>.5)a.xz=rot(a.xz,uT*.55);if(uBallB>.5)b.xz=rot(b.xz,uT*.55);
+  float d=.5+a.y*.16,m=S(d*.3,.7+d*.3,uM);vec3 p=mix(a,b,m);
+  float lift=sin(m*3.14159),ballness=uBallA*(1.-m)+uBallB*m;
+  p.xz=rot(p.xz,lift*.7*(aInfo.w-.5));p*=1.+lift*.16*aInfo.w;
+  p*=1.+ballness*.045*sin(p.x*2.3+uT*1.5)*cos(p.y*2.6-uT*1.1);
+  gGlow=1.+lift*.35;gN=vec3(0.);return p;}
+
+void main(){
+  float k=uK,seed=aInfo.w,ph=aInfo.y;
+  vec3 A=uA==0?heroAt():shape(uA,position,1.-S(0.,.46,k));float gA=gGlow;vec3 nrm=gN,p=A;float g=gA,m=0.,air=0.;
+  if(k>0.){
+    vec3 C=shape(uC,aC,S(.48,1.,k));float gC=gGlow;
+    // a wavefront moves through the cloud, so parts leave and land in order
+    float d=.55*clamp(.5+C.x*.16+C.y*.1,0.,1.)+.45*seed;
+    m=S(.2+d*.26,.5+d*.3,k);air=sin(m*3.14159);
+    p=mix(A,C,m);g=mix(gA,gC,m);nrm=mix(nrm,gN,m);
+    p.xz=rot(p.xz,air*.55*(seed-.35));p*=1.+air*(.1+.22*seed*seed);p.y+=air*.12*sin(ph*3.);
+    g+=air*.25;}
+  p+=vec3(sin(uT*.7+ph),cos(uT*.6+ph),sin(uT*.5+ph*1.7))*.012;
+  vec4 mv=modelViewMatrix*vec4(p,1.);
+  // fast scrolling leaves some dots trailing behind
+  mv.y+=uVel*(.06+.5*seed*seed*seed)*(1.-uAnchor*.6);
+  gl_Position=projectionMatrix*mv;
+  float role=aInfo.z,depth=mv.z-modelViewMatrix[3].z;
+  gl_PointSize=aInfo.x*uPR*(26./-mv.z)*(.82+.18*min(g,2.))*(1.+air*.25);
+  vec3 tint=mix(uTintA,uTintC,m);
+  vC=mix(tint,vec3(.9,.93,1.),clamp(role+max(g-1.,0.)*.5,0.,1.))*min(g,1.25);
+  float face=dot((modelViewMatrix*vec4(nrm,0.)).xyz,normalize(-mv.xyz)),solid=min(1.,dot(nrm,nrm))*(1.-air);
+  vA=mix(.2,1.,S(-2.1,1.3,depth))*mix(1.,mix(.1,1.,S(-.05,.2,face)),solid)*(1.-abs(uVel)*.12*seed);}`;
+const FRAG=`
+precision mediump float;
+uniform float uOp;varying vec3 vC;varying float vA;
+void main(){float a=smoothstep(.5,.08,length(gl_PointCoord-.5));gl_FragColor=vec4(vC,a*a*vA*uOp);}`;
+
+const info=new Float32Array(N*4);
+for(let i=0;i<N;i++){const r=rnd();info.set([(small?1:.82)+rnd()*(r<.88?.75:1.35),rnd()*TAU,r<.58?0:r<.88?.38:.85,rnd()],i*4)}
+const geo=new THREE.BufferGeometry(),U={};
+for(const n of['uPR','uT','uK','uM','uBallA','uBallB','uVel','uTurn','uAnchor','uOp','uA','uC'])U[n]={value:0};
+U.uTintA={value:new THREE.Color()};U.uTintC={value:new THREE.Color()};U.uPR.value=ratio;
+geo.setAttribute('aInfo',new THREE.BufferAttribute(info,4));
+const cloud=new THREE.Points(geo,new THREE.RawShaderMaterial({transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,uniforms:U,vertexShader:VERT,fragmentShader:FRAG}));
+cloud.frustumCulled=false;group.add(cloud);
+const bind=(name,attr)=>{if(geo.attributes[name]!==attr)geo.setAttribute(name,attr)};
+
+// faint dust that fills the whole background
+const D=small?260:900,dp=new Float32Array(D*3),ds=new Float32Array(D);
+for(let i=0;i<D;i++){dp.set([(rnd()-.5)*34,(rnd()-.5)*26,-rnd()*16+3],i*3);ds[i]=.5+rnd()*.9}
+const dg=new THREE.BufferGeometry(),DU={uPR:{value:ratio},uOp:{value:.34},uVel:U.uVel};
+dg.setAttribute('position',new THREE.BufferAttribute(dp,3));dg.setAttribute('aS',new THREE.BufferAttribute(ds,1));
+const dust=new THREE.Points(dg,new THREE.RawShaderMaterial({transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,uniforms:DU,
+  vertexShader:`precision highp float;attribute vec3 position;attribute float aS;uniform mat4 modelViewMatrix,projectionMatrix;uniform float uPR,uVel;varying vec3 vC;varying float vA;
+    void main(){vec4 mv=modelViewMatrix*vec4(position,1.);mv.y+=uVel*.25*aS;gl_Position=projectionMatrix*mv;gl_PointSize=aS*uPR*(28./max(1.,-mv.z));vC=vec3(.55,.65,1.);vA=smoothstep(20.,6.,-mv.z);}`,
+  fragmentShader:FRAG}));
+dust.frustumCulled=false;scene.add(dust);
+
+// ---------- LAYOUT: measured only when the page changes size, never while scrolling ----------
+let W=1,H=1,tops=[],heights=[],docH=1,stageBox={l:0,t:0,w:1,h:1},colRight=0,wide=true;
+const stage=document.getElementById('stage');
+// dots grow with the screen, so shapes look just as solid on a big monitor
+function setDots(){U.uPR.value=DU.uPR.value=ratio*Math.max(1,Math.min(1.8,H/900))}
+function measure(){const y=scrollY,w=innerWidth,h=canvas.clientHeight||innerHeight;
+  if(w!==W||h!==H){W=w;H=h;renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();setDots()}
+  wide=W>=1000;const r=secs.map(s=>s.getBoundingClientRect());tops=r.map(b=>b.top+y);heights=r.map(b=>b.height);
+  docH=document.documentElement.scrollHeight;
+  const b=stage.getBoundingClientRect();stageBox={l:b.left,t:b.top+y,w:b.width,h:b.height};
+  const c=secs[1]&&secs[1].querySelector('.col');colRight=c?c.getBoundingClientRect().right:W/2;
+  if(reduce)wake()}
+// where the scroll is, counted in shapes: 2 = third shape finished, 2.5 = halfway to the fourth
+function where(y){let v=0;
+  for(let i=0;i<secs.length-1;i++){
+    const lowest=tops[i+1]-Math.max(0,docH-H),end=Math.max(H*(wide?.15:.46),lowest+H*.04),len=Math.min(H*(wide?.9:.55),heights[i]*.75);
+    v+=clamp((end+len-(tops[i+1]-y))/len)}
+  return v}
+
+// ---------- MOTION ----------
+let now=0,last=0,target=0,cur=0,scrollWas=scrollY,vel=0,velV=0,mx=0,my=0,px=0,py=0,gapY=0;
+let from=0,to=reduce?1:0,next=0,since=0,over=false;
+const pace=()=>over?.9:MORPH;
+function step(){from=to;if(to===0||over){next=next%(HERO.length-1)+1;to=next}else to=0;since=now}
+// pointing at the first shape flips through the objects faster; a tap on a phone jumps to the next one
+const onStage=e=>{const x=e.clientX-stageBox.l,y=e.clientY+scrollY-stageBox.t;return cur<.35&&x>0&&x<stageBox.w&&y>0&&y<stageBox.h};
 if(!reduce){
-  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const now=onStage(e);if(now&&!over){const t=clock.getElapsedTime(),done=settled(t);over=true;if(done)step(t)}else if(!now)over=false},{passive:true});
-  document.documentElement.addEventListener('pointerleave',()=>{over=false});
-  addEventListener('click',e=>{if(!onStage(e)||e.target.closest('a,button'))return;const t=clock.getElapsedTime();if(settled(t)){const o=over;over=true;step(t);over=o}});
+  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5;
+    const on=onStage(e);if(on&&!over){const done=now-since>pace();over=true;if(done)step()}else if(!on)over=false},{passive:true});
+  document.documentElement.addEventListener('pointerleave',()=>{over=false;mx=my=0});
+  addEventListener('click',e=>{if(!onStage(e)||e.target.closest('a,button'))return;if(now-since>pace()){const o=over;over=true;step();over=o}});
 }
+const cA=new THREE.Color(),PXU=H=>H/(2*Math.tan(25*RAD));
+// if a device can't keep up, drop resolution first, then dots
+let slow=0,seen=0,level=0;
+function watch(dt){if(dt>.2)return;seen++;if(dt>.024)slow++;if(seen<90)return;
+  if(slow>54&&level<4){level++;if(level<3){ratio=Math.max(1,ratio*.75);renderer.setPixelRatio(ratio);setDots()}else geo.setDrawRange(0,Math.round(N*(level===3?.7:.5)))}
+  seen=slow=0}
+let pending=false;
+function wake(){if(!pending&&alive){pending=true;requestAnimationFrame(frame)}}
 function frame(){
-  if(!alive)return;
-  const t=reduce?0:clock.getElapsedTime();
-  cur=reduce?target:cur+(target-cur)*.07;
-  const i=Math.min(Math.floor(cur),S.length-1),f=cur-i,A=i?S[i]:heroPos,B=S[Math.min(i+1,S.length-1)];
-  // first screen: find the open space between the intro and the panel, in 3D units
-  const sr=stage.getBoundingClientRect(),px=innerHeight/8.394,sx=(sr.left+sr.width/2-innerWidth/2)/px,sy=(innerHeight/2-(sr.top+sr.height/2))/px,ss=Math.min(1,sr.width/px/4.3,sr.height/px/4.6);
-  const s0=secs[0].getBoundingClientRect(),hold=i?.3:Math.min(.8,Math.max(.6,(Math.min(sr.bottom,s0.bottom)-s0.top)/Math.max(1,s0.height)*.8));
-  const k=ease(clamp((f-hold)/(1-hold))),burst=Math.sin(k*Math.PI)*.9,mw=MUSIC<0?0:clamp(1-Math.abs(cur-MUSIC));
-  if(i===0)mold(t);
-  for(let n=0;n<N;n++){const j=n*3,p=ph[n];
-    let x=A[j]+(B[j]-A[j])*k,y=A[j+1]+(B[j+1]-A[j+1])*k,z=A[j+2]+(B[j+2]-A[j+2])*k;
-    x+=Math.cos(p)*Math.sin(p*1.7)*burst+Math.sin(t*.7+p)*.025;
-    y+=Math.sin(p*2.3)*burst+Math.cos(t*.6+p)*.025+mw*Math.sin(t*2.2+x*1.8)*.3;
-    z+=Math.cos(p*1.3)*burst;
-    pos[j]=x;pos[j+1]=y;pos[j+2]=z}
-  cloud.geometry.attributes.position.needsUpdate=true;
-  const h0=i===0?1-k:0;group.position.x=baseX+(sx-baseX)*h0;group.position.y=sy*h0;group.scale.setScalar(baseS+(ss-baseS)*h0);
-  cloud.material.uniforms.uOp.value=baseOp+(.95-baseOp)*h0;
-  // the book turns to face the reader; every other shape keeps its slow spin
-  const spin=t*.07+cur*.85,bk=h0||(BOOK<0?0:i===BOOK?1-k:i+1===BOOK?k:0);
-  if(bk===0||bk===1)turn=Math.round(spin/TAU)*TAU;
-  group.rotation.y=spin+(turn+Math.sin(t*.4)*.22-spin)*bk+mx*.35;
-  group.rotation.x=.12+my*.2+Math.sin(t*.3)*.04-(h0?0:bk*.42);
-  dust.rotation.y=t*.01;dust.position.y=-cur*.6;
+  pending=false;if(!alive)return;
+  const ms=performance.now()/1000,raw=last?ms-last:.016,dt=Math.min(.05,raw);last=ms;
+  if(!reduce){now+=dt;watch(raw)}
+  const y=scrollY;target=where(y);
+  if(reduce)cur=target;
+  else{
+    cur+=(target-cur)*(1-Math.exp(-dt*FOLLOW));if(Math.abs(target-cur)<.0005)cur=target;
+    // scroll speed drives a soft spring: it leans while you scroll and settles when you stop
+    const speed=Math.max(-1.6,Math.min(1.6,(y-scrollWas)/H/Math.max(dt,.008)*.45));
+    for(let k=0;k<2;k++){velV+=((speed-vel)*70-velV*13)*dt/2;vel+=velV*dt/2}
+    px+=(mx-px)*(1-Math.exp(-dt*5));py+=(my-py)*(1-Math.exp(-dt*5))}
+  scrollWas=y;
+  const i=Math.min(Math.floor(cur),NAMES.length-1),j=Math.min(i+1,NAMES.length-1),f=i===j?0:cur-i;
+  // reduced motion: shapes fade from one to the next, nothing flies
+  const k=reduce?0:f,fade=reduce?Math.min(1,Math.abs(f-.5)*2.4):1,shown=reduce&&f>=.5?j:i;
+  const a=NAMES[shown],c=NAMES[reduce?shown:j],la=LOOK[a],lc=LOOK[c],e=ease(k),swing=Math.sin(e*Math.PI);
+  if(a==='hero'){
+    if(!reduce&&now-since>pace()+(over?.9:to===0?REST_BALL:REST_SHAPE))step();
+    bind('position',heroShape(from===0&&reduce?1:from));bind('aB',heroShape(to));
+    U.uM.value=reduce?1:ease(clamp((now-since)/pace()));U.uBallA.value=from===0&&!reduce?1:0;U.uBallB.value=to===0?1:0}
+  else{bind('position',shapeOf(a));bind('aB',geo.attributes.position)}
+  bind('aC',shapeOf(c));
+  U.uA.value=ID[a];U.uC.value=ID[c];U.uK.value=k;U.uT.value=reduce?2:now;U.uVel.value=vel;
+  U.uTurn.value=tops.length?(y-tops[Math.max(1,shown)])/H:0;
+  U.uTintA.value.set(la[3]);U.uTintC.value.set(lc[3]);
+
+  // camera: its own distance for each section, pulls back mid-change and when you scroll fast
+  const dist=mix(la[2],lc[2],e)+swing*(wide?1.1:.5)+Math.abs(vel)*.7;
+  cam.position.z=dist;
+  const unit=PXU(H)/dist,base=PXU(H)/9;
+  // rest position: the open space right of the cards, or on phones the gap between two cards
+  const free=W-(wide?96:0)-colRight;let rx=0,ry=0,rs,op;
+  if(wide){rx=(colRight+free/2-W/2)/unit;rs=Math.min(1.08,free/base/5.1);op=1}
+  else{let sum=.0001,at=0;for(let n=1;n<tops.length;n++){const g=(tops[n]-y)/H,w=Math.exp(-Math.pow((g-.5)*3.2,2));sum+=w;at+=w*Math.max(.12,Math.min(.88,g))}
+    const pull=clamp(sum*1.5);gapY=(.5-at/sum)*pull;ry=gapY*H/unit;rs=W<760?Math.min(.66,W/base/5):.82;op=mix(.5,.95,pull)}
+  // first screen: sit in the open space between the intro and the panel
+  const sTop=stageBox.t-y,sEnd=(sTop+stageBox.h)/H,h0=a==='hero'?(reduce?1:1-ease(clamp(k*1.25)))*(wide?1:ease(clamp((sEnd+.05)/.25))):0;
+  const hx=(stageBox.l+stageBox.w/2-W/2)/unit,hy=(H/2-(sTop+stageBox.h/2))/unit,hs=Math.min(1,stageBox.w/base/4.3,stageBox.h/base/4.4);
+  group.position.set(mix(rx,hx,h0),mix(ry,hy,h0),0);
+  group.scale.setScalar(mix(rs,hs,h0)*(1+swing*.04));
+  U.uAnchor.value=h0;U.uOp.value=mix(op,1,h0)*fade*mix(1,.85,h0);
+  const sway=a==='hero'?Math.sin(now*.4)*.22*(1-e):0;
+  group.rotation.y=mix(la[0],lc[0],e)+sway+swing*.5+px*.35;
+  group.rotation.x=mix(la[1],lc[1],e)+py*.2+(reduce?0:Math.sin(now*.3)*.03)+vel*.1;
+  group.rotation.z=swing*-.06;
+  // the dust is far away, so it slides less than the shape does
+  dust.rotation.y=now*.01+cur*.07+px*.05;dust.position.y=-cur*.6-py*.4;
   renderer.render(scene,cam);
-  if(!reduce||Math.abs(target-cur)>.001)requestAnimationFrame(frame)}
-addEventListener('resize',resize);resize();
-frame();
-if(reduce)addEventListener('scroll',()=>requestAnimationFrame(frame),{passive:true});
+  if(!reduce)wake()}
+measure();cur=target=where(scrollY);
+addEventListener('resize',measure);
+addEventListener('load',measure);
+if(window.ResizeObserver)new ResizeObserver(measure).observe(document.body);
+if(reduce)addEventListener('scroll',wake,{passive:true});
+wake();
 }
 }
 </script>
