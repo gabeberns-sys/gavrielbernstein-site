@@ -21,7 +21,10 @@ header,main,footer{position:relative}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,44px)}
 header{position:sticky;top:0;z-index:4;background:rgba(12,8,7,.7);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
-.logo{font:600 20px Fraunces,serif;text-decoration:none;white-space:nowrap}
+.logo{display:inline-flex;align-items:center;gap:10px;font:600 20px Fraunces,serif;text-decoration:none;white-space:nowrap}
+.logo-mark{width:34px;height:18px;fill:var(--accent);flex:none;transition:transform .25s ease,fill .25s ease}
+.logo:hover .logo-mark{transform:translateY(-1px);fill:var(--ink)}
+.logo-sub{font:500 11px/1 Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);padding-left:10px;border-left:1px solid var(--line)}
 nav{display:flex;gap:2px}
 nav a{text-decoration:none;color:var(--mute);font-size:15px;padding:8px 12px;border-radius:8px;white-space:nowrap}
 nav a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
@@ -36,7 +39,8 @@ h1 em{color:var(--accent)}
 .btn.on{background:var(--main);border-color:var(--main);color:#fff}
 .col{width:min(620px,100%)}
 h2{font-size:clamp(34px,4.4vw,54px);margin-bottom:22px}
-.pj{margin:0 0 22px;padding:clamp(22px,3.6vw,40px);border:1px solid var(--line);border-radius:22px;background:var(--card);backdrop-filter:blur(12px)}
+.pj{margin:0 0 22px;padding:clamp(22px,3.6vw,40px);border:1px solid var(--line);border-radius:22px;background:var(--card);backdrop-filter:blur(12px);transition:border-color .25s ease}
+.pj:hover{border-color:rgba(255,181,156,.32)}
 .tag{font-size:14px;font-weight:600;color:var(--accent)}
 .pj h3{font-size:clamp(28px,3vw,38px);margin:8px 0 12px}
 .pj p{margin:0 0 12px;color:var(--mute)}
@@ -44,14 +48,24 @@ summary{cursor:pointer;font-weight:600;padding:6px 0}
 .go{display:inline-flex;margin-top:4px}
 .about{padding-top:12vh;padding-bottom:14vh}
 footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mute);font-size:14px;background:rgba(12,8,7,.85)}
-@media(max-width:600px){nav .opt{display:none}.pj{background:rgba(24,15,13,.9)}}
+.foot-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.foot-brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:500}
+.foot-brand .logo-mark{width:28px;height:15px}
+@media(max-width:600px){nav .opt,.logo-sub{display:none}.pj{background:rgba(24,15,13,.9)}}
 @media(max-width:900px){#shape{opacity:.35}}
 </style>
 </head>
 <body>
 <canvas id="shape" aria-hidden="true"></canvas>
 <header><div class="wrap">
-  <a class="logo" href="https://gavrielbernstein.com/">Gabe Bernstein</a>
+  <a class="logo" href="https://gavrielbernstein.com/">
+    <svg class="logo-mark" viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M5,24 C10,11 22,8 34,15 C44,21 51,33 58,52 L56,54 C46,35 37,26 24,24 C16,23 9,25 5,28 Z"/>
+      <path d="M115,24 C110,11 98,8 86,15 C76,21 69,33 62,52 L64,54 C74,35 83,26 96,24 C104,23 111,25 115,28 Z"/>
+    </svg>
+    <span>Gabe Bernstein</span>
+    <span class="logo-sub">Yaakov</span>
+  </a>
   <nav aria-label="Main"><a href="#ideas">Ideas</a><a class="opt" href="#about">About Yaakov</a><a class="cta" href="mailto:gabe.berns@gmail.com">Contact</a></nav>
 </div></header>
 
@@ -111,13 +125,24 @@ footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mute);font-si
 </div></section>
 </main>
 
-<footer><div class="wrap">© 2026 Gavriel Bernstein. Designs published as Yaakov.</div></footer>
+<footer><div class="wrap foot-row">
+  <span class="foot-brand">
+    <svg class="logo-mark" viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M5,24 C10,11 22,8 34,15 C44,21 51,33 58,52 L56,54 C46,35 37,26 24,24 C16,23 9,25 5,28 Z"/>
+      <path d="M115,24 C110,11 98,8 86,15 C76,21 69,33 62,52 L64,54 C74,35 83,26 96,24 C104,23 111,25 115,28 Z"/>
+    </svg>
+    <span>YAAKOV</span>
+  </span>
+  <span>© 2026 Gavriel Bernstein. Designs published as Yaakov.</span>
+</div></footer>
 
 <script>
 const btns=document.querySelectorAll('button[data-f]');
+const cards=document.querySelectorAll('article.pj');
 btns.forEach(b=>b.onclick=()=>{
+  const f=b.dataset.f;
   btns.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});
-  document.querySelectorAll('article.pj').forEach(a=>a.hidden=b.dataset.f!=='all'&&a.dataset.f!==b.dataset.f);
+  cards.forEach(a=>a.hidden=f!=='all'&&a.dataset.f!==f);
 });
 
 // Background dots that reshape to match the idea on screen
@@ -152,6 +177,7 @@ function draw(){
 }
 const see=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){goal=e.target.dataset.shape;if(still)draw()}}),{rootMargin:'-45% 0px -45% 0px'});
 document.querySelectorAll('[data-shape]').forEach(el=>see.observe(el));
+cards.forEach(a=>a.addEventListener('pointerenter',()=>{if(a.dataset.shape){goal=a.dataset.shape;if(still)draw()}}));
 addEventListener('resize',()=>{size();if(still)draw()});
 size();draw();
 </script>
