@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gabe Bernstein | Psychology Student at Towson</title>
-<meta name="description" content="Gabe Bernstein is a psychology student at Towson University (B.A. expected May 2028) who builds web tools and is moving back to New York City after graduation.">
+<meta name="description" content="Gabe Bernstein is a psychology student at Towson University (B.A. expected May 2028) looking for an internship or part-time work, ideally in research or data collection for marketing or business.">
 <link rel="canonical" href="https://gavrielbernstein.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gavrielbernstein.com/">
 <meta property="og:site_name" content="Gabe Bernstein">
 <meta property="og:title" content="Gabe Bernstein | Psychology Student at Towson">
-<meta property="og:description" content="Psychology student at Towson (May 2028), web builder and musician, moving back to New York City after graduation.">
+<meta property="og:description" content="Psychology student at Towson (May 2028) looking for an internship or part-time work in research or data collection for marketing or business.">
 <meta property="og:image" content="https://gavrielbernstein.com/gabe.png">
 <meta property="og:image:alt" content="Gabe Bernstein smiling">
 <meta name="twitter:card" content="summary">
@@ -22,10 +22,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Gabe Bernstein","alternateName":"Gavriel Bernstein","url":"https://gavrielbernstein.com/","image":"https://gavrielbernstein.com/gabe.png","email":"mailto:gabe.berns@gmail.com","affiliation":{"@type":"CollegeOrUniversity","name":"Towson University"},"sameAs":["https://www.linkedin.com/in/gabe-bernstein-a59680119/","https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie"]}
-</script>
-<script>
-// Old links to the projects section go to the projects page.
-if (location.hash === '#projects') location.replace('/projects/');
 </script>
 <style>
 /* COLORS: change these and the whole page follows. */
@@ -60,8 +56,9 @@ section { padding: 40px 0; border-top: 1px solid var(--line); }
 .who { display: flex; align-items: center; gap: 20px; margin-bottom: 24px; }
 .who img { width: 88px; height: 88px; object-fit: cover; border-radius: 50%; flex: none; }
 .who p { color: var(--mute); }
+.goal { font-size: 21px; line-height: 1.45; font-weight: 600; letter-spacing: -.01em; }
 .intro > p + p { margin-top: 14px; }
-.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 28px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 22px 0 26px; }
 .btn { display: inline-block; padding: 10px 20px; background: var(--blue); color: #fff; font-weight: 600; text-decoration: none; }
 .btn:hover { background: var(--ink); }
 
@@ -70,9 +67,13 @@ section { padding: 40px 0; border-top: 1px solid var(--line); }
 .row + .row { margin-top: 24px; }
 .row > :first-child { color: var(--mute); font-size: 15px; line-height: 1.7; }
 .org { color: var(--mute); }
-.sub { margin: 36px 0 16px; }
-.sub ~ .row { margin-top: 10px; }
-.sub + .row { margin-top: 0; }
+.row ul { margin-top: 4px; padding-left: 18px; }
+.row li + li { margin-top: 4px; }
+
+/* SMALLER ROWS: earlier jobs and volunteer work */
+.sub { margin: 32px 0 10px; font-size: 15px; }
+.small { font-size: 15px; }
+.small + .small { margin-top: 6px; }
 
 /* CONTACT */
 .mail { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin: 16px 0; }
@@ -88,8 +89,12 @@ footer { padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--m
   h1 { font-size: 27px; }
   .who { gap: 16px; }
   .who img { width: 72px; height: 72px; }
-  .intro { padding-top: 24px; }
+  .goal { font-size: 19px; }
+  .intro { padding: 20px 0 36px; }
+  section { padding: 32px 0; }
   .row { grid-template-columns: 1fr; }
+  .small { grid-template-columns: 92px 1fr; gap: 0 12px; }
+  .small > :first-child { font-size: 14px; }
 }
 
 @media print {
@@ -97,17 +102,18 @@ footer { padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--m
   :root { --bg: #fff; --mute: #333; }
   body { font-size: 10pt; line-height: 1.4; }
   .wrap { max-width: none; padding: 0; }
-  header, .actions, button, .skip, .web { display: none; }
+  header, .actions, button, .skip { display: none; }
   h1 { font-size: 18pt; }
   h2 { font-size: 12pt; margin-bottom: 8px; break-after: avoid; }
-  h3 { font-size: 10pt; }
+  h3, .sub, .small { font-size: 10pt; }
+  .goal { font-size: 12pt; }
   section, .intro { padding: 12px 0; }
   .who { margin-bottom: 10px; }
   .who img { width: 60px; height: 60px; }
   .row { grid-template-columns: 130px 1fr; break-inside: avoid; }
   .row + .row { margin-top: 10px; }
-  .sub { margin: 14px 0 6px; break-after: avoid; }
-  .sub ~ .row { margin-top: 4px; }
+  .sub { margin: 12px 0 4px; break-after: avoid; }
+  .small + .small { margin-top: 2px; }
   .row > :first-child, footer { font-size: 9pt; }
   .links a::after { content: " (" attr(href) ")"; }
   .links { display: block; }
@@ -120,9 +126,9 @@ footer { padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--m
 
 <header>
   <nav class="wrap" aria-label="Main">
-    <a href="#experience">Experience</a>
     <a href="#education">Education</a>
     <a href="#work">Projects</a>
+    <a href="#experience">Experience</a>
     <a href="#skills">Skills</a>
     <a href="#contact">Contact</a>
   </nav>
@@ -136,16 +142,52 @@ footer { padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--m
     <img src="/gabe.png" alt="Gabe Bernstein" width="88" height="88" onerror="this.style.display='none'">
     <div>
       <h1>Gabe Bernstein</h1>
-      <p>Psychology student at Towson University</p>
+      <p>Psychology student at Towson University, graduating May 2028</p>
     </div>
   </div>
-  <p>I'm looking for an internship or part-time work now, ideally in research or data collection for marketing or business. I want to know why people choose what they choose, and I like gathering the data that shows it.</p>
-  <p id="nyc">I've worked with customers for six years, and I build websites on my own time. I spent nearly four years in New York, and I'm moving back in summer 2028 to look for a full-time job there.</p>
+  <p class="goal">I'm looking for an internship or part-time work now, ideally in research or data collection for marketing or business.</p>
   <div class="actions">
     <a class="btn" href="mailto:gabe.berns@gmail.com">Email me</a>
-    <a href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">Résumé</a>
+    <a href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">Printable résumé</a>
     <a href="https://www.linkedin.com/in/gabe-bernstein-a59680119/" target="_blank" rel="noopener">LinkedIn</a>
   </div>
+  <p>I want to know why people choose what they choose, and I like gathering the data that shows it. I've worked with customers for six years, and I build websites on my own time.</p>
+  <p id="nyc">I spent nearly four years in New York, and I'm moving back in summer 2028 to look for a full-time job there.</p>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <h2>Education</h2>
+  <div class="row"><p>Expected May 2028</p><div>
+    <h3>B.A. Psychology</h3>
+    <p class="org">Towson University, junior standing</p>
+    <ul>
+      <li>Completed: behavioral statistics, human development, social psychology and psychopathology</li>
+      <li>Spring 2027: research methods, industrial-organizational psychology and educational psychology</li>
+    </ul>
+  </div></div>
+</section>
+
+<!-- PROJECTS: old links to #projects land here too -->
+<section id="work">
+  <span id="projects"></span>
+  <h2>Projects</h2>
+  <div class="row"><p>Fall 2026</p><div>
+    <h3>ASPD: Myth vs. Fact</h3>
+    <p class="org">Group research project, PSYC 261 Psychopathology</p>
+    <p>Made a brochure with two classmates that checks common myths about antisocial personality disorder against published research, using sources like BJPsych Open and World Psychiatry.</p>
+  </div></div>
+  <div class="row"><p>2026 – Present</p><div>
+    <h3>Websites and free tools</h3>
+    <p>AI helps me write the code, and I handle the domains and hosting myself.</p>
+    <ul>
+      <li><a href="https://gavrielbernstein.com/orryx/" target="_blank" rel="noopener">Orryx</a>: a semester planner for Towson students</li>
+      <li><a href="https://15minstrategy.com/" target="_blank" rel="noopener">15minstrategy.com</a>: a guide to your first 15 minutes awake</li>
+      <li>Also: Semester Zen (a grade planner), Gratitude Jar and Daily Reflection</li>
+    </ul>
+  </div></div>
+  <div class="row" id="essays"><p>Essay</p><p><a href="/essays/essay-name/">Kaczynski's Warning About AI, Checked Against 2026</a></p></div>
+  <div class="row" id="music"><p>Music</p><p>I write and record my own songs. <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Listen on Spotify</a></p></div>
 </section>
 
 <!-- EXPERIENCE: copy a whole <div class="row"> block to add a job.
@@ -156,68 +198,40 @@ footer { padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--m
   <div class="row"><p>Apr 2026 – Present</p><div>
     <h3>Barista</h3>
     <p class="org">Aveley Farms Coffee Roasters</p>
-    <p>I make drinks to recipe, keep service quick and friendly, and keep the bar stocked and clean.</p>
+    <p>Make drinks to recipe, keep service quick and friendly, and keep the bar stocked and clean.</p>
   </div></div>
   <div class="row"><p>Sep 2025 – Apr 2026</p><div>
     <h3>Retail Team Member</h3>
     <p class="org">Levain Bakery, New York, NY</p>
-    <p>Worked full time across baking, barista and cashier shifts at one of the busiest bakeries in Manhattan. Handled upset customers calmly and kept the line moving.</p>
+    <p>Handled upset customers calmly and kept the line moving at one of the busiest bakeries in Manhattan. Worked full time across baking, barista and cashier shifts.</p>
   </div></div>
   <div class="row"><p>Jul 2025 – Sep 2025</p><div>
     <h3>Fundraiser</h3>
     <p class="org">The Nature Conservancy, New York, NY</p>
-    <p>Talked with people face to face, full time, and signed them up as donors.</p>
+    <p>Signed people up as donors by talking with them face to face, full time.</p>
   </div></div>
   <div class="row"><p>Mar 2024 – Dec 2024</p><div>
     <h3>Concierge</h3>
     <p class="org">Sunrise East 56 (Assisted Living), New York, NY</p>
-    <p>Ran the front desk and kept records in Excel. Planned and led weekly programs for residents, and more of them started showing up.</p>
+    <p>Kept records in Excel and ran the front desk. Planned and led weekly programs for residents, and more of them started showing up.</p>
   </div></div>
 
-  <h3 class="sub">Earlier</h3>
-  <div class="row"><p>2023 – 2024</p><p>Associate, Izzy's Smokehouse</p></div>
-  <div class="row"><p>2021 – 2022</p><p>Associate, Croustille Café. Opened the store, supervised staff and handled the cash.</p></div>
-  <div class="row"><p>2020 – 2021</p><p>Cashier, Shoppers Food &amp; Grocery</p></div>
+  <h3 class="sub">Earlier jobs</h3>
+  <div class="row small"><p>2023 – 2024</p><p>Associate, Izzy's Smokehouse</p></div>
+  <div class="row small"><p>2021 – 2022</p><p>Associate, Croustille Café. Opened the store, supervised staff and handled the cash.</p></div>
+  <div class="row small"><p>2020 – 2021</p><p>Cashier, Shoppers Food &amp; Grocery</p></div>
 
   <h3 class="sub">Volunteer</h3>
-  <div class="row"><p>2016 – 2020</p><p>Youth Soccer Coach &amp; Referee, Hapoel Soccer. Preschool through 8th grade.</p></div>
-  <div class="row"><p>2016 – 2020</p><p>Volunteer, Baltimore Humane Society. 80+ hours of animal care and outreach.</p></div>
-</section>
-
-<!-- EDUCATION -->
-<section id="education">
-  <h2>Education</h2>
-  <div class="row"><p>Expected May 2028</p><div>
-    <h3>Towson University</h3>
-    <p class="org">B.A. Psychology, junior standing</p>
-    <p>Completed: behavioral statistics, human development, social psychology and psychopathology.</p>
-    <p>Next: research methods, industrial-organizational psychology and educational psychology.</p>
-  </div></div>
-</section>
-
-<!-- PROJECTS: this section is called "work" because #projects goes to the /projects/ page -->
-<section id="work">
-  <h2>Projects</h2>
-  <div class="row"><p>2026 – Present</p><div>
-    <h3>Websites and free tools</h3>
-    <p>I built <a href="https://gavrielbernstein.com/orryx/" target="_blank" rel="noopener">Orryx</a>, a semester planner for Towson students, along with Semester Zen (a grade planner), Gratitude Jar and Daily Reflection. I also run <a href="https://15minstrategy.com/" target="_blank" rel="noopener">15minstrategy.com</a> and this site. AI helps me write the code, and I handle the domains and hosting myself.</p>
-    <p class="web"><a href="/projects/">See all projects</a></p>
-  </div></div>
-  <div class="row"><p>Fall 2026</p><div>
-    <h3>ASPD: Myth vs. Fact</h3>
-    <p class="org">Group project, PSYC 261 Psychopathology</p>
-    <p>Made a brochure with two classmates that checks common myths about antisocial personality disorder against published research.</p>
-  </div></div>
-  <div class="row" id="essays"><p>Essay</p><p><a href="/essays/essay-name/">Kaczynski's Warning About AI, Checked Against 2026</a></p></div>
-  <div class="row" id="music"><p>Music</p><p>I write and record my own songs. <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Listen on Spotify</a></p></div>
+  <div class="row small"><p>2016 – 2020</p><p>Youth Soccer Coach &amp; Referee, Hapoel Soccer. Preschool through 8th grade.</p></div>
+  <div class="row small"><p>2016 – 2020</p><p>Volunteer, Baltimore Humane Society. 80+ hours of animal care and outreach.</p></div>
 </section>
 
 <!-- SKILLS -->
 <section id="skills">
   <h2>Skills</h2>
-  <div class="row"><h3>Research</h3><p>Behavioral statistics, writing from research sources, explaining research in plain language</p></div>
-  <div class="row"><h3>People</h3><p>Customer service under pressure, conflict resolution, fundraising and outreach</p></div>
-  <div class="row"><h3>Technical</h3><p>Microsoft Excel, website design and launch, AI-assisted development (HTML, CSS, JavaScript)</p></div>
+  <div class="row"><h3>Research and data</h3><p>Behavioral statistics, Microsoft Excel, writing from research sources, explaining research in plain language</p></div>
+  <div class="row"><h3>People</h3><p>Customer service, conflict resolution, fundraising and outreach</p></div>
+  <div class="row"><h3>Web</h3><p>Website design and launch, AI-assisted development (HTML, CSS, JavaScript)</p></div>
 </section>
 
 <!-- CONTACT -->
@@ -227,7 +241,7 @@ footer { padding: 24px 0 40px; border-top: 1px solid var(--line); color: var(--m
   <p class="mail"><a href="mailto:gabe.berns@gmail.com">gabe.berns@gmail.com</a> <button id="copy" type="button" aria-label="Copy email address">Copy</button><span id="copied" role="status"></span></p>
   <p class="links">
     <a href="https://www.linkedin.com/in/gabe-bernstein-a59680119/" target="_blank" rel="noopener">LinkedIn</a>
-    <a href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">Résumé</a>
+    <a href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">Printable résumé</a>
   </p>
 </section>
 
