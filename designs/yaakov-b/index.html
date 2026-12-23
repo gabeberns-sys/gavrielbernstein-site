@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yaakov B motorcycle</title>
+<meta name="claude:search" content="Interactive 3D concept of the YAAKOV B, a fully electric open motorcycle in brushed stainless steel with a big round headlight. Turn it, watch a rider get on, switch on the lights, and use a see-through safety view with labeled features. Dark brown page with a copper stage. Also a concept bike or 3D vehicle viewer.">
+<meta name="description" content="The YAAKOV B, a concept for a fully electric motorcycle in stainless steel, designed with safety first. Turn it around in 3D.">
+<meta name="theme-color" content="#140c08">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#140c08;--ink:#f6ece0;--mute:#c9b5a2;--line:rgba(255,255,255,.14);--card:#24170f;--main:#8a5430;--accent:#dcae7c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.08;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(27px,3.4vw,38px)}h3{font-size:20px}
+p{margin:0;max-width:68ch}a{color:var(--accent)}[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+section.w{padding-block:clamp(36px,5vw,68px)}
+button{font:600 15px/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;min-height:44px;padding:10px 18px;cursor:pointer}
+button:hover{border-color:var(--accent)}button[aria-pressed=true]{background:var(--main);border-color:var(--main)}button:disabled{opacity:.5;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;gap:10px 40px;align-items:end;justify-content:space-between;padding-block:26px 20px}
+.top p{color:var(--mute);max-width:52ch}
+#stage{position:relative;height:min(68vh,680px);min-height:420px;background:radial-gradient(ellipse 75% 85% at 50% 42%,#b9764a,#8a5430 38%,#3d2214 78%,#24140c);overflow:hidden;transition:background .5s}
+@media(max-width:600px){#stage{height:56vh;min-height:380px}}
+#stage.night{background:radial-gradient(ellipse 80% 80% at 50% 45%,#2c1a10,#140c08 75%)}
+#stage canvas{display:block;width:100%;height:100%;outline-offset:-4px}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;margin:auto}
+#zoom{position:absolute;right:14px;top:14px;display:grid;gap:8px}
+#zoom button{width:44px;padding:0;font-size:20px}
+#tags{position:absolute;inset:0;pointer-events:none}
+#tags svg{position:absolute;inset:0;width:100%;height:100%}
+#tags button{position:absolute;left:0;top:0;pointer-events:auto;min-height:32px;padding:5px 12px;font-size:13px;background:#1b110bee;white-space:nowrap}
+#tags button.on{background:var(--accent);color:#1b110b;border-color:var(--accent)}
+#tags.dots button{width:30px;height:30px;min-height:0;padding:0}
+#info{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:#1b110bf5;border:1px solid var(--line);border-radius:16px;padding:14px 60px 14px 18px}
+#info p{font-size:15px;line-height:1.45;margin-top:4px}
+#info button{position:absolute;right:8px;top:8px;width:44px;padding:0;font-size:20px;background:none;border:0}
+@media(max-width:600px){#info{position:relative;left:0;bottom:0;transform:none;margin:10px auto 0;width:calc(100% - 24px)}}
+.st{font-weight:600;font-size:14px}.st.a{color:#a9d6b0}.st.b{color:#f0c987}.st.c{color:#f2a48c}
+.ctl{display:flex;flex-wrap:wrap;gap:9px;padding-top:16px}
+.ctl .big{background:var(--ink);color:#1b110b;border-color:var(--ink)}.ctl .big[aria-pressed=true]{background:var(--accent);border-color:var(--accent)}
+.how{color:var(--mute);font-size:14.5px;padding-top:12px;max-width:none}
+#picks{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px}#picks button{font-size:14px;padding:8px 14px}#picks button.on{background:var(--accent);color:#1b110b}
+</style>
+<header class="w top">
+  <div><h1>YAAKOV B</h1><p>A fully electric motorcycle in bare stainless steel, designed with safety first.</p></div>
+  <p>This is a concept. Nobody has built it or crash tested it, so nobody can say how safe it is.</p>
+</header>
+<main>
+<div style="position:relative"><div id="stage"><p id="msg" role="status">Building the bike…</p><div id="tags" hidden></div>
+  <div id="zoom" hidden><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button></div>
+  </div><div id="info" role="status" hidden></div></div>
+<div class="w">
+  <div class="ctl" role="group" aria-label="Main controls">
+    <button class="big" id="b-rider" aria-pressed="false" disabled>Show a rider getting on</button>
+    <button class="big" id="b-safe" aria-pressed="false" disabled>Safety view</button>
+  </div>
+  <div class="ctl" role="group" aria-label="Lights">
+    <button id="b-night" aria-pressed="false" disabled>Night traffic</button>
+    <button id="b-brake" aria-pressed="false" disabled>Brake</button>
+    <button id="b-sig" aria-pressed="false" disabled>Turn signals</button>
+    <button id="b-legs" aria-pressed="false" disabled>Fold support wheels</button>
+  </div>
+  <div class="ctl" role="group" aria-label="Views">
+    <button data-v="side" disabled>Side</button><button data-v="front" disabled>Front</button><button data-v="back" disabled>Back</button><button data-v="phone" disabled>Phone holder</button>
+  </div>
+  <p class="how">Drag to turn it. Scroll, pinch or use + and − to zoom. Arrow keys work too once you click the bike.</p>
+  <div id="picks" hidden></div>
+</div>
+
+<style>
+.steel{background:#c9cbcc;color:#17191a}.steel p{color:#2b2e30}.steel .w{padding-block:clamp(36px,5vw,64px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 48px}
+.steel h2{grid-column:1/-1}.steel h3{margin-bottom:6px}.steel a{color:#6b3a1b}
+</style>
+<div style="height:clamp(36px,5vw,64px)"></div>
+<section class="steel"><div class="w">
+  <h2>What it's made of and how it's lit</h2>
+  <div><h3>Stainless steel body</h3><p>The body is brushed stainless steel, the same kind of material as the Cybertruck. Steel that hard is tough to press into deep curves, so a real one would need rolled panels with seams. The smooth shape here is the look I want.</p></div>
+  <div><h3>Round headlight</h3><p>A big round light like a classic bike's, made modern. A white ring runs around the edge with one bright white bar across it, and the two amber dots under the bar are the turn signals.</p></div>
+  <div><h3>Side lights</h3><p>One upright bar glows on each side, right behind the front wheel. It's warm white in the middle with an amber glow, so a driver coming from the side can see the bike. Thin rings on both wheels reflect headlights at night.</p></div>
+  <div><h3>Back lights</h3><p>One red bar is the tail light and gets much brighter as the brake light. Two amber dots under it are the turn signals. The silver Yaakov mark sits above the bar, and it appears nowhere else.</p></div>
+  <div><h3>Electric drive</h3><p>The motor is in the hub of the back wheel, and the battery sits low in the middle of the body. The back wheel is bigger and wider than the front. There's no engine, tank or exhaust.</p></div>
+  <div><h3>Phone holder and windscreen</h3><p>The phone clamps into a cradle built into the bars, facing the rider. The small windscreen has a 5% tint. It sits below the rider's eyes, so they look over it at the road.</p></div>
+</div></section>
+
+<style>
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:30px 44px;margin-top:28px}
+.cols ul{list-style:none;padding:0;margin:14px 0 0}.cols li{border-top:1px solid var(--line);padding:13px 0}.cols li p{font-size:15.5px;color:var(--mute)}
+</style>
+<section class="w"><h2>Which parts are real today</h2>
+  <p style="margin-top:12px;color:var(--mute)">"On sale or sold before" means some real motorcycle or scooter had it. It doesn't mean it has been proven on this bike.</p>
+  <div class="cols" id="real"></div>
+</section>
+
+<style>
+.risk{background:var(--main)}.risk .w{padding-block:clamp(36px,5vw,64px)}
+.risk dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 48px;margin:26px 0 0}
+.risk dt{font:600 20px/1.2 Fraunces,Georgia,serif;margin-bottom:5px}.risk dd{margin:0;color:#fbeee0}
+.risk a{color:#ffe3c2}
+</style>
+<section class="risk"><div class="w"><h2>Where this design could be less safe</h2>
+<dl>
+<div><dt>No roof</dt><dd>This is the biggest one. An enclosed bike can hold the rider inside a strong cage. An open bike can't, so the rider can be thrown off or hit directly. The work here goes into avoiding the crash and softening the first hit.</dd></div>
+<div><dt>Why there's no seat harness</dt><dd>Strapping someone to an open bike would keep them attached while it slides or rolls. BMW put belts on the C1 scooter because it had a safety cell around the rider.</dd></div>
+<div><dt>Hard steel skin</dt><dd>Stiff steel passes crash force along, and edges are rough on anyone it hits. Every edge needs to be rounded. Panels need bolts as well as glue, because about 46,000 Cybertrucks were recalled in 2025 over a glued steel trim panel that could come off.</dd></div>
+<div><dt>Support wheels at speed</dt><dd>A motorcycle has to lean to turn. If the small wheels dropped while it was moving fast, they could throw it over. They need a speed lock.</dd></div>
+<div><dt>Automatic braking</dt><dd>Hard braking while leaned over can put a bike down, and a sudden stop can push the rider forward. Rider tests so far have covered gentle automatic braking, up to about 0.3 g.</dd></div>
+<div><dt>Spinning gyros</dt><dd>Gyros that can hold a bike up store a lot of energy, and here they sit between the rider's knees. They need a strong housing.</dd></div>
+<div><dt>Signals close to a bright light</dt><dd>The amber dots sit inside the headlight ring, so the white light could drown them out. The white part needs to dim on the side that's signaling. US rules also set how far apart signals have to be, and these are probably too close together.</dd></div>
+<div><dt>A phone in view</dt><dd>A holder makes it easier to look down. The phone should show directions only and lock everything else while the bike is moving.</dd></div>
+</dl></div></section>
+
+<style>.src{columns:2 320px;column-gap:44px;padding-left:20px;margin:20px 0 0;font-size:15px}.src li{break-inside:avoid;margin-bottom:9px}</style>
+<section class="w"><h2>Why start with safety</h2>
+<p style="margin-top:14px">In 2024, people on motorcycles died at almost 27 times the rate of people in passenger cars for each mile traveled. In 2017, 42% of fatal crashes between a motorcycle and one other vehicle involved the other driver turning left while the bike went straight, passed or overtook. Being seen from the front matters a lot.</p>
+<h3 style="margin-top:34px">Sources</h3>
+<ul class="src">
+<li><a href="https://crashstats.nhtsa.dot.gov/Api/Public/ViewPublication/813824">NHTSA, 2024 motorcycle data</a></li>
+<li><a href="https://crashstats.nhtsa.dot.gov/Api/Public/Publication/812785">NHTSA, 2017 motorcycle data (left turns)</a></li>
+<li><a href="https://www.iihs.org/news/detail/largest-study-of-its-kind-strengthens-argument-for-motorcycle-abs">IIHS, motorcycle ABS study (2021)</a></li>
+<li><a href="https://www.pubmed.gov/33709844/">Field test of automatic motorcycle braking (2021)</a></li>
+<li><a href="https://www.nhtsa.gov/sites/nhtsa.dot.gov/files/811507.pdf">NHTSA, motorcycle front lighting study (2011)</a></li>
+<li><a href="https://www.rideapart.com/reviews/363214/german-study-gear-ineffective-impacts/">RideApart on a German study of airbag vests</a></li>
+<li><a href="https://static.nhtsa.gov/odi/rcl/2025/RCLRPT-25V170-9407.PDF">NHTSA recall report 25V-170, Cybertruck panel (2025)</a></li>
+<li><a href="https://global.honda/en/tech/Motorcycle_Airbag_System/">Honda, motorcycle airbag</a></li>
+<li><a href="https://www.bosch-presse.de/pressportal/us/en/press-release-25798.html">Bosch, motorcycle radar systems</a></li>
+<li><a href="https://www.press.bmwgroup.com/asia/article/attachment/T0260617EN/360409">BMW, motorcycle emergency call (2016)</a></li>
+<li><a href="https://www.press.bmwgroup.com/canada/article/detail/T0452387EN/bmw-motorrad-presents-the-bmw-motorrad-vision-ce">BMW, Vision CE (2025)</a></li>
+<li><a href="https://eur-lex.europa.eu/eli/reg/2019/1120/oj">UN Regulation 136, electric motorcycle batteries</a></li>
+<li><a href="https://en.wikipedia.org/wiki/BMW_C1">BMW C1</a> and <a href="https://en.wikipedia.org/wiki/Ecomobile">Peraves Ecomobile</a> (support wheels), Wikipedia</li>
+<li><a href="https://newatlas.com/motorcycles/lit-motors-c1-production-plan">New Atlas, Lit Motors C-1</a></li>
+</ul></section>
+</main>
+<footer class="w" style="border-top:1px solid var(--line);padding-block:26px 40px;color:var(--mute);font-size:15px"><p>A Yaakov design by Gavriel Bernstein. It isn't for sale, built or safety tested. <a href="https://gavrielbernstein.com/designs/">Back to the designs</a></p></footer>
+<script>
+/* Every safety feature: id, name, status (a=sold before, b=unproven on a bike, c=concept only), 3D point, one line */
+window.FEATURES=[
+["abs","ABS and traction control","a",[.9,.44,.07],"Keeps the wheels from locking or spinning. Bikes with ABS had 22% fewer fatal crashes in a large IIHS study."],
+["aeb","Automatic emergency braking","b",[.18,.36,.07],"Brakes by itself if a crash is about to happen. Bikes on sale can boost your braking, and full automatic stops are still being tested."],
+["radar","Radar and cameras","a",[.72,.71,.03],"Watch the front, back and blind spots, then warn the rider. Radar versions are on sale now."],
+["gyro","Self-balancing gyros","b",[.12,.56,.07],"Spinning discs that push back when the bike starts to tip. Prototypes have done this at low speed."],
+["legs","Support wheels","a",[-.3,.07,.39],"Small wheels that drop at a stop so the bike stays up. They fold away once the rider is on and ready to go. A Swiss cabin motorcycle has used them."],
+["bagF","Front airbag","a",[.33,1.2,.1],"Opens from the top of the body in a head-on crash and slows the rider down. Honda has sold one on the Gold Wing since 2006."],
+["vest","Airbag vest","a",[-.08,1.24,.17],"The rider wears it, and the bike sets it off early. Vests are on sale now. They help most at lower speeds, and one study found 43 mph was too much for one."],
+["guard","Leg guards","a",[.23,.36,.32],"Strong loops that keep the bike off the rider's leg if it falls on its side."],
+["crush","Front crush box","c",[.43,.68,.1],"A block behind the forks that folds up on purpose, so less of the hit reaches the rider."],
+["skin","Rounded steel body","c",[-.35,.68,.17],"Hard steel that resists scrapes, with every edge rounded so it's less likely to cut anyone."],
+["batt","Protected battery","a",[-.2,.3,.1],"Sits low in a sealed box that vents down and away from the rider. It shuts off power in a crash."],
+["call","Emergency call","a",[.3,.91,0],"Calls for help and sends the location after a crash, even if the rider can't."],
+["light","Traffic lighting","b",[.41,.52,.21],"The round headlight and the side bars get brighter when radar sees traffic close by."],
+["phone","Phone holder","a",[.545,1.03,.04],"Clamps the phone to the bars where the rider can glance at directions, with a lock so it can't fly loose."]
+].map(f=>({id:f[0],name:f[1],s:f[2],p:f[3],t:f[4]}));
+window.STATUS={a:"On sale or sold before",b:"Realistic, unproven on a bike",c:"Concept only"};
+document.getElementById("real").innerHTML=Object.keys(STATUS).map(k=>`<div><h3 class="st ${k}" style="font-size:21px">${STATUS[k]}</h3><ul>${FEATURES.filter(f=>f.s==k).map(f=>`<li><strong>${f.name}</strong><p>${f.t}</p></li>`).join("")}</ul></div>`).join("");
+setTimeout(()=>{if(!window.READY)document.getElementById("msg").textContent="The 3D bike is still loading. If it never shows up, refresh the page or try another browser."},12000);
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {SVGLoader} from "three/addons/loaders/SVGLoader.js";
+const $=id=>document.getElementById(id), stage=$("stage"), still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const V=(x,y,z)=>new T.Vector3(x,y,z);
+let renderer;
+try{renderer=new T.WebGLRenderer({antialias:true,alpha:true})}
+catch(e){window.READY=1;$("msg").textContent="This browser can't show 3D. The rest of the page still explains the bike.";throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.toneMapping=T.ACESFilmicToneMapping;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+const cv=renderer.domElement;cv.tabIndex=0;cv.setAttribute("role","img");
+cv.setAttribute("aria-label","3D model of the YAAKOV B motorcycle. Use the arrow keys to turn it.");
+stage.prepend(cv);
+const scene=new T.Scene(), cam=new T.PerspectiveCamera(30,1,.05,60);
+
+/* ---------- light: a dark studio with long soft boxes for the steel to reflect ---------- */
+{const e=new T.Scene(),add=(x,y,z,w,h,k,c=0xffffff)=>{const m=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(c).multiplyScalar(k),side:2}));m.position.set(x,y,z);m.lookAt(0,.6,0);e.add(m)};
+ e.background=new T.Color(0x2b211b);
+ add(0,7,0,9,3,5);add(0,2.6,7,11,1.5,3.2);add(0,2.6,-7,11,1.5,3.2);add(8,2.5,2,3,3,2.6,0xffe2c4);add(-8,2.5,-2,3,3,2.6,0xffe2c4);add(0,-3,0,14,14,.6,0xa8856a);
+ scene.environment=new T.PMREMGenerator(renderer).fromScene(e,.03).texture}
+const sun=new T.DirectionalLight(0xfff1e0,1.7);sun.position.set(2.2,5,3);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-2.4,right:2.4,top:2.4,bottom:-2.4,near:1,far:10});sun.shadow.radius=6;sun.shadow.bias=-.0006;sun.shadow.normalBias=.02;scene.add(sun);
+const floor=new T.Mesh(new T.PlaneGeometry(14,14),new T.ShadowMaterial({opacity:.42}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+{const c=document.createElement("canvas");c.width=c.height=256;const g=c.getContext("2d"),r=g.createRadialGradient(128,128,8,128,128,126);r.addColorStop(0,"rgba(10,4,0,.75)");r.addColorStop(1,"rgba(10,4,0,0)");g.fillStyle=r;g.fillRect(0,0,256,256);
+ const m=new T.Mesh(new T.PlaneGeometry(3.0,1.0),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.004;scene.add(m)}
+
+/* ---------- materials ---------- */
+const brushed=(()=>{const c=document.createElement("canvas");c.width=512;c.height=512;const g=c.getContext("2d");g.fillStyle="#8c8c8c";g.fillRect(0,0,512,512);
+ let s=7;const R=()=>(s=s*16807%2147483647)/2147483647;
+ for(let i=0;i<2600;i++){const v=R()*255|0;g.fillStyle=`rgba(${v},${v},${v},.07)`;g.fillRect(R()*512-60,R()*512,80+R()*330,1)}
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(1.3,1.6);t.anisotropy=8;return t})();
+const steel=new T.MeshStandardMaterial({color:0xc3c6c8,metalness:1,roughness:.62,roughnessMap:brushed,side:2,envMapIntensity:1.05});
+const black=new T.MeshStandardMaterial({color:0x101112,metalness:.3,roughness:.5,side:2});
+const rubber=new T.MeshStandardMaterial({color:0x0c0c0d,roughness:.85});
+const dark=new T.MeshStandardMaterial({color:0x25272a,metalness:.8,roughness:.38});
+const seatM=new T.MeshStandardMaterial({color:0x2a201b,roughness:.8});
+const glassF=new T.MeshPhysicalMaterial({color:0x050607,metalness:0,roughness:.3,transparent:true,opacity:.95,side:2,depthWrite:false,envMapIntensity:.25});
+//const glassS=new T.MeshPhysicalMaterial({color:0x14181b,metalness:0,roughness:.05,transparent:true,opacity:.42,side:2,depthWrite:false,clearcoat:1});
+const silver=new T.MeshStandardMaterial({color:0xe9ecee,metalness:1,roughness:.3,emissive:0xc4cacf,emissiveIntensity:.42,envMapIntensity:1.6,side:2});
+const chrome=new T.MeshStandardMaterial({color:0xb4b8bb,metalness:1,roughness:.34,side:2});
+const retro=new T.MeshStandardMaterial({color:0x141516,roughness:.35,metalness:.2,emissive:0xffffff,emissiveIntensity:0,side:2});
+const lamp=(c)=>new T.MeshBasicMaterial({color:c,toneMapped:false,side:2});
+const Lw=lamp(0xffffff),Lr=lamp(0xc01414),Lf=lamp(0x7a4300),Lb=lamp(0x7a4300);
+
+/* ---------- body: brushed stainless shell. Side profile and width are lists of [x, value] ---------- */
+const sm=(c,x)=>{/* smooth curve through points */let i=1;while(i<c.length-1&&x>c[i][0])i++;const d=k=>{const a=c[Math.max(0,k-1)],b=c[Math.min(c.length-1,k+1)];return(b[1]-a[1])/(b[0]-a[0])},[x0,y0]=c[i-1],[x1,y1]=c[i],h=x1-x0,t=T.MathUtils.clamp((x-x0)/h,0,1),t2=t*t,t3=t2*t;return(2*t3-3*t2+1)*y0+(t3-2*t2+t)*h*d(i-1)+(-2*t3+3*t2)*y1+(t3-t2)*h*d(i)};
+const X0=-1.0,X1=.5,WF={x:.9,r:.315,w:.058},WR={x:-.86,r:.37,w:.1};
+const Q={top:[[X0,.485],[-.86,.5],[-.6,.6],[-.35,.735],[-.12,.85],[.08,.915],[.26,.925],[.4,.895],[X1,.85]],bot:[[X0,.27],[-.86,.255],[-.6,.225],[-.35,.19],[-.05,.165],[.25,.165],[X1,.2]],
+ wid:[[X0,.158],[-.6,.168],[-.3,.185],[.05,.215],[.28,.215],[X1,.18]]};
+const cap=x=>{const a=T.MathUtils.clamp((x-X0)/.12,0,1),b=T.MathUtils.clamp((X1-x)/.1,0,1);return Math.sqrt(1-(1-a)**2)*(.35+.65*Math.sqrt(1-(1-b)**2))};
+const zin=x=>.125*T.MathUtils.smoothstep(-x,.4,.45);
+/* point on the shell: v -1 bottom, 0 middle, 1 top */
+const P=(x,v,off=0)=>{const c=cap(x),t=sm(Q.top,x),b=sm(Q.bot,x),m=(t+b)/2,h=(t-b)/2*c,a=v*Math.PI/2,zi=zin(x),W=sm(Q.wid,x)*(.88+.12*c);
+ const lean=1-.1*Math.max(0,v)**2;return[x,m+h*Math.sign(v)*Math.abs(Math.sin(a))**.62,zi+(W*lean-zi)*Math.max(0,Math.cos(a))**.42+off]};
+const vAt=(x,y)=>{const c=cap(x),t=sm(Q.top,x),b=sm(Q.bot,x),s=(y-(t+b)/2)/((t-b)/2*c);return Math.asin(Math.sign(s)*Math.min(1,Math.abs(s))**(1/.62))/(Math.PI/2)};
+const at=(x,y,s,off=0)=>{const q=P(x,vAt(x,y),off);return V(q[0],y,q[2]*s)};
+/* the opening in the side, drawn as a cut-out in the steel */
+const hole=new T.CatmullRomCurve3([[-.6,.315],[-.3,.255],[-.08,.245],[-.03,.3],[-.03,.56],[-.09,.635],[-.2,.6],[-.42,.44]].map(p=>V(p[0],p[1],0)),true,"catmullrom",.32).getPoints(120).slice(0,120);
+const steelCut=steel.clone();
+{const c=document.createElement("canvas");c.width=2048;c.height=1024;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,2048,1024);g.fillStyle="#000";g.beginPath();hole.forEach((p,i)=>g[i?"lineTo":"moveTo"]((p.x+1.1)/1.8*2048,1024-p.y/.95*1024));g.fill();
+ const t=new T.CanvasTexture(c);t.channel=1;t.anisotropy=8;steelCut.alphaMap=t;steelCut.alphaTest=.5}
+const surf=(nu,nv,f,mat)=>{const p=[],u=[],u1=[],ix=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const q=f(i/nu,j/nv);p.push(...q);u.push(q[0],q[1]+q[2]*.7);u1.push((q[0]+1.1)/1.8,q[1]/.95)}
+ for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const a=i*(nv+1)+j,b=a+nv+1;ix.push(a,b,b+1,a,b+1,a+1)}
+ const g=new T.BufferGeometry();g.setAttribute("position",new T.Float32BufferAttribute(p,3));g.setAttribute("uv",new T.Float32BufferAttribute(u,2));g.setAttribute("uv1",new T.Float32BufferAttribute(u1,2));g.setIndex(ix);g.computeVertexNormals();const m=new T.Mesh(g,mat);m.castShadow=m.receiveShadow=true;return m};
+const bike=new T.Group();scene.add(bike);const body=new T.Group();bike.add(body);
+const rod=(a,b,r,m,seg=12)=>{const d=b.clone().sub(a),o=new T.Mesh(new T.CylinderGeometry(r,r,1,seg),m);o.scale.y=d.length();o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize());o.castShadow=true;return o};
+const tube=(pts,r,m,closed=false,n=90)=>{const o=new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts,closed),n,r,10,closed),m);o.castShadow=true;return o};
+const ux=u=>X0+(X1-X0)*(.5-.5*Math.cos(Math.PI*u))*.6+(X1-X0)*u*.4;
+for(const s of[1,-1]){
+ body.add(surf(150,64,(u,v)=>{const q=P(ux(u),v*2-1);q[2]*=s;return q},steelCut));
+ body.add(surf(50,2,(u,v)=>{const x=X0+(-.4-X0)*u,a=P(x,-1),b=P(x,1);return[x,a[1]+(b[1]-a[1])*v,zin(x)*s]},black));
+ body.add(surf(120,1,(u,v)=>{const p=hole[Math.round(u*120)%120],z=at(p.x,p.y,1).z;return[p.x,p.y,(z-(v*.055))*s]},dark));
+ body.add(tube(hole.filter((_,i)=>i%4==0).map(p=>at(p.x,p.y,s,-.002)),.0045,dark,true,160));
+ body.add(tube([.47,.4,.3,.2,.1].map(x=>at(x,.36,s,.0005)),.0022,black));// panel seam
+}
+const slab=(pts,z0,d,mat,bev=.012)=>{const sh=new T.Shape(pts.map(p=>new T.Vector2(p[0],p[1]))),g=new T.ExtrudeGeometry(sh,{depth:d-2*bev,bevelEnabled:true,bevelSize:bev,bevelThickness:bev,bevelSegments:3,steps:1});const m=new T.Mesh(g,mat);m.position.z=z0-d/2+bev;m.castShadow=true;bike.add(m);return m};
+/* battery cover inside the opening */
+{const c=hole.reduce((a,p)=>[a[0]+p.x/120,a[1]+p.y/120],[0,0]),sh=hole.map(p=>[c[0]+.12+(p.x-c[0])*.62,c[1]+.02+(p.y-c[1])*.74]);slab(sh,0,.27,black,.02)}
+{const k=slab([[-.42,.2],[.36,.17],[.32,.135],[-.38,.15]],0,.2,black,.01)}
+/* seat and tail: the tail block holds the back light, the signals and the silver logo */
+slab([[.07,.905],[-.1,.9],[-.45,.892],[-.7,.915],[-.8,.955],[-.8,.93],[-.7,.885],[-.45,.862],[-.12,.862],[.02,.88]],0,.24,seatM,.014);
+const TX=-.79;slab([[-.38,.85],[-.7,.865],[TX,.93],[TX,.775],[-.62,.8]],0,.23,black,.008);
+for(const s of[1,-1])bike.add(rod(V(-.33,.72,.06*s),V(-.62,.82,.07*s),.014,dark));
+
+/* lettering, logo */
+const decal=(x0,x1,y0,y1,s,mat,off=.003)=>surf(16,6,(u,v)=>{const x=x0+(x1-x0)*u,q=at(x,y0+(y1-y0)*v,s,off);return[q.x,q.y,q.z]},mat);
+let letters;
+{const c=document.createElement("canvas");c.width=2048;c.height=384;const g=c.getContext("2d");g.fillStyle="#0c0d0e";g.font="600 300px Inter,Arial,sans-serif";g.textBaseline="middle";
+ const w="YAAKOV B",gap=24,tot=[...w].reduce((a,l)=>a+g.measureText(l).width+gap,-gap),k=Math.min(1,2000/tot);g.setTransform(k,0,0,1,0,0);let x=(2048/k-tot)/2;for(const l of w){g.fillText(l,x,204);x+=g.measureText(l).width+gap}
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=16;
+ const m=letters=new T.MeshStandardMaterial({map:t,transparent:true,roughness:.6,side:2,depthWrite:false});
+ for(const s of[1,-1]){const d=decal(-.045,.325,.668,.75,s,m,.0025),uv=[];for(let i=0;i<=16;i++)for(let j=0;j<=6;j++)uv.push(s>0?i/16:1-i/16,j/6);d.geometry.setAttribute("uv",new T.Float32BufferAttribute(uv,2));d.castShadow=false;body.add(d)}}
+{/* the Yaakov mark, same path as the logo on the site */
+ const d="M1.06 36.03A34.62 34.62 0 0 1 37.68 2.11A91.14 91.14 0 0 0 186.32 2.11A34.62 34.62 0 0 1 222.94 36.03A91.14 91.14 0 0 0 112.00 98.09A91.14 91.14 0 0 0 1.06 36.03Z";
+ const m=SVGLoader.createShapes(new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`).paths[0]);
+ const g=new T.ExtrudeGeometry(m,{depth:10,bevelEnabled:false,curveSegments:40});g.translate(-112,-50,-5);const o=new T.Mesh(g,silver),k=.125/224;o.scale.set(k,-k,k);o.rotation.y=-Math.PI/2;o.position.set(TX-.013,.9,0);bike.add(o)}
+
+/* ---------- front end ---------- */
+const HX=.7,HY=.875,ax=V(WF.x,WF.r,0),hd=V(.6,.92,0),fd=ax.clone().sub(hd).normalize();
+for(const s of[1,-1]){const z=V(0,0,.098*s);bike.add(rod(hd.clone().addScaledVector(fd,-.06).add(z),hd.clone().addScaledVector(fd,.36).add(z),.028,black,20),rod(hd.clone().addScaledVector(fd,.34).add(z),ax.clone().add(z),.02,chrome,20));
+ const f=new T.Mesh(new T.CylinderGeometry(.034,.034,.05,20),black);f.rotation.x=Math.PI/2;f.position.copy(ax).add(z);bike.add(f)}
+for(const k of[0,.17]){const p=hd.clone().addScaledVector(fd,k);const o=new T.Mesh(new T.BoxGeometry(.075,.03,.25),dark);o.position.copy(p);o.rotation.z=-.47;o.castShadow=true;bike.add(o)}
+bike.add(rod(V(.42,.8,0),hd.clone().addScaledVector(fd,.09),.05,black,20));
+/* bars, grips, mirrors */
+for(const s of[1,-1]){bike.add(tube([V(.6,.985,.1*s),V(.58,1.0,.17*s),V(.53,1.005,.27*s)],.012,dark,false,20),rod(V(.55,1.004,.23*s),V(.505,1.003,.345*s),.018,rubber,16),rod(V(.6,.975,.19*s),V(.56,.985,.33*s),.006,chrome,8));
+ bike.add(rod(V(.505,1.003,.35*s),V(.53,1.09,.385*s),.006,black,8));const m=new T.Mesh(new T.CylinderGeometry(.045,.045,.012,28),black);m.rotation.z=Math.PI/2;m.position.set(.53,1.115,.39*s);m.castShadow=true;const r=new T.Mesh(new T.CircleGeometry(.039,28),chrome);r.rotation.y=-Math.PI/2;r.position.set(.523,1.115,.39*s);bike.add(m,r)}
+/* small windscreen with 5% tint, below the rider's line of sight */
+bike.add(surf(12,12,(u,v)=>{const a=(u-.5)*2.1,w=.13*(1-.3*v*v);return[.715-.15*v-.05*(1-Math.cos(a))*2,HY+.105+.15*v,Math.sin(a)*w]},glassF));
+/* front fender */
+bike.add(surf(30,10,(u,v)=>{const a=(.32+u*1.55),r=WF.r+.025+.012*Math.cos((v-.5)*Math.PI);return[WF.x-Math.cos(a)*r*1,WF.r+Math.sin(a)*r,(v-.5)*.15]},black));
+
+/* ---------- lights ---------- */
+const glowT=(()=>{const c=document.createElement("canvas");c.width=c.height=128;const g=c.getContext("2d"),r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,"rgba(255,255,255,1)");r.addColorStop(.25,"rgba(255,255,255,.35)");r.addColorStop(1,"rgba(255,255,255,0)");g.fillStyle=r;g.fillRect(0,0,128,128);return new T.CanvasTexture(c)})();
+const glow=(x,y,z,w,h,c)=>{const o=new T.Sprite(new T.SpriteMaterial({map:glowT,color:c,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:0,toneMapped:false}));o.position.set(x,y,z);o.scale.set(w,h,1);bike.add(o);return o};
+const Ls=lamp(0xfff1de),bar=(x,y,w,h,m)=>{const o=new T.Mesh(new T.BoxGeometry(.012,h,w),m);o.position.set(x,y,0);bike.add(o);return o},dot=(x,y,z,r,m)=>{const o=new T.Mesh(new T.CylinderGeometry(r,r,.012,24),m);o.rotation.z=Math.PI/2;o.position.set(x,y,z);bike.add(o);return o};
+const HS=1.2;
+/* big round headlight: steel bowl, white ring, one white bar, two amber signal dots under it */
+{const pr=[[0,-.12],[.05,-.115],[.09,-.085],[.112,-.03],[.118,.02],[.116,.04],[.108,.045]].map(p=>new T.Vector2(...p));const b=new T.Mesh(new T.LatheGeometry(pr,56),steel);b.rotation.z=-Math.PI/2;b.position.set(HX,HY,0);b.scale.set(HS,1,HS);b.castShadow=true;
+ const lens=new T.Mesh(new T.CylinderGeometry(.109*HS,.109*HS,.02,56),new T.MeshPhysicalMaterial({color:0x07080a,roughness:.12,clearcoat:1}));lens.rotation.z=Math.PI/2;lens.position.set(HX+.03,HY,0);
+ const ring=new T.Mesh(new T.TorusGeometry(.094*HS,.01,14,72),Lw);ring.rotation.y=Math.PI/2;ring.position.set(HX+.042,HY,0);bike.add(b,lens,ring);bar(HX+.042,HY+.004,.172*HS,.024,Lw)}
+const NX=HX+.05;bar(TX-.012,.846,.2,.02,Lr);
+for(const s of[1,-1]){dot(HX+.043,HY-.05,.042*s,.0145,Lf);dot(TX-.012,.807,.078*s,.0135,Lb)}
+const G={w:glow(NX+.04,HY,0,1.0,1.0,0xffffff),r:glow(TX-.05,.846,0,.8,.36,0xff2010),f:[1,-1].map(s=>glow(NX+.03,HY-.05,.042*s,.2,.2,0xff9a1a)),b:[1,-1].map(s=>glow(TX-.04,.807,.078*s,.22,.22,0xff9a1a)),m:[]};
+/* side lights: one glowing upright bar behind the front wheel on each side */
+for(const s of[1,-1]){const q=at(.415,.5,1),hs=[[.375,.27],[.455,.27],[.458,.5],[.452,.76],[.38,.79],[.372,.5]];
+ body.add(decal(.375,.458,.27,.77,s,black,.005));
+ body.add(tube([.31,.42,.52,.62,.73].map((y,i)=>at(.408+[0,.012,.015,.012,0][i],y,s,.013)),.0105,Ls,false,30));
+ const a=glow(q.x,.52,(q.z+.05)*s,.4,.8,0xff8a35),b=glow(q.x,.52,(q.z+.06)*s,.15,.56,0xffb070);a.material.depthTest=b.material.depthTest=false;G.m.push({o:a,s,k:.75},{o:b,s,k:.8});
+ const pl=new T.PointLight(0xff8a3c,.4,1.2,1.6);pl.position.set(q.x,.5,(q.z+.17)*s);bike.add(pl);
+ const f=new T.Mesh(new T.PlaneGeometry(1.1,.8),new T.MeshBasicMaterial({map:glowT,color:0xff7a28,transparent:true,opacity:.32,depthWrite:false,blending:T.AdditiveBlending}));f.rotation.x=-Math.PI/2;f.position.set(q.x,.008,(q.z+.24)*s);bike.add(f)}
+const beam=new T.SpotLight(0xffffff,0,9,.5,.8,1.2);beam.position.set(NX+.05,HY,0);beam.target.position.set(5,0,0);bike.add(beam,beam.target);
+
+/* ---------- wheels: back one is bigger and wider ---------- */
+const wheel=(w,back)=>{const g=new T.Group(),h=w.w,r=w.r;
+ const tyre=new T.Mesh(new T.LatheGeometry([[r-.085,-h*.72],[r-.06,-h*.98],[r-.035,-h],[r-.012,-h*.74],[r-.002,-h*.35],[r,0],[r-.002,h*.35],[r-.012,h*.74],[r-.035,h],[r-.06,h*.98],[r-.085,h*.72]].map(p=>new T.Vector2(...p)),96),rubber);
+ const rim=new T.Mesh(new T.LatheGeometry([[r-.082,-h*.76],[r-.1,-h*.7],[r-.115,-h*.3],[r-.115,h*.3],[r-.1,h*.7],[r-.082,h*.76]].map(p=>new T.Vector2(...p)),72),black);tyre.castShadow=true;g.add(tyre,rim);
+ for(const s of[1,-1]){const m=new T.Mesh(new T.TorusGeometry(r-.09,.0035,8,90),retro);m.rotation.x=Math.PI/2;m.position.y=s*h*.75;g.add(m)}
+ const n=back?7:9;for(let i=0;i<n;i++){const t=i*2*Math.PI/n;for(const s of[1,-1])g.add(rod(V(Math.cos(t)*.05,s*h*.45,Math.sin(t)*.05),V(Math.cos(t+.16)*(r-.105),s*h*.2,Math.sin(t+.16)*(r-.105)),back?.012:.009,dark,8))}
+ const hub=new T.Mesh(new T.CylinderGeometry(back?.125:.045,back?.125:.045,h*1.5,40),back?dark:black);g.add(hub);
+ if(back)for(const s of[1,-1]){for(let i=0;i<4;i++){const c=new T.Mesh(new T.TorusGeometry(.115-i*.022,.004,8,48),black);c.rotation.x=Math.PI/2;c.position.y=s*(h*.75+.002);g.add(c)}}
+ else for(const s of[1,-1]){const d=new T.Mesh(new T.RingGeometry(.1,.145,56),chrome);d.rotation.x=-Math.PI/2*s;d.position.y=s*(h+.008);g.add(d);for(let i=0;i<5;i++){const t=i*1.2566;g.add(rod(V(Math.cos(t)*.04,s*(h+.006),Math.sin(t)*.04),V(Math.cos(t+.3)*.11,s*(h+.006),Math.sin(t+.3)*.11),.006,black,6))}}
+ g.rotation.x=Math.PI/2;g.position.set(w.x,r,0);bike.add(g)};
+wheel(WF,false);wheel(WR,true);
+for(const s of[1,-1]){const c=new T.Mesh(new T.BoxGeometry(.05,.09,.035),black);c.position.set(WF.x-.115,WF.r+.05,.076*s);c.rotation.z=.35;bike.add(c);
+ const n=new T.Mesh(new T.CylinderGeometry(.03,.03,.02,6),chrome);n.rotation.x=Math.PI/2;n.position.set(WR.x,WR.r,.166*s);bike.add(n);
+ bike.add(rod(V(-.24,.33,.19*s),V(-.24,.33,.31*s),.013,rubber,12),rod(V(-.24,.33,.19*s),V(-.1,.3,.17*s),.012,dark,8));
+ /* leg guards */bike.add(tube([V(.2,.3,.2*s),V(.24,.28,.3*s),V(.22,.42,.33*s),V(.16,.52,.3*s),V(.14,.54,.205*s)],.011,black,false,40))}
+
+/* ---------- phone holder on the bars ---------- */
+const phone=new T.Group();{const b=(a,h,c,m,x=0,y=0,z=0)=>{const o=new T.Mesh(new T.BoxGeometry(a,h,c),m);o.position.set(x,y,z);o.castShadow=true;phone.add(o);return o};
+ const c=document.createElement("canvas");c.width=150;c.height=300;const g=c.getContext("2d");g.fillStyle="#e9e2d6";g.fillRect(0,0,150,300);g.strokeStyle="#fff";g.lineWidth=16;for(const q of[[0,70,150,120],[30,0,60,300],[0,220,150,190],[120,0,105,300]]){g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(q[2],q[3]);g.stroke()}g.strokeStyle="#b4562a";g.lineWidth=9;g.beginPath();g.moveTo(56,280);g.lineTo(47,206);g.lineTo(110,200);g.lineTo(114,109);g.stroke();
+ const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;
+ b(.018,.155,.088,black,.014);b(.009,.15,.073,new T.MeshStandardMaterial({color:0x050505,roughness:.2}));
+ const sc=new T.Mesh(new T.PlaneGeometry(.067,.142),new T.MeshBasicMaterial({map:t}));sc.rotation.y=-Math.PI/2;sc.position.x=-.0052;phone.add(sc);
+ for(const s of[1,-1]){b(.022,.03,.008,dark,.002,.035,.041*s);b(.022,.03,.008,dark,.002,-.035,.041*s)}b(.022,.009,.05,dark,.002,-.079);b(.07,.026,.03,dark,.045,-.03);
+ phone.position.set(.545,1.02,0);phone.rotation.z=-.95;bike.add(phone)}
+
+/* support wheels */
+const legs=[1,-1].map(s=>{const g=new T.Group();g.position.set(-.3,.29,.1*s);const e=V(0,-.225,.27*s);g.add(rod(V(0,0,0),e,.015,dark));g.add(rod(V(.08,0,0),e,.009,dark));const w=new T.Mesh(new T.CylinderGeometry(.065,.065,.036,28),rubber);w.rotation.x=Math.PI/2;w.position.copy(e);w.castShadow=true;const h=new T.Mesh(new T.CylinderGeometry(.035,.035,.04,16),steel);h.rotation.x=Math.PI/2;h.position.copy(e);g.add(w,h);bike.add(g);return{g,s}});
+
+/* ---------- parts seen in the safety view ---------- */
+const parts={},fm={},col={abs:0x8fd0e6,aeb:0x8fd0e6,radar:0x9fe3c0,gyro:0x8fd0e6,legs:0x8fd0e6,bagF:0xfff6ea,vest:0xffd34d,guard:0xff9d6b,crush:0xff7d55,skin:0xc3c6c8,batt:0x9bd17c,call:0x9fe3c0,light:0xffffff,phone:0x9fe3c0};
+const safe=new T.Group();bike.add(safe);safe.visible=false;const airy=["bagF","vest"];
+for(const f of FEATURES){const a=airy.includes(f.id);fm[f.id]=new T.MeshStandardMaterial({color:col[f.id],emissive:col[f.id],emissiveIntensity:.18,roughness:.5,metalness:.1,transparent:a,opacity:a?.5:1,depthWrite:!a,side:2});parts[f.id]=new T.Group();safe.add(parts[f.id])}
+const S=(id,o)=>{o.castShadow=false;parts[id].add(o);return o},bx=(id,x,y,z,a,b,c,r=0)=>{const o=new T.Mesh(new T.BoxGeometry(a,b,c),fm[id]);o.position.set(x,y,z);o.rotation.z=r;return S(id,o)},ell=(id,x,y,z,a,b,c)=>{const o=new T.Mesh(new T.SphereGeometry(1,28,18),fm[id]);o.position.set(x,y,z);o.scale.set(a,b,c);return S(id,o)};
+const ringO=(id,x,y,z,r,t,ry=0)=>{const o=new T.Mesh(new T.TorusGeometry(r,t,8,48),fm[id]);o.position.set(x,y,z);o.rotation.y=ry;return S(id,o)};
+for(const s of[1,-1]){ringO("abs",WF.x,WF.r,.07*s,.123,.01);ringO("abs",WR.x,WR.r,.09*s,.1,.01);bx("radar",TX,.78,.05*s,.02,.03,.04);ringO("legs",-.3,.065,.37*s,.073,.007);
+ S("guard",tube([V(.2,.3,.2*s),V(.24,.28,.3*s),V(.22,.42,.33*s),V(.16,.52,.3*s),V(.14,.54,.205*s)],.0145,fm.guard,false,40));
+ S("light",tube([.31,.42,.52,.62,.73].map((y,i)=>at(.408+[0,.012,.015,.012,0][i],y,s,.013)),.013,fm.light,false,20));
+ S("skin",tube([.47,.35,.2,.05,-.15,-.35,-.55,-.8].map(x=>{const q=P(x,.62);return V(q[0],q[1],q[2]*s)}),.007,fm.skin,false,60))}
+bx("aeb",.18,.36,0,.12,.1,.14);bx("radar",HX+.01,HY-.165,0,.04,.045,.08);
+ringO("light",HX+.045,HY,0,.094*HS,.013,Math.PI/2);
+for(const x of[.12,.3]){const o=new T.Mesh(new T.CylinderGeometry(.075,.075,.05,36),fm.gyro);o.position.set(x,.56,0);S("gyro",o);const r=ringO("gyro",x,.56,0,.086,.007);r.rotation.x=Math.PI/2}
+for(let i=0;i<6;i++)bx("batt",-.32+i*.092,.3,0,.08,.16,.2);
+for(let i=0;i<4;i++)bx("crush",.4+i*.022,.62,0,.01,.2,.24-i*.02);
+ell("bagF",.33,1.13,0,.14,.17,.2);ell("call",.3,.9,0,.045,.02,.045);
+ringO("phone",.545,1.02,0,.1,.005,0).rotation.set(0,-Math.PI/2,0);parts.phone.children[0].rotation.set(-.0,-Math.PI/2,0);
+{const o=ell("vest",0,0,0,.185,.25,.225);o.name="vest"}
+
+/* ---------- rider ---------- */
+const rider=new T.Group();rider.scale.z=-1;bike.add(rider);
+const suit=new T.MeshStandardMaterial({color:0x6a4530,roughness:.75}),suit2=new T.MeshStandardMaterial({color:0x2f211a,roughness:.8}),helm=new T.MeshPhysicalMaterial({color:0xe6e1da,roughness:.25,clearcoat:1}),vis=new T.MeshStandardMaterial({color:0x090909,roughness:.1,metalness:.4});
+const ball=(r,m)=>{const o=new T.Mesh(new T.SphereGeometry(r,20,14),m);o.castShadow=true;rider.add(o);return o},limb=(r0,r1,m)=>{const o=new T.Mesh(new T.CylinderGeometry(r1,r0,1,14),m);o.castShadow=true;rider.add(o);return o};
+const link=(o,a,b)=>{const d=b.clone().sub(a);o.scale.y=Math.max(.001,d.length());o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())};
+const RB={torso:limb(.125,.15,suit),hip:ball(.13,suit2),chest:ball(.15,suit),head:ball(.128,helm),vis:ball(.112,vis),neck:limb(.055,.055,suit2)};
+for(const s of["R","L"])Object.assign(RB,{[s+"t"]:limb(.08,.06,suit2),[s+"s"]:limb(.058,.042,suit2),[s+"k"]:ball(.062,suit2),[s+"f"]:ball(.055,rubber),[s+"u"]:limb(.05,.042,suit),[s+"a"]:limb(.042,.033,suit),[s+"e"]:ball(.043,suit),[s+"h"]:ball(.042,rubber),[s+"sh"]:ball(.062,suit)});
+/* poses, mirrored so the rider gets on from the left: hip, neck, facing (0 = at the bike, 1 = forward), right knee/foot, left knee/foot, right hand, left hand */
+const K=[
+ [[-.2,.95,.74],[-.18,1.46,.7],.1,[-.08,.5,.72],[-.08,.06,.74],[-.3,.5,.72],[-.3,.06,.74],[.08,.9,.62],[-.44,.9,.64]],
+ [[-.22,.95,.52],[-.02,1.42,.45],.6,[-.08,.51,.52],[-.1,.06,.52],[-.34,.5,.56],[-.42,.07,.6],[.44,1.0,.3],[.2,.98,.1]],
+ [[-.24,1.0,.36],[.0,1.4,.26],.85,[-.1,.54,.42],[-.12,.06,.46],[-.6,.86,.38],[-.86,1.06,.42],[.49,1.02,.29],[.3,.97,-.05]],
+ [[-.26,1.05,.22],[.02,1.42,.12],.95,[-.12,.57,.34],[-.12,.06,.42],[-.52,1.13,.12],[-.78,1.16,-.08],[.5,1.03,.29],[.42,1.03,-.2]],
+ [[-.25,1.03,.08],[.05,1.41,.03],1,[-.1,.56,.31],[-.12,.06,.4],[-.18,.93,-.32],[-.42,.66,-.44],[.52,1.03,.29],[.52,1.03,-.29]],
+ [[-.24,1.0,0],[.09,1.39,0],1,[-.06,.56,.3],[-.12,.07,.36],[-.06,.56,-.3],[-.12,.07,-.36],[.52,1.03,.29],[.52,1.03,-.29]],
+ [[-.24,.99,0],[.12,1.37,0],1,[.1,.76,.255],[-.2,.385,.255],[.1,.76,-.255],[-.2,.385,-.255],[.52,1.03,.29],[.52,1.03,-.29]]];
+const v3=a=>V(a[0],a[1],a[2]),mix=(i,j,t)=>v3(K[i][j]).lerp(v3(K[i+1][j]),t);
+function pose(t){const q=Math.min(K.length-1.0001,t*(K.length-1)),i=Math.floor(q),f=q-i,e=f*f*(3-2*f);
+ const hip=mix(i,0,e),nk=mix(i,1,e),th=(K[i][2]+(K[i+1][2]-K[i][2])*e)*Math.PI/2;
+ const fw=V(Math.sin(th),0,-Math.cos(th)),rt=V(Math.cos(th),0,Math.sin(th)),up=nk.clone().sub(hip).normalize();
+ const hd=nk.clone().addScaledVector(up,.09).add(V(0,.055,0)).addScaledVector(fw,.02);
+ link(RB.torso,hip,nk.clone().addScaledVector(up,-.1));RB.hip.position.copy(hip);RB.chest.position.copy(nk).addScaledVector(up,-.14);RB.head.position.copy(hd);RB.vis.position.copy(hd).addScaledVector(fw,.028).add(V(0,.005,0));link(RB.neck,nk.clone().addScaledVector(up,-.05),hd);
+ [["R",1,3,4,7],["L",-1,5,6,8]].forEach(([s,g,a,b,h])=>{const h0=hip.clone().addScaledVector(rt,.085*g),kn=mix(i,a,e),ft=mix(i,b,e),hn=mix(i,h,e),sh=nk.clone().addScaledVector(up,-.07).addScaledVector(rt,.17*g);
+  link(RB[s+"t"],h0,kn);link(RB[s+"s"],kn,ft);RB[s+"k"].position.copy(kn);RB[s+"f"].position.copy(ft).addScaledVector(fw,.04);RB[s+"f"].scale.set(1,.75,1);
+  const mid=sh.clone().lerp(hn,.5),len=sh.distanceTo(hn),drop=Math.sqrt(Math.max(0,.082-len*len/4));const el=mid.addScaledVector(V(0,-1,0),drop*.85).addScaledVector(rt,g*drop*.3);
+  RB[s+"sh"].position.copy(sh);link(RB[s+"u"],sh,el);link(RB[s+"a"],el,hn);RB[s+"e"].position.copy(el);RB[s+"h"].position.copy(hn)})}
+
+/* ---------- state and animation ---------- */
+const st={leg:1,legT:1,ride:0,rideT:0,safe:false,night:false,brake:false,sig:false,busy:false,sel:null};
+let dirty=true,camT=null;const need=()=>{dirty=true};
+const con=new OrbitControls(cam,cv);con.enableDamping=!still;con.enablePan=false;con.minDistance=.8;con.maxDistance=11;con.maxPolarAngle=1.56;con.addEventListener("change",need);con.addEventListener("start",()=>{camT=null});con.addEventListener("end",()=>{sides=null;need()});
+const views={side:[[.55,1.05,4.6],[0,.55,0]],start:[[3.05,1.3,3.1],[.0,.56,0]],front:[[3.9,1.15,.75],[.3,.62,0]],back:[[-3.9,1.4,.95],[-.35,.66,0]],phone:[[-.5,1.75,.42],[.46,1.0,0]],rider:[[2.2,1.5,-4.1],[-.02,.8,-.15]]};
+const fit=()=>Math.max(st.safe&&wide()?1.12:.86,1.22/cam.aspect);let curView="start";
+function view(n,now){curView=n;const[p,t]=views[n],tt=v3(t),up=(st.ride||st.rideT)&&n!="phone"&&n!="rider";if(up)tt.y+=.17;const k=(up?1.22:1)*(n=="phone"?Math.max(1,.95/cam.aspect):n=="front"||n=="back"?Math.max(.88,.84/cam.aspect):fit()),pp=v3(p).sub(tt).multiplyScalar(k).add(tt);if(now||still){cam.position.copy(pp);con.target.copy(tt);con.update();camT=null}else camT={p:pp,t:tt,p0:cam.position.clone(),t0:con.target.clone(),k:0};sides=null;need()}
+function apply(){for(const l of legs){l.g.rotation.x=(1-st.leg)*-2.75*l.s;l.g.visible=st.leg>.02}
+ rider.visible=st.ride>0||st.rideT>0||st.safe;pose(st.safe&&!st.busy?1:st.ride);
+ const v=parts.vest.children[0];v.position.copy(RB.torso.position).setY(RB.torso.position.y+.03);v.position.z*=-1;v.rotation.z=-.75;cam.updateMatrixWorld()}
+function setLights(on=true){const n=st.night,b=st.brake,a=st.sig&&on;
+ Lw.color.setScalar(n?1.6:1.25);Lr.color.set(b?0xff2a1c:n?0xd01a12:0x9c1410);if(b)Lr.color.multiplyScalar(1.7);
+ for(const m of[Lf,Lb])m.color.set(a?0xffa51f:0x6e3b04);if(a)for(const m of[Lf,Lb])m.color.multiplyScalar(1.4);Ls.color.set(0xfff1de).multiplyScalar(n?1.7:1.25);
+ G.w.material.opacity=n?.95:.5;G.r.material.opacity=b?.95:n?.4:.12;for(const g of[...G.f,...G.b])g.material.opacity=a?.9:0;for(const g of G.m)g.o.material.opacity=g.k*(n?1.2:1)*T.MathUtils.clamp(cam.position.z*g.s-.1,0,1);
+ retro.emissiveIntensity=n?.85:0;beam.intensity=n?26:0;scene.environmentIntensity=n?.16:1;sun.intensity=n?.12:1.7;stage.classList.toggle("night",n);
+ // glows only show when their lamp faces the camera
+ const f=T.MathUtils.clamp(cam.position.x-.6,0,1),r=T.MathUtils.clamp(-cam.position.x-.7,0,1);G.w.material.opacity*=f;for(const g of G.f)g.material.opacity*=f;G.r.material.opacity*=r;for(const g of G.b)g.material.opacity*=r}
+function setSafe(){const s=st.safe;safe.visible=s;
+ for(const[m,o]of[[steelCut,.2],[steel,.2],[black,.22],[seatM,.3],[suit,.22],[suit2,.22],[letters,.35]]){m.transparent=s||m==letters;m.opacity=s?o:1;m.depthWrite=!s&&m!=letters;m.needsUpdate=true}
+ steelCut.alphaTest=s?.1:.5;$("tags").hidden=!s;$("picks").hidden=!s||wide();if(!s)pick(null);need()}
+const wide=()=>stage.clientWidth>=900;
+
+/* labels */
+const tags=$("tags"),NS="http://www.w3.org/2000/svg",svg=document.createElementNS(NS,"svg");tags.append(svg);let sides=null;
+const TL=FEATURES.map((f,i)=>{const b=document.createElement("button");b.dataset.id=f.id;b.onclick=()=>pick(f.id);tags.append(b);const l=document.createElementNS(NS,"line"),c=document.createElementNS(NS,"circle");l.setAttribute("stroke","#f6ece0");l.setAttribute("stroke-opacity",".65");c.setAttribute("r",3.5);c.setAttribute("fill","#f6ece0");svg.append(l,c);
+ const q=document.createElement("button");q.textContent=`${i+1}. ${f.name}`;q.onclick=()=>pick(f.id);$("picks").append(q);return{f,b,l,c,q,i,pos:v3(f.p)}});
+function pick(id){st.sel=id;for(const t of TL){const on=t.f.id==id;t.b.classList.toggle("on",on);t.q.classList.toggle("on",on);fm[t.f.id].emissiveIntensity=!id?.18:on?1.1:.05;if(!airy.includes(t.f.id)){fm[t.f.id].transparent=!!id&&!on;fm[t.f.id].opacity=id&&!on?.45:1}else fm[t.f.id].opacity=!id?.5:on?.8:.18}
+ const f=FEATURES.find(x=>x.id==id),box=$("info");box.hidden=!f;if(f){box.innerHTML=`<h3>${f.name}</h3><span class="st ${f.s}">${STATUS[f.s]}</span><p>${f.t}</p><button aria-label="Close">×</button>`;box.lastChild.onclick=()=>pick(null)}need()}
+function label(){if(!st.safe)return;const W=stage.clientWidth,H=stage.clientHeight,w=wide();tags.classList.toggle("dots",!w);
+ for(const t of TL){let p=t.pos.clone();p.project(cam);t.x=(p.x*.5+.5)*W;t.y=(-p.y*.5+.5)*H;const n=w?t.f.name:t.i+1;if(t.b.textContent!=n){t.b.textContent=n;t.b.setAttribute("aria-label",t.f.name)}}
+ if(w){if(!sides){const o=[...TL].sort((a,b)=>a.x-b.x);sides=new Map(o.map((t,i)=>[t,i<o.length/2]))}
+  for(const left of[true,false]){const c=TL.filter(t=>sides.get(t)==left).sort((a,b)=>a.y-b.y),gap=38,h=(c.length-1)*gap,y0=Math.max(16,Math.min(H/2-h/2-20,H-h-60));c.forEach((t,i)=>{const bw=t.b.offsetWidth,y=y0+i*gap,x=left?16:W-bw-(76);t.b.style.transform=`translate(${x}px,${y}px)`;line(t,left?x+bw:x,y+16)})}}
+ else{const d=TL.map(t=>({t,x:t.x,y:t.y}));for(let k=0;k<40;k++)for(let i=0;i<d.length;i++)for(let j=i+1;j<d.length;j++){const a=d[i],b=d[j],dx=b.x-a.x||.1,dy=b.y-a.y||.1,r=Math.hypot(dx,dy),m=34;if(r<m){const q=(m-r)/2/r;a.x-=dx*q;a.y-=dy*q;b.x+=dx*q;b.y+=dy*q}}
+  for(const a of d){a.x=T.MathUtils.clamp(a.x,17,W-17);a.y=T.MathUtils.clamp(a.y,17,H-17);a.t.b.style.transform=`translate(${a.x-15}px,${a.y-15}px)`;line(a.t,a.x,a.y)}}}
+function line(t,x,y){t.l.setAttribute("x1",x);t.l.setAttribute("y1",y);t.l.setAttribute("x2",t.x);t.l.setAttribute("y2",t.y);t.c.setAttribute("cx",t.x);t.c.setAttribute("cy",t.y);t.l.setAttribute("stroke-width",t.f.id==st.sel?2.5:1)}
+
+/* buttons */
+const press=(id,on,txt)=>{$(id).setAttribute("aria-pressed",on);if(txt)$(id).textContent=txt};
+const legs2=()=>{st.legT=!st.safe&&!st.busy&&(st.rideT==1&&st.ride==1||st.fold)?0:1;$("b-legs").setAttribute("aria-pressed",!st.legT)};/* support wheels stay down until the rider is on */
+$("b-legs").onclick=()=>{if(st.busy||st.ride)return;st.fold=!st.fold;legs2();need()};
+const until=f=>new Promise(r=>{const g=()=>f()?r():setTimeout(g,30);g()});
+$("b-rider").onclick=async()=>{if(st.busy)return;if(st.safe)$("b-safe").click();st.busy=true;$("b-rider").disabled=$("b-safe").disabled=true;const on=st.ride<1;view("rider");legs2();
+ await until(()=>st.leg==1);st.rideT=on?1:0;need();await until(()=>st.ride==st.rideT);st.busy=false;legs2();need();
+ press("b-rider",on,on?"Show the rider getting off":"Show a rider getting on");$("b-rider").disabled=$("b-safe").disabled=false};
+$("b-safe").onclick=()=>{st.safe=!st.safe;press("b-safe",st.safe);legs2();setSafe();if(st.safe&&wide())view("side")};
+$("b-night").onclick=()=>{st.night=!st.night;press("b-night",st.night);need()};
+$("b-brake").onclick=()=>{st.brake=!st.brake;press("b-brake",st.brake);need()};
+$("b-sig").onclick=()=>{st.sig=!st.sig;press("b-sig",st.sig);need()};
+for(const b of document.querySelectorAll("[data-v]"))b.onclick=()=>view(b.dataset.v);
+const zoom=k=>{camT=null;const d=cam.position.clone().sub(con.target);d.setLength(T.MathUtils.clamp(d.length()*k,con.minDistance,con.maxDistance));cam.position.copy(con.target).add(d);con.update();need()};
+$("zin").onclick=()=>zoom(.82);$("zout").onclick=()=>zoom(1.22);
+cv.addEventListener("keydown",e=>{const m={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.08],ArrowDown:[0,.08]}[e.key];if(e.key=="+"||e.key=="=")return zoom(.88);if(e.key=="-")return zoom(1.14);if(!m)return;e.preventDefault();camT=null;const s=new T.Spherical().setFromVector3(cam.position.clone().sub(con.target));s.theta+=m[0];s.phi=T.MathUtils.clamp(s.phi+m[1],.15,1.55);cam.position.copy(con.target).add(new T.Vector3().setFromSpherical(s));con.update();sides=null;need()});
+
+let first=true;
+function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();sides=null;if(!first)view(curView,true);$("picks").hidden=!st.safe||wide();need()}
+let lw=0,lh=0;const ro=new ResizeObserver(()=>{if(stage.clientWidth!=lw||stage.clientHeight!=lh){lw=stage.clientWidth;lh=stage.clientHeight;size()}});ro.observe(stage);
+size();view("start",true);first=false;setSafe();
+let last=0,blink=true;
+function step(dt,now){let go=false;const mv=(k,t,d)=>{if(st[k]!=st[t]){go=true;const s=still?1:dt/d;st[k]=st[k]<st[t]?Math.min(st[t],st[k]+s):Math.max(st[t],st[k]-s)}};
+ mv("leg","legT",.7);mv("ride","rideT",5.5);
+ if(camT){go=true;camT.k=Math.min(1,camT.k+dt/1.1);const e=camT.k*camT.k*(3-2*camT.k);cam.position.lerpVectors(camT.p0,camT.p,e);con.target.lerpVectors(camT.t0,camT.t,e);if(camT.k>=1)camT=null}
+ con.update();if(st.sig){const b=still||now%700<380;if(b!=blink){blink=b;go=true}}else blink=true;
+ if(go||dirty){dirty=go;apply();setLights(blink);renderer.render(scene,cam);label();window.FRAMES=(window.FRAMES||0)+1}}
+renderer.setAnimationLoop(t=>{const dt=Math.min(.05,(t-last)/1000||0);last=t;step(dt,t)});
+cv.addEventListener("webglcontextrestored",need);
+$("msg").hidden=true;$("zoom").hidden=false;for(const b of document.querySelectorAll(".ctl button"))b.disabled=false;window.READY=1;
+document.fonts?.ready.then(need);
+</script>
+</body>
+</html>
