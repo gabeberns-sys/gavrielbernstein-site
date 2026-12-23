@@ -1,801 +1,185 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0d0808">
-  <title>YAAKOV — Design Studies</title>
-  <meta name="description" content="Independent mobility and product design concepts published under the alias Yaakov.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg: #0d0808;
-      --bg-elevated: #160d0d;
-      --card: rgba(24, 14, 14, 0.72);
-      --card-hover: rgba(34, 19, 19, 0.88);
-      --ink: #f5efeb;
-      --muted: #b09f9a;
-      --line: rgba(245, 239, 235, 0.12);
-      --line-strong: rgba(245, 239, 235, 0.24);
-      --accent: #d92d27;
-      --accent-soft: rgba(217, 45, 39, 0.16);
-      --radius: 22px;
-      --radius-pill: 999px;
-      --max: 1200px;
-      --serif: 'Fraunces', Georgia, serif;
-      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-    }
-
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      background: radial-gradient(circle at 80% 10%, #241010 0%, var(--bg) 52%);
-      color: var(--ink);
-      font-family: var(--sans);
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-    a { color: inherit; text-decoration: none; }
-    button { font: inherit; color: inherit; }
-    [hidden] { display: none !important; }
-
-    /* Interactive morphing dot canvas */
-    #dot-stage {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-      opacity: 0.55;
-    }
-
-    .page-layer {
-      position: relative;
-      z-index: 1;
-    }
-
-    .shell {
-      max-width: var(--max);
-      margin: 0 auto;
-      padding: 0 28px;
-    }
-
-    /* Sticky Header */
-    .header-wrap {
-      position: sticky;
-      top: 16px;
-      z-index: 20;
-      padding: 0 28px;
-      margin-top: 16px;
-    }
-    .topbar {
-      max-width: var(--max);
-      margin: 0 auto;
-      height: 64px;
-      padding: 0 22px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: rgba(18, 10, 10, 0.72);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-pill);
-    }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-weight: 600;
-      letter-spacing: 0.28em;
-      font-size: 13px;
-      text-transform: uppercase;
-    }
-    .brand svg {
-      width: 34px;
-      height: 18px;
-      fill: var(--ink);
-      transition: fill 0.25s ease;
-    }
-    .brand:hover svg { fill: var(--accent); }
-    .nav {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .nav a {
-      font-size: 13px;
-      color: var(--muted);
-      padding: 8px 14px;
-      border-radius: var(--radius-pill);
-      transition: color 0.2s, background 0.2s;
-    }
-    .nav a:hover {
-      color: var(--ink);
-      background: rgba(245, 239, 235, 0.06);
-    }
-    .nav a.pill-cta {
-      border: 1px solid var(--line-strong);
-      color: var(--ink);
-    }
-    .nav a.pill-cta:hover {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    /* Hero */
-    .hero {
-      min-height: 78vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 96px 0 72px;
-      max-width: 820px;
-    }
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      width: fit-content;
-      padding: 7px 14px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--line);
-      background: rgba(24, 14, 14, 0.65);
-      font-size: 12px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 28px;
-    }
-    .eyebrow .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 12px rgba(217, 45, 39, 0.85);
-    }
-    h1 {
-      font-family: var(--serif);
-      font-weight: 300;
-      font-size: clamp(46px, 7.6vw, 94px);
-      line-height: 1.02;
-      letter-spacing: -0.03em;
-      margin: 0 0 26px;
-    }
-    h1 em {
-      font-style: italic;
-      color: var(--accent);
-    }
-    .hero-sub {
-      font-size: clamp(16px, 1.8vw, 19px);
-      line-height: 1.65;
-      color: var(--muted);
-      max-width: 600px;
-      margin: 0 0 36px;
-      font-weight: 300;
-    }
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 22px;
-      border-radius: var(--radius-pill);
-      font-size: 14px;
-      font-weight: 500;
-      border: 1px solid var(--line-strong);
-      background: transparent;
-      cursor: pointer;
-      transition: transform 0.2s, border-color 0.2s, background 0.2s;
-    }
-    .btn:hover { transform: translateY(-1px); border-color: var(--ink); }
-    .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .btn-primary:hover {
-      background: #b9241f;
-      border-color: #b9241f;
-    }
-
-    /* Section Headers & Filters */
-    .section-head {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 20px;
-      padding: 28px 0 24px;
-      border-top: 1px solid var(--line);
-      flex-wrap: wrap;
-    }
-    .section-kicker {
-      font-size: 12px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 8px;
-      font-weight: 500;
-    }
-    .section-head h2 {
-      font-family: var(--serif);
-      font-weight: 400;
-      font-size: clamp(30px, 4vw, 44px);
-      letter-spacing: -0.02em;
-      margin: 0;
-    }
-    .filters {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .filter {
-      padding: 8px 16px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--line);
-      background: rgba(24, 14, 14, 0.6);
-      color: var(--muted);
-      font-size: 13px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .filter:hover { color: var(--ink); border-color: var(--line-strong); }
-    .filter.active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-
-    /* Concept Cards Grid */
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-      padding-bottom: 64px;
-    }
-    .card {
-      background: var(--card);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 28px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      min-height: 290px;
-      cursor: pointer;
-      transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
-    }
-    .card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(217, 45, 39, 0.55);
-      background: var(--card-hover);
-    }
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 28px;
-    }
-    .tag {
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--accent);
-      padding: 5px 11px;
-      border-radius: var(--radius-pill);
-      background: var(--accent-soft);
-      font-weight: 500;
-    }
-    .num {
-      font-size: 12px;
-      color: var(--muted);
-      font-variant-numeric: tabular-nums;
-    }
-    .card h3 {
-      font-family: var(--serif);
-      font-weight: 400;
-      font-size: clamp(26px, 2.8vw, 34px);
-      letter-spacing: -0.02em;
-      margin: 0 0 12px;
-    }
-    .card p {
-      color: var(--muted);
-      font-size: 15px;
-      line-height: 1.65;
-      margin: 0;
-    }
-    .card-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-top: 28px;
-      padding-top: 18px;
-      border-top: 1px solid var(--line);
-      font-size: 13px;
-      color: var(--ink);
-    }
-    .card-foot .arrow {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      border: 1px solid var(--line-strong);
-      display: grid;
-      place-items: center;
-      transition: background 0.2s, border-color 0.2s;
-    }
-    .card:hover .arrow {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #fff;
-    }
-    .card.featured {
-      grid-column: span 2;
-      min-height: 240px;
-    }
-
-    /* About / Principles */
-    .about-grid {
-      display: grid;
-      grid-template-columns: 1.1fr 0.9fr;
-      gap: 36px;
-      padding: 40px 0 80px;
-      align-items: start;
-    }
-    .about-copy p {
-      font-size: 16px;
-      line-height: 1.75;
-      color: var(--muted);
-      margin: 0 0 18px;
-      max-width: 560px;
-    }
-    .about-note {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 26px;
-    }
-    .about-note strong {
-      display: block;
-      font-family: var(--serif);
-      font-size: 20px;
-      font-weight: 400;
-      margin-bottom: 10px;
-    }
-    .about-note p {
-      font-size: 14px;
-      line-height: 1.7;
-      color: var(--muted);
-      margin: 0;
-    }
-
-    /* Footer */
-    .footer {
-      border-top: 1px solid var(--line);
-      padding: 36px 0 48px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-    .footer-brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      letter-spacing: 0.26em;
-      font-size: 12px;
-      font-weight: 600;
-    }
-    .footer-brand svg {
-      width: 28px;
-      height: 15px;
-      fill: var(--accent);
-    }
-    .footer p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    /* Modal */
-    .modal {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      background: rgba(8, 4, 4, 0.84);
-      backdrop-filter: blur(8px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .modal.open { display: flex; }
-    .modal-card {
-      width: min(640px, 100%);
-      background: #170e0e;
-      border: 1px solid var(--line-strong);
-      border-radius: var(--radius);
-      padding: 34px;
-      position: relative;
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65);
-    }
-    .modal-close {
-      position: absolute;
-      top: 18px;
-      right: 18px;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid var(--line);
-      background: transparent;
-      color: var(--muted);
-      font-size: 20px;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-    }
-    .modal-close:hover { color: var(--ink); border-color: var(--ink); }
-    .modal-card h3 {
-      font-family: var(--serif);
-      font-weight: 400;
-      font-size: 36px;
-      letter-spacing: -0.02em;
-      margin: 14px 0 16px;
-    }
-    .modal-card p {
-      color: var(--muted);
-      font-size: 15px;
-      line-height: 1.75;
-      margin: 0 0 24px;
-    }
-    .modal-foot {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 18px;
-      border-top: 1px solid var(--line);
-      font-size: 13px;
-      color: var(--muted);
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    @media (max-width: 820px) {
-      .grid { grid-template-columns: 1fr; }
-      .card.featured { grid-column: span 1; }
-      .about-grid { grid-template-columns: 1fr; }
-      .hero { min-height: 68vh; padding-top: 72px; }
-      .nav a:not(.pill-cta) { display: none; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      #dot-stage { display: none; }
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0c0807">
+<title>Designs by Yaakov | Gabe Bernstein</title>
+<meta name="description" content="Design ideas by Gabe Bernstein, published under the name Yaakov.">
+<link rel="canonical" href="https://gavrielbernstein.com/designs/">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0807;--ink:#f8f2ee;--mute:#b9aaa3;--line:rgba(255,255,255,.11);--card:rgba(24,15,13,.74);--main:#c23a22;--accent:#ffb59c}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0;letter-spacing:-.02em}
+a{color:inherit}[hidden]{display:none!important}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+#shape{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+header,main,footer{position:relative}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,44px)}
+header{position:sticky;top:0;z-index:4;background:rgba(12,8,7,.7);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
+.logo{display:inline-flex;align-items:center;gap:10px;font:600 20px Fraunces,serif;text-decoration:none;white-space:nowrap}
+.logo-mark{width:34px;height:18px;fill:var(--accent);flex:none;transition:transform .25s ease,fill .25s ease}
+.logo:hover .logo-mark{transform:translateY(-1px);fill:var(--ink)}
+.logo-sub{font:500 11px/1 Inter,system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);padding-left:10px;border-left:1px solid var(--line)}
+nav{display:flex;gap:2px}
+nav a{text-decoration:none;color:var(--mute);font-size:15px;padding:8px 12px;border-radius:8px;white-space:nowrap}
+nav a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+nav .cta{background:var(--main);color:#fff;font-weight:600}
+.hero{min-height:70svh;display:grid;align-content:center;padding-top:8vh;padding-bottom:8vh}
+h1{font-size:clamp(44px,7.2vw,92px);max-width:12ch}
+h1 em{color:var(--accent)}
+.hero p{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:46ch;margin:26px 0 34px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:600 16px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.on{background:var(--main);border-color:var(--main);color:#fff}
+.col{width:min(620px,100%)}
+h2{font-size:clamp(34px,4.4vw,54px);margin-bottom:22px}
+.pj{margin:0 0 22px;padding:clamp(22px,3.6vw,40px);border:1px solid var(--line);border-radius:22px;background:var(--card);backdrop-filter:blur(12px);transition:border-color .25s ease}
+.pj:hover{border-color:rgba(255,181,156,.32)}
+.tag{font-size:14px;font-weight:600;color:var(--accent)}
+.pj h3{font-size:clamp(28px,3vw,38px);margin:8px 0 12px}
+.pj p{margin:0 0 12px;color:var(--mute)}
+summary{cursor:pointer;font-weight:600;padding:6px 0}
+.go{display:inline-flex;margin-top:4px}
+.about{padding-top:12vh;padding-bottom:14vh}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mute);font-size:14px;background:rgba(12,8,7,.85)}
+.foot-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.foot-brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:500}
+.foot-brand .logo-mark{width:28px;height:15px}
+@media(max-width:600px){nav .opt,.logo-sub{display:none}.pj{background:rgba(24,15,13,.9)}}
+@media(max-width:900px){#shape{opacity:.35}}
+</style>
 </head>
 <body>
-  <canvas id="dot-stage" aria-hidden="true"></canvas>
+<canvas id="shape" aria-hidden="true"></canvas>
+<header><div class="wrap">
+  <a class="logo" href="https://gavrielbernstein.com/">
+    <svg class="logo-mark" viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M5,24 C10,11 22,8 34,15 C44,21 51,33 58,52 L56,54 C46,35 37,26 24,24 C16,23 9,25 5,28 Z"/>
+      <path d="M115,24 C110,11 98,8 86,15 C76,21 69,33 62,52 L64,54 C74,35 83,26 96,24 C104,23 111,25 115,28 Z"/>
+    </svg>
+    <span>Gabe Bernstein</span>
+    <span class="logo-sub">Yaakov</span>
+  </a>
+  <nav aria-label="Main"><a href="#ideas">Ideas</a><a class="opt" href="#about">About Yaakov</a><a class="cta" href="mailto:gabe.berns@gmail.com">Contact</a></nav>
+</div></header>
 
-  <div class="page-layer">
-    <div class="header-wrap">
-      <header class="topbar">
-        <a class="brand" href="#top" aria-label="Yaakov home">
-          <!-- Yaakov Emblem SVG -->
-          <svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M5,24 C10,11 22,8 34,15 C44,21 51,33 58,52 L56,54 C46,35 37,26 24,24 C16,23 9,25 5,28 Z"/>
-            <path d="M115,24 C110,11 98,8 86,15 C76,21 69,33 62,52 L64,54 C74,35 83,26 96,24 C104,23 111,25 115,28 Z"/>
-          </svg>
-          <span>YAAKOV</span>
-        </a>
-        <nav class="nav" aria-label="Main navigation">
-          <a href="#concepts">Concepts</a>
-          <a href="#about">About</a>
-          <a class="pill-cta" href="https://gavrielbernstein.com">Main site ↗</a>
-        </nav>
-      </header>
-    </div>
+<main>
+<section class="wrap hero" data-shape="ball">
+  <h1>Things I'd build, <em>if I could.</em></h1>
+  <p>I publish design ideas here under the name Yaakov. None of them are headed for a factory. I just want a place to work them out and show them.</p>
+  <div class="btns"><a class="btn on" href="#ideas">See the ideas</a><a class="btn" href="https://gavrielbernstein.com/">Back to my main site</a></div>
+</section>
 
-    <main id="top" class="shell">
-      <section class="hero" data-shape="car">
-        <div class="eyebrow"><span class="dot"></span> Design Studies · Alias: Yaakov</div>
-        <h1>Unbuilt ideas for <em>movement</em>, snow, sky &amp; sound.</h1>
-        <p class="hero-sub">I use this hub to publish concept studies under the alias Yaakov—ranging from a city-built car and a safety-first motorcycle to wired USB-C headphones and an electric snowmobile. None of them are headed to production; they exist to explore form and purpose.</p>
-        <div class="hero-actions">
-          <a class="btn btn-primary" href="#concepts">Explore concepts ↓</a>
-          <a class="btn" href="#about">About this hub</a>
-        </div>
-      </section>
-
-      <section id="concepts">
-        <div class="section-head">
-          <div>
-            <div class="section-kicker">01 / Archive</div>
-            <h2>Selected studies.</h2>
-          </div>
-          <div class="filters" role="group" aria-label="Filter concepts">
-            <button class="filter active" data-filter="all">All</button>
-            <button class="filter" data-filter="mobility">Mobility</button>
-            <button class="filter" data-filter="audio">Audio</button>
-            <button class="filter" data-filter="air">Air</button>
-          </div>
-        </div>
-
-        <div class="grid">
-          <!-- To add a new idea, copy one <article> block below and edit its data-* attributes and text -->
-
-          <article class="card" data-category="mobility" data-shape="car"
-            data-title="Weston GT — NYC Car"
-            data-tag="Automotive · Road"
-            data-link="weston/"
-            data-detail="A car built specifically for New York City without looking awkward or compromised. Compact footprint, tight turning, clean surfacing, and driver-first proportions—designed to survive tight streets while still looking like something you’d want to park out front.">
-            <div>
-              <div class="card-top">
-                <span class="tag">Automotive · Road</span>
-                <span class="num">01</span>
-              </div>
-              <h3>Weston GT</h3>
-              <p>A city-sized car built for NYC streets without sacrificing clean proportions or looking goofy.</p>
-            </div>
-            <div class="card-foot">
-              <span>View 3D study &amp; notes</span>
-              <span class="arrow">↗</span>
-            </div>
-          </article>
-
-          <article class="card" data-category="mobility" data-shape="wheels"
-            data-title="Safe Motorcycle"
-            data-tag="Powersports · Two wheel"
-            data-detail="An enclosed electric motorcycle designed around rider safety. Built around a carbon monocoque chassis, hub-center electric motors, and an active hinged canopy. Defined by a minimal dot lighting signature: one dot on each wheel hub, one on the lower side fairing, three up front, and two on the tail.">
-            <div>
-              <div class="card-top">
-                <span class="tag">Powersports · Two wheel</span>
-                <span class="num">02</span>
-              </div>
-              <h3>Safe Motorcycle</h3>
-              <p>Enclosed electric architecture designed around rider protection and a minimal dot lighting signature.</p>
-            </div>
-            <div class="card-foot">
-              <span>Read study</span>
-              <span class="arrow">↗</span>
-            </div>
-          </article>
-
-          <article class="card" data-category="mobility" data-shape="sled"
-            data-title="Electric Snowmobile"
-            data-tag="Powersports · Snow"
-            data-detail="A quiet, torque-heavy electric snowmobile designed for cold-weather reliability and places roads don’t reach. Shaped with the same visual restraint and clean surfacing as the road-going concepts.">
-            <div>
-              <div class="card-top">
-                <span class="tag">Powersports · Snow</span>
-                <span class="num">03</span>
-              </div>
-              <h3>Electric Snowmobile</h3>
-              <p>Silent winter capability shaped with the same restraint as the road-going collection.</p>
-            </div>
-            <div class="card-foot">
-              <span>Read study</span>
-              <span class="arrow">↗</span>
-            </div>
-          </article>
-
-          <article class="card" data-category="air" data-shape="wing"
-            data-title="Flying Car"
-            data-tag="Aerospace · Personal flight"
-            data-detail="An early exploration of personal air mobility. A grounded, believable design study focused on clear architecture, practical proportions, and a calm user experience—avoiding science-fiction clichés.">
-            <div>
-              <div class="card-top">
-                <span class="tag">Aerospace · Personal flight</span>
-                <span class="num">04</span>
-              </div>
-              <h3>Flying Car</h3>
-              <p>A grounded take on personal air mobility focused on clear architecture and practical proportions.</p>
-            </div>
-            <div class="card-foot">
-              <span>Read study</span>
-              <span class="arrow">↗</span>
-            </div>
-          </article>
-
-          <article class="card featured" data-category="audio" data-shape="headphones"
-            data-title="USB-C Headphones"
-            data-tag="Personal Audio · Wired"
-            data-detail="Slick, battery-free headphones that plug straight into any USB-C device. Focused on tactile materials, clean industrial design, zero charging friction, and pure listening without Bluetooth bloat.">
-            <div>
-              <div class="card-top">
-                <span class="tag">Personal Audio · Wired</span>
-                <span class="num">05</span>
-              </div>
-              <h3>USB-C Headphones</h3>
-              <p>Slick, battery-free wired headphones built to plug straight into a USB-C device—no pairing, no charging, just thoughtful form and sound.</p>
-            </div>
-            <div class="card-foot">
-              <span>Read study</span>
-              <span class="arrow">↗</span>
-            </div>
-          </article>
-        </div>
-      </section>
-
-      <section id="about" data-shape="car">
-        <div class="section-head">
-          <div>
-            <div class="section-kicker">02 / About</div>
-            <h2>Why Yaakov exists.</h2>
-          </div>
-        </div>
-        <div class="about-grid">
-          <div class="about-copy">
-            <p>I like thinking through physical objects—how a car should actually fit in a city, how a motorcycle could protect its rider without losing its soul, or why good wired headphones still deserve great industrial design.</p>
-            <p>Yaakov is the alias I use to collect those concepts in one place. As more ideas take shape, I’ll keep adding them here.</p>
-          </div>
-          <div class="about-note">
-            <strong>Concept disclaimer</strong>
-            <p>Every project on this page is an independent design study. Nothing shown here has been built, manufactured, or safety tested, and none of these concepts are intended to go into production.</p>
-          </div>
-        </div>
-      </section>
-
-      <footer class="footer">
-        <div class="footer-brand">
-          <svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <path d="M5,24 C10,11 22,8 34,15 C44,21 51,33 58,52 L56,54 C46,35 37,26 24,24 C16,23 9,25 5,28 Z"/>
-            <path d="M115,24 C110,11 98,8 86,15 C76,21 69,33 62,52 L64,54 C74,35 83,26 96,24 C104,23 111,25 115,28 Z"/>
-          </svg>
-          <span>YAAKOV</span>
-        </div>
-        <p>Design studies · Published under Yaakov · 2026</p>
-      </footer>
-    </main>
+<section class="wrap" id="ideas"><div class="col">
+  <h2>The ideas</h2>
+  <div class="btns" role="group" aria-label="Filter ideas" style="margin-bottom:26px">
+    <button class="btn on" data-f="all" aria-pressed="true">All</button>
+    <button class="btn" data-f="road" aria-pressed="false">Road</button>
+    <button class="btn" data-f="snow" aria-pressed="false">Snow</button>
+    <button class="btn" data-f="air" aria-pressed="false">Air</button>
+    <button class="btn" data-f="audio" aria-pressed="false">Audio</button>
   </div>
 
-  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-card">
-      <button class="modal-close" aria-label="Close">×</button>
-      <span class="tag" id="modal-tag">Concept</span>
-      <h3 id="modal-title"></h3>
-      <p id="modal-detail"></p>
-      <div class="modal-foot">
-        <span>YAAKOV · Concept study</span>
-        <a id="modal-link" class="btn btn-primary" href="#" hidden>Open 3D page ↗</a>
-      </div>
-    </div>
-  </div>
+  <!-- TO ADD AN IDEA: copy one <article> block, paste it here, and edit it.
+       data-f: road, snow, air or audio. data-shape: ball, wheels, car, sled, wing or phones. -->
+  <article class="pj" data-f="road" data-shape="car">
+    <span class="tag">Car</span><h3>Yaakov GT</h3>
+    <p>A two-door electric coupe made for New York City that still looks good. Turn it around in 3D and change the paint and wheels.</p>
+    <a class="btn go" href="https://gavrielbernstein.com/designs/yaakov-gt">Open the Yaakov GT</a>
+  </article>
 
-  <script>
-    // Filters
-    const filters = [...document.querySelectorAll('.filter')];
-    const cards = [...document.querySelectorAll('.card')];
-    filters.forEach(btn => {
-      btn.addEventListener('click', () => {
-        filters.forEach(b => b.classList.toggle('active', b === btn));
-        const f = btn.dataset.filter;
-        cards.forEach(c => {
-          c.hidden = f !== 'all' && c.dataset.category !== f;
-        });
-      });
-    });
+  <article class="pj" data-f="road" data-shape="wheels">
+    <span class="tag">Motorcycle</span><h3>Enclosed electric motorcycle</h3>
+    <p>A motorcycle designed around keeping the rider safe.</p>
+    <details><summary>Read the idea</summary><p>A carbon monocoque chassis, electric hub-center motors and a hinged canopy that closes over the rider. The lighting is all dots: one on each wheel hub, one low on the side fairing, three up front and two on the tail.</p></details>
+  </article>
 
-    // Modal
-    const modal = document.querySelector('#modal');
-    const modalTitle = document.querySelector('#modal-title');
-    const modalDetail = document.querySelector('#modal-detail');
-    const modalTag = document.querySelector('#modal-tag');
-    const modalLink = document.querySelector('#modal-link');
+  <article class="pj" data-f="snow" data-shape="sled">
+    <span class="tag">Snow</span><h3>Electric snowmobile</h3>
+    <p>A winter machine for places roads don't reach, running on electricity.</p>
+    <details><summary>Read the idea</summary><p>Rugged and built for the cold, with simple shapes and nothing added just for looks.</p></details>
+  </article>
 
-    cards.forEach(card => {
-      card.addEventListener('click', () => {
-        modalTitle.textContent = card.dataset.title;
-        modalDetail.textContent = card.dataset.detail;
-        modalTag.textContent = card.dataset.tag;
-        if (card.dataset.link) {
-          modalLink.href = card.dataset.link;
-          modalLink.hidden = false;
-        } else {
-          modalLink.hidden = true;
-        }
-        modal.classList.add('open');
-        document.querySelector('.modal-close').focus();
-      });
-    });
+  <article class="pj" data-f="audio" data-shape="phones">
+    <span class="tag">Audio</span><h3>USB-C headphones</h3>
+    <p>Slick headphones that plug straight into any USB-C device that supports audio.</p>
+    <details><summary>Read the idea</summary><p>Comfortable shapes, materials that feel good in the hand and a cable instead of a battery to charge.</p></details>
+  </article>
 
-    function closeModal() { modal.classList.remove('open'); }
-    document.querySelector('.modal-close').addEventListener('click', closeModal);
-    modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+  <article class="pj" data-f="air" data-shape="wing">
+    <span class="tag">Air</span><h3>Flying car</h3>
+    <p>Personal flight that looks believable, not like science fiction.</p>
+    <details><summary>Read the idea</summary><p>A clear layout, practical proportions and a calm experience for the person inside.</p></details>
+  </article>
+</div></section>
 
-    // Background dot-morph canvas
-    const canvas = document.getElementById('dot-stage');
-    const ctx = canvas.getContext('2d');
-    const COUNT = 110;
-    let w = 0, h = 0;
+<section class="wrap about" id="about" data-shape="ball"><div class="col pj">
+  <h2>About Yaakov</h2>
+  <p>Yaakov is the name I design under. These are concepts, not products: nothing here is for sale, built or safety tested. More ideas will show up as I have them.</p>
+</div></section>
+</main>
 
-    function resize() {
-      w = canvas.width = window.innerWidth;
-      h = canvas.height = window.innerHeight;
-    }
-    window.addEventListener('resize', resize);
-    resize();
+<footer><div class="wrap foot-row">
+  <span class="foot-brand">
+    <svg class="logo-mark" viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M5,24 C10,11 22,8 34,15 C44,21 51,33 58,52 L56,54 C46,35 37,26 24,24 C16,23 9,25 5,28 Z"/>
+      <path d="M115,24 C110,11 98,8 86,15 C76,21 69,33 62,52 L64,54 C74,35 83,26 96,24 C104,23 111,25 115,28 Z"/>
+    </svg>
+    <span>YAAKOV</span>
+  </span>
+  <span>© 2026 Gavriel Bernstein. Designs published as Yaakov.</span>
+</div></footer>
 
-    function shapePoint(shape, i) {
-      const t = i / COUNT;
-      const a = t * Math.PI * 2;
-      if (shape === 'wheels') {
-        const left = i < COUNT / 2;
-        const cx = left ? -0.22 : 0.22;
-        const aa = ((i % (COUNT / 2)) / (COUNT / 2)) * Math.PI * 2;
-        return [cx + Math.cos(aa) * 0.14, Math.sin(aa) * 0.14];
-      }
-      if (shape === 'sled') {
-        return [(t - 0.5) * 0.6, Math.sin(t * Math.PI) * -0.06 + (t > 0.78 ? -0.1 * (t - 0.78) * 4 : 0.08)];
-      }
-      if (shape === 'headphones') {
-        if (t < 0.6) {
-          const aa = Math.PI + (t / 0.6) * Math.PI;
-          return [Math.cos(aa) * 0.2, Math.sin(aa) * 0.22 - 0.02];
-        }
-        const side = i % 2 === 0 ? -0.2 : 0.2;
-        return [side, ((t - 0.6) / 0.4) * 0.16];
-      }
-      if (shape === 'wing') {
-        return [(t - 0.5) * 0.68, Math.sin(t * Math.PI) * -0.16 + Math.cos(a) * 0.015];
-      }
-      // Default: car silhouette
-      return [(t - 0.5) * 0.56, Math.sin(t * Math.PI) * -0.12 + 0.05];
-    }
+<script>
+const btns=document.querySelectorAll('button[data-f]');
+const cards=document.querySelectorAll('article.pj');
+btns.forEach(b=>b.onclick=()=>{
+  const f=b.dataset.f;
+  btns.forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-pressed',x===b)});
+  cards.forEach(a=>a.hidden=f!=='all'&&a.dataset.f!==f);
+});
 
-    let currentShape = 'car';
-    const dots = Array.from({ length: COUNT }, (_, i) => {
-      const [tx, ty] = shapePoint('car', i);
-      return { x: tx, y: ty, tx, ty, r: (i % 5 === 0 ? 2.4 : 1.5) };
-    });
-
-    function setShape(shape) {
-      if (shape === currentShape) return;
-      currentShape = shape;
-      dots.forEach((d, i) => {
-        const [tx, ty] = shapePoint(shape, i);
-        d.tx = tx;
-        d.ty = ty;
-      });
-    }
-
-    cards.forEach(card => {
-      card.addEventListener('mouseenter', () => setShape(card.dataset.shape));
-    });
-
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(e => {
-        if (e.isIntersecting && e.target.dataset.shape) setShape(e.target.dataset.shape);
-      });
-    }, { threshold: 0.45 });
-    document.querySelectorAll('[data-shape]').forEach(el => io.observe(el));
-
-    function tick() {
-      ctx.clearRect(0, 0, w, h);
-      const cx = w * 0.72;
-      const cy = h * 0.52;
-      const scale = Math.min(w, h) * 0.85;
-      dots.forEach((d, i) => {
-        d.x += (d.tx - d.x) * 0.06;
-        d.y += (d.ty - d.y) * 0.06;
-        ctx.beginPath();
-        ctx.arc(cx + d.x * scale, cy + d.y * scale, d.r, 0, Math.PI * 2);
-        ctx.fillStyle = i % 9 === 0 ? 'rgba(217, 45, 39, 0.85)' : 'rgba(245, 239, 235, 0.38)';
-        ctx.fill();
-      });
-      requestAnimationFrame(tick);
-    }
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) tick();
-  </script>
+// Background dots that reshape to match the idea on screen
+const c=document.getElementById('shape'),g=c.getContext('2d'),N=900,T=Math.PI*2;
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const line=(a,b,t,z)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,z];
+const path=(pts,t,z)=>{const s=t*(pts.length-1),k=Math.min(s|0,pts.length-2);return line(pts[k],pts[k+1],s-k,z)};
+const S={
+  ball:(t,i)=>{const y=1-2*t,r=Math.sqrt(1-y*y),a=i*2.4;return[r*Math.cos(a),y,r*Math.sin(a)]},
+  wheels:(t,i)=>{const a=t*T*9,r=.5+(i%3)*.035;return[(i%2?.7:-.7)+r*Math.cos(a),r*Math.sin(a),(i%5-2)*.04]},
+  car:(t,i)=>path([[-1.3,.3],[-1.2,-.05],[-.6,-.15],[-.25,-.55],[.45,-.55],[.85,-.15],[1.3,0],[1.3,.3],[-1.3,.3]],t,(i%7-3)*.13),
+  sled:(t,i)=>i%3?path([[-1,.2],[-.9,-.15],[0,-.2],[.35,-.55],[.6,-.1],[1.1,.15],[-1,.2]],t,(i%5-2)*.1):path([[-1.2,.45],[1,.55],[1.35,.3]],t,i%2?.3:-.3),
+  wing:(t,i)=>{const x=t*3-1.5;return i%3?[x,Math.abs(x)*-.12,(i%9-4)*.07+Math.abs(x)*.25]:[(i%11-5)*.04,0,x*.7]},
+  phones:(t,i)=>{if(i%2){const a=Math.PI*(1+t);return[.85*Math.cos(a),.85*Math.sin(a)+.1,(i%5-2)*.04]}const a=i*2.4,r=Math.sqrt(t)*.38;return[(i%4?.85:-.85),.3+r*Math.sin(a)*1.3,r*Math.cos(a)]}
+};
+let goal='ball',W,H,turn=0;
+const P=Array.from({length:N},(_,i)=>S.ball((i+.5)/N,i));
+function size(){const d=devicePixelRatio||1;W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;g.setTransform(d,0,0,d,0,0)}
+function draw(){
+  turn+=still?0:.004;
+  const wide=W>900,cx=W*(wide?.74:.5),cy=H*.52,R=Math.min(W*(wide?.17:.34),H*.34);
+  const a=Math.sin(turn)*.7,cs=Math.cos(a),sn=Math.sin(a);
+  g.clearRect(0,0,W,H);
+  P.forEach((p,i)=>{
+    const q=S[goal]((i+.5)/N,i);
+    for(let k=0;k<3;k++)p[k]+=(q[k]-p[k])*(still?1:.06);
+    const x=p[0]*cs-p[2]*sn,z=p[0]*sn+p[2]*cs,f=3/(3+z);
+    g.fillStyle=i%4?'#c23a22':'#ffb59c';g.globalAlpha=Math.max(.2,.75-z*.35);
+    g.fillRect(cx+x*R*f,cy+p[1]*R*f,2.2*f,2.2*f);
+  });
+  if(!still)requestAnimationFrame(draw);
+}
+const see=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){goal=e.target.dataset.shape;if(still)draw()}}),{rootMargin:'-45% 0px -45% 0px'});
+document.querySelectorAll('[data-shape]').forEach(el=>see.observe(el));
+cards.forEach(a=>a.addEventListener('pointerenter',()=>{if(a.dataset.shape){goal=a.dataset.shape;if(still)draw()}}));
+addEventListener('resize',()=>{size();if(still)draw()});
+size();draw();
+</script>
 </body>
 </html>
