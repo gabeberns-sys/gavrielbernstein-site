@@ -15,92 +15,112 @@
 <meta property="og:image:alt" content="Gabe Bernstein smiling">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://gavrielbernstein.com/gabe.png">
-<meta name="theme-color" content="#20120a">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0908'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23e6ad82'%3EGB%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#dfdfda">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23304a82'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='31' font-weight='500' letter-spacing='-2' text-anchor='middle' fill='%23dfdfda'%3EGB%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400..600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Gabe Bernstein","alternateName":"Gavriel Bernstein","url":"https://gavrielbernstein.com/","image":"https://gavrielbernstein.com/gabe.png","email":"mailto:gabe.berns@gmail.com","affiliation":{"@type":"CollegeOrUniversity","name":"Towson University"},"sameAs":["https://www.linkedin.com/in/gabe-bernstein-a59680119/","https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie"]}
 </script>
 <script>document.documentElement.classList.add('js')</script>
 <style>
-/* COLORS: change these and the whole page follows */
-:root{color-scheme:dark;--bg:#20120a;--field:#341d11;--ink:#f8eedc;--mute:#d3bfa8;--line:rgba(248,238,220,.17);--cream:#f0dfc2;--on:#24130a;--on2:#694630;--copper:#e8935a}
+/* COLORS: change these and the whole page follows. The glow color is also set once in the "BLUE GLOW" script. */
+:root{color-scheme:light;--bg:#dfdfda;--ink:#0b0b0c;--mute:#33353a;--blue:#304a82;--rule:1px solid var(--ink);
+  --head:"Bricolage Grotesque",Inter,system-ui,sans-serif;--g:clamp(560px,min(78vw,135vh),1600px);
+  --pad:max(clamp(20px,7vw,120px),calc((100vw - 1600px)/2))}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-body.nogl{background:radial-gradient(60% 50% at 75% 40%,#5a3018,transparent),var(--bg)}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.06;margin:0;letter-spacing:-.02em;text-wrap:balance}
-h2{font-size:clamp(36px,5vw,68px)}
-p{margin:0}a{color:inherit}
-#gl{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;display:block}
+html{scroll-behavior:smooth;scroll-padding-top:74px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:clamp(17px,1.12vw,21px)/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-optical-sizing:none}
+h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1;margin:0;letter-spacing:-.03em;text-wrap:balance}
+h2{font-size:clamp(40px,5.2vw,100px)}
+h3{letter-spacing:-.015em;line-height:1.08}
+p,dl,dd{margin:0}b,strong{font-weight:700}
+a{color:inherit}
+p{text-wrap:pretty}
+::selection{background:var(--blue);color:#fff}
+/* the grainy blue glow, then the 3D dots on top of it, then the words */
+#glow{position:fixed;left:0;top:0;width:var(--g);height:var(--g);margin:calc(var(--g)/-2) 0 0 calc(var(--g)/-2);z-index:0;pointer-events:none;transform:translate3d(76vw,54vh,0);will-change:transform,opacity;
+  background:radial-gradient(closest-side,var(--blue) 14%,rgba(48,74,130,.78) 34%,rgba(48,74,130,.4) 56%,rgba(48,74,130,.12) 80%,transparent)}
+#glow canvas{display:block;width:100%;height:100%}
+#gl{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;display:block;pointer-events:none}
 main,footer{position:relative;z-index:2}
-.wrap{width:100%;max-width:1328px;margin:0 auto;padding:0 clamp(20px,4vw,44px)}
+.wrap{width:100%;padding:0 var(--pad)}
 section{padding:15vh 0}
-@media(max-width:999px){section{padding:18vh 0}#experience{padding-top:36vh}}
-.lede{color:var(--mute);max-width:56ch}.lede p+p{margin-top:16px}.lede b{color:var(--ink);font-weight:600}
-a:focus-visible,button:focus-visible{outline:2px solid var(--copper);outline-offset:4px}
+@media(max-width:999px){section{padding:18vh 0}}
+.lede{max-width:54ch}.lede p+p{margin-top:16px}
+/* "Label → value": .k is the label, the arrow is added here */
+.k::after{content:" →";content:" →" / "";font-weight:400}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
 main:focus{outline:none}
 /* .two = words on one side, an empty .spot for the 3D shape on the other. Add .flip to swap sides. */
 .spot{display:none}
 @media(min-width:1000px){
-  .two{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:0 clamp(48px,6vw,96px);align-items:center}
+  .two{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:0 clamp(48px,6vw,110px);align-items:center}
   .two.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}.two.flip .spot{order:-1}
   .spot{display:block;align-self:stretch;min-height:min(620px,72vh)}
 }
-.skip{position:fixed;left:12px;top:-60px;z-index:10;padding:10px 16px;border-radius:8px;background:var(--cream);color:var(--on);font-weight:600;text-decoration:none;transition:top .2s}
+.skip{position:fixed;left:12px;top:-70px;z-index:10;padding:10px 16px;background:var(--ink);color:var(--bg);font-weight:600;text-decoration:none;transition:top .2s}
 .skip:focus{top:12px}
 .btns{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;border-radius:8px;font-weight:600;text-decoration:none;border:1px solid rgba(248,238,220,.38);background:var(--bg);transition:background .2s,border-color .2s}
-.btn:hover{border-color:var(--ink);background:var(--field)}
-.btn.main{background:var(--copper);border-color:var(--copper);color:var(--on)}
-.btn.main:hover{background:var(--cream);border-color:var(--cream)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;font-weight:600;text-decoration:none;border:1px solid var(--ink);background:var(--bg);transition:background .2s,color .2s}
+.btn.main,.btn:hover{background:var(--ink);color:var(--bg)}
+.btn.main:hover{background:var(--blue);color:#fff}
+.go{display:inline-block;font-weight:700;border-bottom:1px solid var(--ink);padding-bottom:1px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <a class="skip" href="#top">Skip to content</a>
+<div id="glow" aria-hidden="true"></div>
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <style>
-.bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--copper);z-index:5}
-header{position:sticky;top:0;background:rgba(32,18,10,.985);border-bottom:1px solid var(--line);z-index:4}
-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
-.logo{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:21px;text-decoration:none;white-space:nowrap}
-@media(max-width:350px){.logo{font-size:18px}}
-header nav,.links{display:flex;gap:4px;align-items:center}
-header nav a{text-decoration:none;color:var(--mute);font-size:16px;padding:10px 12px;border-radius:8px;white-space:nowrap}
-header nav a:hover{color:var(--ink);background:var(--field)}
-header nav .cta{color:var(--on);background:var(--cream);font-weight:600;margin-left:8px}
-header nav .cta:hover{background:var(--copper);color:var(--on)}
+.bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--blue);z-index:5}
+header{position:sticky;top:0;border-bottom:2px solid var(--ink);z-index:4;transition:background .2s}
+header.solid{background:var(--bg)}
+header .wrap{display:flex;align-items:center;gap:clamp(24px,4vw,84px);height:72px}
+.logo{font-family:var(--head);font-weight:500;font-size:22px;letter-spacing:-.01em;text-decoration:none;white-space:nowrap}
+header nav{flex:1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.links{display:flex;gap:clamp(4px,1vw,18px);margin-left:-8px}
+.links a{text-decoration:none;font-size:16px;font-weight:500;padding:10px 8px;white-space:nowrap}
+.links a:hover{text-decoration:underline;text-underline-offset:6px}
 /* .more = links that only show in the phone menu */
 .links .more{display:none}
-.menu{display:none;align-items:center;justify-content:center;width:44px;height:44px;margin-left:4px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
+.icons{display:flex;align-items:center;gap:8px;margin-right:-10px}
+.icons a{display:grid;place-items:center;width:44px;height:44px}
+.icons svg{width:22px;height:22px;display:block}
+.icons a:hover{color:var(--blue)}
+.menu{display:none;min-width:44px;height:44px;padding:0 10px;border:0;background:none;color:var(--ink);font:500 16px Inter,system-ui,sans-serif;cursor:pointer}
 @media(max-width:860px){
-  .menu{display:inline-flex}
-  .links{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:6px 20px 18px;background:var(--bg);border-bottom:1px solid var(--line);max-height:calc(100svh - 64px);overflow-y:auto}
+  header .wrap{height:64px}header nav{justify-content:flex-end}
+  .menu{display:block}
+  .links{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;gap:0;margin:0;padding:0 20px 20px;background:var(--bg);border-bottom:2px solid var(--ink);max-height:calc(100svh - 64px);overflow-y:auto}
   .links.open{display:flex}.links .more{display:block}
-  header nav .links a{padding:11px 0;font:600 24px/1.25 Fraunces,Georgia,serif;color:var(--ink);border-radius:0}
+  .links a{padding:11px 0;font:400 28px/1.2 var(--head);letter-spacing:-.03em;border-bottom:var(--rule)}
 }
+@media(max-width:360px){header .wrap{gap:8px}.icons{gap:0}.logo{font-size:19px}}
 .rail{position:fixed;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:3}
-.rail a{display:flex;align-items:center;justify-content:flex-end;gap:10px;text-decoration:none;color:var(--ink);font-size:14px;min-height:26px;min-width:26px;padding-right:4px}
-.rail span{position:absolute;right:26px;padding:3px 10px;border-radius:6px;background:var(--field);opacity:0;pointer-events:none;white-space:nowrap}
+.rail a{display:flex;align-items:center;justify-content:flex-end;text-decoration:none;font-size:14px;min-height:26px;min-width:26px;padding-right:4px}
+.rail span{position:absolute;right:26px;padding:3px 10px;background:var(--ink);color:var(--bg);opacity:0;pointer-events:none;white-space:nowrap}
 .rail a:hover span,.rail a:focus-visible span{opacity:1}
-.rail i{width:8px;height:8px;border-radius:50%;background:#8d6f58;transition:transform .3s,background .3s}
-.rail a.on i{background:var(--copper);transform:scale(1.5)}
+.rail i{width:9px;height:9px;border-radius:50%;border:1px solid var(--ink);background:var(--bg);transition:transform .3s,background .3s}
+.rail a.on i{background:var(--ink);transform:scale(1.4)}
 @media(max-width:999px){.rail{display:none}}
 </style>
 <div class="bar" id="bar"></div>
-<header>
+<header id="hdr">
   <div class="wrap">
     <a class="logo" href="#top">Gabe Bernstein</a>
     <nav aria-label="Main">
       <div class="links" id="links">
-        <a href="#projects">Projects</a><a href="#about">About</a><a class="more" href="#nyc">New York</a><a href="#experience">Experience</a><a href="#essays">Essays</a><a class="more" href="#skills">Skills</a><a class="more" href="#music">Music</a><a href="/designs/" target="_blank" rel="noopener">Designs ↗</a>
+        <a href="#projects">Projects</a><a href="#about">About</a><a class="more" href="#nyc">New York</a><a href="#experience">Experience</a><a href="#essays">Essays</a><a class="more" href="#skills">Skills</a><a class="more" href="#music">Music</a><a href="/designs/" target="_blank" rel="noopener">Designs ↗</a><a href="#contact">Contact</a>
       </div>
-      <a class="cta" href="#contact">Contact</a>
-      <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links">☰</button>
+      <div class="icons">
+        <a href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener" aria-label="Résumé" title="Résumé"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h9.5L19 7v14.500H5Z"/><path d="M14 2.500V7.500h5"/><path d="M8.500 12.500h7M8.500 16.500h7" stroke-linecap="round"/></svg></a>
+        <a href="https://www.linkedin.com/in/gabe-bernstein-a59680119/" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="5" r="2.300"/><path d="M3 9h4v12H3zM10 9h3.800v1.700c.7-1.200 2-2 3.700-2 3 0 4.500 1.900 4.500 5.200V21h-4v-6.500c0-1.600-.6-2.500-1.900-2.500-1.400 0-2.100 1-2.100 2.600V21h-4z"/></svg></a>
+        <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links">Menu</button>
+      </div>
     </nav>
   </div>
 </header>
@@ -108,63 +128,75 @@ header nav .cta:hover{background:var(--copper);color:var(--on)}
 
 <main id="top" tabindex="-1">
 <style>
-.hero{min-height:calc(100svh - 64px);display:grid;align-items:center;padding:40px 0}
-.hero h1{font-size:clamp(46px,min(7.4vw,13vh),112px);line-height:.98;letter-spacing:-.03em}
-.hero h1 em{font-style:italic;font-weight:500;color:var(--copper)}
-.hi{display:grid;grid-template-columns:112px minmax(0,1fr);gap:22px;align-items:start;margin:clamp(26px,4.5vh,44px) 0 clamp(24px,4vh,36px)}
-.hi img{width:112px;height:140px;object-fit:cover;border-radius:8px;background:var(--field)}
-.hi p{color:var(--mute);max-width:50ch}.hi p+p{margin-top:10px;color:var(--ink);font-weight:500}.hi b{color:var(--ink);font-weight:600}
-.hint{margin-top:26px;color:var(--mute);font-size:15px}
+.hero{position:relative;min-height:calc(100svh - 74px);padding:clamp(28px,8vh,120px) 0 clamp(28px,6vh,80px);display:grid}
+.hero .wrap{display:flex;flex-direction:column}
+.info{font-size:clamp(17px,1.2vw,24px);line-height:1.45}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 24px;padding-bottom:clamp(16px,2.4vh,30px);border-bottom:var(--rule)}
+#clock{white-space:nowrap;font-variant-numeric:tabular-nums}
+.star{width:.8em;height:.8em;margin-right:.35em;vertical-align:-.04em}
+.hero h1{font-size:clamp(54px,min(8.6vw,17vh),190px);letter-spacing:-.035em;line-height:.95;margin:clamp(22px,4.5vh,64px) 0 clamp(24px,4.5vh,56px) -.05em}
+.hi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,1.8vw,32px);align-items:start;max-width:min(640px,48vw)}
+.hi img{width:clamp(96px,8.4vw,150px);height:auto;aspect-ratio:4/5;object-fit:cover}
+.tag{font:400 clamp(23px,1.9vw,36px)/1.15 var(--head);letter-spacing:-.015em;margin-bottom:12px;text-wrap:balance}
+.hero .btns{margin-top:clamp(20px,3vh,32px)}
+.now{margin-top:auto;padding-top:clamp(28px,4vh,60px)}
+.now p{padding:3px 0}
+.hint{margin-top:14px;font-size:15px}
 body.nogl .hint{display:none}
-#stage{pointer-events:none;height:300px;margin-top:20px}
-body.nogl #stage{display:none}
-@media(min-width:760px){.hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:24px}#stage{height:min(70vh,780px);margin:0}}
-@media(max-width:520px){.hi{display:block}.hi::after{content:'';display:block;clear:both}.hi img{float:left;width:92px;height:116px;margin:6px 16px 6px 0}.hero .btn{flex:1;justify-content:center}}
+#stage{pointer-events:none;height:min(300px,40svh);margin:0 0 20px}
+@media(min-width:860px){#stage{position:absolute;left:54%;right:0;top:9%;bottom:6%;height:auto;margin:0}}
+@media(max-width:859px){.hi{max-width:none}.hi+.btns .btn{flex:1;justify-content:center;white-space:nowrap}}
 </style>
+<noscript><style>.top p:first-child .k::after{content:none}#clock,.menu{display:none!important}.links{display:flex!important;position:static!important;flex-direction:row!important;overflow-x:auto}</style></noscript>
 <section class="hero" data-shape="brain" data-label="Intro">
   <div class="wrap">
-    <div>
-      <h1>I study how people think, then I <em>build</em> for them.</h1>
-      <div class="hi">
-        <img src="/gabe.png" alt="Gabe Bernstein" width="112" height="140" onerror="this.style.display='none';this.parentNode.style.display='block'">
-        <div>
-          <p>Hi, I'm Gavriel. Most people call me Gabe. I'm a psychology major at <b>Towson University</b>, graduating in <b>May 2028</b>. I also design and build websites, a skill I taught myself with help from AI tools.</p>
-          <p>I'm looking for an internship or part-time work now, ideally in research or data collection.</p>
-        </div>
+    <div class="top info"><p><span class="k">Based in Towson, MD</span> <b id="clock">--:--:--</b></p><p><svg class="star" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z"/></svg><span class="k">Status</span> <b>Open to work</b></p></div>
+    <h1>Hi, I'm Gabe.</h1>
+    <div id="stage" aria-hidden="true"></div>
+    <div class="hi">
+      <img src="/gabe.png" alt="Gabe Bernstein" width="150" height="188" onerror="this.style.display='none';this.parentNode.style.display='block'">
+      <div>
+        <p class="tag">I study how people think, then I build for them.</p>
+        <p>I'm looking for an internship or part-time work now, ideally in research or data collection.</p>
       </div>
-      <div class="btns">
-        <a class="btn main" href="#projects">See my work</a>
-        <a class="btn" href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">Résumé ↗</a>
-      </div>
+    </div>
+    <div class="btns">
+      <a class="btn main" href="#projects">See my work</a>
+      <a class="btn" href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">Résumé ↗</a>
+    </div>
+    <div class="now info">
+      <p><span class="k">Currently</span> <b>Psychology student @ Towson, Barista @ Aveley Farms</b></p>
+      <p><span class="k">Previously</span> <b>Levain Bakery</b></p>
+      <p><span class="k">Next</span> <b>New York, summer 2028</b></p>
       <p class="hint">Scroll and watch the shape change</p>
     </div>
-    <div id="stage" aria-hidden="true"></div>
   </div>
 </section>
 
-<!-- PROJECTS: each project is one .pj block. The first two are large, the next three are small. -->
+<!-- PROJECTS: each project is one .pj block. The first two are wide rows, the next three sit side by side. -->
 <style>
-.pgrid{display:grid;gap:44px 28px;margin-top:28px}
-.pj{display:block;text-decoration:none}
-.shot{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:8px}
-.pj h3{font-size:26px;margin:20px 0 8px}
-.pj p{color:var(--mute);max-width:54ch}
-.pj .go{display:inline-block;margin-top:12px;font-weight:600;border-bottom:2px solid var(--copper);padding-bottom:2px}
-.pj .off{border:0;color:var(--mute);font-weight:500}
-a.pj:hover .go{color:var(--copper)}
-.pj.big h3{font-size:clamp(30px,3.4vw,46px)}
-.also{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);color:var(--mute);max-width:none}
-.also a{color:var(--ink);font-weight:600;text-decoration-color:var(--copper);text-underline-offset:4px;text-decoration-thickness:2px}
+#projects h2{font-size:clamp(50px,8vw,150px)}
+.pgrid{display:grid;gap:clamp(40px,5vw,72px) clamp(24px,2.4vw,44px);margin-top:28px}
+.pj{display:block;text-decoration:none;border-top:var(--rule);padding-top:clamp(18px,2vw,30px)}
+.shot{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.pj h3{font-size:clamp(28px,2.2vw,40px);margin:20px 0 10px}
+.pj p{max-width:54ch}
+.pj .go{margin-top:16px}
+.pj .off{border:0;font-weight:400}
+a.pj:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.also{margin-top:clamp(40px,5vw,72px);padding-top:22px;border-top:var(--rule)}
+.also a{font-weight:700;text-underline-offset:4px}
 @media(min-width:760px){
-  .pgrid{grid-template-columns:repeat(12,minmax(0,1fr))}
-  .pj{grid-column:span 4}.pj.big{grid-column:span 5}.pj.big:first-child{grid-column:span 7}
+  .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pj.big{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,72px);align-items:end}
+  .pj.big:nth-child(2){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.pj.big:nth-child(2) .shot{order:1}
+  .pj.big h3{font-size:clamp(38px,4.6vw,88px);margin:0 0 18px}
 }
 @media(min-width:1000px){#projects{padding-top:4vh}#projects .spot{min-height:min(520px,60vh)}}
 @media(max-width:759px){
   .pj:not(.big){display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:start}
-  .pj:not(.big) .shot{margin-top:4px;border-radius:5px}
-  .pj:not(.big) h3{font-size:22px;margin:0 0 6px}.pj:not(.big) p{font-size:16px;line-height:1.5}
-  .pgrid{gap:36px}
+  .pj:not(.big) .shot{margin-top:4px}
+  .pj:not(.big) h3{font-size:24px;margin:0 0 6px}.pj:not(.big) p{font-size:16px;line-height:1.5}
 }
 </style>
 <section id="projects" data-shape="grid" data-label="Projects">
@@ -220,7 +252,7 @@ a.pj:hover .go{color:var(--copper)}
 <g transform="translate(428 0) skewY(5.8)" fill="#fff"><g font-family="Fraunces,Georgia,serif" font-weight="600"><text y="110" font-size="46">ASPD</text><text y="150" font-size="20">Myth vs. Fact</text></g><path d="M0 178H60" stroke="#f0b95a" stroke-width="5"/><g font-size="14"><text y="212">Antisocial</text><text y="234">personality disorder</text></g></g>
         </svg>
         <div><h3>ASPD: Myth vs. Fact</h3><p>A group brochure on antisocial personality disorder for my psychopathology course. Many people assume that everyone with ASPD is violent. We took common myths like that one and answered them with research.</p>
-        <span class="go off">Class project, PSYC 261</span></div>
+        <span class="go off"><span class="k">Class project</span> <b>PSYC 261</b></span></div>
       </div>
       <a class="pj" href="https://gavrielbernstein.com/gratitude-jar/" target="_blank" rel="noopener">
         <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
@@ -241,19 +273,19 @@ a.pj:hover .go{color:var(--copper)}
 </section>
 
 <style>
-#about h2{font-size:clamp(32px,3.9vw,54px)}
-#about .lede{margin-top:26px}
-#about h3{font-size:28px;margin:44px 0 14px}
-.facts{margin:44px 0 0;border-top:1px solid var(--line)}
-.facts div{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
-.facts dt{font:600 28px/1.1 Fraunces,Georgia,serif;color:var(--copper);white-space:nowrap}
-.facts dd{margin:0}
+#about h2{font-size:clamp(34px,3.8vw,72px);line-height:1.02}
+#about .lede{margin-top:28px}
+#about h3{font-size:clamp(28px,2.2vw,40px);margin:48px 0 16px}
+.facts{margin-top:48px;border-top:var(--rule)}
+.facts div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .4em;padding:14px 0;border-bottom:var(--rule)}
+.facts dd{font-weight:700}
 </style>
 <section id="about" data-shape="knot" data-label="About">
   <div class="wrap two flip">
     <div>
       <h2>I'm interested in people and in building tools that make their lives easier.</h2>
       <div class="lede">
+        <p>Hi, I'm Gavriel. Most people call me Gabe. I'm a psychology major at <b>Towson University</b>, graduating in <b>May 2028</b>. I also design and build websites, a skill I taught myself with help from AI tools.</p>
         <p>I'm a <b>junior</b> at Towson University studying psychology. I previously lived in New York for nearly four years, where I worked in customer-facing roles and learned to stay composed and efficient under pressure.</p>
         <p>I also design and build websites that solve everyday problems. I use AI tools in development and manage the domain and hosting myself.</p>
       </div>
@@ -262,43 +294,19 @@ a.pj:hover .go{color:var(--copper)}
         <p>I'm most interested in research and data collection for <b>marketing and business</b>. I want to know why people choose what they choose, and I like the work of gathering the data that shows it.</p>
         <p>I'm also curious about education, human development, drug development and therapy techniques.</p>
       </div>
-      <dl class="facts">
-        <div><dt data-count="4">4</dt><dd>live web projects shipped</dd></div>
-        <div><dt>May '28</dt><dd>B.A. Psychology, expected</dd></div>
-        <div><dt>3+ yrs</dt><dd>working with customers</dd></div>
+      <dl class="facts info">
+        <div><dt class="k">Live web projects shipped</dt><dd data-count="4">4</dd></div>
+        <div><dt class="k">B.A. Psychology, expected</dt><dd>May '28</dd></div>
+        <div><dt class="k">Working with customers</dt><dd>3+ yrs</dd></div>
       </dl>
     </div>
     <div class="spot"></div>
   </div>
 </section>
 
-<!-- NEW YORK: the skyline stands on the live board (clock, weather, news) -->
+<!-- NEW YORK -->
 <style>
-#nyc{padding-bottom:0}
-#nyc .lede{margin-top:24px}
-.live-ny{background:var(--field);border-top:3px solid var(--copper);margin-top:56px;padding:48px 0 52px}
-.live-ny .wrap{display:grid;gap:44px}
-.live-ny h3{font-size:24px}
-.sm{font-size:15px;line-height:1.45;color:var(--mute)}
-.tm{font:600 clamp(64px,8vw,112px)/1 Fraunces,Georgia,serif;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tm small{font-size:.28em;letter-spacing:0;margin-left:8px;color:var(--copper)}
-.clk{display:flex;align-items:center;gap:14px}
-.live{flex:none;width:11px;height:11px;border-radius:50%;background:#35e06f;animation:live 2s ease-in-out infinite}
-@keyframes live{0%,100%{opacity:1}50%{opacity:.3}}
-.dt{font-weight:600;margin-top:10px}
-.wx{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
-.wx .now b{font:600 28px/1 Fraunces,Georgia,serif;margin-right:10px}
-.wx dl{display:flex;flex-wrap:wrap;gap:2px 18px;margin:8px 0}
-.wx dl div{display:flex;gap:6px}.wx dt{color:var(--mute)}.wx dd{margin:0;font-weight:600}
-#news ol{list-style:none;margin:10px 0 0;padding:0}
-#news li{padding:13px 0;border-bottom:1px solid var(--line)}
-#news li a{display:block;line-height:1.4;font-weight:500;text-decoration:none}
-#news li a:hover{text-decoration:underline;text-underline-offset:3px}
-#news li span{display:block;font-size:15px;color:var(--copper)}
-#news .sm{margin-top:12px}
-.live-ny button{margin-top:12px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
-@media(min-width:860px){.live-ny .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(48px,6vw,96px)}}
-@media(min-width:1000px){.live-ny{margin-top:0}}
+#nyc .lede{margin-top:28px}
 </style>
 <section id="nyc" data-shape="city" data-label="New York">
   <div class="wrap two">
@@ -311,75 +319,48 @@ a.pj:hover .go{color:var(--copper)}
     </div>
     <div class="spot"></div>
   </div>
-  <div class="live-ny" id="today">
-    <div class="wrap">
-      <div>
-        <h3>New York right now</h3>
-        <div class="clk" style="margin-top:18px"><div class="tm" id="tm">--:--</div><i class="live" aria-hidden="true"></i></div>
-        <div class="dt" id="dt"></div>
-        <div class="wx" id="wx" aria-live="polite"><p class="sm">Loading New York weather…</p></div>
-      </div>
-      <div>
-        <h3>Top news today</h3>
-        <div id="news" aria-live="polite"><p class="sm">Loading headlines…</p></div>
-      </div>
-    </div>
-  </div>
-  <noscript><style>#today,.menu{display:none!important}.links{display:flex!important;position:static!important;flex-direction:row!important;overflow-x:auto}</style></noscript>
 </section>
 
-<!-- EXPERIENCE: a cream sheet that runs off the left edge of the screen -->
+<!-- EXPERIENCE: "dates → job" rows -->
 <style>
-.sheet{background:var(--cream);color:var(--on)}
-.tl{list-style:none;margin:36px 0 0;padding:0}
-.tl li{padding:24px 0;border-top:1px solid rgba(36,19,10,.28)}
-.tl li:last-child{padding-bottom:0}
-.tl time{color:var(--on2);font-size:15px;font-weight:600}
-.tl h3{font-size:26px;margin:4px 0 4px}
-.tl .org{font-weight:600;margin-bottom:8px}
-.tl p{color:var(--on2);max-width:58ch}
-.tl .now time::after{content:"Current";margin-left:10px;font-size:14px;color:var(--cream);background:var(--on);border-radius:5px;padding:2px 8px}
-.sheet a:focus-visible{outline-color:var(--on)}
-@media(max-width:999px){.sheet{padding:52px 0 56px}}
-@media(min-width:1000px){
-  #experience .two{align-items:stretch}
-  .sheet{position:relative;padding:72px clamp(36px,4vw,64px) 72px 0;border-radius:0 8px 8px 0}
-  .sheet::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;right:100%;width:50vw;margin-right:-1px;background:var(--cream)}
-  .sheet .wrap{padding:0;margin:0}
-}
+.tl{list-style:none;margin:clamp(36px,5vh,64px) 0 0;padding:0;border-top:2px solid var(--ink)}
+.tl li{padding:26px 0;border-bottom:var(--rule)}
+.tl h3{font-size:clamp(28px,2.4vw,44px);margin:6px 0 6px}
+.tl time{white-space:nowrap}
+.tl .org{font-weight:700;margin-bottom:10px}
+.tl p{max-width:58ch}
+@media(min-width:1200px){.tl li{display:grid;grid-template-columns:12.5em minmax(0,1fr);gap:0 24px}.tl li>*{grid-column:2}.tl li>time{grid-column:1;grid-row:1/4}.tl h3{margin-top:0}}
 </style>
 <section id="experience" data-shape="helix" data-label="Experience">
-  <div class="bleed two">
-    <div class="sheet"><div class="wrap">
+  <div class="wrap two">
+    <div>
       <h2>Where I've worked</h2>
       <ol class="tl">
-        <li class="now"><time>Apr 2026 to now</time><h3>Barista</h3><div class="org">Aveley Farms Coffee Roasters, Maryland</div><p>I prepare drinks and keep service moving during busy shifts. The job takes speed, and customers still expect a friendly experience.</p></li>
-        <li><time>Sep 2025 to Apr 2026</time><h3>Team Member</h3><div class="org">Levain Bakery, Flatiron, NYC</div><p>Served customers at a high-volume bakery where orders had to be fast and accurate. Enjoyed meeting and working with people from all walks of life.</p></li>
-        <li><time>2023 to 2025</time><h3>Concierge, fundraising, and food service</h3><div class="org">New York City</div><p>I worked as a front desk concierge, did fundraising outreach and held several food service jobs. Each one involved talking with and meeting new people every day, which I loved.</p></li>
-        <li><time>B.A. expected May 2028</time><h3>Psychology student</h3><div class="org">Towson University</div><p>Completed coursework includes behavioral statistics, human development, social psychology and psychopathology. Next up are research methods, industrial-organizational psychology and educational psychology.</p></li>
+        <li><time class="k">Apr 2026 to now</time><h3>Barista</h3><div class="org">Aveley Farms Coffee Roasters, Maryland</div><p>I prepare drinks and keep service moving during busy shifts. The job takes speed, and customers still expect a friendly experience.</p></li>
+        <li><time class="k">Sep 2025 to Apr 2026</time><h3>Team Member</h3><div class="org">Levain Bakery, Flatiron, NYC</div><p>Served customers at a high-volume bakery where orders had to be fast and accurate. Enjoyed meeting and working with people from all walks of life.</p></li>
+        <li><time class="k">2023 to 2025</time><h3>Concierge, fundraising, and food service</h3><div class="org">New York City</div><p>I worked as a front desk concierge, did fundraising outreach and held several food service jobs. Each one involved talking with and meeting new people every day, which I loved.</p></li>
+        <li><time class="k">B.A. expected May 2028</time><h3>Psychology student</h3><div class="org">Towson University</div><p>Completed coursework includes behavioral statistics, human development, social psychology and psychopathology. Next up are research methods, industrial-organizational psychology and educational psychology.</p></li>
       </ol>
-    </div></div>
+    </div>
     <div class="spot"></div>
   </div>
 </section>
 
 <!-- ESSAYS: one <a class="essay"> per essay. Copy a whole block to add another. -->
 <style>
-.bleed{width:100%;max-width:1328px;margin:0 auto}
-@media(min-width:1000px){.bleed{padding:0 clamp(20px,4vw,44px)}}
-.essay{display:block;margin-top:34px;padding-top:26px;border-top:3px solid var(--copper);text-decoration:none}
-.essay h3{font-size:clamp(27px,2.9vw,38px);line-height:1.15;margin-bottom:16px}
-.essay p{color:var(--mute);max-width:56ch}
-.essay .date{display:block;margin-bottom:10px;color:var(--mute);font-size:15px}
-.essay .go{display:inline-block;margin-top:18px;font-weight:600;border-bottom:2px solid var(--copper);padding-bottom:2px}
-.essay:hover h3,.essay:hover .go{color:var(--copper)}
+.essay{display:block;margin-top:clamp(36px,5vh,64px);padding:24px 0 30px;border-top:2px solid var(--ink);border-bottom:var(--rule);text-decoration:none}
+.essay+.essay{margin-top:0;border-top:0}
+.essay h3{font-size:clamp(32px,3.5vw,66px);letter-spacing:-.025em;line-height:1.05;margin:18px 0 20px}
+.essay p{max-width:56ch}
+.essay .go{margin-top:20px}
+.essay:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 </style>
 <section id="essays" data-shape="book" data-label="Essays">
   <div class="wrap two flip">
     <div>
       <h2>Things I've written</h2>
       <a class="essay" href="/essays/essay-name/">
-        <span class="date">AI and society, December 22, 2026</span>
+        <span class="date"><span class="k">AI and society</span> <b>December 22, 2026</b></span>
         <h3>Kaczynski's Warning About AI, Checked Against 2026</h3>
         <p>Ted Kaczynski warned in 1995 that people would drift into depending on machines. I check that warning against what AI is doing now, and explain why his case for revolution fails.</p>
         <span class="go">Read essay</span>
@@ -389,68 +370,58 @@ a.pj:hover .go{color:var(--copper)}
   </div>
 </section>
 
+<!-- SKILLS: each group reads as one line, "People → this ▪ that" -->
 <style>
-.sk{margin-top:36px;border-top:1px solid var(--line)}
-.sk>div{display:grid;gap:6px 24px;padding:22px 0;border-bottom:1px solid var(--line)}
-.sk h3{font-size:24px}
-.sk ul{list-style:none;margin:0;padding:0;color:var(--mute)}.sk li{padding:2px 0}
-@media(min-width:520px){.sk>div{grid-template-columns:150px minmax(0,1fr)}}
+.sk{margin-top:clamp(36px,5vh,64px);font-size:clamp(20px,1.6vw,30px);line-height:1.4}
+.sk>div{padding:22px 0;border-top:var(--rule)}
+.sk h3{display:inline;font:400 1em/1.4 Inter,system-ui,sans-serif;letter-spacing:0}
+.sk ul{display:inline;list-style:none;margin:0;padding:0;font-weight:700}
+.sk li{display:inline}.sk li:not(:last-child)::after{content:" ▪ ";content:" ▪ " / "";font-weight:400}
 </style>
 <section id="skills" data-shape="orbit" data-label="Skills">
   <div class="wrap two">
     <div>
       <h2>What I'm good at</h2>
       <div class="sk" id="skills-list">
-        <div><h3>People</h3><ul><li>Customer service under pressure</li><li>Clear, friendly communication</li><li>Fundraising and outreach</li><li>Teamwork on busy shifts</li></ul></div>
-        <div><h3>Psychology</h3><ul><li>Writing from research sources</li><li>Explaining research in plain language</li><li>Behavioral statistics</li></ul></div>
-        <div><h3>Building</h3><ul><li>Website design and launch</li><li>AI-assisted development</li><li>3D on the web (Three.js)</li><li>GitHub Pages, domains and DNS</li></ul></div>
+        <div><h3 class="k">People</h3> <ul role="list"><li>Customer service under pressure</li><li>Clear, friendly communication</li><li>Fundraising and outreach</li><li>Teamwork on busy shifts</li></ul></div>
+        <div><h3 class="k">Psychology</h3> <ul role="list"><li>Writing from research sources</li><li>Explaining research in plain language</li><li>Behavioral statistics</li></ul></div>
+        <div><h3 class="k">Building</h3> <ul role="list"><li>Website design and launch</li><li>AI-assisted development</li><li>3D on the web (Three.js)</li><li>GitHub Pages, domains and DNS</li></ul></div>
       </div>
     </div>
     <div class="spot"></div>
   </div>
 </section>
 
-<!-- MUSIC: a copper sheet that runs off the right edge -->
 <style>
-#music{overflow-x:clip}
-.tape{background:var(--copper);color:var(--on)}
-.tape p{margin:18px 0 28px;max-width:46ch;font-weight:500}
-.tape iframe{display:block;width:100%;height:352px;border:0;border-radius:12px;margin-bottom:22px;background:var(--on)}
-.tape .btn{background:var(--on);color:var(--ink);border-color:var(--on)}
-.tape .btn:hover{background:var(--cream);color:var(--on);border-color:var(--cream)}
-.tape a:focus-visible{outline-color:var(--on)}
-@media(max-width:999px){.tape{padding:52px 0 56px}}
-@media(min-width:1000px){
-  .tape{position:relative;padding:64px 0 64px clamp(36px,4vw,64px);border-radius:8px 0 0 8px}
-  .tape::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:100%;width:50vw;margin-left:-1px;background:var(--copper)}
-  .tape .wrap{padding:0;margin:0}
-}
+#music p{margin:26px 0 32px;max-width:46ch}
+#music iframe{display:block;width:100%;height:352px;border:0;border-radius:12px;margin-bottom:22px}
 </style>
 <section id="music" data-shape="wave" data-label="Music">
-  <div class="bleed two flip">
-    <div class="tape"><div class="wrap">
+  <div class="wrap two flip">
+    <div>
       <h2>I make my own music.</h2>
       <p>I write and release my own songs on Spotify. Finishing a song is hard and sharing it is harder, but I keep putting them out.</p>
       <iframe src="https://open.spotify.com/embed/artist/1iZTH9G8xPuWK9AmPCMnie?utm_source=generator&theme=0" title="Gabe Bernstein on Spotify" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
       <a class="btn" href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Open in Spotify ↗</a>
-    </div></div>
+    </div>
     <div class="spot"></div>
   </div>
 </section>
 
 <style>
-#contact h2{font-size:clamp(48px,7vw,104px);line-height:.98;letter-spacing:-.03em}
-#contact .lede{margin:28px 0 32px}
-.mail{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 28px;padding:4px 0;min-height:44px;background:none;border:0;font:600 clamp(24px,2.6vw,34px)/1.2 Fraunces,Georgia,serif;color:var(--copper);cursor:pointer;text-align:left}
-.mail small{font:600 15px Inter,system-ui,sans-serif;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 12px}
-.mail:hover small{border-color:var(--ink)}
+#contact h2{font-size:clamp(44px,6.5vw,132px);letter-spacing:-.035em;line-height:.95}
+#contact .lede{margin:32px 0 36px}
+.mailrow{border-top:var(--rule);border-bottom:var(--rule);padding:12px 0;margin-bottom:28px;display:flex;flex-wrap:wrap;align-items:center;gap:0 .4em}
+.mail{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px 14px;min-height:44px;padding:0;background:none;border:0;font:inherit;font-weight:700;color:var(--ink);cursor:pointer;text-align:left}
+.mail small{font:600 15px Inter,system-ui,sans-serif;border:1px solid var(--ink);padding:5px 12px;background:var(--bg)}
+.mail:hover small{background:var(--ink);color:var(--bg)}
 </style>
 <section id="contact" data-shape="globe" data-label="Contact">
   <div class="wrap two">
     <div>
       <h2>Looking for an intern? Let's talk.</h2>
       <p class="lede">I'm looking for an internship or part-time work now, ideally in research or data collection for marketing or business. I'm also open to other roles that involve working with people, and I can build websites. I'm moving back to New York in summer 2028 and will be looking for a full-time position there.</p>
-      <button class="mail" id="copy" type="button" data-email="gabe.berns@gmail.com" aria-label="Copy email address gabe.berns@gmail.com">gabe.berns@gmail.com <small aria-live="polite">Copy</small></button>
+      <div class="mailrow info"><span class="k">Email</span><button class="mail" id="copy" type="button" data-email="gabe.berns@gmail.com" aria-label="Copy email address gabe.berns@gmail.com">gabe.berns@gmail.com <small aria-live="polite">Copy</small></button></div>
       <div class="btns">
         <a class="btn main" href="mailto:gabe.berns@gmail.com">Email me</a>
         <a class="btn" href="https://www.linkedin.com/in/gabe-bernstein-a59680119/" target="_blank" rel="noopener">LinkedIn ↗</a>
@@ -463,28 +434,56 @@ a.pj:hover .go{color:var(--copper)}
 </main>
 
 <style>
-footer{border-top:1px solid var(--line);padding:28px 0;color:var(--mute);font-size:15px;background:var(--bg)}
+footer{border-top:2px solid var(--ink);padding:26px 0;font-size:16px;background:var(--bg)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 28px}
-footer nav{display:flex;gap:22px}footer a{text-underline-offset:4px}footer a:hover{color:var(--ink)}
+footer nav{display:flex;gap:22px}footer a{text-underline-offset:4px;text-decoration-thickness:1px}footer a:hover{text-decoration-thickness:2px}
 </style>
 <footer>
   <div class="wrap"><span>© <span id="yr">2026</span> Gavriel Bernstein, Towson, MD</span><nav aria-label="Footer"><a href="https://www.linkedin.com/in/gabe-bernstein-a59680119/" target="_blank" rel="noopener">LinkedIn</a><a href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">Résumé</a><a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Spotify</a></nav></div>
 </footer>
 
-
+<script>
+{
+// ===== BLUE GLOW =====
+// Paints the soft blue circle once, with film grain, then only moves it. The 3D script tells it where to go.
+// If the 3D can't load, solo() makes it follow the sections by itself.
+const box=document.getElementById('glow'),RGB=[48,74,130],GRAIN=.6; // GRAIN: 0 = smooth, 1 = very grainy
+let size=0;
+function paint(){const s=box.offsetWidth;if(!s||Math.abs(s-size)<24)return;size=s;
+  const c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d');if(!x)return;
+  const im=x.createImageData(s,s),d=im.data,h=s/2;
+  for(let j=0,i=0;j<s;j++)for(let k=0;k<s;k++,i+=4){const r=Math.hypot(j-h,k-h)/h;if(r>=1)continue;
+    const t=Math.max(0,(r-.1)/.9),a=Math.pow(1-t*t*(3-2*t),1.3),n=(Math.random()+Math.random()-1)*GRAIN;
+    d[i]=RGB[0]+n*14;d[i+1]=RGB[1]+n*14;d[i+2]=RGB[2]+n*14;
+    d[i+3]=255*Math.max(0,Math.min(1,a+n*(1.6*a*(1-a)+.05*a)))}
+  x.putImageData(im,0,0);box.replaceChildren(c);box.style.background='none'}
+paint();addEventListener('resize',paint);
+const glow=window.__glow={get r(){return size/2},
+  set(x,y,o){box.style.transform=`translate3d(${Math.round(x)}px,${Math.round(y)}px,0)`;box.style.opacity=o.toFixed(3)},
+  solo(){if(glow.on)return;glow.on=true;const secs=[...document.querySelectorAll('[data-shape]')],still=matchMedia('(prefers-reduced-motion: reduce)').matches;let x,y,o,run=false;
+    const goal=()=>{const W=innerWidth,H=innerHeight,s=secs.filter(e=>e.getBoundingClientRect().top<H*.5).pop()||secs[0],e=s===secs[0]?document.getElementById('stage'):s.querySelector('.spot'),b=e.getBoundingClientRect();
+      if(!b.width||(W<1000&&b.bottom<40))return[W*.7,H*.5,.4];
+      return[b.left+b.width/2,s===secs[0]?b.top+b.height/2:Math.max(-H*.7,Math.min(b.bottom-H*.3,Math.max(b.top+H*.3,H/2))),1]};
+    const go=()=>{const g=goal(),k=x===undefined||still?1:.09,far=x===undefined?0:Math.min(1,Math.abs(g[0]-x)/(innerWidth*.3));x=x===undefined?g[0]:x+(g[0]-x)*k;y=y===undefined?g[1]:y+(g[1]-y)*k;o=o===undefined?g[2]:o+(Math.min(g[2],1-far*.6)-o)*Math.max(k,.15);glow.set(x,y,o);
+      if(!still&&Math.abs(g[0]-x)+Math.abs(g[1]-y)>.5||Math.abs(g[2]-o)>.01&&!still)requestAnimationFrame(go);else run=false};
+    const kick=()=>{if(!run){run=true;requestAnimationFrame(go)}};addEventListener('scroll',kick,{passive:true});addEventListener('resize',kick);kick()}};
+}
+</script>
 <script>
 {
 // live project count counts the project cards that open a live site
 const countEl=document.querySelector('[data-count]');
 if(countEl){const live=document.querySelectorAll('#cards a[target="_blank"]').length;countEl.dataset.count=live;countEl.textContent=live}
 
+// the header is see-through at the very top, then turns solid so text never shows behind it
+const hdr=document.getElementById('hdr'),head=()=>hdr.classList.toggle('solid',scrollY>8||links.classList.contains('open'));
 const menu=document.getElementById('menu'),links=document.getElementById('links');
-function setMenu(open){links.classList.toggle('open',open);menu.setAttribute('aria-expanded',open);menu.setAttribute('aria-label',open?'Close menu':'Open menu');menu.textContent=open?'✕':'☰'}
+function setMenu(open){links.classList.toggle('open',open);menu.setAttribute('aria-expanded',open);menu.setAttribute('aria-label',open?'Close menu':'Open menu');menu.textContent=open?'Close':'Menu';head()}
 menu.addEventListener('click',()=>setMenu(!links.classList.contains('open')));
 links.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&links.classList.contains('open')){setMenu(false);menu.focus()}});
 document.addEventListener('click',e=>{if(links.classList.contains('open')&&!e.target.closest('header nav'))setMenu(false)});
-const desk=matchMedia('(min-width:981px)');
+const desk=matchMedia('(min-width:861px)');
 (desk.addEventListener?desk.addEventListener.bind(desk,'change'):desk.addListener.bind(desk))(e=>{if(e.matches)setMenu(false)});
 
 const secs=[...document.querySelectorAll('[data-shape]')];
@@ -501,7 +500,7 @@ function progress(){const mid=innerHeight*.5;let i=0;
   return i+clamp((mid-a)/(b-a))}
 window.__progress=progress;
 let active=-1;
-function onScroll(){const h=document.documentElement;bar.style.width=(100*h.scrollTop/Math.max(1,h.scrollHeight-innerHeight))+'%';
+function onScroll(){head();const h=document.documentElement;bar.style.width=(100*h.scrollTop/Math.max(1,h.scrollHeight-innerHeight))+'%';
   const r=Math.floor(progress()); // the section crossing the middle of the screen
   if(r===active)return;active=r;
   dots.forEach((d,i)=>{const on=i===r;d.classList.toggle('on',on);if(on)d.setAttribute('aria-current','true');else d.removeAttribute('aria-current')})}
@@ -520,66 +519,9 @@ document.getElementById('yr').textContent=new Date().getFullYear();
 </script>
 <script>
 {
-// ===== CLOCK, WEATHER, NEWS =====
-const $=id=>document.getElementById(id);
-const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-
-// --- clock: always New York, whatever the visitor's own time zone is
-const NYF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'});
-const DF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'long',month:'long',day:'numeric'});
-function ny(){const o={};NYF.formatToParts(new Date()).forEach(p=>o[p.type]=+p.value);return o}
-function tick(){const t=ny();
-  $('tm').replaceChildren(`${t.hour%12||12}:${String(t.minute).padStart(2,'0')}`,make('small','',t.hour<12?'AM':'PM'));
-  $('dt').textContent=DF.format(new Date());setTimeout(tick,60050-Date.now()%60000)}
-tick();document.addEventListener('visibilitychange',()=>{if(!document.hidden){const t=ny();$('tm').firstChild.data=`${t.hour%12||12}:${String(t.minute).padStart(2,'0')}`;$('tm').lastChild.textContent=t.hour<12?'AM':'PM';$('dt').textContent=DF.format(new Date())}});
-
-// --- shared loader: gives up after 9 seconds so nothing hangs
-async function getJSON(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
-  try{const r=await fetch(u,{signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
-
-// --- weather: Open-Meteo first, the National Weather Service as backup. Both are free with no key.
-const num=v=>{if(typeof v!=='number'||!isFinite(v))throw new Error('missing number');return Math.round(v)};
-const WORDS=[[0,'Clear'],[1,'Mostly clear'],[2,'Partly cloudy'],[3,'Cloudy'],[48,'Fog'],[57,'Drizzle'],[67,'Rain'],[77,'Snow'],[82,'Rain showers'],[86,'Snow showers'],[99,'Thunderstorms']];
-async function openMeteo(){
-  const j=await getJSON('https://api.open-meteo.com/v1/forecast?latitude=40.7789&longitude=-73.9692&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum,rain_sum,showers_sum&temperature_unit=fahrenheit&timezone=America%2FNew_York&forecast_days=1');
-  const d=j.daily,w=WORDS.find(x=>j.current.weather_code<=x[0]),snow=d.snowfall_sum[0]>0,wet=d.rain_sum[0]+d.showers_sum[0]>0,hi=num(d.temperature_2m_max[0]);
-  return{temp:num(j.current.temperature_2m),text:w[1],hi,lo:num(d.temperature_2m_min[0]),pop:num(d.precipitation_probability_max[0]),what:snow&&wet?'rain or snow':snow||(!wet&&hi<=34)?'snow':'rain',src:['Open-Meteo','https://open-meteo.com/']}}
-async function weatherGov(){
-  const base='https://api.weather.gov/gridpoints/OKX/34,45/forecast',[h,f]=await Promise.all([getJSON(base+'/hourly'),getJSON(base)]);
-  const now=Date.now(),hrs=h.properties.periods.filter(p=>Date.parse(p.endTime)>now),c=hrs[0],t=ny(),iso=`${t.year}-${String(t.month).padStart(2,'0')}-${String(t.day).padStart(2,'0')}`;
-  const today=hrs.filter(p=>p.startTime.startsWith(iso)),per=f.properties.periods.filter(p=>Date.parse(p.endTime)>now&&p.startTime.startsWith(iso)),hi=per.find(p=>p.isDaytime),lo=per.find(p=>!p.isDaytime);
-  const s=c.shortForecast,all=today.map(p=>p.shortForecast).join(' '),snow=/snow|flurr/i.test(all),wet=/rain|shower|drizzle|storm/i.test(all.replace(/snow showers?/ig,'snow'));
-  return{temp:num(c.temperature),text:s,hi:hi?num(hi.temperature):null,lo:num(lo?lo.temperature:Math.min(...today.map(p=>p.temperature))),pop:num(Math.max(...today.map(p=>p.probabilityOfPrecipitation.value||0))),what:snow&&wet?'rain or snow':snow?'snow':'rain',src:['National Weather Service','https://www.weather.gov/okx/']}}
-let lastWx=0;
-async function weather(){let w;
-  try{w=await openMeteo().catch(weatherGov)}
-  catch(e){if(lastWx&&Date.now()-lastWx<36e5)return; // a reading under an hour old stays up
-    const b=make('button','','Try again');b.type='button';b.onclick=()=>{b.disabled=true;b.textContent='Trying…';weather()};
-    $('wx').replaceChildren(make('p','sm',"The weather couldn't load right now."),b);return}
-  lastWx=Date.now();
-  const now=make('div','now'),dl=make('dl'),src=make('p','sm'),a=make('a','',w.src[0]);
-  now.append(make('b','',w.temp+'°F'),w.text);
-  [['High',w.hi==null?'not listed':w.hi+'°'],['Low',w.lo+'°'],['Chance of '+w.what,w.pop+'%']].forEach(([k,v])=>{const d=make('div');d.append(make('dt','',k),make('dd','',v));dl.append(d)});
-  a.href=w.src[1];a.target='_blank';a.rel='noopener';src.append('Central Park, from ',a);
-  $('wx').replaceChildren(now,dl,src)}
-weather();
-
-// --- news: reads news.json, which the GitHub news robot (.github/workflows/news.yml) refreshes every hour
-let lastNews=0;
-function newsFail(msg){$('news').replaceChildren(make('p','sm',msg));const b=make('button','','Try again');b.type='button';b.onclick=()=>{b.disabled=true;b.textContent='Trying…';news()};$('news').append(b)}
-async function news(){
-  try{const j=await getJSON('/news.json?t='+Math.floor(Date.now()/3e5)),at=Date.parse(j.updated);
-    const items=j.items.filter(x=>typeof x.title==='string'&&x.title.trim()&&typeof x.source==='string'&&/^https:\/\//.test(x.link)).slice(0,5);
-    if(!items.length||!isFinite(at))throw new Error('empty');
-    if(Date.now()-at>864e5)return newsFail("Today's headlines couldn't load. The last update is more than a day old, so I'm not showing it.");
-    lastNews=at;const ol=make('ol');
-    items.forEach(x=>{const li=make('li'),a=make('a','',x.title);a.href=x.link;a.target='_blank';a.rel='noopener noreferrer';a.title=x.title;li.append(a,make('span','',x.source));ol.append(li)});
-    $('news').replaceChildren(ol,make('p','sm','Updated '+new Date(at).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'2-digit'})))}
-  catch(e){if(lastNews&&Date.now()-lastNews<864e5)return;newsFail("The news couldn't load right now.")}}
-news();
-let polled=Date.now();const poll=()=>{if(document.hidden||Date.now()-polled<9e5)return;polled=Date.now();weather();news()};
-setInterval(poll,6e4);document.addEventListener('visibilitychange',poll);
-
+// ===== CLOCK on the first screen (Towson time, whatever the visitor's own time zone is) =====
+const clock=document.getElementById('clock'),F=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',minute:'2-digit',second:'2-digit'});
+(function tick(){clock.textContent=F.format(new Date());setTimeout(tick,1005-Date.now()%1000)})();
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -592,11 +534,11 @@ const canvas=document.getElementById('gl');
 let ok=!!window.THREE;
 let renderer;
 const small=innerWidth<760;
-if(ok){try{renderer=new THREE.WebGLRenderer({canvas,antialias:!small,powerPreference:'high-performance'})}catch(e){ok=false}}
-if(!ok){document.body.classList.add('nogl');canvas.remove()}
+if(ok){try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:!small,powerPreference:'high-performance'})}catch(e){ok=false}}
+if(!ok){document.body.classList.add('nogl');canvas.remove();window.__glow.solo()}
 else{
 let alive=true;
-canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();alive=false;document.body.classList.add('nogl');canvas.style.display='none'});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();alive=false;document.body.classList.add('nogl');canvas.style.display='none';window.__glow.solo()});
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---- settings that are safe to change ----
@@ -604,15 +546,15 @@ const N=small?6000:16000;          // number of dots
 const MORPH=1.6,REST_BALL=1.2,REST_SHAPE=3.2; // first screen: seconds to change, to rest as a sphere, to rest as an object
 const FOLLOW=6.5;                  // how closely the shapes follow the scroll (higher = tighter)
 // ride is the motorcycle and car behind Designs
-// each section: turn, tilt, camera distance, and its main color (cream, tan and copper)
+// each section: turn, tilt, camera distance, and its main color (pale, so it shows on the blue glow)
 const LOOK={
-  hero: [0,.12,9,'#d9b48a'],  ride:[-.42,.16,9.3,'#dba777'],  grid:[.62,.5,8.8,'#e6c9a0'],  knot:[.18,.1,8.6,'#c98f66'],
-  city: [.5,.13,8.2,'#efdcbc'], helix:[0,.04,8.8,'#d6a070'], book:[0,-.42,8.6,'#f0e2c8'],
-  orbit:[.1,.3,8.9,'#c9a27c'], wave:[-.3,.12,8.8,'#e0a878'], globe:[0,.42,8.7,'#dcc09a']};
+  hero: [0,.12,9,'#e9ecf2'],  ride:[-.42,.16,9.3,'#dfe5f0'],  grid:[.62,.5,8.8,'#eceae2'],  knot:[.18,.1,8.6,'#d3dcee'],
+  city: [.5,.13,8.2,'#f1efe6'], helix:[0,.04,8.8,'#dbe3f2'], book:[0,-.42,8.6,'#f3f1ea'],
+  orbit:[.1,.3,8.9,'#d9e1f0'], wave:[-.3,.12,8.8,'#e6eaf3'], globe:[0,.42,8.7,'#eaeef4']};
 
 let ratio=Math.min(devicePixelRatio||1,small?1.5:2);
 renderer.setPixelRatio(ratio);
-renderer.setClearColor(0x20120a,1);
+renderer.setClearColor(0x000000,0);
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(50,1,.1,100);cam.position.set(0,0,9);
 const group=new THREE.Group();scene.add(group);
@@ -782,6 +724,8 @@ uniform mat4 modelViewMatrix,projectionMatrix;
 uniform float uPR,uT,uK,uM,uBallA,uBallB,uVel,uTurn,uAnchor,uRide;
 uniform int uA,uC;
 uniform vec3 uTintA,uTintC;
+uniform vec4 uGlow; // the blue glow: center, radius, strength
+uniform vec2 uRes;
 varying vec3 vC;varying float vA;
 float gGlow; // brightness of this dot, set by the shape it is in
 vec3 gN;     // which way the dot faces, so the far side of solid shapes can be hidden (0 = not solid)
@@ -907,9 +851,12 @@ void main(){
   float role=aInfo.z,depth=mv.z-modelViewMatrix[3].z;
   gl_PointSize=aInfo.x*uPR*(26./-mv.z)*(.82+.18*min(g,2.))*(1.+air*.25);
   vec3 tint=mix(uTintA,uTintC,m);
-  vC=mix(tint,vec3(1.,.98,.941),clamp(role+max(g-1.,0.)*.5,0.,1.))*min(g,1.25);
+  vC=mix(tint,vec3(1.),clamp(role+max(g-1.,0.)*.5,0.,1.));
+  // pale on the glow, deep blue wherever a dot leaves it, so every dot shows
+  float gd=clamp((distance((gl_Position.xy/gl_Position.w*.5+.5)*uRes,uGlow.xy)/uGlow.z-.1)/.9,0.,1.),lit=pow(1.-gd*gd*(3.-2.*gd),1.3)*uGlow.w;
+  vC=mix(vec3(.13,.21,.42),vC,S(.26,.44,lit));
   float face=dot((modelViewMatrix*vec4(nrm,0.)).xyz,normalize(-mv.xyz)),solid=min(1.,dot(nrm,nrm))*(1.-air);
-  vA=mix(.2,1.,S(-2.1,1.3,depth))*mix(1.,mix(.1,1.,S(-.05,.2,face)),solid)*(1.-abs(uVel)*.12*seed);}`;
+  vA=mix(.2,1.,S(-2.1,1.3,depth))*mix(1.,mix(.1,1.,S(-.05,.2,face)),solid)*(1.-abs(uVel)*.12*seed)*min(g,1.1);}`;
 const FRAG=`
 precision mediump float;
 uniform float uOp;varying vec3 vC;varying float vA;
@@ -919,29 +866,18 @@ const info=new Float32Array(N*4);
 for(let i=0;i<N;i++){const r=rnd();info.set([(small?1:.82)+rnd()*(r<.88?.75:1.35),rnd()*TAU,r<.58?0:r<.88?.38:.85,rnd()],i*4)}
 const geo=new THREE.BufferGeometry(),U={};
 for(const n of['uPR','uT','uK','uM','uBallA','uBallB','uVel','uTurn','uAnchor','uRide','uOp','uA','uC'])U[n]={value:0};
-U.uTintA={value:new THREE.Color()};U.uTintC={value:new THREE.Color()};U.uPR.value=ratio;
+U.uTintA={value:new THREE.Color()};U.uTintC={value:new THREE.Color()};U.uGlow={value:new THREE.Vector4(0,0,1,1)};U.uRes={value:new THREE.Vector2(1,1)};U.uPR.value=ratio;
 geo.setAttribute('aInfo',new THREE.BufferAttribute(info,4));
-const cloud=new THREE.Points(geo,new THREE.RawShaderMaterial({transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,uniforms:U,vertexShader:VERT,fragmentShader:FRAG}));
+const cloud=new THREE.Points(geo,new THREE.RawShaderMaterial({transparent:true,depthWrite:false,depthTest:false,blending:THREE.NormalBlending,uniforms:U,vertexShader:VERT,fragmentShader:FRAG}));
 cloud.frustumCulled=false;group.add(cloud);
 const bind=(name,attr)=>{if(geo.attributes[name]!==attr)geo.setAttribute(name,attr)};
-
-// faint dust that fills the whole background
-const D=small?260:900,dp=new Float32Array(D*3),ds=new Float32Array(D);
-for(let i=0;i<D;i++){dp.set([(rnd()-.5)*34,(rnd()-.5)*26,-rnd()*16+3],i*3);ds[i]=.5+rnd()*.9}
-const dg=new THREE.BufferGeometry(),DU={uPR:{value:ratio},uOp:{value:.34},uVel:U.uVel};
-dg.setAttribute('position',new THREE.BufferAttribute(dp,3));dg.setAttribute('aS',new THREE.BufferAttribute(ds,1));
-const dust=new THREE.Points(dg,new THREE.RawShaderMaterial({transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,uniforms:DU,
-  vertexShader:`precision highp float;attribute vec3 position;attribute float aS;uniform mat4 modelViewMatrix,projectionMatrix;uniform float uPR,uVel;varying vec3 vC;varying float vA;
-    void main(){vec4 mv=modelViewMatrix*vec4(position,1.);mv.y+=uVel*.25*aS;gl_Position=projectionMatrix*mv;gl_PointSize=aS*uPR*(28./max(1.,-mv.z));vC=vec3(.902,.678,.51);vA=smoothstep(20.,6.,-mv.z);}`,
-  fragmentShader:FRAG}));
-dust.frustumCulled=false;scene.add(dust);
 
 // ---------- LAYOUT: measured only when the page changes size, never while scrolling ----------
 let W=1,H=1,tops=[],heights=[],docH=1,stageBox={l:0,t:0,w:1,h:1},spots=[],gaps=[],gapH=1,wide=true,carTop=1e9,rideNow=-1;
 const carCard=document.getElementById('design-car');
 const stage=document.getElementById('stage');
 // dots grow with the screen, so shapes look just as solid on a big monitor
-function setDots(){U.uPR.value=DU.uPR.value=ratio*Math.max(1,Math.min(1.8,H/900))}
+function setDots(){U.uPR.value=ratio*Math.max(1,Math.min(1.8,H/900))}
 function measure(){const y=scrollY,w=innerWidth,h=canvas.clientHeight||innerHeight;
   if(w!==W||h!==H){W=w;H=h;renderer.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();setDots()}
   wide=W>=1000;const r=secs.map(s=>s.getBoundingClientRect());tops=r.map(b=>b.top+y);heights=r.map(b=>b.height);
@@ -1035,8 +971,9 @@ function frame(){
   group.rotation.y=mix(la[0],lc[0],e)+sway+swing*.5+px*.35;
   group.rotation.x=mix(la[1],lc[1],e)+py*.2+(reduce?0:Math.sin(now*.3)*.03)+vel*.1;
   group.rotation.z=swing*-.06;
-  // the dust is far away, so it slides less than the shape does
-  dust.rotation.y=now*.01+cur*.07+px*.05;dust.position.y=-cur*.6-py*.4;
+  // the blue glow sits right behind the shape, and thins out while it crosses the words
+  const gx=W/2+group.position.x*unit,gy=H/2-group.position.y*unit,go=mix(wide?1-swing*.55:mix(.3,1,op),1,h0*(1-swing*.55))*(reduce?fade:1);
+  window.__glow.set(gx,gy,go);U.uGlow.value.set(gx,H-gy,window.__glow.r||1,go);U.uRes.value.set(W,H);
   renderer.render(scene,cam);
   if(!reduce)wake()}
 measure();cur=target=where(scrollY);
