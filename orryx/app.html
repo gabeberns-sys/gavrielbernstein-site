@@ -2,1129 +2,549 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111315">
-<meta name="robots" content="noindex">
-<title>Orryx</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100f0d">
+<title>Orryx: your Towson semester in one place</title>
+<meta name="description" content="Orryx is a free semester planner made for Towson students. Copy one prompt, paste it into ChatGPT or Claude with your syllabi, and Orryx fills in every class. See what's due and what you need on the final. No account.">
+<link rel="canonical" href="https://gavrielbernstein.com/orryx/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Orryx">
+<meta property="og:title" content="Orryx: your Towson semester in one place">
+<meta property="og:description" content="Set up every class from your syllabi, then see what's due and what you need on the final. Free, no account. Made by a Towson student.">
+<meta property="og:url" content="https://gavrielbernstein.com/orryx/">
+<meta property="og:image" content="https://gavrielbernstein.com/orryx/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Orryx logo with a glowing gold orb and the line: Just ask. Orryx has your semester.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ffbb00'/%3E%3Ccircle cx='15' cy='17' r='8' fill='none' stroke='%23111' stroke-width='3'/%3E%3Ccircle cx='24' cy='8' r='3.5' fill='%23111'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500..900&family=Red+Hat+Text:wght@400..700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#111315;--card:#1a1d21;--card2:#23272c;--line:#2e3339;--text:#eeebe4;--mute:#9ba1a8;--gold:#ffbb00;--red:#ff7a6e;--green:#62d692;--r:14px}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,sans-serif}
-.mono{font-family:'Space Mono',ui-monospace,monospace}
-a{color:var(--gold)}
-header.top{position:sticky;top:0;z-index:10;background:rgba(17,19,21,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.bar{max-width:1000px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:10px 16px}
-.logo{font-weight:800;font-size:19px;display:flex;align-items:center;gap:8px;color:var(--text);text-decoration:none;flex:none}
-.logo i{width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff3c4,var(--gold) 55%,#a87400);box-shadow:0 0 12px rgba(255,187,0,.6)}
-.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{font:inherit;font-size:14px;font-weight:600;background:none;border:0;color:var(--mute);padding:8px 12px;border-radius:999px;cursor:pointer;white-space:nowrap}
-.tabs button:hover{color:var(--text)}
-.tabs button[aria-current="page"]{background:var(--card2);color:var(--gold)}
-main{max-width:1000px;margin:0 auto;padding:20px 16px 90px}
-h1{font-size:26px;margin:4px 0 6px;letter-spacing:-.02em;line-height:1.2}
-h2{font-size:17px;margin:0 0 10px;letter-spacing:-.01em}
-h3{font-size:15px;margin:0 0 4px}
-p{margin:0 0 10px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
-.muted{color:var(--mute)}
-.small{font-size:13px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.spread{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
-.grid .card{margin:0}
-label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--mute);font-weight:600}
-input,select,textarea{font:inherit;font-size:15px;color:var(--text);background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}
-input::placeholder,textarea::placeholder{color:#6d737a}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:-1px}
-input[type=checkbox]{width:18px;height:18px;accent-color:var(--gold);padding:0}
-input[type=range]{width:100%;accent-color:var(--gold);padding:0;background:none;border:0}
-input[type=date],input[type=time]{color-scheme:dark}
-textarea{width:100%;min-height:150px;resize:vertical}
-.btn{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:999px;padding:9px 16px;background:var(--gold);color:#111;cursor:pointer;white-space:nowrap}
-.btn:hover{filter:brightness(1.07)}
-.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
-.btn.ghost:hover{border-color:var(--gold)}
-.btn.sm{padding:6px 12px;font-size:13px}
-.btn.danger{background:transparent;color:var(--red);border:1px solid rgba(255,122,110,.45)}
-.btn.armed{background:var(--red);color:#111}
-.x{background:none;border:0;color:var(--mute);cursor:pointer;font-size:20px;line-height:1;padding:4px 8px;border-radius:8px}
-.x:hover{color:var(--red);background:var(--card2)}
-.tablewrap{overflow-x:auto;margin:0 -4px}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:5px 4px;vertical-align:middle}
-th{font-size:11px;color:var(--mute);font-weight:700;text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
-td input,td select{width:100%}
-td.num input{width:76px}
-td.tiny{width:1%;white-space:nowrap}
-.items td input[type=date]{min-width:140px}
-.items td input[type=time]{min-width:105px}
-.items td.name input{min-width:150px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{font:inherit;font-size:14px;background:var(--card2);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:8px 14px;cursor:pointer;text-align:left}
-.chip:hover{border-color:var(--gold)}
-.ask{display:flex;gap:14px;align-items:flex-start;margin-bottom:14px}
-.orb{width:46px;height:46px;border-radius:50%;flex:none;background:radial-gradient(circle at 35% 35%,#fff3c4,var(--gold) 50%,#8a5f00);box-shadow:0 0 24px rgba(255,187,0,.45);animation:pulse 3.2s ease-in-out infinite}
-@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 34px rgba(255,187,0,.6)}}
-.q{font-weight:700;margin-bottom:2px}
-.a{white-space:pre-line}
-.big{font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
-.tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(255,187,0,.14);color:var(--gold);vertical-align:middle}
-.tag.red{background:rgba(255,122,110,.15);color:var(--red)}
-.tag.green{background:rgba(98,214,146,.14);color:var(--green)}
-.tag.gray{background:var(--card2);color:var(--mute)}
-.day{border-top:1px solid var(--line);padding:10px 0}
-.day:first-of-type{border-top:0;padding-top:0}
-.day ul{list-style:none;margin:4px 0 0;padding:0}
-.day li{padding:2px 0}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;background:var(--gold);vertical-align:middle}
-.dot.exam{background:var(--red)}
-.dot.shift{background:#7aa7ff}
-.dot.block{background:var(--green)}
-.empty{text-align:center;padding:36px 16px}
-.empty .orb{margin:0 auto 14px;width:64px;height:64px}
-details>summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:6px}
-.cut{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px;margin-top:10px}
-.note{font-size:13px;color:var(--mute);margin-top:6px}
-.warn{color:var(--red)}
-.ok{color:var(--green)}
-.banner{background:rgba(255,122,110,.12);border:1px solid rgba(255,122,110,.4);color:var(--text);padding:10px 14px;border-radius:12px;margin-bottom:14px;font-size:14px}
-.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,10px);background:var(--card2);border:1px solid var(--line);padding:10px 18px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;z-index:20;font-size:14px;max-width:90vw}
-.toast.show{opacity:1;transform:translate(-50%,0)}
-.classcard{cursor:pointer;transition:border-color .15s}
-.classcard:hover{border-color:var(--gold)}
-.classcard .big{margin:6px 0 2px}
-footer{max-width:1000px;margin:0 auto;padding:0 16px 40px;color:var(--mute);font-size:13px}
-ol.isteps{list-style:none;counter-reset:st;padding:0;margin:14px 0 0}
-ol.isteps>li{counter-increment:st;position:relative;padding:0 0 18px 42px}
-ol.isteps>li::before{content:counter(st);position:absolute;left:0;top:-2px;width:28px;height:28px;border-radius:50%;background:var(--gold);color:#111;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}
-ol.isteps>li:last-child{padding-bottom:0}
-pre.prompt{white-space:pre-wrap;font:12px/1.5 'Space Mono',ui-monospace,monospace;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:12px;max-height:260px;overflow:auto;margin:8px 0 0;color:var(--text)}
-.impclass{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:var(--card2)}
-.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.gpa-top{display:flex;gap:28px;flex-wrap:wrap;margin-bottom:12px}
-.gpa-top span{display:block;font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
-@media (prefers-reduced-motion:reduce){.orb{animation:none}.toast{transition:none}}
-@media (max-width:640px){
-  .bar{flex-wrap:wrap;gap:6px;padding:10px 12px 6px}
-  .tabs{width:100%;margin:0 -4px}
-  .tabs button{padding:7px 10px;font-size:13.5px}
-  .items td.name input{min-width:120px}
-  td.num input{width:64px}
-  main{padding:16px 12px 80px}
-  h1{font-size:23px}
-  .big{font-size:28px}
+/* ---------- base ---------- */
+:root{color-scheme:dark;--bg:#100f0d;--card:#1a1815;--line:#38332b;--ink:#f6f0e2;--mute:#b3aa98;--gold:#ffbb00;--gold2:#ffd766;--paper:#f7f1e3;--dark:#14110a;--brown:#5f5748;
+  --planet:radial-gradient(circle at 34% 28%,#fffbe8 0,#ffe07a 14%,#ffbb00 38%,#b57300 70%,#3d2700 100%)}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--ink);font:18px/1.6 "Red Hat Text",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,.logo,.num{font-family:"Red Hat Display","Red Hat Text",system-ui,sans-serif}
+h1{font-size:clamp(44px,6.1vw,82px);line-height:.98;letter-spacing:-.045em;font-weight:900}
+h2{font-size:clamp(34px,4.6vw,58px);line-height:1.02;letter-spacing:-.035em;font-weight:900;text-wrap:balance}
+h3{font-size:22px;line-height:1.2;letter-spacing:-.015em;font-weight:800}
+a{color:inherit}
+ul,ol{list-style:none}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1180px,90vw);margin:0 auto}
+.sec{padding:clamp(80px,10vw,136px) 0}
+.lede{color:var(--mute);font-size:20px;line-height:1.5;max-width:620px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border-radius:999px;border:0;background:var(--gold);color:var(--dark);font:700 18px "Red Hat Text",sans-serif;text-decoration:none;cursor:pointer}
+.btn{white-space:nowrap}
+.btn:hover{background:var(--gold2)}
+.btn.sm{min-height:44px;padding:0 20px;font-size:16px}
+.skip{position:absolute;left:-999px;top:10px;z-index:99;background:var(--gold);color:var(--dark);padding:10px 16px;border-radius:8px;font-weight:700}
+.skip:focus{left:14px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- top menu ---------- */
+.nav{position:fixed;inset:0 0 auto;z-index:50;border-bottom:1px solid transparent}
+.nav.solid{background:var(--bg);border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:28px;min-height:70px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:23px;letter-spacing:-.02em;text-decoration:none}
+.logo svg{width:30px;height:30px;flex:none}
+.links{display:flex;gap:4px;margin-left:auto}
+.links a{padding:10px 13px;text-decoration:none;color:var(--mute);font-size:16px;font-weight:500}
+.links a:hover,.links a[aria-current]{color:var(--gold2)}
+.burger{display:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);cursor:pointer;place-items:center}
+.burger svg{width:22px;height:22px;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+@media(max-width:900px){
+  .nav .wrap{gap:12px;min-height:64px}.nav .btn{margin-left:auto}.burger{display:grid}
+  .links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;background:var(--bg);border-bottom:1px solid var(--line)}
+  .links.open{display:flex}
+  .links a{padding:15px 5vw;border-top:1px solid var(--line);font-size:18px;color:var(--ink)}
 }
+
+/* ---------- hero ---------- */
+.hero{min-height:100svh;display:grid;align-items:center;padding:104px 0 64px;overflow:hidden;background:radial-gradient(58% 62% at 76% 48%,#3b2a03,transparent 72%)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero .lede b{color:var(--ink);font-weight:600}
+.cta{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:center;margin:32px 0 24px}
+.cta .text{font-weight:600;text-underline-offset:6px;text-decoration-color:var(--gold);padding:12px 0}
+.facts{color:var(--mute);font-size:16px}
+.scene1{perspective:1000px;width:min(560px,100%);aspect-ratio:1;margin:0 auto}
+.orb{all:unset;background:radial-gradient(closest-side,rgba(255,187,0,.5) 55%,rgba(255,187,0,.16) 78%,transparent);box-sizing:border-box;display:block;width:100%;height:100%;cursor:pointer;border-radius:50%}
+.orb:focus-visible{outline:3px solid var(--gold);outline-offset:-6px;border-radius:50%}
+.rig,.rig span{display:block}
+.rig{position:relative;width:100%;height:100%}
+.planet{position:absolute;inset:17%;border-radius:50%;background:var(--planet);box-shadow:inset -34px -44px 90px rgba(0,0,0,.5);animation:breathe 6s ease-in-out infinite}
+/* The ring is drawn twice: the back half sits behind the planet and the front half over it. */
+.ring{position:absolute;inset:-1%;transform:rotate(-14deg) scaleY(.3);clip-path:inset(-20% -20% 50% -20%)}
+.ring.front{clip-path:inset(50% -20% -40% -20%)}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--gold2);opacity:.75}
+.spin{position:absolute;inset:0;animation:turn 14s linear infinite}
+.moon{position:absolute;top:-13px;left:50%;width:26px;height:26px;margin-left:-13px;animation:turn 14s linear infinite reverse}
+.moon::before{content:"";position:absolute;inset:0;border-radius:50%;background:#fff0b8;transform:scaleY(3.333)}
+.floats{position:absolute;inset:0;transform-style:preserve-3d}
+.chip{position:absolute;background:var(--card);border:1px solid #5c4c20;border-radius:14px;padding:11px 16px;font-size:16px;font-weight:600;line-height:1.35;white-space:nowrap}
+.chip small{display:block;color:var(--mute);font-size:14px;font-weight:400}
+.c1{top:9%;left:-2%;transform:translateZ(80px)}.c2{bottom:20%;right:-2%;transform:translateZ(110px)}.c3{bottom:3%;left:4%;transform:translateZ(60px)}
+.tap{text-align:center;color:var(--mute);font-size:15px;margin-top:10px}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes breathe{50%{transform:scale(1.02)}}
+@media(max-width:900px){.hero{padding-top:100px}.hero .wrap{grid-template-columns:minmax(0,1fr)}.scene1{width:min(400px,100%)}.chip{font-size:14px;padding:8px 12px}.chip small{font-size:13px}.c1{left:0}.c2{right:0}}
+
+/* ---------- scrolling 3D scene ---------- */
+.pin{height:420vh;position:relative}
+.stick{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:40px;align-items:center;padding-top:64px}
+.steps{display:grid;gap:4px;margin-top:30px}
+.step{padding:14px 0 14px 60px;position:relative;opacity:.65;transition:opacity .35s}
+.step>b{position:absolute;left:0;top:13px;width:40px;height:40px;border-radius:50%;border:2px solid var(--brown);display:grid;place-items:center;font:900 18px "Red Hat Display",sans-serif;transition:.35s}
+.step.on{opacity:1}
+.step.on>b{background:var(--gold);border-color:var(--gold);color:var(--dark)}
+.step p{color:var(--mute);font-size:17px;line-height:1.5;margin-top:4px}
+.track{height:4px;background:var(--line);border-radius:4px;margin-top:20px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--gold);transform:scaleX(0);transform-origin:left}
+.scene{position:relative;height:min(600px,74svh);perspective:1400px}
+.stage{position:absolute;inset:0;transform-style:preserve-3d}
+.stage>*{position:absolute;left:50%;top:50%}
+.sheet{width:190px;height:250px;margin:-125px 0 0 -95px;background:var(--paper);color:var(--dark);border-radius:8px;padding:18px 16px;box-shadow:0 30px 60px -20px #000;font-size:13px;line-height:1.4}
+.sheet b{display:block;font-size:16px}
+.sheet i{display:block;height:7px;border-radius:4px;background:#dcd2bd;margin-top:11px;width:88%}
+.sheet i:nth-of-type(3n){width:62%}.sheet i:nth-of-type(4n){width:74%}
+.sheet i.g{background:var(--gold);height:12px}
+.panel{width:370px;height:348px;margin:-174px 0 0 -185px;border-radius:20px;padding:22px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 40px 90px -30px #000;font-size:15px;line-height:1.45}
+.chat{background:#2a2621;border:1px solid var(--line)}
+.chat small{color:var(--mute);font-size:14px}
+.chat p{background:#3a352d;border-radius:14px 14px 4px 14px;padding:11px 14px;margin:8px 0}
+.chat div{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chat span{font-size:13px;background:#4a4438;border-radius:7px;padding:3px 9px}
+.chat pre{font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;color:var(--gold2);background:var(--bg);border-radius:12px;padding:12px 14px;overflow:hidden}
+.app{background:var(--paper);color:var(--dark)}
+.app header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px}
+.app header b{font:900 20px "Red Hat Display",sans-serif}
+.app header span,.arow em{font-style:normal;color:var(--brown);font-size:14px}
+.arow{display:grid;grid-template-columns:1fr auto 44px;gap:14px;align-items:center;padding:10px 0;border-top:1px solid #dcd2bd;font-weight:600;font-size:16px}
+.arow strong{background:var(--dark);color:var(--gold);border-radius:8px;text-align:center;padding:2px 0}
+.due{margin-top:8px;background:var(--gold);border-radius:10px;padding:10px 13px;font-weight:600}
+.pin.static{height:auto}
+.static .stick{position:relative;height:auto;padding:90px 0}
+.static .step{opacity:1}
+.static .sheet,.static .chat,.static .track{display:none}
+@media(max-width:900px){
+  .pin{height:340vh}
+  .stick{grid-template-columns:minmax(0,1fr);align-content:center;gap:6px;padding-top:70px}
+  .stick h2{font-size:32px}
+  .steps{margin-top:14px;gap:0}
+  .pin:not(.static) .step{grid-area:1/1;opacity:0}
+  .pin:not(.static) .step.on{opacity:1}
+  .step{padding:8px 0 8px 54px}.step>b{top:8px}.step p{font-size:16px}
+  .track{margin-top:10px}
+  .scene{height:min(46svh,400px);zoom:.82}
+}
+@media(max-width:400px){.scene{zoom:.76}.nav .btn{padding:0 15px;font-size:15px}.logo{font-size:20px}}
+@media(max-width:900px) and (max-height:680px){.scene{zoom:.54}.track{margin-top:4px}}
+
+/* ---------- features ---------- */
+.feats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:52px}
+.feat{grid-column:span 2;padding:28px;border-radius:22px;background:var(--card);display:flex;flex-direction:column;gap:10px}
+.feat p{color:var(--mute);font-size:17px;line-height:1.5}
+.feat.wide{grid-column:span 3;padding:34px;gap:12px}
+.feat.wide h3{font-size:30px}
+.feat.gold{background:var(--gold);color:var(--dark)}.feat.gold p{color:#3a2c05}
+.feat.paper{background:var(--paper);color:var(--dark)}.feat.paper p{color:var(--brown)}
+.mini{margin-top:auto;padding-top:18px}
+.mini small{display:block;font-size:14px;margin-top:10px}
+.need{display:flex;align-items:baseline;gap:14px;font-weight:600}
+.need .num{font-size:76px;font-weight:900;letter-spacing:-.05em;line-height:.9}
+.meter{height:14px;border-radius:14px;background:rgba(20,17,10,.2);margin-top:16px;position:relative}
+.meter i{position:absolute;inset:0 19% 0 0;border-radius:14px;background:var(--dark)}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font-size:14px;font-weight:600}
+.wk div{border-radius:10px;background:#ebe2cd;min-height:104px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.wk .hot{background:var(--dark);color:var(--paper)}
+.wk i{width:70%;height:12px;border-radius:4px;background:var(--gold)}
+.wk i.e{background:#e2503d}.wk i.s{background:#5f8fe8}
+.mini .wkkey{display:flex;gap:4px 16px;flex-wrap:wrap}.wkkey span{display:flex;align-items:center;gap:6px}
+.wkkey i{width:12px;height:12px;border-radius:4px;background:var(--gold)}.wkkey i.e{background:#e2503d}.wkkey i.s{background:#5f8fe8}
+@media(max-width:900px){.feat,.feat.wide{grid-column:span 3;padding:26px}.feat.wide h3{font-size:26px}}
+@media(max-width:640px){.feat,.feat.wide{grid-column:1/-1}}
+
+/* ---------- GPA ---------- */
+.band{background:var(--paper);color:var(--dark)}
+.band .lede{color:var(--brown)}
+.band :focus-visible{outline-color:var(--dark)}
+.gpa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;align-items:center}
+.ticks{margin-top:28px;display:grid;gap:12px}
+.ticks li{padding-left:34px;position:relative}
+.ticks li::before{content:"";position:absolute;left:0;top:4px;width:21px;height:21px;border-radius:50%;background:var(--gold) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3.5'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/13px no-repeat}
+.calc{background:var(--dark);color:var(--ink);border-radius:26px;padding:32px}
+.calc :focus-visible{outline-color:var(--gold)}
+.calctop{display:flex;justify-content:space-between;align-items:end;gap:16px;padding-bottom:16px}
+.calctop .num{font-size:92px;font-weight:900;letter-spacing:-.05em;line-height:.95;color:var(--gold)}
+.delta{font-weight:700;padding-bottom:10px}
+.crow{display:grid;grid-template-columns:1fr auto 92px;gap:16px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-weight:600}
+.crow em{font-style:normal;font-weight:400;color:var(--mute);font-size:16px}
+.crow select{width:100%;min-height:46px;background:#2a2621;color:var(--ink);border:1px solid var(--brown);border-radius:10px;font:600 17px "Red Hat Text",sans-serif;padding:0 10px;cursor:pointer}
+.fine{margin-top:16px;font-size:15px;color:var(--mute)}
+@media(max-width:900px){.gpa{grid-template-columns:minmax(0,1fr);gap:40px}.calc{padding:24px}.calctop .num{font-size:76px}}
+
+/* ---------- comparison ---------- */
+.cmp{width:100%;border-collapse:collapse;margin-top:44px;font-size:17px}
+.cmp th,.cmp td{padding:17px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp thead th{color:var(--mute);font-weight:600}
+.cmp .us{background:#2a210a;font-weight:600}
+.cmp thead .us{background:var(--gold);color:var(--dark);border-radius:12px 12px 0 0;font-weight:800}
+.cmp td{color:var(--mute)}.cmp td.us{color:var(--ink)}
+@media(max-width:700px){
+  .cmp thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .cmp,.cmp tbody,.cmp tr,.cmp th,.cmp td{display:block}
+  .cmp tr{padding:18px 0;border-bottom:1px solid var(--line)}
+  .cmp th,.cmp td{border:0;padding:4px 0}
+  .cmp tbody th{font-size:19px;font-weight:800}
+  .cmp td{display:grid;grid-template-columns:120px 1fr;gap:10px}
+  .cmp td::before{content:attr(data-l);color:var(--mute);font-weight:400}
+  .cmp .us{background:none}.cmp td.us{color:var(--gold2)}
+}
+
+/* ---------- your data ---------- */
+.ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px;margin:48px 0 64px}
+.ways li{border-top:3px solid var(--gold);padding-top:20px}
+.ways p{color:var(--mute);margin-top:8px;font-size:17px}
+.vault{background:var(--gold);color:var(--dark);border-radius:30px;padding:clamp(30px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.vault :focus-visible{outline-color:var(--dark)}
+.vault h2{font-size:clamp(32px,4vw,50px)}
+.vault p{margin-top:16px;font-size:19px;line-height:1.5}
+.vault li{padding:14px 0;border-bottom:1px solid rgba(20,17,10,.35);font-weight:700}
+.vault li:last-child{border:0}
+@media(max-width:900px){.ways,.vault{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- questions ---------- */
+.faq{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:56px}
+details{border-bottom:1px solid var(--line)}
+summary{list-style:none;cursor:pointer;padding:22px 48px 22px 0;font-weight:700;font-size:19px;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:8px;top:14px;font-size:30px;font-weight:400;color:var(--gold)}
+details[open] summary::after{content:"\2212"}
+details p{color:var(--mute);padding:0 0 24px;max-width:620px}
+.later{margin-top:90px}
+.later h2{font-size:clamp(28px,3vw,38px)}
+.later ul{columns:2;gap:40px;margin-top:24px;max-width:860px}
+.later li{padding:10px 0;border-bottom:1px solid var(--line);break-inside:avoid}
+.later small{color:var(--gold2);font-size:15px;display:block}
+@media(max-width:900px){.faq{grid-template-columns:minmax(0,1fr);gap:24px}}
+@media(max-width:640px){.later ul{columns:1}}
+
+/* ---------- last call and footer ---------- */
+.end{position:relative;overflow:hidden;text-align:center;padding:clamp(90px,11vw,150px) 0 clamp(250px,30vw,400px)}
+.end::after{content:"";position:absolute;left:50%;top:calc(100% - clamp(170px,21vw,280px));width:max(130vw,900px);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:linear-gradient(#ffe07a,#ffbb00 7%,#b57300 20%,#3d2700 40%);box-shadow:0 0 140px 20px rgba(255,187,0,.4)}
+.end h2{font-size:clamp(42px,6.4vw,84px)}
+.end p{color:var(--mute);font-size:20px;margin:18px auto 30px;max-width:540px}
+footer{position:relative;background:var(--bg);padding:44px 0 36px;font-size:16px;color:var(--mute)}
+.ft{display:flex;flex-wrap:wrap;justify-content:space-between;gap:24px 48px}
+.ft .logo{color:var(--ink);margin-bottom:8px}
+.fl{display:flex;flex-wrap:wrap;gap:4px 22px;max-width:560px}
+.fl a{text-decoration:none;padding:6px 0}.fl a:hover{color:var(--gold2)}
+.legal{margin-top:28px;font-size:15px}
+
+/* ---------- orb preview ---------- */
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;background:var(--bg);color:var(--ink);overflow:auto}
+dialog[open]{display:grid;place-items:center}
+.dlg{width:min(640px,90vw);padding:70px 0 30px;text-align:center}
+.close{position:fixed;top:16px;right:16px;min-width:48px;height:48px;border-radius:50%;border:1px solid var(--brown);background:var(--card);color:var(--ink);font-size:26px;cursor:pointer}
+.bigorb{width:150px;height:150px;border-radius:50%;margin:0 auto 26px;background:var(--planet);box-shadow:0 0 90px rgba(255,187,0,.4);animation:breathe 3s ease-in-out infinite}
+.bigorb.fast{animation-duration:.8s}
+.heard{font:800 clamp(26px,4vw,38px)/1.2 "Red Hat Display",sans-serif;min-height:1.3em}
+.said{font-size:clamp(18px,2.4vw,21px);color:var(--mute);min-height:5.2em;margin-top:12px}
+.try{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:14px 0 22px}
+.try button{min-height:46px;padding:0 18px;border-radius:999px;border:1px solid var(--brown);background:none;color:var(--ink);font:600 16px "Red Hat Text",sans-serif;cursor:pointer}
+.try button:hover,.try [aria-pressed=true]{border-color:var(--gold);color:var(--gold2)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="bar">
-    <a class="logo" href="index.html"><i></i>Orryx</a>
-    <nav class="tabs" id="tabs" aria-label="App sections"></nav>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="mark" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#ffbb00"/><circle cx="15" cy="17" r="8" fill="none" stroke="#111" stroke-width="3"/><circle cx="24" cy="8" r="3.5" fill="#111"/></symbol></svg>
+
+<nav class="nav" id="nav" aria-label="Main"><div class="wrap">
+  <a href="#main" class="logo"><svg aria-hidden="true"><use href="#mark"/></svg>Orryx</a>
+  <div class="links" id="links">
+    <a href="#how">How it works</a><a href="#features">Features</a><a href="#gpa">GPA</a><a href="#your-data">Your data</a><a href="#faq">FAQ</a>
   </div>
-</header>
-<main id="view"></main>
-<footer>Everything you enter is saved in this browser only. Back it up from Tools. <a href="index.html">About Orryx</a></footer>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<input type="file" id="restoreFile" accept=".json,application/json" hidden>
+  <a href="app.html" class="btn sm">Open Orryx</a>
+  <button class="burger" id="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="links"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="burgerPath" d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</div></nav>
+
+<main id="main" tabindex="-1" style="outline:none">
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Just ask. Orryx has your semester.</h1>
+    <p class="lede" style="margin-top:26px">Paste one prompt into ChatGPT or Claude with your <b>syllabi</b>, paste the reply into Orryx, and your classes fill in. Then add <b>grades</b> as they come back and see what's due and what you need on the final.</p>
+    <div class="cta"><a href="app.html" class="btn">Set up my semester free</a><a href="#how" class="text">See how it works</a></div>
+    <p class="facts">Free spring 2027 beta for Towson students. No account. Your grades stay on your device.</p>
+  </div>
+  <div>
+    <div class="scene1"><button type="button" class="orb" id="orbBtn" aria-label="Open a preview of Orryx answering a question">
+      <span class="rig" id="rig" aria-hidden="true">
+        <span class="ring"><span class="spin"><span class="moon"></span></span></span>
+        <span class="planet"></span>
+        <span class="ring front"><span class="spin"><span class="moon"></span></span></span>
+        <span class="floats">
+        <span class="chip c1"><small>Due Thursday</small>Calc II problem set</span>
+        <span class="chip c2"><small>Chem 111 final</small>Need 81% for a B</span>
+        <span class="chip c3"><small>Thursday</small>Work, 5 to 10 PM</span></span>
+      </span></button></div>
+    <p class="tap">Tap the orb for a preview. Example data.</p>
+  </div>
+</div></section>
+
+<section class="pin" id="how" aria-labelledby="howTitle"><div class="wrap stick">
+  <div>
+    <h2 id="howTitle">Set up your whole semester in about two minutes.</h2>
+    <ol class="steps" id="steps">
+      <li class="step on"><b aria-hidden="true">1</b><h3>Copy the Orryx prompt.</h3><p>One tap copies it. It tells ChatGPT or Claude what to pull from your syllabi: grading weights, due dates, exams and point values.</p></li>
+      <li class="step"><b aria-hidden="true">2</b><h3>Paste it into ChatGPT or Claude.</h3><p>Attach every syllabus PDF in the same message. You get all your classes back in one block of text.</p></li>
+      <li class="step"><b aria-hidden="true">3</b><h3>Paste the reply into Orryx.</h3><p>Orryx shows you what it found. Fix anything that's off, then save it.</p></li>
+    </ol>
+    <div class="track" aria-hidden="true"><i id="track"></i></div>
+  </div>
+  <div class="scene" aria-hidden="true"><div class="stage" id="stage">
+    <div class="sheet"><b>BIO 201</b>Syllabus, spring<i></i><i></i><i class="g"></i><i></i><i></i><i></i><i></i></div>
+    <div class="sheet"><b>CALC II</b>Syllabus, spring<i></i><i class="g"></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="sheet"><b>CHEM 111</b>Syllabus, spring<i></i><i></i><i></i><i class="g"></i><i></i><i></i><i></i></div>
+    <div class="sheet"><b>ENGL 102</b>Syllabus, spring<i></i><i></i><i class="g"></i><i></i><i></i><i></i><i></i></div>
+    <div class="panel chat"><small>You, in ChatGPT or Claude</small>
+      <p>I'm attaching my course syllabi. Turn them into data for my planner app, Orryx.</p>
+      <div><span>bio201.pdf</span><span>calc2.pdf</span><span>chem111.pdf</span><span>engl102.pdf</span></div>
+<pre>{ "classes": [
+  { "name": "BIO 201",
+    "credits": 4,
+    "categories": [
+      { "name": "Exams",
+        "weight": 45, ...</pre></div>
+    <div class="panel app"><header><b>Spring semester</b><span>Example screen</span></header>
+      <div class="arow">BIO 201<em>4 credits</em><strong>B+</strong></div>
+      <div class="arow">CALC II<em>4 credits</em><strong>A-</strong></div>
+      <div class="arow">CHEM 111<em>4 credits</em><strong>B</strong></div>
+      <div class="arow">ENGL 102<em>3 credits</em><strong>A</strong></div>
+      <div class="due">This week: Calc II problem set Thursday, Bio lab report Friday</div></div>
+  </div></div>
+</div></section>
+
+<section class="sec" id="features"><div class="wrap">
+  <h2>Everything in the beta.</h2>
+  <p class="lede">This is the whole current version. Anything not listed here is under Coming later, further down.</p>
+  <div class="feats">
+    <div class="feat wide gold"><h3>What do I need?</h3><p>Pick a class and a goal grade. Orryx tells you the average you need on the work that's left, and a what-if slider shows where you'd end up.</p>
+      <div class="mini"><div class="need"><span class="num">81%</span><span>on the final gets you a B in Chem 111</span></div><div class="meter" aria-hidden="true"><i></i></div><small>Example numbers.</small></div></div>
+    <div class="feat wide paper"><h3>This week.</h3><p>Deadlines and exams sit next to your work shifts on one screen, so a heavy week shows up before it starts.</p>
+      <div class="mini"><div class="wk" aria-hidden="true"><div>M</div><div>T<i></i></div><div>W</div><div class="hot">T<i></i><i class="e"></i><i class="s"></i></div><div>F<i></i></div><div>S<i class="s"></i></div><div>S</div></div><small class="wkkey"><span><i></i>Due</span><span><i class="e"></i>Exam</span><span><i class="s"></i>Work</span><span>Example week.</span></small></div></div>
+    <div class="feat wide"><h3>Syllabus setup.</h3><p>Use the Orryx prompt with ChatGPT or Claude to bring in every class at once, or set a class up by hand. You can check and fix everything before it saves.</p></div>
+    <div class="feat wide"><h3>Grade tracker.</h3><p>Enter scores by hand or paste your Blackboard grades page. Orryx follows each class's rules, like dropping the lowest quiz or letting the final replace a low exam.</p></div>
+    <div class="feat wide"><h3>Quick questions.</h3><p>Tap a question like "What's due tomorrow?" or "My grade" for any class. Every answer comes straight from the classes and grades you entered.</p></div>
+    <div class="feat wide"><h3>Add to your calendar.</h3><p>Download deadlines, exams and study blocks as a calendar file. It opens in Apple Calendar, Google Calendar and Outlook.</p></div>
+  </div>
+</div></section>
+
+<section class="sec band" id="gpa"><div class="wrap gpa">
+  <div>
+    <h2>Your GPA, worked out for you.</h2>
+    <p class="lede">Orryx uses Towson's undergraduate grade points with each class's grading weights and credits. It's plain math in your browser, and no AI touches your grades.</p>
+    <ul class="ticks"><li>See semester GPA and cumulative GPA side by side.</li><li>Pick a goal grade and find out what you need on the rest.</li><li>Try what-if grades before the semester ends.</li><li>Rules like a dropped lowest quiz are part of the math.</li></ul>
+  </div>
+  <div class="calc" role="group" aria-labelledby="calcTitle">
+    <div class="calctop"><div><span id="calcTitle">Try it: change a grade</span><div class="num" id="gpaOut" aria-live="polite">3.47</div></div><span class="delta" id="gpaDelta">Semester GPA</span></div>
+    <div id="calcRows"></div>
+    <p class="fine">Example classes, not real data. Uses <a href="https://www.towson.edu/registrar/grades/grading-options.html" target="_blank" rel="noopener">Towson's undergraduate scale</a>, which has no C-.</p>
+  </div>
+</div></section>
+
+<section class="sec" id="compare"><div class="wrap">
+  <h2>Why not just use a spreadsheet?</h2>
+  <p class="lede">You could. Here's what you'd be building by hand.</p>
+  <table class="cmp">
+    <thead><tr><td></td><th scope="col" class="us">Orryx</th><th scope="col">Spreadsheet</th><th scope="col">Paper planner</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Setup</th><td class="us" data-l="Orryx">Fills in from your syllabi</td><td data-l="Spreadsheet">Type every assignment yourself</td><td data-l="Paper planner">Write every date yourself</td></tr>
+      <tr><th scope="row">Weighted grades</th><td class="us" data-l="Orryx">Automatic</td><td data-l="Spreadsheet">Write your own formulas</td><td data-l="Paper planner">No</td></tr>
+      <tr><th scope="row">Dropped quiz, or a final that replaces an exam</th><td class="us" data-l="Orryx">Built in</td><td data-l="Spreadsheet">More formulas</td><td data-l="Paper planner">No</td></tr>
+      <tr><th scope="row">What you need on the final</th><td class="us" data-l="Orryx">One tap</td><td data-l="Spreadsheet">Even more formulas</td><td data-l="Paper planner">No</td></tr>
+      <tr><th scope="row">Deadlines next to work shifts</th><td class="us" data-l="Orryx">Yes</td><td data-l="Spreadsheet">If you build it</td><td data-l="Paper planner">If you write them in</td></tr>
+      <tr><th scope="row">Cost</th><td class="us" data-l="Orryx">Free</td><td data-l="Spreadsheet">Usually free</td><td data-l="Paper planner">Costs money</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="sec" id="your-data" style="padding-top:0"><div class="wrap">
+  <h2>Your information, added your way.</h2>
+  <p class="lede">Orryx doesn't log in to Blackboard or any other school system, and it never asks for those passwords.</p>
+  <ul class="ways">
+    <li><h3>Your syllabi</h3><p>Use the Orryx prompt with ChatGPT or Claude, then paste the reply in. Orryx never sees your PDFs. It only reads the text you paste.</p></li>
+    <li><h3>Blackboard grades</h3><p>Copy your grades page and paste it into Orryx. It finds each score, matches it to your assignments, then asks you to confirm.</p></li>
+    <li><h3>Shifts and calendar</h3><p>Add work shifts by hand, including ones that repeat weekly. Download deadlines and study blocks as a calendar file.</p></li>
+  </ul>
+  <div class="vault">
+    <div><h2>Your grades stay on your device.</h2><p>Orryx saves everything in your browser. There's no account, and your classes and grades aren't sent to a server. The details are in the <a href="privacy.html">privacy policy</a>.</p></div>
+    <ul><li>No account to make</li><li>Download a backup file anytime</li><li>Erase everything in two taps</li></ul>
+  </div>
+</div></section>
+
+<section class="sec" id="faq" style="padding-top:0"><div class="wrap">
+  <div class="faq">
+    <div><h2>Questions before you start.</h2><p class="lede">Something else on your mind? Email <a href="mailto:gabe.berns@gmail.com">gabe.berns@gmail.com</a>.</p></div>
+    <div>
+      <details><summary>Is it really free?</summary><p>Yes. The beta is free and there's no account to make. Open it and start.</p></details>
+      <details><summary>Do I need ChatGPT or Claude?</summary><p>For the fast setup, yes. Any ChatGPT or Claude account that lets you attach files will do. You can also set up each class by hand inside Orryx.</p></details>
+      <details><summary>What if the AI reads my syllabus wrong?</summary><p>Orryx shows you every class, weight and date it found before anything saves, and you can change any of it right there. You can also change it later.</p></details>
+      <details><summary>Will Orryx ask for my Blackboard password?</summary><p>Never. Orryx doesn't connect to Blackboard or any school system. You copy your grades page and paste it in.</p></details>
+      <details><summary>Where is my data stored?</summary><p>In your browser, on the device you use. There's no sync yet, so download a backup file if you want to move to another device or you're about to clear your browser data.</p></details>
+      <details><summary>Is this an official Towson app?</summary><p>No. Orryx is an independent project made by a Towson student. It isn't affiliated with or endorsed by Towson University.</p></details>
+    </div>
+  </div>
+  <div class="later" id="later"><h2>Coming later.</h2><p class="lede">Ideas for after the beta. None of these are in the current version, and some depend on approval from Towson.</p>
+    <ul><li>Upload syllabi right in Orryx</li><li>Shift calendar links</li><li>Sync across devices</li><li>Direct Blackboard sync <small>Needs Towson IT approval</small></li><li>Calendar subscription feed</li><li>Degree tracker</li></ul></div>
+</div></section>
+
+<section class="end" id="contact"><div class="wrap">
+  <h2>Start the semester ahead.</h2>
+  <p>Bring your syllabi. Orryx handles the weights, the dates and the math.</p>
+  <a href="app.html" class="btn">Open Orryx</a>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div class="ft">
+    <div><div class="logo"><svg aria-hidden="true"><use href="#mark"/></svg>Orryx</div><p>Made by a Towson student, for Towson students.</p></div>
+    <div class="fl"><a href="app.html">Open Orryx</a><a href="#how">How it works</a><a href="#features">Features</a><a href="#gpa">GPA</a><a href="#your-data">Your data</a><a href="#faq">FAQ</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="mailto:gabe.berns@gmail.com">Report a bug: gabe.berns@gmail.com</a></div>
+  </div>
+  <p class="legal">&copy; 2026 Orryx. Orryx is an independent student project. It is not affiliated with or endorsed by Towson University, Blackboard, OpenAI, Anthropic, Google, Microsoft or Apple. Screens shown are examples.</p>
+</div></footer>
+
+<dialog id="dlg" aria-label="Preview of Orryx answering a question"><div class="dlg">
+  <button class="close" id="dlgClose" type="button" aria-label="Close preview">×</button>
+  <div class="bigorb" id="bigorb" aria-hidden="true"></div>
+  <p class="heard" id="heard" aria-hidden="true"></p>
+  <p class="said" id="said" aria-hidden="true"></p>
+  <p class="sr" id="speak" aria-live="polite"></p>
+  <div class="try" id="tryRow" role="group" aria-label="Example questions"></div>
+  <p class="fine">Example answers, not real data. In the app they come from your own classes.</p>
+</div></dialog>
 
 <script>
-'use strict';
-/* ---------- constants ---------- */
-const KEY = 'orryx.v1';
-// Towson undergraduate grade points (no C-), from the Towson registrar.
-const LETTERS = ['A','A-','B+','B','B-','C+','C','D+','D','F'];
-const POINTS = {'A':4,'A-':3.67,'B+':3.33,'B':3,'B-':2.67,'C+':2.33,'C':2,'D+':1.33,'D':1,'F':0};
-// Default percent cutoffs. Every instructor sets their own, so each class can change these.
-const DEFAULT_CUTS = {'A':93,'A-':90,'B+':87,'B':83,'B-':80,'C+':77,'C':70,'D+':67,'D':60};
-const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const TABS = [['home','Home'],['classes','Classes'],['gpa','GPA'],['schedule','Schedule'],['tools','Tools']];
-
-/* ---------- helpers ---------- */
-const $ = id => document.getElementById(id);
-const uid = () => Math.random().toString(36).slice(2, 10);
-const isNum = v => typeof v === 'number' && isFinite(v);
-const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const pad = n => String(n).padStart(2, '0');
-const ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const parseYmd = s => { const [y, m, d] = String(s).split('-').map(Number); return new Date(y, m - 1, d); };
-const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
-const todayStr = () => ymd(new Date());
-const validDate = s => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
-const validTime = s => /^\d{2}:\d{2}$/.test(s || '');
-const pct = (x, d = 1) => (x * 100).toFixed(d) + '%';
-function fmtDay(s, withWeekday = true){
-  const d = parseYmd(s);
-  return d.toLocaleDateString('en-US', withWeekday ? {weekday:'short', month:'short', day:'numeric'} : {month:'short', day:'numeric'});
-}
-function relDay(s){
-  const diff = Math.round((parseYmd(s) - parseYmd(todayStr())) / 864e5);
-  if (diff === 0) return 'today';
-  if (diff === 1) return 'tomorrow';
-  if (diff > 1 && diff < 7) return DAYS[parseYmd(s).getDay()];
-  return fmtDay(s, false);
-}
-function fmtTime(t){
-  if (!validTime(t)) return '';
-  let [h, m] = t.split(':').map(Number);
-  const ap = h >= 12 ? 'PM' : 'AM';
-  h = h % 12 || 12;
-  return m ? `${h}:${pad(m)} ${ap}` : `${h} ${ap}`;
-}
-function listJoin(arr){
-  if (arr.length < 2) return arr.join('');
-  return arr.slice(0, -1).join(', ') + ' and ' + arr[arr.length - 1];
-}
-
-/* ---------- state ---------- */
-let storageOk = true;
-let state = load();
-const ui = { tab: 'home', open: null, answer: null, whatIf: {}, armed: null, parsed: null, pasteClass: '', pasteText: '', icsShifts: false, importText: '', importPreview: null, showPrompt: false };
-
-function blank(){ return { v:1, settings:{cumGpa:null, cumCredits:null}, classes:[], shifts:[], blocks:[] }; }
-function normalize(raw){
-  const s = blank();
-  if (!raw || typeof raw !== 'object') return s;
-  const num = v => (v === '' || v == null || !isFinite(Number(v))) ? null : Number(v);
-  const str = v => typeof v === 'string' ? v : '';
-  if (raw.settings){ s.settings.cumGpa = num(raw.settings.cumGpa); s.settings.cumCredits = num(raw.settings.cumCredits); }
-  (Array.isArray(raw.classes) ? raw.classes : []).forEach(c => {
-    if (!c || typeof c !== 'object') return;
-    const cls = { id: str(c.id) || uid(), name: str(c.name) || 'Untitled class', credits: num(c.credits) ?? 3,
-      goal: LETTERS.includes(c.goal) ? c.goal : 'B', cutoffs: {...DEFAULT_CUTS}, cats: [], items: [],
-      replace: { finalCat: '', targetCat: '' } };
-    if (c.cutoffs && typeof c.cutoffs === 'object') for (const L in DEFAULT_CUTS){ const v = num(c.cutoffs[L]); if (v != null) cls.cutoffs[L] = v; }
-    (Array.isArray(c.cats) ? c.cats : []).forEach(k => { if (k) cls.cats.push({ id: str(k.id) || uid(), name: str(k.name) || 'Category', weight: num(k.weight) ?? 0, drop: num(k.drop) ?? 0 }); });
-    (Array.isArray(c.items) ? c.items : []).forEach(i => { if (i) cls.items.push({ id: str(i.id) || uid(), name: str(i.name) || 'Untitled', catId: str(i.catId),
-      date: validDate(i.date) ? i.date : '', time: validTime(i.time) ? i.time : '', isExam: !!i.isExam, score: num(i.score), possible: num(i.possible) }); });
-    if (c.replace){ cls.replace.finalCat = str(c.replace.finalCat); cls.replace.targetCat = str(c.replace.targetCat); }
-    s.classes.push(cls);
-  });
-  (Array.isArray(raw.shifts) ? raw.shifts : []).forEach(x => { if (x && validTime(x.start) && validTime(x.end)) s.shifts.push({ id: str(x.id) || uid(),
-    dow: (x.dow === '' || x.dow == null) ? '' : Number(x.dow), date: validDate(x.date) ? x.date : '', start: x.start, end: x.end, label: str(x.label) || 'Work' }); });
-  (Array.isArray(raw.blocks) ? raw.blocks : []).forEach(x => { if (x && validDate(x.date) && validTime(x.start) && validTime(x.end)) s.blocks.push({ id: str(x.id) || uid(),
-    title: str(x.title) || 'Study', date: x.date, start: x.start, end: x.end }); });
-  return s;
-}
-function load(){
-  try { const raw = localStorage.getItem(KEY); return raw ? normalize(JSON.parse(raw)) : blank(); }
-  catch (_) { storageOk = false; return blank(); }
-}
-function save(){
-  try { localStorage.setItem(KEY, JSON.stringify(state)); storageOk = true; }
-  catch (_) { storageOk = false; }
-}
-
-const findClass = id => state.classes.find(c => c.id === id);
-function findCat(id){ for (const c of state.classes){ const k = c.cats.find(x => x.id === id); if (k) return k; } return null; }
-function findItem(id){ for (const c of state.classes){ const i = c.items.find(x => x.id === id); if (i) return i; } return null; }
-function classOfItem(item){ return state.classes.find(c => c.items.includes(item)); }
-
-/* ---------- grade math ---------- */
-// fillX: null = only graded work counts; a number (0..2) = every ungraded item, and every empty category, gets that fraction.
-function gradeOf(c, fillX = null){
-  const m = {}, hasItems = {};
-  c.cats.forEach(k => { m[k.id] = []; hasItems[k.id] = false; });
-  c.items.forEach(it => {
-    if (!m[it.catId] || !(it.possible > 0)) return;
-    hasItems[it.catId] = true;
-    if (isNum(it.score)) m[it.catId].push({ s: it.score, p: it.possible });
-    else if (fillX != null) m[it.catId].push({ s: fillX * it.possible, p: it.possible });
-  });
-  const r = c.replace || {};
-  if (r.finalCat && r.targetCat && r.finalCat !== r.targetCat && m[r.finalCat] && m[r.targetCat]){
-    const f = m[r.finalCat];
-    let fp = null;
-    if (f.length) fp = f.reduce((a, e) => a + e.s, 0) / f.reduce((a, e) => a + e.p, 0);
-    else if (fillX != null && !hasItems[r.finalCat]) fp = fillX;
-    const t = m[r.targetCat];
-    if (fp != null && t.length){
-      let lo = 0;
-      t.forEach((e, i) => { if (e.s / e.p < t[lo].s / t[lo].p) lo = i; });
-      if (fp > t[lo].s / t[lo].p) t[lo] = { s: fp * t[lo].p, p: t[lo].p };
-    }
-  }
-  let ws = 0, acc = 0;
-  c.cats.forEach(k => {
-    const w = Number(k.weight) || 0;
-    if (w <= 0) return;
-    let arr = m[k.id].slice();
-    const d = Math.max(0, Math.floor(k.drop || 0));
-    if (d > 0 && arr.length > d){ arr.sort((a, b) => a.s / a.p - b.s / b.p); arr = arr.slice(d); }
-    let p = null;
-    if (arr.length) p = arr.reduce((a, e) => a + e.s, 0) / arr.reduce((a, e) => a + e.p, 0);
-    else if (fillX != null) p = fillX;
-    if (p == null) return;
-    ws += w; acc += w * p;
-  });
-  return ws ? acc / ws : null;
-}
-function hasRemaining(c){
-  return c.cats.some(k => {
-    if (!(Number(k.weight) > 0)) return false;
-    const its = c.items.filter(i => i.catId === k.id && i.possible > 0);
-    return !its.length || its.some(i => !isNum(i.score));
-  });
-}
-function letterOf(c, g){
-  if (g == null) return null;
-  const v = g * 100 + 1e-9;
-  for (const L of LETTERS.slice(0, -1)) if (v >= c.cutoffs[L]) return L;
-  return 'F';
-}
-function needFor(c, letter){
-  const target = (letter === 'F' ? 0 : c.cutoffs[letter]) / 100;
-  if (!c.cats.some(k => Number(k.weight) > 0)) return { status: 'nosetup' };
-  if (!hasRemaining(c)){ const g = gradeOf(c); return { status: g != null && g + 1e-9 >= target ? 'done-made' : 'done-missed', g }; }
-  if (gradeOf(c, 0) + 1e-9 >= target) return { status: 'locked' };
-  if (gradeOf(c, 2) < target) return { status: 'impossible' };
-  let lo = 0, hi = 2;
-  for (let i = 0; i < 50; i++){ const mid = (lo + hi) / 2; if (gradeOf(c, mid) + 1e-9 >= target) hi = mid; else lo = mid; }
-  return { status: 'need', x: hi };
-}
-const an = L => (/^[AF]/.test(L) ? 'an ' : 'a ') + L;
-function needText(c, letter){
-  const n = needFor(c, letter);
-  switch (n.status){
-    case 'nosetup': return `Add grading categories with weights to ${c.name} first.`;
-    case 'done-made': return `Everything in ${c.name} is graded. You finished at ${pct(n.g)}, which is ${an(letterOf(c, n.g))}.`;
-    case 'done-missed': return `Everything in ${c.name} is graded. You finished at ${pct(n.g)}, which is ${an(letterOf(c, n.g))}.`;
-    case 'locked': return `You've already locked in ${an(letter)} or better in ${c.name}, even with zeros on the rest.`;
-    case 'impossible': return `Getting ${an(letter)} in ${c.name} isn't reachable with the work that's left, based on the categories and points you entered.`;
-    default: return n.x > 1
-      ? `You'd need ${pct(n.x)} on the remaining work in ${c.name} to get ${an(letter)}. That's over 100%, so it only works with extra credit.`
-      : `You need an average of ${pct(n.x)} on the remaining work in ${c.name} to get ${an(letter)}.`;
-  }
-}
-
-/* ---------- schedule ---------- */
-function shiftsOn(s){
-  const dow = parseYmd(s).getDay();
-  return state.shifts.filter(x => (x.dow !== '' && x.dow === dow) || (x.dow === '' && x.date === s)).sort((a, b) => a.start.localeCompare(b.start));
-}
-function itemsOn(s){
-  const out = [];
-  state.classes.forEach(c => c.items.forEach(i => { if (i.date === s) out.push({ c, i }); }));
-  return out.sort((a, b) => (a.i.time || '99').localeCompare(b.i.time || '99'));
-}
-const blocksOn = s => state.blocks.filter(b => b.date === s).sort((a, b) => a.start.localeCompare(b.start));
-function weekDays(){ const t = new Date(); return Array.from({ length: 7 }, (_, n) => ymd(addDays(t, n))); }
-function isHeavy(s){
-  const its = itemsOn(s), sh = shiftsOn(s);
-  return its.length >= 3 || (its.length >= 2 && sh.length) || (its.some(x => x.i.isExam) && sh.length);
-}
-
-/* ---------- quick questions ---------- */
-function itemLine({ c, i }){
-  return `${i.isExam ? 'Exam: ' : ''}${i.name} (${c.name}), ${i.isExam ? '' : 'due '}${relDay(i.date)}${i.time ? ' at ' + fmtTime(i.time) : ''}`;
-}
-function answer(q, id){
-  const days = weekDays();
-  if (q === 'week'){
-    const list = days.flatMap(itemsOn);
-    if (!list.length) return ['What’s due this week?', 'Nothing with a date in the next 7 days. Make sure your due dates are entered in Classes.'];
-    let a = list.map(itemLine).join('\n');
-    const work = days.filter(d => shiftsOn(d).length && itemsOn(d).length);
-    if (work.length) a += '\n\nHeads up: ' + work.map(d => `you work ${relDay(d)} ` + shiftsOn(d).map(x => `${fmtTime(x.start)} to ${fmtTime(x.end)}`).join(' and ')).join('; ') + '.';
-    return ['What’s due this week?', a];
-  }
-  if (q === 'tomorrow'){
-    const d = days[1], list = itemsOn(d), sh = shiftsOn(d);
-    let a = list.length ? list.map(itemLine).join('\n') : 'Nothing is due tomorrow.';
-    if (sh.length) a += `\nYou work ${sh.map(x => `${fmtTime(x.start)} to ${fmtTime(x.end)}`).join(' and ')}.`;
-    return ['What’s due tomorrow?', a];
-  }
-  if (q === 'exam'){
-    const t = todayStr(), list = [];
-    state.classes.forEach(c => c.items.forEach(i => { if (i.isExam && i.date && i.date >= t) list.push({ c, i }); }));
-    list.sort((a, b) => a.i.date.localeCompare(b.i.date));
-    if (!list.length) return ['When’s my next exam?', 'No upcoming exams are entered. Mark exams with the Exam box in Classes.'];
-    const n = list[0], diff = Math.round((parseYmd(n.i.date) - parseYmd(t)) / 864e5);
-    return ['When’s my next exam?', `${n.i.name} in ${n.c.name}, ${relDay(n.i.date)}${n.i.time ? ' at ' + fmtTime(n.i.time) : ''}${diff > 1 ? ` (${diff} days away)` : ''}.` +
-      (list[1] ? `\nAfter that: ${list[1].i.name} in ${list[1].c.name}, ${fmtDay(list[1].i.date)}.` : '')];
-  }
-  if (q === 'busy'){
-    const heavy = days.filter(isHeavy);
-    const total = days.reduce((a, d) => a + itemsOn(d).length, 0);
-    const shifts = days.reduce((a, d) => a + shiftsOn(d).length, 0);
-    let a = `${total} thing${total === 1 ? '' : 's'} due and ${shifts} shift${shifts === 1 ? '' : 's'} in the next 7 days.`;
-    a += heavy.length ? `\nHeaviest: ${listJoin(heavy.map(d => relDay(d)))}. Try to get ahead before then.` : '\nNo day looks overloaded.';
-    return ['How busy is my week?', a];
-  }
-  const c = findClass(id);
-  if (!c) return null;
-  if (q === 'grade'){
-    const g = gradeOf(c);
-    if (g == null) return [`What’s my grade in ${c.name}?`, `No graded work in ${c.name} yet. Add scores in Classes.`];
-    const graded = c.items.filter(i => isNum(i.score) && i.possible > 0).length;
-    return [`What’s my grade in ${c.name}?`, `${pct(g)}, which is ${an(letterOf(c, g))}. That’s based on ${graded} graded item${graded === 1 ? '' : 's'}.`];
-  }
-  if (q === 'need') return [`What do I need in ${c.name} for ${an(c.goal)}?`, needText(c, c.goal)];
-  return null;
-}
-
-/* ---------- syllabus import (via the student's own ChatGPT or Claude) ---------- */
-const AI_PROMPT = `I'm attaching my course syllabi. Read every syllabus and turn it into data for my planner app, Orryx.
-
-Reply with ONLY one JSON code block in exactly this shape, and nothing else:
-
 {
-  "classes": [
-    {
-      "name": "PSYC 212",
-      "credits": 3,
-      "categories": [
-        { "name": "Exams", "weight": 50, "dropLowest": 0 },
-        { "name": "Quizzes", "weight": 20, "dropLowest": 1 }
-      ],
-      "finalReplaces": null,
-      "cutoffs": null,
-      "items": [
-        { "name": "Exam 1", "category": "Exams", "date": "2027-02-18", "time": "10:00", "isExam": true, "points": 100 }
-      ]
-    }
-  ]
-}
+const $ = id => document.getElementById(id);
+const clamp = v => Math.min(1, Math.max(0, v));
+const part = (p, a, b) => clamp((p - a) / (b - a));
+const ease = t => t < .5 ? 4 * t ** 3 : 1 - ((2 - 2 * t) ** 3) / 2;
+const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
 
-Rules:
-- One entry in "classes" for each syllabus.
-- name: the course code and number, like "PSYC 212".
-- credits: the credit hours if listed, otherwise 3.
-- categories: every graded category with its percent weight as a number (40, not "40%"). Weights should add up to 100. dropLowest is how many of the lowest scores in that category get dropped, otherwise 0.
-- finalReplaces: if the syllabus says the final exam score can replace a low score, use {"from": "<category the final is in>", "to": "<category whose lowest score it replaces>"}. Otherwise null.
-- cutoffs: if the syllabus lists a grading scale, give the minimum percent for each letter using the keys A, A-, B+, B, B-, C+, C, D+, D. Otherwise null.
-- items: every graded assignment, quiz, exam, paper, project, lab and presentation. "category" must exactly match one of that class's category names. "date" is YYYY-MM-DD. "time" is 24-hour HH:MM if a time is given, otherwise "". "isExam" is true for exams, midterms and finals. "points" is the points possible if listed, otherwise 100.
-- If something is graded weekly (like weekly quizzes) and the dates are given, list each one separately.
-- Never guess a date. If a date is only a week number, "TBA" or missing, use "" for date.
-- If the syllabus leaves out the year, use the year the semester takes place in.
-- Leave out readings and anything that isn't graded.`;
+/* ---------- GPA demo. Towson undergraduate points, no C-. ---------- */
+const POINTS = { 'A': 4, 'A-': 3.67, 'B+': 3.33, 'B': 3, 'B-': 2.67, 'C+': 2.33, 'C': 2, 'D+': 1.33, 'D': 1, 'F': 0 };
+const demo = [['BIO 201', 4, 'B+'], ['CALC II', 4, 'A-'], ['CHEM 111', 4, 'B'], ['ENGL 102', 3, 'A']];
+$('calcRows').innerHTML = demo.map(([name, cr, g], i) => `<div class="crow"><label for="g${i}">${name}</label><em>${cr} credits</em><select id="g${i}">${Object.keys(POINTS).map(k => `<option${k === g ? ' selected' : ''}>${k}</option>`).join('')}</select></div>`).join('');
+const gpa = grades => demo.reduce((a, d, i) => a + POINTS[grades[i]] * d[1], 0) / demo.reduce((a, d) => a + d[1], 0);
+const start = gpa(demo.map(d => d[2]));
+function showGpa(){
+  const now = gpa(demo.map((d, i) => $('g' + i).value)), diff = now - start, same = Math.abs(diff) < .005;
+  $('gpaOut').textContent = now.toFixed(2);
+  $('gpaDelta').textContent = same ? 'Semester GPA' : `${diff > 0 ? 'Up' : 'Down'} ${Math.abs(diff).toFixed(2)}`;
+  $('gpaDelta').style.color = same ? '' : diff > 0 ? 'var(--gold2)' : '#ff8a7a';
+}
+$('calcRows').addEventListener('change', showGpa);
+showGpa();
 
-function normDate(v){
-  const s = String(v || '').trim();
-  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
-  if (m) return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
-  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
-  if (m) return `${m[3]}-${pad(+m[1])}-${pad(+m[2])}`;
-  return '';
+/* ---------- top menu ---------- */
+const nav = $('nav'), links = $('links'), burger = $('burger');
+function menu(open){
+  links.classList.toggle('open', open); burger.setAttribute('aria-expanded', open);
+  $('burgerPath').setAttribute('d', open ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16');
+  paint();
 }
-function normTime(v){
-  const s = String(v || '').trim();
-  let m = s.match(/^(\d{1,2}):(\d{2})$/);
-  if (m && +m[1] < 24 && +m[2] < 60) return `${pad(+m[1])}:${m[2]}`;
-  m = s.match(/^(\d{1,2})(?::(\d{2}))?\s*([ap])\.?m\.?$/i);
-  if (m){ let h = +m[1] % 12; if (/p/i.test(m[3])) h += 12; return `${pad(h)}:${m[2] || '00'}`; }
-  return '';
-}
-function importClass(r){
-  if (!r || typeof r !== 'object') return null;
-  const num = v => (v === '' || v == null || !isFinite(Number(v))) ? null : Number(v);
-  const str = v => (typeof v === 'string' || typeof v === 'number') ? String(v).trim() : '';
-  const cats = [], byName = {};
-  (Array.isArray(r.categories) ? r.categories : []).forEach(k => {
-    if (!k) return;
-    let name = (str(k.name || k.category) || 'Category').slice(0, 40);
-    if (byName[name.toLowerCase()]) return;
-    const cat = { id: uid(), name, weight: num(k.weight ?? k.percent) ?? 0, drop: Math.max(0, Math.floor(num(k.dropLowest ?? k.drop) || 0)) };
-    cats.push(cat); byName[name.toLowerCase()] = cat.id;
+burger.addEventListener('click', () => menu(!links.classList.contains('open')));
+links.addEventListener('click', e => { if (e.target.closest('a')) menu(false); });
+document.addEventListener('click', e => { if (links.classList.contains('open') && !nav.contains(e.target)) menu(false); });
+nav.addEventListener('focusout', e => { if (e.relatedTarget && !nav.contains(e.relatedTarget)) menu(false); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && links.classList.contains('open')){ menu(false); burger.focus(); } });
+const menuLinks = [...links.querySelectorAll('a')];
+const spy = new IntersectionObserver(list => list.forEach(en => {
+  const a = menuLinks.find(a => a.hash === '#' + en.target.id);
+  if (en.isIntersecting) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+}), { rootMargin: '-45% 0px -54% 0px' });
+menuLinks.forEach(a => spy.observe($(a.hash.slice(1))));
+
+/* ---------- 3D scroll scene ---------- */
+const pin = $('how'), stage = $('stage'), sheets = [...stage.querySelectorAll('.sheet')];
+const chat = stage.querySelector('.chat'), app = stage.querySelector('.app'), rows = [...app.querySelectorAll('.arow, .due')], steps = [...$('steps').children];
+function drawScene(p){
+  const out = ease(part(p, 0, .3)), into = ease(part(p, .32, .6)), flip = ease(part(p, .62, .82));
+  stage.style.transform = `rotateX(${14 - 10 * flip}deg) rotateY(${-28 + 40 * out - 12 * flip}deg)`;
+  sheets.forEach((s, i) => { // the syllabi fan out, then fly into the chat
+    const k = i - 1.5, fan = out * (1 - into), wide = innerWidth > 900 ? 125 : 82;
+    s.style.transform = `translate3d(${k * wide * fan}px,${-40 * into - (1 - out) * i * 6}px,${-Math.abs(k) * 70 * fan - 320 * into + i * 4 * (1 - out)}px) rotateY(${-12 * k * fan}deg) rotateZ(${4 * k * fan + (1 - out) * (i * 3 - 4)}deg) scale(${1 - .45 * into})`;
+    s.style.opacity = 1 - part(p, .45, .58);
   });
-  const wsum = cats.reduce((a, k) => a + k.weight, 0);
-  if (wsum > 0.98 && wsum < 1.02) cats.forEach(k => { k.weight = Math.round(k.weight * 10000) / 100; });
-  const findCat = name => {
-    const n = String(name || '').toLowerCase().trim();
-    if (!n) return '';
-    if (byName[n]) return byName[n];
-    const k = cats.find(k => { const m = k.name.toLowerCase(); return m.includes(n) || n.includes(m); });
-    return k ? k.id : '';
-  };
-  const items = (Array.isArray(r.items) ? r.items : Array.isArray(r.assignments) ? r.assignments : []).filter(Boolean).map(i => {
-    const name = (str(i.name || i.title) || 'Untitled').slice(0, 80);
-    const p = num(i.points ?? i.possible);
-    return { id: uid(), name, catId: findCat(i.category), date: normDate(i.date), time: normTime(i.time),
-      isExam: i.isExam != null ? !!i.isExam : /\b(exam|midterm|final)\b/i.test(name), score: null, possible: p > 0 ? p : 100 };
-  });
-  const fr = r.finalReplaces && typeof r.finalReplaces === 'object' ? r.finalReplaces : null;
-  const cutoffs = {};
-  if (r.cutoffs && typeof r.cutoffs === 'object') for (const L in DEFAULT_CUTS){ const v = num(r.cutoffs[L]); if (v != null) cutoffs[L] = v; }
-  return normalize({ classes: [{ id: uid(), name: (str(r.name || r.course || r.title) || 'Untitled class').slice(0, 60), credits: num(r.credits) ?? 3, goal: 'B',
-    cutoffs, cats, items, replace: { finalCat: fr ? findCat(fr.from) : '', targetCat: fr ? findCat(fr.to) : '' } }] }).classes[0];
+  const z = -520 * (1 - into), seen = part(p, .36, .5);
+  chat.style.transform = `translateZ(${z}px) rotateY(${180 * flip}deg)`;
+  app.style.transform = `translateZ(${z}px) rotateY(${180 * flip - 180}deg)`;
+  chat.style.opacity = app.style.opacity = seen;
+  rows.forEach((r, i) => { const t = ease(part(p, .76 + i * .03, .84 + i * .03)); r.style.transform = `translateX(${(1 - t) * 24}px)`; r.style.opacity = .1 + .9 * t; });
+  const now = p < .31 ? 0 : p < .61 ? 1 : 2;
+  steps.forEach((s, i) => s.classList.toggle('on', i === now));
+  $('track').style.transform = `scaleX(${p})`;
 }
-function parseImport(text){
-  const t = String(text || '');
-  const a = t.indexOf('{'), b = t.lastIndexOf('}');
-  if (a < 0 || b <= a) throw new Error('none');
-  let chunk = t.slice(a, b + 1), raw;
-  try { raw = JSON.parse(chunk); }
-  catch (_) { raw = JSON.parse(chunk.replace(/[“”]/g, '"').replace(/,\s*([}\]])/g, '$1')); }
-  const list = Array.isArray(raw) ? raw : Array.isArray(raw.classes) ? raw.classes : (raw && raw.name ? [raw] : []);
-  const out = list.map(importClass).filter(Boolean);
-  if (!out.length) throw new Error('empty');
-  return out;
-}
-async function copyText(t){
-  try { await navigator.clipboard.writeText(t); return true; }
-  catch (_) {
-    const ta = document.createElement('textarea');
-    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
-    ta.remove(); return ok;
+// Reduced motion, and screens too short to pin (a phone on its side), get a still version.
+const still = () => calmQuery.matches || innerHeight < 560;
+const rig = $('rig');
+let mx = 0, my = 0, queued = false, wasStill = null;
+function paint(){
+  queued = false;
+  nav.classList.toggle('solid', scrollY > 12 || links.classList.contains('open'));
+  const s = still();
+  if (s !== wasStill){
+    wasStill = s; pin.classList.toggle('static', s);
+    if (s){ drawScene(1); steps.forEach(x => x.classList.add('on')); stage.style.transform = ''; rig.style.transform = ''; }
   }
+  if (s) return;
+  const total = pin.offsetHeight - innerHeight;
+  drawScene(total > 0 ? clamp(-pin.getBoundingClientRect().top / total) : 1);
+  const y = Math.min(scrollY / innerHeight, 1);
+  rig.style.transform = `rotateX(${my * -14 + y * 25}deg) rotateY(${mx * 22}deg) translateY(${y * 60}px) scale(${1 - y * .15})`;
 }
-function importCard(){
-  const pv = ui.importPreview;
-  let step3;
-  if (pv && pv.error) step3 = `<p class="warn small">${esc(pv.error)}</p><button class="btn ghost sm" data-a="cancelImport">Try again</button>`;
-  else if (pv) {
-    const names = new Set(state.classes.map(c => normName(c.name)));
-    const n = pv.on.filter(Boolean).length;
-    step3 = `<p style="margin-top:10px">Found <strong>${pv.classes.length}</strong> class${pv.classes.length === 1 ? '' : 'es'}. Check them, then save.</p>` +
-      pv.classes.map((c, i) => {
-        const w = c.cats.reduce((a, k) => a + (Number(k.weight) || 0), 0);
-        const noDate = c.items.filter(x => !x.date).length, noCat = c.items.filter(x => !x.catId).length;
-        return `<label class="impclass row" style="align-items:flex-start;gap:12px;cursor:pointer">
-          ${inp('imp', i, 'on', pv.on[i], { type: 'checkbox', label: 'Add ' + c.name })}
-          <span style="flex:1"><strong>${esc(c.name)}</strong> <span class="muted small">· ${esc(c.credits)} cr</span><br>
-          <span class="small muted">${c.cats.length} categor${c.cats.length === 1 ? 'y' : 'ies'} (${c.cats.map(k => `${esc(k.name)} ${+Number(k.weight).toFixed(2)}%`).join(', ') || 'none'})</span><br>
-          <span class="small muted">${c.items.length} graded item${c.items.length === 1 ? '' : 's'} with dates and points</span>
-          ${Math.abs(w - 100) > 0.01 ? `<br><span class="small warn">Weights add up to ${+w.toFixed(2)}%, not 100%. Fix this after saving.</span>` : ''}
-          ${noDate ? `<br><span class="small warn">${noDate} without a date. Add those after saving.</span>` : ''}
-          ${noCat ? `<br><span class="small warn">${noCat} without a category.</span>` : ''}
-          ${names.has(normName(c.name)) ? `<br><span class="small warn">You already have a class called ${esc(c.name)}. This adds a second one.</span>` : ''}
-          </span></label>`;
-      }).join('') +
-      `<p class="note">AI can misread a syllabus. After saving, open each class and compare it to the syllabus.</p>
-      <div class="row" style="margin-top:10px"><button class="btn" data-a="saveImport" ${n ? '' : 'disabled style="opacity:.5"'}>Add ${n} class${n === 1 ? '' : 'es'}</button>
-      <button class="btn ghost" data-a="cancelImport">Cancel</button></div>`;
-  } else step3 = `<textarea id="importText" placeholder="Paste the whole reply here" aria-label="Reply from ChatGPT or Claude" style="min-height:120px;margin-top:8px">${esc(ui.importText)}</textarea>
-      <div class="row" style="margin-top:10px"><button class="btn" data-a="readImport">Fill in my classes</button></div>`;
-  return `<div class="card" id="importCard">
-    <h2>Set up from your syllabi</h2>
-    <p class="muted small" style="margin:0">The fastest way. All your classes in about two minutes.</p>
-    <ol class="isteps">
-      <li><strong>Copy the Orryx prompt.</strong>
-        <div class="row" style="margin-top:8px"><button class="btn sm" data-a="copyPrompt">Copy prompt</button></div>
-        <details ${ui.showPrompt ? 'open' : ''}><summary>See the prompt</summary><pre class="prompt">${esc(AI_PROMPT)}</pre></details></li>
-      <li><strong>Paste it into ChatGPT or Claude</strong> and attach all your syllabus PDFs in the same message.
-        <div class="small" style="margin-top:6px"><a href="https://chatgpt.com" target="_blank" rel="noopener">Open ChatGPT</a> · <a href="https://claude.ai" target="_blank" rel="noopener">Open Claude</a></div></li>
-      <li><strong>Copy its whole reply and paste it here.</strong> Orryx does the rest.${step3}</li>
-    </ol>
-  </div>`;
-}
+function queue(){ if (!queued){ queued = true; requestAnimationFrame(paint); } }
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse'){ mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; queue(); } }, { passive: true });
+addEventListener('scroll', queue, { passive: true });
+addEventListener('resize', queue);
+calmQuery.addEventListener('change', queue);
+paint();
 
-/* ---------- views ---------- */
-function inp(scope, id, f, value, o = {}){
-  const t = o.t || 'str', type = o.type || (t === 'num' ? 'number' : 'text');
-  const key = `${scope}.${id}.${f}`;
-  if (type === 'checkbox') return `<input type="checkbox" data-s="${scope}" data-id="${esc(id)}" data-f="${f}" data-t="bool" data-key="${esc(key)}" ${value ? 'checked' : ''} aria-label="${esc(o.label || f)}">`;
-  return `<input type="${type}" ${t === 'num' ? 'inputmode="decimal" step="any"' : ''} data-s="${scope}" data-id="${esc(id)}" data-f="${f}" data-t="${t}" data-key="${esc(key)}" value="${esc(value == null ? '' : value)}" ${o.ph ? `placeholder="${esc(o.ph)}"` : ''} aria-label="${esc(o.label || f)}" ${o.attrs || ''}>`;
+/* ---------- orb preview ---------- */
+const answers = [
+  ["What's due this week?", 'Calc II problem set, due Thursday. Bio lab report, due Friday. Heads up: you work Thursday, 5 PM to 10 PM.'],
+  ['What do I need in Chem 111?', 'You need an average of 81.0% on the remaining work in Chem 111 to get a B.'],
+  ["When's my next exam?", 'Exam 2 in Bio 201, Tuesday at 10 AM (4 days away). After that: Exam 2 in Calc II.']
+];
+const dlg = $('dlg'), heard = $('heard'), said = $('said'), bigorb = $('bigorb');
+let timers = [];
+const later = (f, ms) => timers.push(setTimeout(f, ms));
+const stop = () => { timers.forEach(clearTimeout); timers = []; };
+function type(el, text, ms, then){
+  if (calmQuery.matches){ el.textContent = text; return then(); }
+  let i = 0;
+  (function next(){ el.textContent = text.slice(0, i++); i <= text.length + 1 ? later(next, ms) : then(); })();
 }
-function sel(scope, id, f, value, options, o = {}){
-  return `<select data-s="${scope}" data-id="${esc(id)}" data-f="${f}" data-t="${o.t || 'str'}" data-key="${esc(scope + '.' + id + '.' + f)}" aria-label="${esc(o.label || f)}">` +
-    options.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(value) ? 'selected' : ''}>${esc(l)}</option>`).join('') + '</select>';
+$('tryRow').innerHTML = answers.map((a, i) => `<button type="button" data-i="${i}">${a[0]}</button>`).join('');
+function ask(i){
+  stop();
+  const [q, a] = answers[i];
+  heard.textContent = said.textContent = ''; bigorb.classList.remove('fast');
+  [...$('tryRow').children].forEach((b, n) => b.setAttribute('aria-pressed', n === i));
+  $('speak').textContent = `${q} ${a}`;
+  type(heard, q, 28, () => later(() => { bigorb.classList.add('fast'); type(said, a, 16, () => bigorb.classList.remove('fast')); }, 250));
 }
-const letterOpts = () => LETTERS.slice(0, -1).map(L => [L, L]);
-
-function viewHome(){
-  if (!state.classes.length) return `
-    <h1>Set up your semester</h1>
-    <p class="muted">Get every class, weight and due date into Orryx once. After that, everything here runs on its own.</p>
-    ${importCard()}
-    <div class="card">
-      <h2>Other ways to start</h2>
-      <div class="row">
-        <button class="btn ghost" data-a="tab" data-id="classes">Set up a class by hand</button>
-        <button class="btn ghost" data-a="sample">Try an example semester</button>
-      </div>
-    </div>`;
-  const chips = [['week','What’s due this week?'],['tomorrow','What’s due tomorrow?'],['exam','When’s my next exam?'],['busy','How busy is my week?']]
-    .map(([q, l]) => `<button class="chip" data-a="ask" data-q="${q}">${l}</button>`).join('') +
-    state.classes.map(c => `<button class="chip" data-a="ask" data-q="grade" data-id="${esc(c.id)}">My grade in ${esc(c.name)}</button>`).join('') +
-    state.classes.map(c => `<button class="chip" data-a="ask" data-q="need" data-id="${esc(c.id)}">What I need in ${esc(c.name)} for ${an(c.goal)}</button>`).join('');
-  const ans = ui.answer
-    ? `<div><div class="q">${esc(ui.answer[0])}</div><div class="a">${esc(ui.answer[1])}</div></div>`
-    : `<div><div class="q">Tap a question.</div><div class="a muted">Every answer comes from the classes, grades and shifts you entered.</div></div>`;
-  return `
-    <h1>Your semester</h1>
-    <p class="muted">${new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</p>
-    <div class="card">
-      <div class="ask" aria-live="polite"><div class="orb" aria-hidden="true"></div>${ans}</div>
-      <div class="chips">${chips}</div>
-    </div>
-    <div class="card">
-      <div class="spread"><h2>Next 7 days</h2><span class="small muted"><span class="dot"></span>Due <span class="dot exam" style="margin-left:10px"></span>Exam <span class="dot shift" style="margin-left:10px"></span>Shift <span class="dot block" style="margin-left:10px"></span>Study</span></div>
-      ${weekDays().map(dayBlock).join('')}
-    </div>`;
+$('orbBtn').addEventListener('click', () => { dlg.showModal(); document.documentElement.style.overflow = 'hidden'; ask(0); });
+$('tryRow').addEventListener('click', e => { const b = e.target.closest('button'); if (b) ask(+b.dataset.i); });
+$('dlgClose').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+dlg.addEventListener('close', () => { stop(); document.documentElement.style.overflow = ''; });
 }
-function dayBlock(s, n){
-  const its = itemsOn(s), sh = shiftsOn(s), bl = blocksOn(s);
-  const rows = [
-    ...its.map(({ c, i }) => `<li><span class="dot ${i.isExam ? 'exam' : ''}"></span>${esc(i.name)} <span class="muted">· ${esc(c.name)}${i.time ? ' · ' + fmtTime(i.time) : ''}</span></li>`),
-    ...sh.map(x => `<li><span class="dot shift"></span>${esc(x.label)} <span class="muted">· ${fmtTime(x.start)} to ${fmtTime(x.end)}</span></li>`),
-    ...bl.map(x => `<li><span class="dot block"></span>${esc(x.title)} <span class="muted">· ${fmtTime(x.start)} to ${fmtTime(x.end)}</span></li>`)
-  ];
-  return `<div class="day"><div class="spread"><strong>${n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : fmtDay(s)}</strong>${isHeavy(s) ? '<span class="tag red">Heavy day</span>' : ''}</div>
-    ${rows.length ? `<ul>${rows.join('')}</ul>` : '<div class="small muted">Nothing scheduled.</div>'}</div>`;
-}
-
-function viewClasses(){
-  const c = ui.open && findClass(ui.open);
-  if (c) return viewClass(c);
-  const t = todayStr();
-  const cards = state.classes.map(c => {
-    const g = gradeOf(c);
-    const next = c.items.filter(i => i.date && i.date >= t).sort((a, b) => a.date.localeCompare(b.date))[0];
-    return `<div class="card classcard" data-a="open" data-id="${esc(c.id)}" role="button" tabindex="0">
-      <div class="spread"><h3>${esc(c.name)}</h3><span class="tag gray">${esc(c.credits ?? '?')} cr</span></div>
-      <div class="big">${g == null ? '<span class="muted" style="font-size:18px">No grades yet</span>' : `${letterOf(c, g)} <span class="muted" style="font-size:18px">${pct(g)}</span>`}</div>
-      <div class="small muted">${next ? `Next: ${esc(next.name)}, ${relDay(next.date)}` : 'Nothing upcoming'}</div>
-    </div>`;
-  }).join('');
-  return `
-    <h1>Classes</h1>
-    <p class="muted">Tap a class to set up its grading, add assignments and enter scores.</p>
-    ${state.classes.length ? `<div class="grid" style="margin-bottom:14px">${cards}</div>` : ''}
-    ${importCard()}
-    <form class="card" data-form="addClass">
-      <h2>Or add a class by hand</h2>
-      <div class="row">
-        <label class="f" style="flex:2 1 200px">Class name<input name="name" placeholder="PSYC 212" required maxlength="60"></label>
-        <label class="f" style="flex:1 1 90px">Credits<input name="credits" type="number" inputmode="decimal" step="any" min="0" value="3"></label>
-        <button class="btn" type="submit" style="align-self:flex-end">Add class</button>
-      </div>
-    </form>`;
-}
-
-function viewClass(c){
-  const wsum = c.cats.reduce((a, k) => a + (Number(k.weight) || 0), 0);
-  const catOpts = c.cats.map(k => [k.id, k.name]);
-  const items = c.items.slice().sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999') || a.name.localeCompare(b.name));
-  const g = gradeOf(c);
-  const goal = c.goal;
-  const rest = hasRemaining(c);
-  const cur = g == null ? 0.85 : g;
-  return `
-    <button class="btn ghost sm" data-a="back">← All classes</button>
-    <h1 style="margin-top:12px">${esc(c.name)}</h1>
-    <p class="muted">${g == null ? 'No graded work yet.' : `Current grade: <strong style="color:var(--text)">${pct(g)} (${letterOf(c, g)})</strong>`}</p>
-
-    <div class="card">
-      <h2>Basics</h2>
-      <div class="row">
-        <label class="f" style="flex:2 1 200px">Class name${inp('class', c.id, 'name', c.name)}</label>
-        <label class="f" style="flex:1 1 80px">Credits${inp('class', c.id, 'credits', c.credits, { t: 'num' })}</label>
-        <label class="f" style="flex:1 1 90px">Goal grade${sel('class', c.id, 'goal', c.goal, letterOpts())}</label>
-      </div>
-      <details><summary>Letter grade cutoffs (check your syllabus)</summary>
-        <div class="cut">${LETTERS.slice(0, -1).map(L => `<label class="f">${L} at least${inp('cut', c.id, L, c.cutoffs[L], { t: 'num', label: L + ' cutoff percent' })}</label>`).join('')}</div>
-        <p class="note">Percent needed for each letter. Below the D cutoff is an F.</p>
-      </details>
-    </div>
-
-    <div class="card">
-      <div class="spread"><h2>Grading categories</h2><span class="small ${Math.abs(wsum - 100) < 0.01 ? 'ok' : 'warn'}">Weights add up to ${+wsum.toFixed(2)}%${Math.abs(wsum - 100) < 0.01 ? '' : ' (should be 100%)'}</span></div>
-      ${c.cats.length ? `<div class="tablewrap"><table>
-        <thead><tr><th>Category</th><th>Weight %</th><th>Drop lowest</th><th></th></tr></thead>
-        <tbody>${c.cats.map(k => `<tr>
-          <td>${inp('cat', k.id, 'name', k.name, { label: 'Category name' })}</td>
-          <td class="num">${inp('cat', k.id, 'weight', k.weight, { t: 'num', label: 'Weight percent' })}</td>
-          <td class="num">${inp('cat', k.id, 'drop', k.drop, { t: 'num', label: 'Number of lowest scores to drop', attrs: 'min="0" step="1"' })}</td>
-          <td class="tiny"><button class="x" data-a="delCat" data-id="${esc(k.id)}" aria-label="Delete ${esc(k.name)}">×</button></td>
-        </tr>`).join('')}</tbody></table></div>` : '<p class="muted">Copy these from the grading section of your syllabus, like Exams 40%, Quizzes 20%.</p>'}
-      <button class="btn ghost sm" data-a="addCat" data-id="${esc(c.id)}" style="margin-top:8px">+ Add category</button>
-      ${c.cats.length >= 2 ? `<details ${c.replace.finalCat ? 'open' : ''}><summary>Does the final replace a low score?</summary>
-        <div class="row" style="margin-top:10px">
-          <span>Use my</span>${sel('rule', c.id, 'finalCat', c.replace.finalCat, [['', 'Pick a category'], ...catOpts])}
-          <span>score to replace the lowest score in</span>${sel('rule', c.id, 'targetCat', c.replace.targetCat, [['', 'Pick a category'], ...catOpts])}
-          <span>if it’s higher.</span>
-        </div></details>` : ''}
-    </div>
-
-    <div class="card">
-      <h2>Assignments and exams</h2>
-      ${c.cats.length ? `<form data-form="addItem" data-id="${esc(c.id)}" class="row" style="margin-bottom:12px;align-items:flex-end">
-        <label class="f" style="flex:2 1 170px">Name<input name="name" placeholder="Lab report 2" required maxlength="80"></label>
-        <label class="f" style="flex:1 1 130px">Category<select name="catId">${catOpts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select></label>
-        <label class="f" style="flex:1 1 140px">Due date<input name="date" type="date"></label>
-        <label class="f" style="flex:1 1 110px">Time (optional)<input name="time" type="time"></label>
-        <label class="f" style="flex:0 1 90px">Points<input name="possible" type="number" inputmode="decimal" step="any" min="0" placeholder="100" value="100"></label>
-        <label class="f" style="flex:0 0 auto;align-items:center">Exam<input name="isExam" type="checkbox"></label>
-        <button class="btn" type="submit">Add</button>
-      </form>` : '<p class="muted">Add grading categories first.</p>'}
-      ${items.length ? `<div class="tablewrap"><table class="items">
-        <thead><tr><th>Name</th><th>Score</th><th>Out of</th><th>Category</th><th>Due</th><th>Time</th><th>Exam</th><th></th></tr></thead>
-        <tbody>${items.map(i => `<tr>
-          <td class="name">${inp('item', i.id, 'name', i.name, { label: 'Assignment name' })}</td>
-          <td class="num">${inp('item', i.id, 'score', i.score, { t: 'num', ph: '–', label: 'Score' })}</td>
-          <td class="num">${inp('item', i.id, 'possible', i.possible, { t: 'num', label: 'Points possible' })}</td>
-          <td>${sel('item', i.id, 'catId', i.catId, c.cats.find(k => k.id === i.catId) ? catOpts : [['', 'Pick one'], ...catOpts], { label: 'Category' })}</td>
-          <td>${inp('item', i.id, 'date', i.date, { type: 'date', label: 'Due date' })}</td>
-          <td>${inp('item', i.id, 'time', i.time, { type: 'time', label: 'Due time' })}</td>
-          <td class="tiny" style="text-align:center">${inp('item', i.id, 'isExam', i.isExam, { type: 'checkbox', label: 'Exam' })}</td>
-          <td class="tiny"><button class="x" data-a="delItem" data-id="${esc(i.id)}" aria-label="Delete ${esc(i.name)}">×</button></td>
-        </tr>`).join('')}</tbody></table></div>
-        <p class="note">Leave Score blank until it’s graded. Categories with nothing graded yet don’t count toward your current grade.</p>` : ''}
-    </div>
-
-    <div class="card">
-      <h2>What do I need?</h2>
-      <div class="row" style="margin-bottom:10px"><span>Target grade:</span>${sel('class', c.id, 'goal', goal, letterOpts(), { label: 'Target grade' })}</div>
-      <p>${esc(needText(c, goal))}</p>
-      ${rest && c.cats.some(k => Number(k.weight) > 0) ? `
-        <label class="f" style="margin-top:14px">What if I average this on everything left?
-          <input type="range" min="0" max="100" step="1" value="${Math.round(Math.min(1, cur) * 100)}" data-slider="${esc(c.id)}">
-        </label>
-        <p id="proj-${esc(c.id)}" class="small" aria-live="polite">${projText(c, Math.min(1, cur))}</p>` : ''}
-    </div>
-
-    <button class="btn danger sm ${ui.armed === 'class:' + c.id ? 'armed' : ''}" data-a="delClass" data-id="${esc(c.id)}">${ui.armed === 'class:' + c.id ? 'Tap again to delete this class' : 'Delete class'}</button>`;
-}
-function projText(c, x){
-  const g = gradeOf(c, x);
-  return g == null ? '' : `Averaging ${Math.round(x * 100)}% on the rest puts you at <strong>${pct(g)} (${letterOf(c, g)})</strong>.`;
-}
-
-function viewGpa(){
-  const rows = state.classes.map(c => {
-    const g = gradeOf(c), L = letterOf(c, g);
-    const w = ui.whatIf[c.id] || L;
-    return { c, g, L, w };
-  });
-  let semPts = 0, semCr = 0;
-  rows.forEach(r => { if (r.w && isNum(r.c.credits) && r.c.credits > 0){ semPts += POINTS[r.w] * r.c.credits; semCr += r.c.credits; } });
-  const sem = semCr ? semPts / semCr : null;
-  const { cumGpa, cumCredits } = state.settings;
-  const cum = (isNum(cumGpa) && isNum(cumCredits) && cumCredits > 0)
-    ? (cumGpa * cumCredits + semPts) / (cumCredits + semCr) : (sem != null && !isNum(cumCredits) ? null : sem);
-  const anyWhatIf = Object.keys(ui.whatIf).some(k => ui.whatIf[k]);
-  return `
-    <h1>GPA</h1>
-    <p class="muted">Uses Towson’s grade points (A- = 3.67, B+ = 3.33, and so on) and each class’s credits.</p>
-    <div class="card">
-      <div class="gpa-top">
-        <div><span>Semester GPA${anyWhatIf ? ' (what-if)' : ''}</span><b class="big">${sem == null ? '–' : sem.toFixed(2)}</b></div>
-        <div><span>Cumulative GPA${anyWhatIf ? ' (what-if)' : ''}</span><b class="big">${cum == null ? '–' : cum.toFixed(2)}</b></div>
-      </div>
-      ${state.classes.length ? `<div class="tablewrap"><table>
-        <thead><tr><th>Class</th><th>Credits</th><th>Now</th><th>What if it ends at</th></tr></thead>
-        <tbody>${rows.map(r => `<tr>
-          <td>${esc(r.c.name)}</td><td class="mono">${esc(r.c.credits ?? '?')}</td>
-          <td>${r.L ? `<strong>${r.L}</strong> <span class="muted small">${pct(r.g)}</span>` : '<span class="muted small">No grades</span>'}</td>
-          <td>${sel('whatif', r.c.id, 'v', ui.whatIf[r.c.id] || '', [['', r.L ? `Keep ${r.L}` : 'Not counted'], ...LETTERS.map(L => [L, L])], { label: 'What-if grade for ' + r.c.name })}</td>
-        </tr>`).join('')}</tbody></table></div>
-        ${anyWhatIf ? '<button class="btn ghost sm" data-a="resetWhatIf" style="margin-top:10px">Reset what-ifs</button>' : ''}
-        <p class="note">Classes with no grades yet aren’t counted unless you pick a what-if grade.</p>` : '<p class="muted">Add classes first.</p>'}
-    </div>
-    <div class="card">
-      <h2>Before this semester</h2>
-      <p class="muted small">From your unofficial transcript. Leave blank if this is your first semester.</p>
-      <div class="row">
-        <label class="f" style="flex:1 1 140px">Cumulative GPA${inp('settings', 's', 'cumGpa', state.settings.cumGpa, { t: 'num', ph: '3.20', attrs: 'min="0" max="4"' })}</label>
-        <label class="f" style="flex:1 1 140px">Credits that count toward GPA${inp('settings', 's', 'cumCredits', state.settings.cumCredits, { t: 'num', ph: '45', attrs: 'min="0"' })}</label>
-      </div>
-      ${isNum(cumGpa) && !isNum(cumCredits) ? '<p class="note warn">Add your credits too, or the cumulative GPA can’t be worked out.</p>' : ''}
-    </div>`;
-}
-
-function viewSchedule(){
-  const shifts = state.shifts.slice().sort((a, b) => (a.dow === '' ? 9 : a.dow) - (b.dow === '' ? 9 : b.dow) || (a.date || '').localeCompare(b.date || '') || a.start.localeCompare(b.start));
-  const blocks = state.blocks.slice().sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
-  const t = todayStr();
-  return `
-    <h1>Schedule</h1>
-    <p class="muted">Shifts show up next to your deadlines. Study blocks can go into your calendar file.</p>
-    <div class="card">
-      <h2>Work shifts</h2>
-      <form data-form="addShift" class="row" style="align-items:flex-end;margin-bottom:12px">
-        <label class="f" style="flex:1 1 150px">Repeats every<select name="dow"><option value="">Doesn’t repeat</option>${DAYS.map((d, i) => `<option value="${i}">${d}</option>`).join('')}</select></label>
-        <label class="f" style="flex:1 1 140px">Or on date<input name="date" type="date"></label>
-        <label class="f" style="flex:1 1 110px">Start<input name="start" type="time" required value="17:00"></label>
-        <label class="f" style="flex:1 1 110px">End<input name="end" type="time" required value="21:00"></label>
-        <label class="f" style="flex:1 1 120px">Label<input name="label" value="Work" maxlength="40"></label>
-        <button class="btn" type="submit">Add shift</button>
-      </form>
-      ${shifts.length ? `<ul style="list-style:none;padding:0;margin:0">${shifts.map(x => `<li class="spread" style="padding:6px 0;border-top:1px solid var(--line)">
-        <span><span class="dot shift"></span>${esc(x.label)} <span class="muted">· ${x.dow !== '' ? 'Every ' + DAYS[x.dow] : fmtDay(x.date)} · ${fmtTime(x.start)} to ${fmtTime(x.end)}</span></span>
-        <button class="x" data-a="delShift" data-id="${esc(x.id)}" aria-label="Delete shift">×</button></li>`).join('')}</ul>` : '<p class="muted small">No shifts yet.</p>'}
-    </div>
-    <div class="card">
-      <h2>Study blocks</h2>
-      <form data-form="addBlock" class="row" style="align-items:flex-end;margin-bottom:12px">
-        <label class="f" style="flex:2 1 180px">What<input name="title" placeholder="Study for Bio exam" required maxlength="80"></label>
-        <label class="f" style="flex:1 1 140px">Date<input name="date" type="date" required value="${t}"></label>
-        <label class="f" style="flex:1 1 110px">Start<input name="start" type="time" required value="14:00"></label>
-        <label class="f" style="flex:1 1 110px">End<input name="end" type="time" required value="15:30"></label>
-        <button class="btn" type="submit">Add block</button>
-      </form>
-      ${blocks.length ? `<ul style="list-style:none;padding:0;margin:0">${blocks.map(x => `<li class="spread" style="padding:6px 0;border-top:1px solid var(--line)">
-        <span><span class="dot block"></span>${esc(x.title)} <span class="muted">· ${fmtDay(x.date)} · ${fmtTime(x.start)} to ${fmtTime(x.end)}</span>${x.date < t ? ' <span class="tag gray">Past</span>' : ''}</span>
-        <button class="x" data-a="delBlock" data-id="${esc(x.id)}" aria-label="Delete study block">×</button></li>`).join('')}</ul>` : '<p class="muted small">No study blocks yet.</p>'}
-    </div>`;
-}
-
-function viewTools(){
-  const p = ui.parsed;
-  const pc = findClass(ui.pasteClass) || state.classes[0];
-  const nEvents = icsEvents().length;
-  return `
-    <h1>Tools</h1>
-    <div class="card">
-      <h2>Paste grades from Blackboard</h2>
-      ${!state.classes.length ? '<p class="muted">Add a class first.</p>' : p ? viewParsed(p) : `
-      <p class="muted small">Open one class’s grades page in Blackboard, select everything (Ctrl+A or Cmd+A), copy, and paste it here. Orryx looks for scores like 18/20 and shows you what it found before saving anything.</p>
-      <label class="f" style="margin-bottom:10px;max-width:280px">Which class?<select id="pasteClass">${state.classes.map(c => `<option value="${esc(c.id)}" ${pc && c.id === pc.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
-      <textarea id="pasteText" placeholder="Paste your grades page here" aria-label="Pasted grades">${esc(ui.pasteText)}</textarea>
-      <div class="row" style="margin-top:10px"><button class="btn" data-a="parse">Find grades</button></div>`}
-    </div>
-    <div class="card">
-      <h2>Add to your calendar</h2>
-      <p class="muted small">Downloads a calendar file with your dated deadlines, exams and study blocks. Open it to add everything to Apple Calendar, Google Calendar or Outlook. Download a new one after you make changes.</p>
-      <label class="row small" style="margin-bottom:10px"><input type="checkbox" id="icsShifts" ${ui.icsShifts ? 'checked' : ''}> Include work shifts for the next 16 weeks</label>
-      <button class="btn" data-a="ics" ${nEvents ? '' : 'disabled style="opacity:.5;cursor:not-allowed"'}>Download calendar file (${nEvents} event${nEvents === 1 ? '' : 's'})</button>
-    </div>
-    <div class="card">
-      <h2>Backup</h2>
-      <p class="muted small">Your data lives only in this browser. If you clear your browser data or switch devices, it’s gone unless you have a backup file. Restore a backup on any device to pick up where you left off.</p>
-      <div class="row">
-        <button class="btn" data-a="backup">Download backup</button>
-        <button class="btn ghost" data-a="restore">Restore from backup</button>
-        <button class="btn danger ${ui.armed === 'clear' ? 'armed' : ''}" data-a="clear">${ui.armed === 'clear' ? 'Tap again to erase everything' : 'Erase everything'}</button>
-      </div>
-    </div>`;
-}
-function viewParsed(p){
-  const c = findClass(p.classId);
-  if (!c) return '<p class="muted">That class was deleted.</p><button class="btn ghost" data-a="cancelParse">Start over</button>';
-  if (!p.rows.length) return `<p>No scores found. Orryx looks for scores written like <span class="mono">18/20</span>, <span class="mono">18 out of 20</span> or <span class="mono">90%</span>. You can always type scores in Classes instead.</p>
-    <button class="btn ghost" data-a="cancelParse">Try again</button>`;
-  const catOpts = c.cats.map(k => [k.id, k.name]);
-  return `<p>Found <strong>${p.rows.length}</strong> score${p.rows.length === 1 ? '' : 's'} for <strong>${esc(c.name)}</strong>. Check each row, fix anything that’s off, and uncheck what you don’t want.</p>
-    ${!c.cats.length ? '<p class="warn small">This class has no grading categories yet, so new items can’t be sorted. Add categories first.</p>' : ''}
-    <div class="tablewrap"><table class="items">
-      <thead><tr><th>Use</th><th>Name</th><th>Score</th><th>Out of</th><th>Category</th><th>Saves as</th></tr></thead>
-      <tbody>${p.rows.map((r, n) => `<tr>
-        <td class="tiny" style="text-align:center">${inp('prow', n, 'on', r.on, { type: 'checkbox', label: 'Use this row' })}</td>
-        <td class="name">${inp('prow', n, 'name', r.name, { label: 'Name' })}</td>
-        <td class="num">${inp('prow', n, 'score', r.score, { t: 'num', label: 'Score' })}</td>
-        <td class="num">${inp('prow', n, 'possible', r.possible, { t: 'num', label: 'Out of' })}</td>
-        <td>${sel('prow', n, 'catId', r.catId, catOpts.length ? catOpts : [['', 'No categories']], { label: 'Category' })}</td>
-        <td class="small">${r.matchId && findItem(r.matchId) ? `<span class="tag green">Updates “${esc(findItem(r.matchId).name)}”</span>` : '<span class="tag">New item</span>'}</td>
-      </tr>`).join('')}</tbody></table></div>
-    <div class="row" style="margin-top:12px">
-      <button class="btn" data-a="applyParse">Save checked grades</button>
-      <button class="btn ghost" data-a="cancelParse">Cancel</button>
-    </div>`;
-}
-
-/* ---------- Blackboard paste parser ---------- */
-const DATE_LIKE = /(\d{1,2}\/\d{1,2}\/\d{2,4})|\b(am|pm)\b|\b(jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\.?\s+\d{1,2}\b/i;
-const JUNK = /^(due( date)?|graded|grade|grades|submitted|not submitted|completed|complete|overdue|late|past due|feedback|score|points|view|view feedback|status|upcoming|attempt|attempts|new|needs grading|in progress|exempt|ungraded|item name|name|category|results?|total|weighted total|overall grade|course grade|all|filter|sort by|grade pill|out of|--)\b/i;
-const normName = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-function parseBlackboard(text){
-  const lines = text.split(/\r?\n/).map(s => s.replace(/\s+/g, ' ').trim()).filter(Boolean);
-  const out = [];
-  let lastScore = -1;
-  const scoreRe = /(\d+(?:\.\d+)?)\s*(?:\/|out of)\s*(\d+(?:\.\d+)?)/i;
-  const pctRe = /^(\d+(?:\.\d+)?)\s*%$/;
-  const nameOk = s => s.length > 1 && /[a-z]/i.test(s) && !DATE_LIKE.test(s) && !JUNK.test(s) && !scoreRe.test(s) && !pctRe.test(s);
-  lines.forEach((line, i) => {
-    if (DATE_LIKE.test(line) && !/^\s*[\d.]+\s*\/\s*[\d.]+\s*$/.test(line)) return;
-    let s, p, before = '';
-    const m = line.match(scoreRe), q = line.match(pctRe);
-    if (m){ s = +m[1]; p = +m[2]; before = line.slice(0, m.index).replace(/[\s:|–-]+$/, '').trim(); }
-    else if (q){ s = +q[1]; p = 100; }
-    else return;
-    if (!(p > 0) || s > p * 2) return;
-    let name = nameOk(before) ? before : '';
-    if (!name) for (let j = i - 1; j > lastScore; j--){ if (nameOk(lines[j])){ name = lines[j]; break; } }
-    lastScore = i;
-    if (!name) return;
-    if (/^(total|overall|weighted total|course grade|final grade)\b/i.test(name)) return;
-    out.push({ name: name.slice(0, 80), score: s, possible: p });
-  });
-  return out;
-}
-function matchRows(c, rows){
-  return rows.map(r => {
-    const n = normName(r.name);
-    let hit = c.items.find(i => normName(i.name) === n);
-    if (!hit && n.length >= 4) hit = c.items.find(i => { const m = normName(i.name); return m.length >= 4 && (m.includes(n) || n.includes(m)); });
-    let catId = hit ? hit.catId : '';
-    if (!catId){
-      const k = c.cats.find(k => { const stem = normName(k.name).replace(/(zes|es|s)$/, '').slice(0, 5); return stem.length >= 3 && n.includes(stem); });
-      catId = k ? k.id : (c.cats[0] ? c.cats[0].id : '');
-    }
-    return { on: true, name: r.name, score: r.score, possible: r.possible, catId, matchId: hit ? hit.id : '' };
-  });
-}
-
-/* ---------- calendar export ---------- */
-function icsEvents(){
-  const ev = [];
-  state.classes.forEach(c => c.items.forEach(i => { if (i.date) ev.push({ uid: 'item-' + i.id, title: `${i.isExam ? 'Exam' : 'Due'}: ${i.name} (${c.name})`, date: i.date, start: i.time || '', end: '', isExam: i.isExam }); }));
-  state.blocks.forEach(b => ev.push({ uid: 'block-' + b.id, title: b.title, date: b.date, start: b.start, end: b.end }));
-  if (ui.icsShifts){
-    const t = new Date();
-    for (let n = 0; n < 112; n++){
-      const s = ymd(addDays(t, n));
-      shiftsOn(s).forEach(x => ev.push({ uid: `shift-${x.id}-${s}`, title: x.label, date: s, start: x.start, end: x.end }));
-    }
-  }
-  return ev;
-}
-function icsText(){
-  const e = s => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
-  const dt = (s, t) => s.replace(/-/g, '') + (t ? 'T' + t.replace(':', '') + '00' : '');
-  const now = new Date(), stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-  const fold = line => { const out = []; let rest = line; while (rest.length > 74){ out.push(rest.slice(0, 74)); rest = ' ' + rest.slice(74); } out.push(rest); return out.join('\r\n'); };
-  const L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Orryx//Semester//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Orryx'];
-  icsEvents().forEach(v => {
-    L.push('BEGIN:VEVENT', `UID:${v.uid}@orryx.com`, `DTSTAMP:${stamp}`, `SUMMARY:${e(v.title)}`);
-    if (!v.start){
-      L.push(`DTSTART;VALUE=DATE:${dt(v.date)}`, `DTEND;VALUE=DATE:${dt(ymd(addDays(parseYmd(v.date), 1)))}`, 'TRANSP:TRANSPARENT');
-    } else {
-      L.push(`DTSTART:${dt(v.date, v.start)}`);
-      if (v.end){
-        const endDate = v.end > v.start ? v.date : ymd(addDays(parseYmd(v.date), 1));
-        L.push(`DTEND:${dt(endDate, v.end)}`);
-      } else L.push(v.isExam ? 'DURATION:PT1H15M' : 'DURATION:PT15M');
-    }
-    L.push('END:VEVENT');
-  });
-  L.push('END:VCALENDAR');
-  return L.map(fold).join('\r\n') + '\r\n';
-}
-function download(name, text, type){
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement('a');
-  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-}
-
-/* ---------- sample data ---------- */
-function loadSample(){
-  const t = new Date(), d = n => ymd(addDays(t, n));
-  const cat = (name, weight, drop = 0) => ({ id: uid(), name, weight, drop });
-  const it = (name, k, date, possible, score = null, isExam = false, time = '') => ({ id: uid(), name, catId: k.id, date, time, isExam, score, possible });
-  const b = [cat('Exams', 45), cat('Labs', 25, 1), cat('Quizzes', 15, 1), cat('Final', 15)];
-  const m = [cat('Homework', 20), cat('Exams', 50), cat('Final', 30)];
-  const e = [cat('Essays', 60), cat('Participation', 20), cat('Portfolio', 20)];
-  state = normalize({
-    settings: { cumGpa: 3.38, cumCredits: 60 },
-    classes: [
-      { id: uid(), name: 'BIO 201', credits: 4, goal: 'B+', cutoffs: DEFAULT_CUTS, cats: b, replace: { finalCat: b[3].id, targetCat: b[0].id }, items: [
-        it('Exam 1', b[0], d(-20), 50, 41, true, '10:00'), it('Exam 2', b[0], d(10), 50, null, true, '10:00'),
-        it('Lab 1', b[1], d(-25), 20, 18), it('Lab 2', b[1], d(-11), 20, 16), it('Lab report', b[1], d(4), 20, null, false, '23:59'),
-        it('Quiz 1', b[2], d(-18), 10, 8), it('Quiz 2', b[2], d(-4), 10, 6), it('Quiz 3', b[2], d(6), 10),
-        it('Final exam', b[3], d(30), 100, null, true, '08:00') ] },
-      { id: uid(), name: 'CALC II', credits: 4, goal: 'A-', cutoffs: DEFAULT_CUTS, cats: m, items: [
-        it('Homework 1', m[0], d(-14), 20, 19), it('Homework 2', m[0], d(-7), 20, 20), it('Problem set 3', m[0], d(2), 20, null, false, '23:59'),
-        it('Exam 1', m[1], d(-10), 100, 88, true, '11:00'), it('Exam 2', m[1], d(15), 100, null, true, '11:00'),
-        it('Final exam', m[2], d(32), 150, null, true, '13:00') ] },
-      { id: uid(), name: 'ENGL 102', credits: 3, goal: 'A', cutoffs: DEFAULT_CUTS, cats: e, items: [
-        it('Essay 1', e[0], d(-12), 100, 92), it('Essay 2', e[0], d(9), 100), it('Participation', e[1], '', 20, 19), it('Portfolio', e[2], d(35), 100) ] }
-    ],
-    shifts: [{ id: uid(), dow: (t.getDay() + 2) % 7, date: '', start: '17:00', end: '22:00', label: 'Work' }],
-    blocks: [{ id: uid(), title: 'Study for BIO Exam 2', date: d(8), start: '14:00', end: '16:00' }]
-  });
-}
-
-/* ---------- render ---------- */
-let pointerDown = false, pending = false;
-function requestRender(){ if (pointerDown) pending = true; else setTimeout(render, 0); }
-function render(){
-  pending = false;
-  const ae = document.activeElement, key = ae && ae.dataset ? ae.dataset.key : null;
-  let selRange = null;
-  try { if (key && ae.selectionStart != null) selRange = [ae.selectionStart, ae.selectionEnd]; } catch (_) {}
-  $('tabs').innerHTML = TABS.map(([id, l]) => `<button data-a="tab" data-id="${id}" ${ui.tab === id ? 'aria-current="page"' : ''}>${l}</button>`).join('');
-  const v = { home: viewHome, classes: viewClasses, gpa: viewGpa, schedule: viewSchedule, tools: viewTools }[ui.tab] || viewHome;
-  $('view').innerHTML = (storageOk ? '' : '<div class="banner">This browser isn’t letting Orryx save (private browsing can do this). Anything you enter will be lost when you close the tab. Use Download backup in Tools to keep it.</div>') + v();
-  if (key){
-    const n = $('view').querySelector(`[data-key="${CSS.escape(key)}"]`);
-    if (n){ n.focus({ preventScroll: true }); if (selRange) try { n.setSelectionRange(...selRange); } catch (_) {} }
-  }
-}
-let toastTimer;
-function toast(msg){
-  const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
-}
-function arm(key){
-  if (ui.armed === key){ ui.armed = null; return true; }
-  ui.armed = key; render();
-  setTimeout(() => { if (ui.armed === key){ ui.armed = null; render(); } }, 4000);
-  return false;
-}
-
-/* ---------- events ---------- */
-document.addEventListener('pointerdown', () => { pointerDown = true; }, true);
-document.addEventListener('pointerup', () => { pointerDown = false; if (pending) setTimeout(render, 0); }, true);
-document.addEventListener('pointercancel', () => { pointerDown = false; if (pending) setTimeout(render, 0); }, true);
-
-document.addEventListener('change', e => {
-  const el = e.target;
-  if (el.id === 'pasteClass'){ ui.pasteClass = el.value; return; }
-  if (el.id === 'icsShifts'){ ui.icsShifts = el.checked; render(); return; }
-  if (el.id === 'restoreFile') return restore(el);
-  const { s, id, f, t } = el.dataset;
-  if (!s) return;
-  let v = t === 'bool' ? el.checked : t === 'num' ? (el.value.trim() === '' ? null : Number(el.value)) : el.value;
-  if (t === 'num' && v != null && !isFinite(v)) v = null;
-  if (s === 'whatif'){ ui.whatIf[id] = v; requestRender(); return; }
-  if (s === 'imp'){ if (ui.importPreview && ui.importPreview.on) ui.importPreview.on[+id] = v; requestRender(); return; }
-  if (s === 'prow'){ const r = ui.parsed && ui.parsed.rows[+id]; if (r) r[f] = v; requestRender(); return; }
-  let obj = null;
-  if (s === 'class') obj = findClass(id);
-  else if (s === 'cat') obj = findCat(id);
-  else if (s === 'item') obj = findItem(id);
-  else if (s === 'cut') obj = findClass(id)?.cutoffs;
-  else if (s === 'rule') obj = findClass(id)?.replace;
-  else if (s === 'settings') obj = state.settings;
-  if (!obj) return;
-  if (f === 'name' && typeof v === 'string' && !v.trim()) { el.value = obj[f]; return; }
-  if (s === 'cut' && v == null) { el.value = obj[f]; return; }
-  if ((f === 'date' && v && !validDate(v)) || (f === 'time' && v && !validTime(v))) v = '';
-  obj[f] = v;
-  save(); requestRender();
-});
-document.addEventListener('input', e => {
-  const el = e.target;
-  if (el.id === 'pasteText'){ ui.pasteText = el.value; return; }
-  if (el.id === 'importText'){ ui.importText = el.value; return; }
-  if (el.dataset.slider){
-    const c = findClass(el.dataset.slider), out = $('proj-' + el.dataset.slider);
-    if (c && out) out.innerHTML = projText(c, el.value / 100);
-  }
-});
-document.addEventListener('submit', e => {
-  const form = e.target, kind = form.dataset.form;
-  if (!kind) return;
-  e.preventDefault();
-  const fd = new FormData(form), g = k => String(fd.get(k) || '').trim();
-  const num = k => { const v = g(k); return v === '' || !isFinite(Number(v)) ? null : Number(v); };
-  if (kind === 'addClass'){
-    if (!g('name')) return;
-    const c = normalize({ classes: [{ id: uid(), name: g('name'), credits: num('credits') ?? 3 }] }).classes[0];
-    state.classes.push(c); ui.open = c.id; ui.tab = 'classes';
-    toast('Class added. Now add its grading categories.');
-  } else if (kind === 'addItem'){
-    const c = findClass(form.dataset.id);
-    if (!c || !g('name')) return;
-    c.items.push({ id: uid(), name: g('name'), catId: g('catId'), date: validDate(g('date')) ? g('date') : '', time: validTime(g('time')) ? g('time') : '',
-      isExam: fd.get('isExam') === 'on', score: null, possible: num('possible') ?? 100 });
-    toast('Added ' + g('name') + '.');
-  } else if (kind === 'addShift'){
-    const dow = g('dow') === '' ? '' : Number(g('dow')), date = g('date');
-    if (dow === '' && !validDate(date)){ toast('Pick a day it repeats, or a date.'); return; }
-    if (!validTime(g('start')) || !validTime(g('end'))) return;
-    state.shifts.push({ id: uid(), dow, date: dow === '' ? date : '', start: g('start'), end: g('end'), label: g('label') || 'Work' });
-    toast('Shift added.');
-  } else if (kind === 'addBlock'){
-    if (!g('title') || !validDate(g('date')) || !validTime(g('start')) || !validTime(g('end'))) return;
-    state.blocks.push({ id: uid(), title: g('title'), date: g('date'), start: g('start'), end: g('end') });
-    toast('Study block added.');
-  }
-  save(); render();
-  const first = $('view').querySelector(`form[data-form="${kind}"] input[name]`);
-  if (first && kind !== 'addClass') first.focus();
-});
-document.addEventListener('keydown', e => {
-  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.classcard')){ e.preventDefault(); e.target.click(); }
-});
-document.addEventListener('click', e => {
-  const b = e.target.closest('[data-a]');
-  if (!b || b.disabled) return;
-  const a = b.dataset.a, id = b.dataset.id;
-  switch (a){
-    case 'tab': ui.tab = id; if (id !== 'classes') ui.open = null; else ui.open = null; ui.armed = null; window.scrollTo(0, 0); break;
-    case 'open': ui.open = id; window.scrollTo(0, 0); break;
-    case 'back': ui.open = null; break;
-    case 'sample': loadSample(); save(); toast('Example semester loaded. Erase it anytime in Tools.'); break;
-    case 'ask': ui.answer = answer(b.dataset.q, id); break;
-    case 'addCat': { const c = findClass(id); if (c) c.cats.push({ id: uid(), name: c.cats.length ? 'New category' : 'Exams', weight: 0, drop: 0 }); save(); break; }
-    case 'delCat': state.classes.forEach(c => { c.cats = c.cats.filter(k => k.id !== id); c.items.forEach(i => { if (i.catId === id) i.catId = ''; });
-      if (c.replace.finalCat === id) c.replace.finalCat = ''; if (c.replace.targetCat === id) c.replace.targetCat = ''; }); save(); break;
-    case 'delItem': state.classes.forEach(c => { c.items = c.items.filter(i => i.id !== id); }); save(); break;
-    case 'delClass': if (!arm('class:' + id)) return; state.classes = state.classes.filter(c => c.id !== id); delete ui.whatIf[id]; ui.open = null; save(); toast('Class deleted.'); break;
-    case 'delShift': state.shifts = state.shifts.filter(x => x.id !== id); save(); break;
-    case 'delBlock': state.blocks = state.blocks.filter(x => x.id !== id); save(); break;
-    case 'resetWhatIf': ui.whatIf = {}; break;
-    case 'parse': {
-      const c = findClass($('pasteClass')?.value) || state.classes[0];
-      ui.pasteClass = c.id;
-      ui.parsed = { classId: c.id, rows: matchRows(c, parseBlackboard(ui.pasteText || '')) };
-      break;
-    }
-    case 'cancelParse': ui.parsed = null; break;
-    case 'copyPrompt':
-      copyText(AI_PROMPT).then(ok => {
-        if (ok) toast('Prompt copied. Paste it into ChatGPT or Claude.');
-        else { ui.showPrompt = true; render(); toast('Couldn’t copy. Open the prompt below and copy it by hand.'); }
-      });
-      return;
-    case 'readImport': {
-      const t = ($('importText') ? $('importText').value : ui.importText) || '';
-      ui.importText = t;
-      if (!t.trim()){ toast('Paste the reply from ChatGPT or Claude first.'); return; }
-      try { const cl = parseImport(t); ui.importPreview = { classes: cl, on: cl.map(() => true) }; }
-      catch (_) { ui.importPreview = { error: 'Orryx couldn’t read that. Make sure you copied the whole reply, including the { and } at the start and end. If ChatGPT or Claude wrote anything else, ask it: “Reply with only the JSON code block.”' }; }
-      break;
-    }
-    case 'cancelImport': ui.importPreview = null; break;
-    case 'saveImport': {
-      const pv = ui.importPreview; if (!pv || !pv.classes) break;
-      const add = pv.classes.filter((c, i) => pv.on[i]);
-      state.classes.push(...add); save();
-      ui.importPreview = null; ui.importText = ''; ui.tab = 'classes'; ui.open = null; window.scrollTo(0, 0);
-      toast(`Added ${add.length} class${add.length === 1 ? '' : 'es'}. Open each one to check it against the syllabus.`);
-      break;
-    }
-    case 'applyParse': {
-      const p = ui.parsed, c = p && findClass(p.classId);
-      if (!c) { ui.parsed = null; break; }
-      let n = 0;
-      p.rows.forEach(r => {
-        if (!r.on || !isNum(r.score) || !(r.possible > 0)) return;
-        const hit = r.matchId && c.items.find(i => i.id === r.matchId);
-        if (hit){ hit.score = r.score; hit.possible = r.possible; if (r.catId) hit.catId = r.catId; }
-        else c.items.push({ id: uid(), name: (r.name || 'Untitled').slice(0, 80), catId: r.catId, date: '', time: '', isExam: false, score: r.score, possible: r.possible });
-        n++;
-      });
-      save(); ui.parsed = null; ui.pasteText = ''; toast(`Saved ${n} grade${n === 1 ? '' : 's'} to ${c.name}.`);
-      break;
-    }
-    case 'ics': download('orryx-calendar.ics', icsText(), 'text/calendar'); toast('Calendar file downloaded. Open it to add the events.'); return;
-    case 'backup': download(`orryx-backup-${todayStr()}.json`, JSON.stringify(state, null, 2), 'application/json'); toast('Backup downloaded.'); return;
-    case 'restore': $('restoreFile').click(); return;
-    case 'clear': if (!arm('clear')) return; state = blank(); save(); ui.answer = null; ui.whatIf = {}; ui.parsed = null; ui.open = null; toast('Everything erased.'); break;
-    default: return;
-  }
-  render();
-});
-function restore(input){
-  const file = input.files && input.files[0];
-  if (!file) return;
-  const r = new FileReader();
-  r.onload = () => {
-    try {
-      const raw = JSON.parse(r.result);
-      if (!raw || !Array.isArray(raw.classes)) throw new Error();
-      state = normalize(raw); save(); ui.open = null; ui.parsed = null; ui.whatIf = {};
-      toast(`Backup restored: ${state.classes.length} class${state.classes.length === 1 ? '' : 'es'}.`);
-      render();
-    } catch (_) { toast('That file isn’t an Orryx backup.'); }
-    input.value = '';
-  };
-  r.readAsText(file);
-}
-
-render();
 </script>
 </body>
 </html>
