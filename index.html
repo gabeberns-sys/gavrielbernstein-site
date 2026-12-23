@@ -23,7 +23,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Gabe Bernstein","alternateName":"Gavriel Bernstein","url":"https://gavrielbernstein.com/","image":"https://gavrielbernstein.com/gabe.png","email":"mailto:gabe.berns@gmail.com","affiliation":{"@type":"CollegeOrUniversity","name":"Towson University"},"sameAs":["https://www.linkedin.com/in/gabe-bernstein-a59680119/","https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie"]}
 </script>
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');if(location.hash==='#projects')location.replace('/projects/') // old links to the projects section go to the new page</script>
 <style>
 /* COLORS: change these and the whole page follows. The glow color is also set once in the "BLUE GLOW" script. */
 :root{color-scheme:light;--bg:#dfdfda;--ink:#0b0b0c;--mute:#33353a;--blue:#304a82;--rule:1px solid var(--ink);
@@ -114,7 +114,7 @@ header nav{flex:1;display:flex;align-items:center;justify-content:space-between;
     <a class="logo" href="#top">Gabe Bernstein</a>
     <nav aria-label="Main">
       <div class="links" id="links">
-        <a href="#projects">Projects</a><a href="#about">About</a><a class="more" href="#nyc">New York</a><a href="#experience">Experience</a><a href="#essays">Essays</a><a class="more" href="#skills">Skills</a><a class="more" href="#music">Music</a><a href="#contact">Contact</a>
+        <a href="/projects/">Projects</a><a href="#about">About</a><a class="more" href="#nyc">New York</a><a href="#resume">Resume</a><a class="more" href="#skills">Skills</a><a href="#essays">Essays</a><a class="more" href="#music">Music</a><a href="#contact">Contact</a>
       </div>
       <div class="icons">
         <a href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener" aria-label="Résumé" title="Résumé"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M5 2.5h9.5L19 7v14.500H5Z"/><path d="M14 2.500V7.500h5"/><path d="M8.500 12.500h7M8.500 16.500h7" stroke-linecap="round"/></svg></a>
@@ -152,7 +152,7 @@ body.nogl .hint{display:none}
 @media(min-width:860px){#stage{position:absolute;left:54%;right:0;top:9%;bottom:6%;height:auto;margin:0}}
 @media(max-width:859px){.hi{max-width:none}.hi+.btns .btn{flex:1;justify-content:center;white-space:nowrap}}
 </style>
-<noscript><style>.top p:first-child .k::after{content:none}#clock,.menu{display:none!important}.links{display:flex!important;position:static!important;flex-direction:row!important;overflow-x:auto}</style></noscript>
+<noscript><style>.top p:first-child .k::after{content:none}#clock,.menu{display:none!important}.links{display:flex!important;position:static!important;flex-direction:row!important;overflow-x:auto}.links a{flex:none!important;padding:10px 8px!important;font-size:16px!important;border:0!important}</style></noscript>
 <section class="hero" data-shape="brain" data-label="Intro">
   <div class="wrap">
     <div class="top info"><p><span class="k">Based in Towson, MD</span> <b id="clock">--:--:--</b></p><p><svg class="star" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 0c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z"/></svg><span class="k">Status</span> <b>Open to work</b></p></div>
@@ -166,7 +166,7 @@ body.nogl .hint{display:none}
       </div>
     </div>
     <div class="btns">
-      <a class="btn main" href="#projects">See my work</a>
+      <a class="btn main" href="/projects/">See my work</a>
       <a class="btn" href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">Résumé ↗</a>
     </div>
     <div class="now info">
@@ -175,105 +175,6 @@ body.nogl .hint{display:none}
       <p><span class="k">Next</span> <b>New York, summer 2028</b></p>
       <p class="hint">Scroll and watch the shape change</p>
     </div>
-  </div>
-</section>
-
-<!-- PROJECTS: each project is one .pj block. The first two are wide rows, the next three sit side by side. -->
-<style>
-#projects h2{font-size:clamp(50px,8vw,150px)}
-.pgrid{display:grid;gap:clamp(40px,5vw,72px) clamp(24px,2.4vw,44px);margin-top:28px}
-.pj{display:block;text-decoration:none;border-top:var(--rule);padding-top:clamp(18px,2vw,30px)}
-.shot{display:block;width:100%;height:auto;aspect-ratio:16/9}
-.pj h3{font-size:clamp(28px,2.2vw,40px);margin:20px 0 10px}
-.pj p{max-width:54ch}
-.pj .go{margin-top:16px}
-.pj .off{border:0;font-weight:400}
-a.pj:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
-.also{margin-top:clamp(40px,5vw,72px);padding-top:22px;border-top:var(--rule)}
-.also a{font-weight:700;text-underline-offset:4px}
-@media(min-width:760px){
-  .pgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .pj.big{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,4vw,72px);align-items:end}
-  .pj.big:nth-child(2){grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.pj.big:nth-child(2) .shot{order:1}
-  .pj.big h3{font-size:clamp(38px,4.6vw,88px);margin:0 0 18px}
-}
-@media(min-width:1000px){#projects{padding-top:4vh}#projects .spot{min-height:min(520px,60vh)}}
-@media(max-width:759px){
-  .pj:not(.big){display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:start}
-  .pj:not(.big) .shot{margin-top:4px}
-  .pj:not(.big) h3{font-size:24px;margin:0 0 6px}.pj:not(.big) p{font-size:16px;line-height:1.5}
-}
-</style>
-<section id="projects" data-shape="blocks" data-label="Projects">
-  <div class="wrap">
-    <div class="two"><h2>Things I've made</h2><div class="spot"></div></div>
-    <div class="pgrid" id="cards">
-      <a class="pj big" href="https://15minstrategy.com/" target="_blank" rel="noopener">
-        <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
-<defs><linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#142040"/><stop offset=".6" stop-color="#304a82"/><stop offset="1" stop-color="#a9b5cb"/></linearGradient><radialGradient id="mGlow"><stop offset="0" stop-color="#dfdfda" stop-opacity=".75"/><stop offset="1" stop-color="#a9b5cb" stop-opacity="0"/></radialGradient></defs>
-<rect width="640" height="360" fill="url(#mSky)"/><circle cx="478" cy="196" r="210" fill="url(#mGlow)"/>
-<g fill="#f1f1ec" opacity=".7"><circle cx="60" cy="34" r="1.8"/><circle cx="214" cy="26" r="1.4"/><circle cx="342" cy="52" r="1.8"/><circle cx="598" cy="38" r="1.6"/></g>
-<circle cx="478" cy="196" r="112" fill="#dfdfda"/><path d="M478 196V92A104 104 0 0 1 582 196Z" fill="#304a82"/>
-<g stroke="#0b0b0c" stroke-width="6" stroke-linecap="round"><path d="M478 94v10M580 196h-10M376 196h10"/><path d="M478 196V116M478 196H546" stroke-width="8"/></g><circle cx="478" cy="196" r="9" fill="#0b0b0c"/>
-<path d="M0 306Q150 252 330 290T640 270V360H0Z" fill="#0b0b0c"/>
-<g font-size="46" font-weight="600" letter-spacing="-2" fill="#f1f1ec"><text x="34" y="118">Your first</text><text x="34" y="168">15 minutes</text><text x="34" y="218">awake.</text></g>
-        </svg>
-        <div><h3>15 Min Strategy</h3><p>The first 15 minutes you're awake are the most critical part of the day. This is my page for starting them right.</p>
-        <span class="go">Open project ↗</span></div>
-      </a>
-      <a class="pj big" href="https://gavrielbernstein.com/orryx/" target="_blank" rel="noopener">
-        <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
-<defs><radialGradient id="oOrb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#f1f1ec"/><stop offset=".3" stop-color="#7f93bb"/><stop offset=".65" stop-color="#304a82"/><stop offset="1" stop-color="#101a33"/></radialGradient><radialGradient id="oGlow"><stop offset="0" stop-color="#b4bfd3" stop-opacity=".28"/><stop offset="1" stop-color="#b4bfd3" stop-opacity="0"/></radialGradient></defs>
-<rect width="640" height="360" fill="#0b0b0c"/><circle cx="460" cy="180" r="230" fill="url(#oGlow)"/>
-<rect x="36" y="30" width="30" height="30" rx="8" fill="#b4bfd3"/><circle cx="51" cy="46" r="7.5" fill="none" stroke="#0b0b0c" stroke-width="4"/><text x="78" y="53" font-size="23" font-weight="600" fill="#f1f1ec">Orryx</text>
-<g font-size="46" font-weight="600" letter-spacing="-2" fill="#f1f1ec"><text x="34" y="140">Just ask.</text><text x="34" y="190">Orryx has your</text><text x="34" y="240">semester.</text></g>
-<rect x="36" y="276" width="236" height="48" rx="24" fill="#b4bfd3"/><text x="154" y="307" font-size="19" font-weight="600" text-anchor="middle" fill="#0b0b0c">Set up my semester</text>
-<ellipse cx="490" cy="186" rx="134" ry="38" fill="none" stroke="#7085b0" stroke-width="2" transform="rotate(-16 490 186)"/><circle cx="490" cy="186" r="88" fill="url(#oOrb)"/>
-<g stroke="#4a5876" fill="#16181d"><rect x="392" y="40" width="190" height="62" rx="13"/><rect x="432" y="264" width="180" height="62" rx="13"/></g>
-<g font-size="15" fill="#b4bfd3"><text x="408" y="65">Due Thursday</text><text x="448" y="289">Chem 111 final</text></g><g font-size="18" fill="#f1f1ec"><text x="408" y="89">Calc II problem set</text><text x="448" y="313">Need <tspan fill="#b4bfd3" font-weight="600">81%</tspan> for a B</text></g>
-        </svg>
-        <div><h3>Orryx</h3><p>A planner for Towson students that keeps classes, work, money and health in one place. AI helps import each syllabus, so students don't have to enter every due date by hand.</p>
-        <span class="go">Open project ↗</span></div>
-      </a>
-      <a class="pj" href="https://gavrielbernstein.com/optimize-ai/" target="_blank" rel="noopener">
-        <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
-<rect width="640" height="360" fill="#304a82"/><text x="34" y="66" font-size="42" font-weight="600" letter-spacing="-1.5" fill="#f1f1ec">Optimizing AI</text>
-<path d="M34 114a20 20 0 0 1 20-20H320V360H34Z" fill="#0b0b0c"/><path d="M320 94H586a20 20 0 0 1 20 20V360H320Z" fill="#dfdfda"/>
-<g font-size="17" font-weight="600" fill="#f1f1ec"><text x="56" y="132">How long should answers be?</text><text x="56" y="216">How should it sound?</text><text x="56" y="300">What if you're wrong?</text></g>
-<g fill="#dfdfda"><rect x="56" y="145" width="74" height="38" rx="9"/><rect x="56" y="229" width="70" height="38" rx="9"/><rect x="56" y="313" width="146" height="38" rx="9"/></g>
-<g fill="none" stroke="#7085b0"><rect x="138" y="145" width="92" height="38" rx="9"/><rect x="134" y="229" width="98" height="38" rx="9"/></g>
-<g font-size="17" text-anchor="middle"><g fill="#0b0b0c" font-weight="600"><text x="93" y="170">Short</text><text x="91" y="254">Plain</text><text x="129" y="338">Tell me straight</text></g><g fill="#f1f1ec"><text x="184" y="170">Medium</text><text x="183" y="254">Friendly</text></g></g>
-<g fill="#0b0b0c"><text x="344" y="134" font-size="22" font-weight="600">Your instructions</text><g font-size="17"><text x="344" y="170">Keep answers short. Put the</text><text x="344" y="194">answer in the first sentence.</text><text x="344" y="230">If I'm wrong, say so first</text><text x="344" y="254">and explain why.</text></g></g>
-<rect x="344" y="284" width="176" height="46" rx="10" fill="#304a82"/><text x="432" y="313" font-size="18" font-weight="600" text-anchor="middle" fill="#f1f1ec">Copy instructions</text>
-        </svg>
-        <div><h3>Optimizing AI</h3><p>Get better answers from Claude. Build your own custom instructions in a few clicks, or copy one of 20 ready-made prompts for school, writing, decisions and building things.</p>
-        <span class="go">Open project ↗</span></div>
-      </a>
-      <div class="pj">
-        <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
-<rect width="640" height="360" fill="#a9b5cb"/><path d="M60 40 236 58V330L60 312Z" fill="#f1f1ec"/><path d="M236 58 404 40V312L236 330Z" fill="#dfdfda"/><path d="M404 40 580 58V330L404 312Z" fill="#304a82"/>
-<g transform="translate(84 0) skewY(5.8)"><text y="84" font-size="19" font-weight="600" fill="#0b0b0c">Myth</text><g font-size="17" font-weight="600" fill="#0b0b0c"><text y="116">Everyone with</text><text y="142">ASPD is violent.</text></g><path d="M36 190 92 246M92 190 36 246" stroke="#0b0b0c" stroke-width="13" stroke-linecap="round"/></g>
-<g transform="translate(256 0) skewY(-6.1)"><text y="108" font-size="19" font-weight="600" fill="#304a82">Fact</text><g font-size="17" font-weight="600" fill="#0b0b0c"><text y="140">Research says</text><text y="166">otherwise.</text></g><path d="M30 246 54 270 100 214" fill="none" stroke="#304a82" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g>
-<g transform="translate(428 0) skewY(5.8)" fill="#f1f1ec"><g font-family="Bricolage Grotesque,Inter,sans-serif" font-weight="600"><text y="110" font-size="46">ASPD</text><text y="150" font-size="20">Myth vs. Fact</text></g><path d="M0 178H60" stroke="#dfdfda" stroke-width="5"/><g font-size="14"><text y="212">Antisocial</text><text y="234">personality disorder</text></g></g>
-        </svg>
-        <div><h3>ASPD: Myth vs. Fact</h3><p>A group brochure on antisocial personality disorder for my psychopathology course. Many people assume that everyone with ASPD is violent. We took common myths like that one and answered them with research.</p>
-        <span class="go off"><span class="k">Class project</span> <b>PSYC 261</b></span></div>
-      </div>
-      <a class="pj" href="https://gavrielbernstein.com/gratitude-jar/" target="_blank" rel="noopener">
-        <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
-<defs><radialGradient id="jGlow"><stop offset="0" stop-color="#8fa1c4"/><stop offset="1" stop-color="#c9d0db" stop-opacity="0"/></radialGradient></defs>
-<rect width="640" height="360" fill="#c9d0db"/><circle cx="488" cy="196" r="190" fill="url(#jGlow)"/>
-<g font-size="42" font-weight="600" letter-spacing="-1.5" fill="#0b0b0c"><text x="34" y="112">One good thing</text><text x="34" y="160">a day.</text></g>
-<g font-size="19" fill="#33353a"><text x="36" y="202">Write one sentence. Drop it in.</text><text x="36" y="229">Shake the jar on a hard day.</text></g>
-<rect x="36" y="262" width="186" height="52" rx="15" fill="#0b0b0c"/><text x="129" y="295" font-size="20" font-weight="600" text-anchor="middle" fill="#f1f1ec">Start your jar</text>
-<rect x="418" y="54" width="140" height="42" rx="10" fill="#304a82"/><rect x="406" y="94" width="164" height="206" rx="38" fill="#dfdfda" stroke="#304a82" stroke-width="9"/>
-<g><rect x="426" y="262" width="42" height="23" rx="5" fill="#0b0b0c"/><rect x="474" y="264" width="42" height="23" rx="5" fill="#304a82"/><rect x="514" y="246" width="40" height="23" rx="5" fill="#7085b0" transform="rotate(-14 534 257)"/><rect x="430" y="228" width="42" height="23" rx="5" fill="#b4bfd3" transform="rotate(9 451 239)"/><rect x="478" y="226" width="42" height="23" rx="5" fill="#4d659a" transform="rotate(-8 499 237)"/><rect x="452" y="194" width="42" height="23" rx="5" fill="#7085b0" transform="rotate(12 473 205)"/><rect x="500" y="190" width="42" height="23" rx="5" fill="#0b0b0c" transform="rotate(-20 521 201)"/></g>
-        </svg>
-        <div><h3>Gratitude Jar</h3><p>A daily habit tool. Users write down one good thing each day, then shake the jar to bring back an old entry when they need a reminder.</p>
-        <span class="go">Open project ↗</span></div>
-      </a>
-    </div>
-    <p class="also">I also built this website with help from AI. The 3D shape in the background changes as you scroll. <a href="#top">Back to top</a></p>
   </div>
 </section>
 
@@ -300,9 +201,9 @@ a.pj:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-under
         <p>I'm also curious about education, human development, drug development and therapy techniques.</p>
       </div>
       <dl class="facts info">
-        <div><dt class="k">Live web projects shipped</dt><dd data-count="4">4</dd></div>
+        <div><dt class="k">Live web projects shipped</dt><dd>4</dd><!-- change this number by hand when you launch another project --></div>
         <div><dt class="k">B.A. Psychology, expected</dt><dd>May '28</dd></div>
-        <div><dt class="k">Working with customers</dt><dd>3+ yrs</dd></div>
+        <div><dt class="k">Working with customers</dt><dd>6 yrs</dd></div>
       </dl>
     </div>
     <div class="spot"></div>
@@ -326,26 +227,81 @@ a.pj:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-under
   </div>
 </section>
 
-<!-- EXPERIENCE: "dates → job" rows -->
+<!-- RESUME: each group is an <h3> and a list of "dates → job" rows. Copy a whole <li> row to add a job.
+     The printable version lives at /resume/, so change both when a job changes. -->
 <style>
-.tl{list-style:none;margin:clamp(36px,5vh,64px) 0 0;padding:0;border-top:2px solid var(--ink)}
-.tl li{padding:26px 0;border-bottom:var(--rule)}
-.tl h3{font-size:clamp(28px,2.4vw,44px);margin:6px 0 6px}
-.tl time{white-space:nowrap}
-.tl .org{font-weight:700;margin-bottom:10px}
-.tl p{max-width:58ch}
-@media(min-width:1200px){.tl li{display:grid;grid-template-columns:12.5em minmax(0,1fr);gap:0 24px}.tl li>*{grid-column:2}.tl li>time{grid-column:1;grid-row:1/4}.tl h3{margin-top:0}}
+.rintro{margin-top:28px}
+.rintro .who{font-weight:700}
+.rintro a,.tl a{font-weight:700;text-underline-offset:4px}
+#resume h3{font-size:clamp(30px,3vw,56px);letter-spacing:-.025em;margin:clamp(44px,7vh,80px) 0 18px}
+.tl{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.tl>li{padding:24px 0;border-bottom:var(--rule)}
+.tl h4{font:400 clamp(25px,2vw,36px)/1.1 var(--head);letter-spacing:-.015em;margin:6px 0}
+.tl .org{font-weight:700}
+.tl p,.tl ul{max-width:58ch}
+.tl ul{list-style:none;margin:10px 0 0;padding:0}
+.tl ul li{position:relative;padding-left:1.2em}.tl ul li+li{margin-top:8px}
+.tl ul li::before{content:"▪";content:"▪" / "";position:absolute;left:0}
+@media(min-width:1200px){.tl>li{display:grid;grid-template-columns:12.5em minmax(0,1fr);gap:0 24px}.tl>li>*{grid-column:2}.tl>li>time{grid-column:1;grid-row:1/5}.tl h4{margin-top:0}}
 </style>
-<section id="experience" data-shape="cup" data-label="Experience">
+<section id="resume" data-shape="cup" data-label="Resume">
   <div class="wrap two">
     <div>
-      <h2>Where I've worked</h2>
-      <ol class="tl">
-        <li><time class="k">Apr 2026 to now</time><h3>Barista</h3><div class="org">Aveley Farms Coffee Roasters, Maryland</div><p>I prepare drinks and keep service moving during busy shifts. The job takes speed, and customers still expect a friendly experience.</p></li>
-        <li><time class="k">Sep 2025 to Apr 2026</time><h3>Team Member</h3><div class="org">Levain Bakery, Flatiron, NYC</div><p>Served customers at a high-volume bakery where orders had to be fast and accurate. Enjoyed meeting and working with people from all walks of life.</p></li>
-        <li><time class="k">2023 to 2025</time><h3>Concierge, fundraising, and food service</h3><div class="org">New York City</div><p>I worked as a front desk concierge, did fundraising outreach and held several food service jobs. Each one involved talking with and meeting new people every day, which I loved.</p></li>
-        <li><time class="k">B.A. expected May 2028</time><h3>Psychology student</h3><div class="org">Towson University</div><p>Completed coursework includes behavioral statistics, human development, social psychology and psychopathology. Next up are research methods, industrial-organizational psychology and educational psychology.</p></li>
+      <h2>My resume</h2>
+      <div class="lede rintro">
+        <p><span class="who">Gavriel Bernstein</span><br><a href="mailto:gabe.berns@gmail.com">gabe.berns@gmail.com</a> · <a href="https://gavrielbernstein.com/">gavrielbernstein.com</a> · <a href="https://www.linkedin.com/in/gabe-bernstein-a59680119/" target="_blank" rel="noopener">LinkedIn</a></p>
+        <p>Psychology student at Towson University, graduating May 2028. I've worked with customers for six years in cafés, restaurants, retail and assisted living, and I'm moving back to New York after I graduate. Busy shifts don't rattle me. On my own time I build websites and small free tools.</p>
+      </div>
+      <h3>Education</h3>
+      <ol class="tl" role="list">
+        <li><time class="k">Expected Graduation: May&nbsp;2028</time><h4>Towson University</h4><div class="org">Bachelor's degree, Psychology · Junior standing</div><ul role="list"><li>Completed coursework includes behavioral statistics, human development, social psychology and psychopathology.</li><li>Next up are research methods, industrial-organizational psychology and educational psychology.</li></ul></li>
       </ol>
+      <h3>Experience</h3>
+      <ol class="tl" role="list">
+        <li><time class="k">Apr 2026 – Present</time><h4>Barista</h4><div class="org">Aveley Farms Coffee Roasters</div><ul role="list"><li>Make espresso and brewed drinks to recipe and keep service quick and friendly.</li><li>Keep the bar stocked and clean so it doesn't fall apart when it gets busy.</li></ul></li>
+        <li><time class="k">Sep 2025 – Apr 2026</time><h4>Retail Team Member</h4><div class="org">Levain Bakery · New York, NY</div><ul role="list"><li>Worked full time doing baking, barista and cashier shifts at one of the busiest bakeries in Manhattan.</li><li>Handled upset customers calmly and kept the line moving during rushes, which at Levain was most of the day.</li></ul></li>
+        <li><time class="k">Jul 2025 – Sep 2025</time><h4>Fundraiser</h4><div class="org">The Nature Conservancy · New York, NY</div><ul role="list"><li>Talked with people face to face, full time, and got them to sign up as donors for conservation work.</li></ul></li>
+        <li><time class="k">Mar 2024 – Dec 2024</time><h4>Concierge</h4><div class="org">Sunrise East 56 (Assisted Living) · New York, NY</div><ul role="list"><li>Ran the front desk and checked in visitors. I kept the records in Excel and a few other admin tools.</li><li>Planned and led weekly programs for residents, and more of them started showing up.</li></ul></li>
+      </ol>
+      <h3>Earlier Experience</h3>
+      <ol class="tl" role="list">
+        <li><time class="k">2023 – 2024</time><p><b>Associate, Izzy's Smokehouse:</b> carved meat and worked server and cashier shifts</p></li>
+        <li><time class="k">2021 – 2022</time><p><b>Associate, Croustille Café:</b> opened the store, supervised staff and handled the cash</p></li>
+        <li><time class="k">2020 – 2021</time><p><b>Cashier, Shoppers Food &amp; Grocery</b></p></li>
+      </ol>
+      <h3>Projects</h3>
+      <ol class="tl" role="list">
+        <li><time class="k">Fall 2026</time><h4>ASPD: Myth vs. Fact (Group Project)</h4><div class="org">PSYC 261 Psychopathology · Towson University</div><ul role="list"><li>Made a trifold brochure with two classmates about antisocial personality disorder and the stigma people with it face. We took common myths and answered each one with what the research says, using sources like BJPsych Open and World Psychiatry.</li></ul></li>
+        <li><time class="k">2026 – Present</time><h4>Independent Web Builder</h4><ul role="list"><li>I run <a href="https://gavrielbernstein.com/">gavrielbernstein.com</a> and <a href="https://15minstrategy.com/" target="_blank" rel="noopener">15minstrategy.com</a> myself. I bought the domains and set up the hosting and DNS, and I use AI to help write the code.</li><li>Free tools I've launched: <a href="https://gavrielbernstein.com/orryx/" target="_blank" rel="noopener">Orryx</a> (a semester planner for Towson students), Semester Zen (a grade planner), Gratitude Jar and Daily Reflection.</li></ul></li>
+        <li><time class="k">Ongoing</time><h4>Musician</h4><ul role="list"><li>I write and record my own songs and put them out on <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Spotify</a>.</li></ul></li>
+      </ol>
+      <h3>Volunteer</h3>
+      <ol class="tl" role="list">
+        <li><time class="k">2016 – 2020</time><p><b>Youth Soccer Coach &amp; Referee, Hapoel Soccer:</b> coached and reffed kids from preschool through 8th grade</p></li>
+        <li><time class="k">2016 – 2020</time><p><b>Volunteer, Baltimore Humane Society:</b> 80+ hours taking care of animals and helping with outreach</p></li>
+      </ol>
+    </div>
+    <div class="spot"></div>
+  </div>
+</section>
+
+<!-- SKILLS: each group reads as one line, "People → this ▪ that" -->
+<style>
+.sk{margin-top:clamp(36px,5vh,64px);font-size:clamp(20px,1.6vw,30px);line-height:1.4}
+.sk>div{padding:22px 0;border-top:var(--rule)}
+.sk h3{display:inline;font:400 1em/1.4 Inter,system-ui,sans-serif;letter-spacing:0}
+.sk ul{display:inline;list-style:none;margin:0;padding:0;font-weight:700}
+.sk li{display:inline}.sk li:not(:last-child)::after{content:" ▪ ";content:" ▪ " / "";font-weight:400}
+</style>
+<section id="skills" data-shape="orbit" data-label="Skills">
+  <div class="wrap two flip">
+    <div>
+      <h2>What I'm good at</h2>
+      <div class="sk" id="skills-list">
+        <div><h3 class="k">People</h3> <ul role="list"><li>Customer service under pressure</li><li>Conflict resolution</li><li>Cash handling</li><li>Barista and baking</li><li>Team leadership</li><li>Clear, friendly communication</li><li>Fundraising and outreach</li><li>Teamwork on busy shifts</li></ul></div>
+        <div><h3 class="k">Psychology</h3> <ul role="list"><li>Writing from research sources</li><li>Explaining research in plain language</li><li>Behavioral statistics</li></ul></div>
+        <div><h3 class="k">Technical</h3> <ul role="list"><li>Website design and launch</li><li>AI-assisted development (HTML, CSS, JavaScript)</li><li>3D on the web (Three.js)</li><li>GitHub and GitHub Pages</li><li>Domains and DNS</li><li>Microsoft Excel</li></ul></div>
+      </div>
     </div>
     <div class="spot"></div>
   </div>
@@ -361,7 +317,7 @@ a.pj:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-under
 .essay:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
 </style>
 <section id="essays" data-shape="book" data-label="Essays">
-  <div class="wrap two flip">
+  <div class="wrap two">
     <div>
       <h2>Things I've written</h2>
       <a class="essay" href="/essays/essay-name/">
@@ -370,28 +326,6 @@ a.pj:hover h3{text-decoration:underline;text-decoration-thickness:2px;text-under
         <p>Ted Kaczynski warned in 1995 that people would drift into depending on machines. I check that warning against what AI is doing now, and explain why his case for revolution fails.</p>
         <span class="go">Read essay</span>
       </a>
-    </div>
-    <div class="spot"></div>
-  </div>
-</section>
-
-<!-- SKILLS: each group reads as one line, "People → this ▪ that" -->
-<style>
-.sk{margin-top:clamp(36px,5vh,64px);font-size:clamp(20px,1.6vw,30px);line-height:1.4}
-.sk>div{padding:22px 0;border-top:var(--rule)}
-.sk h3{display:inline;font:400 1em/1.4 Inter,system-ui,sans-serif;letter-spacing:0}
-.sk ul{display:inline;list-style:none;margin:0;padding:0;font-weight:700}
-.sk li{display:inline}.sk li:not(:last-child)::after{content:" ▪ ";content:" ▪ " / "";font-weight:400}
-</style>
-<section id="skills" data-shape="orbit" data-label="Skills">
-  <div class="wrap two">
-    <div>
-      <h2>What I'm good at</h2>
-      <div class="sk" id="skills-list">
-        <div><h3 class="k">People</h3> <ul role="list"><li>Customer service under pressure</li><li>Clear, friendly communication</li><li>Fundraising and outreach</li><li>Teamwork on busy shifts</li></ul></div>
-        <div><h3 class="k">Psychology</h3> <ul role="list"><li>Writing from research sources</li><li>Explaining research in plain language</li><li>Behavioral statistics</li></ul></div>
-        <div><h3 class="k">Building</h3> <ul role="list"><li>Website design and launch</li><li>AI-assisted development</li><li>3D on the web (Three.js)</li><li>GitHub Pages, domains and DNS</li></ul></div>
-      </div>
     </div>
     <div class="spot"></div>
   </div>
@@ -476,10 +410,6 @@ const glow=window.__glow={get r(){return size/2},
 </script>
 <script>
 {
-// live project count counts the project cards that open a live site
-const countEl=document.querySelector('[data-count]');
-if(countEl){const live=document.querySelectorAll('#cards a[target="_blank"]').length;countEl.dataset.count=live;countEl.textContent=live}
-
 // the header is see-through at the very top, then turns solid so text never shows behind it
 const hdr=document.getElementById('hdr'),head=()=>hdr.classList.toggle('solid',scrollY>8||links.classList.contains('open'));
 const menu=document.getElementById('menu'),links=document.getElementById('links');
