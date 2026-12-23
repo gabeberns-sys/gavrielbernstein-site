@@ -15,40 +15,48 @@
 <meta property="og:image:alt" content="Gabe Bernstein smiling">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:image" content="https://gavrielbernstein.com/gabe.png">
-<meta name="theme-color" content="#0b0908">
+<meta name="theme-color" content="#20120a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0908'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='700' text-anchor='middle' fill='%23e6ad82'%3EGB%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Person","name":"Gabe Bernstein","alternateName":"Gavriel Bernstein","url":"https://gavrielbernstein.com/","image":"https://gavrielbernstein.com/gabe.png","email":"mailto:gabe.berns@gmail.com","affiliation":{"@type":"CollegeOrUniversity","name":"Towson University"},"sameAs":["https://www.linkedin.com/in/gabe-bernstein-a59680119/","https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie"]}
 </script>
 <script>document.documentElement.classList.add('js')</script>
 <style>
-:root{color-scheme:dark;--bg:#0b0908;--ink:#f7f1e6;--mute:#c6bcae;--line:rgba(255,255,255,.11);--card:rgba(22,18,15,.74);--main:#eadcc3;--on:#17110c;--accent:#e6ad82}
+/* COLORS: change these and the whole page follows */
+:root{color-scheme:dark;--bg:#20120a;--field:#341d11;--ink:#f8eedc;--mute:#d3bfa8;--line:rgba(248,238,220,.17);--cream:#f0dfc2;--on:#24130a;--on2:#694630;--copper:#e8935a}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
-body.nogl{background:radial-gradient(60% 50% at 75% 40%,#4a3320,transparent),var(--bg)}
-h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0;letter-spacing:-.02em}
-a{color:inherit}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+body.nogl{background:radial-gradient(60% 50% at 75% 40%,#5a3018,transparent),var(--bg)}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.06;margin:0;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(36px,5vw,68px)}
+p{margin:0}a{color:inherit}
 #gl{position:fixed;top:0;left:0;width:100%;height:100vh;height:100lvh;z-index:0;display:block}
-header,main,footer,.rail,.bar{position:relative;z-index:2}
-.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,44px)}
-.col{width:min(620px,100%)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(22px,3.6vw,40px);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.kick{color:var(--accent);font-weight:600;font-size:15px;margin-bottom:14px}
-.rv{transition:opacity .8s ease,transform .8s ease}
-.js .rv{opacity:0;transform:translateY(22px)}
-.js .rv.in{opacity:1;transform:none}
-a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.chips span{padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);font-size:15px}
-.skip{position:fixed;left:12px;top:-60px;z-index:10;padding:10px 16px;border-radius:10px;background:var(--main);color:var(--on);font-weight:600;text-decoration:none;transition:top .2s}
-.skip:focus{top:12px}
+main,footer{position:relative;z-index:2}
+.wrap{width:100%;max-width:1328px;margin:0 auto;padding:0 clamp(20px,4vw,44px)}
+section{padding:15vh 0}
+@media(max-width:999px){section{padding:18vh 0}#experience{padding-top:36vh}}
+.lede{color:var(--mute);max-width:56ch}.lede p+p{margin-top:16px}.lede b{color:var(--ink);font-weight:600}
+a:focus-visible,button:focus-visible{outline:2px solid var(--copper);outline-offset:4px}
 main:focus{outline:none}
-@media(max-width:760px){.card,.stat,.tl li,.pj{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:rgba(22,18,15,.92)!important}.card.music{background-color:#16120f!important}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.js .rv{opacity:1;transform:none}}
+/* .two = words on one side, an empty .spot for the 3D shape on the other. Add .flip to swap sides. */
+.spot{display:none}
+@media(min-width:1000px){
+  .two{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:0 clamp(48px,6vw,96px);align-items:center}
+  .two.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}.two.flip .spot{order:-1}
+  .spot{display:block;align-self:stretch;min-height:min(620px,72vh)}
+}
+.skip{position:fixed;left:12px;top:-60px;z-index:10;padding:10px 16px;border-radius:8px;background:var(--cream);color:var(--on);font-weight:600;text-decoration:none;transition:top .2s}
+.skip:focus{top:12px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:0 22px;border-radius:8px;font-weight:600;text-decoration:none;border:1px solid rgba(248,238,220,.38);background:var(--bg);transition:background .2s,border-color .2s}
+.btn:hover{border-color:var(--ink);background:var(--field)}
+.btn.main{background:var(--copper);border-color:var(--copper);color:var(--on)}
+.btn.main:hover{background:var(--cream);border-color:var(--cream)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -56,31 +64,32 @@ main:focus{outline:none}
 <canvas id="gl" aria-hidden="true"></canvas>
 
 <style>
-.bar{position:fixed;top:0;left:0;height:2px;width:0;background:var(--main);z-index:5}
-header{position:sticky;top:0;background:rgba(11,9,8,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:4}
-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
-.logo{font-family:Fraunces,serif;font-weight:600;font-size:20px;text-decoration:none;white-space:nowrap}
-@media(max-width:350px){.logo{font-size:18px}header .wrap{gap:8px}}
-header nav{display:flex;gap:2px;align-items:center}
-.links{display:flex;gap:2px;align-items:center}
-header nav a{text-decoration:none;color:var(--mute);font-size:15px;padding:10px 12px;border-radius:8px;white-space:nowrap}
-header nav a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
-header nav .cta{color:var(--on);background:var(--main);font-weight:600;margin-left:6px}
-header nav .cta:hover{background:var(--accent);color:var(--on)}
-.menu{display:none;align-items:center;justify-content:center;width:44px;height:44px;margin-left:6px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
-@media(max-width:980px){
+.bar{position:fixed;top:0;left:0;height:3px;width:0;background:var(--copper);z-index:5}
+header{position:sticky;top:0;background:rgba(32,18,10,.985);border-bottom:1px solid var(--line);z-index:4}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;height:64px}
+.logo{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:21px;text-decoration:none;white-space:nowrap}
+@media(max-width:350px){.logo{font-size:18px}}
+header nav,.links{display:flex;gap:4px;align-items:center}
+header nav a{text-decoration:none;color:var(--mute);font-size:16px;padding:10px 12px;border-radius:8px;white-space:nowrap}
+header nav a:hover{color:var(--ink);background:var(--field)}
+header nav .cta{color:var(--on);background:var(--cream);font-weight:600;margin-left:8px}
+header nav .cta:hover{background:var(--copper);color:var(--on)}
+/* .more = links that only show in the phone menu */
+.links .more{display:none}
+.menu{display:none;align-items:center;justify-content:center;width:44px;height:44px;margin-left:4px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:20px;cursor:pointer}
+@media(max-width:860px){
   .menu{display:inline-flex}
-  .links{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:8px clamp(18px,4vw,44px) 14px;background:rgba(11,9,8,.97);border-bottom:1px solid var(--line)}
-  .links.open{display:flex}
-  header nav .links a{padding:14px 12px;font-size:17px;color:var(--ink)}
+  .links{display:none;position:absolute;top:64px;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:6px 20px 18px;background:var(--bg);border-bottom:1px solid var(--line);max-height:calc(100svh - 64px);overflow-y:auto}
+  .links.open{display:flex}.links .more{display:block}
+  header nav .links a{padding:11px 0;font:600 24px/1.25 Fraunces,Georgia,serif;color:var(--ink);border-radius:0}
 }
-.rail{position:fixed;right:clamp(14px,2vw,28px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:12px;z-index:3}
-.rail a{display:flex;align-items:center;justify-content:flex-end;gap:10px;text-decoration:none;color:var(--mute);font-size:13px;min-height:22px}
-.rail span{opacity:0;transition:opacity .3s}
-.rail i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3);transition:all .3s}
-.rail a:hover span,.rail a:focus-visible span,.rail a.on span{opacity:1}
-.rail a.on{color:var(--ink)}.rail a.on i{background:var(--main);transform:scale(1.5)}
-@media(max-width:1000px){.rail{display:none}}
+.rail{position:fixed;right:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:6px;z-index:3}
+.rail a{display:flex;align-items:center;justify-content:flex-end;gap:10px;text-decoration:none;color:var(--ink);font-size:14px;min-height:26px;min-width:26px;padding-right:4px}
+.rail span{position:absolute;right:26px;padding:3px 10px;border-radius:6px;background:var(--field);opacity:0;pointer-events:none;white-space:nowrap}
+.rail a:hover span,.rail a:focus-visible span{opacity:1}
+.rail i{width:8px;height:8px;border-radius:50%;background:#8d6f58;transition:transform .3s,background .3s}
+.rail a.on i{background:var(--copper);transform:scale(1.5)}
+@media(max-width:999px){.rail{display:none}}
 </style>
 <div class="bar" id="bar"></div>
 <header>
@@ -88,7 +97,7 @@ header nav .cta:hover{background:var(--accent);color:var(--on)}
     <a class="logo" href="#top">Gabe Bernstein</a>
     <nav aria-label="Main">
       <div class="links" id="links">
-        <a href="/designs/" target="_blank" rel="noopener">Designs ↗</a><a href="#projects">Projects</a><a href="#about">About</a><a href="#nyc">New York</a><a href="#experience">Experience</a><a href="#essays">Essays</a><a href="#skills">Skills</a><a href="#music">Music</a>
+        <a href="#projects">Projects</a><a href="#about">About</a><a class="more" href="#nyc">New York</a><a href="#experience">Experience</a><a href="#essays">Essays</a><a class="more" href="#skills">Skills</a><a class="more" href="#music">Music</a><a href="/designs/" target="_blank" rel="noopener">Designs ↗</a>
       </div>
       <a class="cta" href="#contact">Contact</a>
       <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links">☰</button>
@@ -99,113 +108,70 @@ header nav .cta:hover{background:var(--accent);color:var(--on)}
 
 <main id="top" tabindex="-1">
 <style>
-section{padding:16vh 0}
-.hero{min-height:calc(100svh - 64px);display:grid;align-items:center;padding:8vh 0 12vh}
-.route{display:inline-flex;gap:10px;align-items:center;font-weight:600;font-size:14px;padding:7px 15px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);margin-bottom:28px}
-.route b{color:var(--accent)}
-.hero .wrap{width:100%}
-.hero h1{font-size:clamp(44px,7.2vw,92px);max-width:12ch}
-.hero h1 em{font-style:italic;color:var(--accent)}
-.hero p{font-size:clamp(17px,1.6vw,20px);color:var(--mute);max-width:46ch;margin:26px 0 34px}
-.hero p b{color:var(--ink);font-weight:600}
-.btns{display:flex;flex-wrap:wrap;gap:12px}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;border:1px solid var(--line);background:rgba(255,255,255,.05);transition:transform .2s,background .2s,border-color .2s}
-.btn:hover{transform:translateY(-1px);border-color:var(--ink)}
-.btn.main{background:var(--main);border-color:var(--main);color:var(--on)}
-.btn.main:hover{background:var(--accent);color:var(--on);border-color:var(--accent)}
-.hint{margin-top:40px;color:var(--mute);font-size:14px;display:flex;align-items:center;gap:10px}
-.hint i{display:block;width:1px;height:34px;background:linear-gradient(var(--accent),transparent)}
+.hero{min-height:calc(100svh - 64px);display:grid;align-items:center;padding:40px 0}
+.hero h1{font-size:clamp(46px,min(7.4vw,13vh),112px);line-height:.98;letter-spacing:-.03em}
+.hero h1 em{font-style:italic;font-weight:500;color:var(--copper)}
+.hi{display:grid;grid-template-columns:112px minmax(0,1fr);gap:22px;align-items:start;margin:clamp(26px,4.5vh,44px) 0 clamp(24px,4vh,36px)}
+.hi img{width:112px;height:140px;object-fit:cover;border-radius:8px;background:var(--field)}
+.hi p{color:var(--mute);max-width:50ch}.hi p+p{margin-top:10px;color:var(--ink);font-weight:500}.hi b{color:var(--ink);font-weight:600}
+.hint{margin-top:26px;color:var(--mute);font-size:15px}
 body.nogl .hint{display:none}
-/* today panel: clock, weather, news */
-#stage{pointer-events:none;min-height:210px}
-.day{display:grid;gap:10px;align-content:center}
-.dc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.hero .day .sm{margin:0;max-width:none;font-size:13px;line-height:1.4;color:var(--mute)}
-.tm{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:36px;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tm small{font-size:16px;margin-left:6px;color:var(--accent)}
-/* live dot: sits beside the clock, outside #tm, because the clock script rewrites #tm */
-.clk{display:flex;align-items:center;gap:11px}
-.live{position:relative;flex:none;width:10px;height:10px;border-radius:50%;background:#35e06f;box-shadow:0 0 8px rgba(53,224,111,.65);animation:live 2s ease-in-out infinite}
-.live::after{content:"";position:absolute;inset:-5px;border-radius:50%;background:radial-gradient(circle,rgba(53,224,111,.5),transparent 70%)}
-@keyframes live{0%,100%{opacity:1}50%{opacity:.3}}
-.dt{font-size:14.5px;font-weight:600;line-height:1.4}
-.wx{margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
-.wx .now{font-size:15px;line-height:1.35}.wx .now b{font-size:18px;font-weight:600;margin-right:7px}
-.wx dl{display:flex;flex-wrap:wrap;gap:2px 14px;margin:3px 0;font-size:14px;line-height:1.45}
-.wx dl div{display:flex;gap:5px}.wx dt{color:var(--mute)}.wx dd{margin:0;font-weight:600}
-.day h2{font-size:18px;letter-spacing:-.01em}
-.day ol{list-style:none;margin:4px 0 0;padding:0}
-.day li{padding:7px 0;border-top:1px solid var(--line)}.day li:first-child{border:0}
-.day li a{display:block;font-size:14.5px;line-height:1.32;font-weight:500;text-decoration:none}
-.day li a:hover{text-decoration:underline}
-.day li span{display:block;font-size:13px;line-height:1.35;color:var(--accent)}
-.day button{margin-top:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
-@media(max-width:759px){
-  .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-  .day li a{font-size:16px}.day li{padding:10px 0}
-  .dc{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(22,18,15,.92)}
-}
-@media(min-width:760px){
-  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,1fr);gap:20px 0}
-  .day{grid-column:1/-1;grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:start}
-}
-@media(min-width:1001px) and (max-width:1179px){.hero .wrap{padding-right:92px}}
-@media(min-width:1180px){
-  .hero{padding:3vh 0 5vh}
-  .hero .wrap{grid-template-columns:minmax(0,480px) minmax(0,1fr) 296px;padding-right:max(44px,calc(100px - (100vw - 1240px)/2))}
-  .hero h1{font-size:clamp(50px,min(5.3vw,10vh),80px)}
-  .day{grid-column:auto;grid-template-columns:minmax(0,1fr)}
-  .hero .col>p{margin:22px 0 26px}.route{margin-bottom:22px}.hint{margin-top:26px}
-}
-@media(min-width:1180px) and (max-height:760px){.dc{padding:10px 14px}.tm{font-size:31px}.day li{padding:5px 0}.day li a{font-size:14px;line-height:1.28}.wx{margin-top:7px;padding-top:7px}}
-body.nogl #stage{min-height:0}
+#stage{pointer-events:none;height:300px;margin-top:20px}
+body.nogl #stage{display:none}
+@media(min-width:760px){.hero .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:center;gap:24px}#stage{height:min(70vh,780px);margin:0}}
+@media(max-width:520px){.hi{display:block}.hi::after{content:'';display:block;clear:both}.hi img{float:left;width:92px;height:116px;margin:6px 16px 6px 0}.hero .btn{flex:1;justify-content:center}}
 </style>
 <section class="hero" data-shape="brain" data-label="Intro">
-  <div class="wrap"><div class="col">
-    <div class="route rv">Towson, MD <b>→</b> New York, NY</div>
-    <h1 class="rv">I study how people think, then I <em>build</em> for them.</h1>
-    <p class="rv">Hi, I'm Gavriel. Most people call me Gabe. I'm a psychology major at <b>Towson University</b>, graduating in <b>May 2028</b>. I also design and build websites, a skill I taught myself with help from AI tools.</p>
-    <div class="btns rv">
-      <a class="btn main" href="#projects">See my work</a>
-      <a class="btn" href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">Résumé ↗</a>
-    </div>
-    <div class="hint rv"><i></i>Scroll and watch the shape change</div>
+  <div class="wrap">
+    <div>
+      <h1>I study how people think, then I <em>build</em> for them.</h1>
+      <div class="hi">
+        <img src="/gabe.png" alt="Gabe Bernstein" width="112" height="140" onerror="this.style.display='none';this.parentNode.style.display='block'">
+        <div>
+          <p>Hi, I'm Gavriel. Most people call me Gabe. I'm a psychology major at <b>Towson University</b>, graduating in <b>May 2028</b>. I also design and build websites, a skill I taught myself with help from AI tools.</p>
+          <p>I'm looking for an internship or part-time work now, ideally in research or data collection.</p>
+        </div>
+      </div>
+      <div class="btns">
+        <a class="btn main" href="#projects">See my work</a>
+        <a class="btn" href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">Résumé ↗</a>
+      </div>
+      <p class="hint">Scroll and watch the shape change</p>
     </div>
     <div id="stage" aria-hidden="true"></div>
-    <aside class="day rv" aria-label="Today in New York">
-      <div class="dc">
-        <div class="clk"><div class="tm" id="tm">--:--</div><i class="live" aria-hidden="true"></i></div><div class="dt" id="dt"></div><p class="sm">New York time</p>
-        <div class="wx" id="wx" aria-live="polite"><p class="sm">Loading New York weather…</p></div>
-      </div>
-      <div class="dc">
-        <h2>Top news today</h2>
-        <div id="news" aria-live="polite"><p class="sm">Loading headlines…</p></div>
-      </div>
-    </aside>
-    <noscript><style>.day,#stage{display:none!important}</style></noscript>
   </div>
 </section>
 
-
+<!-- PROJECTS: each project is one .pj block. The first two are large, the next three are small. -->
 <style>
-.pgrid{display:grid;gap:10px;margin-top:22px}
-.pj{display:flex;flex-direction:column;gap:8px;padding:26px;border-radius:20px;border:1px solid var(--line);background:var(--card);text-decoration:none;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .3s,border-color .3s}
-a.pj:hover{transform:translateY(-3px);border-color:var(--accent)}
-.shot{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:12px;margin-bottom:10px}
-.pj .tag{font-size:13px;font-weight:600;color:var(--accent)}
-.pj h3{font-size:clamp(24px,2.6vw,30px)}
-.pj p{margin:0;color:var(--mute)}
-.pj .go{font-weight:600;margin-top:6px}
-.pj .go.off{color:var(--mute);font-weight:500;font-size:14px}
-.pj.big{background:var(--main)!important;border-color:var(--main);color:var(--on)}
-.pj.big .tag,.pj.big p{color:var(--on)}
-.pj.big:hover{border-color:var(--accent)}
+.pgrid{display:grid;gap:44px 28px;margin-top:28px}
+.pj{display:block;text-decoration:none}
+.shot{display:block;width:100%;height:auto;aspect-ratio:16/9;border-radius:8px}
+.pj h3{font-size:26px;margin:20px 0 8px}
+.pj p{color:var(--mute);max-width:54ch}
+.pj .go{display:inline-block;margin-top:12px;font-weight:600;border-bottom:2px solid var(--copper);padding-bottom:2px}
+.pj .off{border:0;color:var(--mute);font-weight:500}
+a.pj:hover .go{color:var(--copper)}
+.pj.big h3{font-size:clamp(30px,3.4vw,46px)}
+.also{margin-top:56px;padding-top:22px;border-top:1px solid var(--line);color:var(--mute);max-width:none}
+.also a{color:var(--ink);font-weight:600;text-decoration-color:var(--copper);text-underline-offset:4px;text-decoration-thickness:2px}
+@media(min-width:760px){
+  .pgrid{grid-template-columns:repeat(12,minmax(0,1fr))}
+  .pj{grid-column:span 4}.pj.big{grid-column:span 5}.pj.big:first-child{grid-column:span 7}
+}
+@media(min-width:1000px){#projects{padding-top:4vh}#projects .spot{min-height:min(520px,60vh)}}
+@media(max-width:759px){
+  .pj:not(.big){display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;align-items:start}
+  .pj:not(.big) .shot{margin-top:4px;border-radius:5px}
+  .pj:not(.big) h3{font-size:22px;margin:0 0 6px}.pj:not(.big) p{font-size:16px;line-height:1.5}
+  .pgrid{gap:36px}
+}
 </style>
 <section id="projects" data-shape="grid" data-label="Projects">
-  <div class="wrap"><div class="col">
-    <div class="card head rv"><div class="kick">Projects</div><h2>Things I've made</h2></div>
+  <div class="wrap">
+    <div class="two"><h2>Things I've made</h2><div class="spot"></div></div>
     <div class="pgrid" id="cards">
-      <a class="pj rv big" href="https://15minstrategy.com/" target="_blank" rel="noopener">
+      <a class="pj big" href="https://15minstrategy.com/" target="_blank" rel="noopener">
         <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
 <defs><linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a4a"/><stop offset=".6" stop-color="#5a4a9c"/><stop offset="1" stop-color="#ff9d6b"/></linearGradient><radialGradient id="mGlow"><stop offset="0" stop-color="#ffdf9a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb56b" stop-opacity="0"/></radialGradient></defs>
 <rect width="640" height="360" fill="url(#mSky)"/><circle cx="478" cy="196" r="210" fill="url(#mGlow)"/>
@@ -215,10 +181,10 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--accent)}
 <path d="M0 306Q150 252 330 290T640 270V360H0Z" fill="#1c1a45"/>
 <g font-size="46" font-weight="600" letter-spacing="-2" fill="#fff"><text x="34" y="118">Your first</text><text x="34" y="168">15 minutes</text><text x="34" y="218">awake.</text></g>
         </svg>
-        <span class="tag">Morning routine</span><h3>15 Min Strategy</h3><p>The first 15 minutes you're awake are the most critical part of the day. This is my page for starting them right.</p>
-        <span class="go">Open project ↗</span>
+        <div><h3>15 Min Strategy</h3><p>The first 15 minutes you're awake are the most critical part of the day. This is my page for starting them right.</p>
+        <span class="go">Open project ↗</span></div>
       </a>
-      <a class="pj rv" href="https://gavrielbernstein.com/orryx/" target="_blank" rel="noopener">
+      <a class="pj big" href="https://gavrielbernstein.com/orryx/" target="_blank" rel="noopener">
         <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
 <defs><radialGradient id="oOrb" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff0b8"/><stop offset=".3" stop-color="#ffd04a"/><stop offset=".65" stop-color="#e0a000"/><stop offset="1" stop-color="#4d3200"/></radialGradient><radialGradient id="oGlow"><stop offset="0" stop-color="#ffbb00" stop-opacity=".28"/><stop offset="1" stop-color="#ffbb00" stop-opacity="0"/></radialGradient></defs>
 <rect width="640" height="360" fill="#0e1011"/><circle cx="460" cy="180" r="230" fill="url(#oGlow)"/>
@@ -229,10 +195,10 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--accent)}
 <g stroke="#343a42" fill="#191d22"><rect x="392" y="40" width="190" height="62" rx="13"/><rect x="432" y="264" width="180" height="62" rx="13"/></g>
 <g font-size="15" fill="#aaa79f"><text x="408" y="65">Due Thursday</text><text x="448" y="289">Chem 111 final</text></g><g font-size="18" fill="#f7f2e6"><text x="408" y="89">Calc II problem set</text><text x="448" y="313">Need <tspan fill="#ffcf4d" font-weight="600">81%</tspan> for a B</text></g>
         </svg>
-        <span class="tag">Student planner</span><h3>Orryx</h3><p>A planner for Towson students that keeps classes, work, money and health in one place. AI helps import each syllabus, so students don't have to enter every due date by hand.</p>
-        <span class="go">Open project ↗</span>
+        <div><h3>Orryx</h3><p>A planner for Towson students that keeps classes, work, money and health in one place. AI helps import each syllabus, so students don't have to enter every due date by hand.</p>
+        <span class="go">Open project ↗</span></div>
       </a>
-      <a class="pj rv" href="https://gavrielbernstein.com/optimize-ai/" target="_blank" rel="noopener">
+      <a class="pj" href="https://gavrielbernstein.com/optimize-ai/" target="_blank" rel="noopener">
         <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
 <rect width="640" height="360" fill="#06070b"/><text x="34" y="66" font-size="42" font-weight="600" letter-spacing="-1.5" fill="#fff">Optimizing AI</text>
 <path d="M34 114a20 20 0 0 1 20-20H320V360H34Z" fill="#12151d"/><path d="M320 94H586a20 20 0 0 1 20 20V360H320Z" fill="#cfc6ff"/>
@@ -243,20 +209,20 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--accent)}
 <g fill="#15122a"><text x="344" y="134" font-size="22" font-weight="600">Your instructions</text><g font-size="17"><text x="344" y="170">Keep answers short. Put the</text><text x="344" y="194">answer in the first sentence.</text><text x="344" y="230">If I'm wrong, say so first</text><text x="344" y="254">and explain why.</text></g></g>
 <rect x="344" y="284" width="176" height="46" rx="10" fill="#ff7a59"/><text x="432" y="313" font-size="18" font-weight="600" text-anchor="middle" fill="#15122a">Copy instructions</text>
         </svg>
-        <span class="tag">AI tool</span><h3>Optimizing AI</h3><p>Get better answers from Claude. Build your own custom instructions in a few clicks, or copy one of 20 ready-made prompts for school, writing, decisions and building things.</p>
-        <span class="go">Open project ↗</span>
+        <div><h3>Optimizing AI</h3><p>Get better answers from Claude. Build your own custom instructions in a few clicks, or copy one of 20 ready-made prompts for school, writing, decisions and building things.</p>
+        <span class="go">Open project ↗</span></div>
       </a>
-      <div class="pj rv">
+      <div class="pj">
         <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
 <rect width="640" height="360" fill="#dfe6ea"/><path d="M60 40 236 58V330L60 312Z" fill="#fff"/><path d="M236 58 404 40V312L236 330Z" fill="#f3f0e8"/><path d="M404 40 580 58V330L404 312Z" fill="#17505a"/>
 <g transform="translate(84 0) skewY(5.8)"><text y="84" font-size="19" font-weight="600" fill="#b23a2e">Myth</text><g font-size="17" font-weight="600" fill="#1d2a30"><text y="116">Everyone with</text><text y="142">ASPD is violent.</text></g><path d="M36 190 92 246M92 190 36 246" stroke="#b23a2e" stroke-width="13" stroke-linecap="round"/></g>
 <g transform="translate(256 0) skewY(-6.1)"><text y="108" font-size="19" font-weight="600" fill="#17705f">Fact</text><g font-size="17" font-weight="600" fill="#1d2a30"><text y="140">Research says</text><text y="166">otherwise.</text></g><path d="M30 246 54 270 100 214" fill="none" stroke="#17705f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g>
 <g transform="translate(428 0) skewY(5.8)" fill="#fff"><g font-family="Fraunces,Georgia,serif" font-weight="600"><text y="110" font-size="46">ASPD</text><text y="150" font-size="20">Myth vs. Fact</text></g><path d="M0 178H60" stroke="#f0b95a" stroke-width="5"/><g font-size="14"><text y="212">Antisocial</text><text y="234">personality disorder</text></g></g>
         </svg>
-        <span class="tag">Psychology · PSYC 261</span><h3>ASPD: Myth vs. Fact</h3><p>A group brochure on antisocial personality disorder for my psychopathology course. Many people assume that everyone with ASPD is violent. We took common myths like that one and answered them with research.</p>
-        <span class="go off">Class project</span>
+        <div><h3>ASPD: Myth vs. Fact</h3><p>A group brochure on antisocial personality disorder for my psychopathology course. Many people assume that everyone with ASPD is violent. We took common myths like that one and answered them with research.</p>
+        <span class="go off">Class project, PSYC 261</span></div>
       </div>
-      <a class="pj rv" href="https://gavrielbernstein.com/gratitude-jar/" target="_blank" rel="noopener">
+      <a class="pj" href="https://gavrielbernstein.com/gratitude-jar/" target="_blank" rel="noopener">
         <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
 <defs><radialGradient id="jGlow"><stop offset="0" stop-color="#f9dc98"/><stop offset="1" stop-color="#fdfaf2" stop-opacity="0"/></radialGradient></defs>
 <rect width="640" height="360" fill="#fdfaf2"/><circle cx="488" cy="196" r="190" fill="url(#jGlow)"/>
@@ -266,209 +232,248 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--accent)}
 <rect x="418" y="54" width="140" height="42" rx="10" fill="#c9843f"/><rect x="406" y="94" width="164" height="206" rx="38" fill="#e5f0f4" stroke="#b7d1de" stroke-width="9"/>
 <g><rect x="426" y="262" width="42" height="23" rx="5" fill="#f4b52e"/><rect x="474" y="264" width="42" height="23" rx="5" fill="#f28a6b"/><rect x="514" y="246" width="40" height="23" rx="5" fill="#9fd3c5" transform="rotate(-14 534 257)"/><rect x="430" y="228" width="42" height="23" rx="5" fill="#c6b3ef" transform="rotate(9 451 239)"/><rect x="478" y="226" width="42" height="23" rx="5" fill="#f7a8c6" transform="rotate(-8 499 237)"/><rect x="452" y="194" width="42" height="23" rx="5" fill="#9fd3c5" transform="rotate(12 473 205)"/><rect x="500" y="190" width="42" height="23" rx="5" fill="#f4b52e" transform="rotate(-20 521 201)"/></g>
         </svg>
-        <span class="tag">Daily habit</span><h3>Gratitude Jar</h3><p>A daily habit tool. Users write down one good thing each day, then shake the jar to bring back an old entry when they need a reminder.</p>
-        <span class="go">Open project ↗</span>
-      </a>
-      <a class="pj rv" href="#top">
-        <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
-<rect width="640" height="360" fill="#0b0908"/><path d="M0 52H640" stroke="#2a241e"/><text x="34" y="34" font-family="Fraunces,Georgia,serif" font-size="20" font-weight="600" fill="#f7f1e6">Gabe Bernstein</text><rect x="524" y="11" width="84" height="31" rx="8" fill="#eadcc3"/><text x="566" y="32" font-size="15" font-weight="600" text-anchor="middle" fill="#17110c">Contact</text>
-<g fill="none" stroke="#d9b48a" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="0 8.5" transform="rotate(-14 470 180) translate(0 24)"><ellipse cx="470" cy="180" rx="8" ry="112"/><ellipse cx="470" cy="180" rx="42" ry="112"/><ellipse cx="470" cy="180" rx="74" ry="112"/><ellipse cx="470" cy="180" rx="98" ry="112"/><ellipse cx="470" cy="180" rx="112" ry="112"/><ellipse cx="470" cy="96" rx="74" ry="9"/><ellipse cx="470" cy="136" rx="103" ry="12"/><ellipse cx="470" cy="180" rx="112" ry="13"/><ellipse cx="470" cy="224" rx="103" ry="12"/><ellipse cx="470" cy="264" rx="74" ry="9"/></g>
-<g font-family="Fraunces,Georgia,serif" font-size="42" font-weight="600" letter-spacing="-1" fill="#f7f1e6"><text x="34" y="124">I study how</text><text x="34" y="170">people think,</text><text x="34" y="216">then I <tspan font-style="italic" fill="#e6ad82">build</tspan></text><text x="34" y="262">for them.</text></g>
-<rect x="34" y="292" width="142" height="42" rx="21" fill="#eadcc3"/><text x="105" y="319" font-size="17" font-weight="600" text-anchor="middle" fill="#17110c">See my work</text>
-        </svg>
-        <span class="tag">Ongoing</span><h3>This website</h3><p>I built this site with help from AI. The 3D shape in the background changes as you scroll.</p>
-        <span class="go">Back to top ↑</span>
+        <div><h3>Gratitude Jar</h3><p>A daily habit tool. Users write down one good thing each day, then shake the jar to bring back an old entry when they need a reminder.</p>
+        <span class="go">Open project ↗</span></div>
       </a>
     </div>
-  </div></div>
+    <p class="also">I also built this website with help from AI. The 3D shape in the background changes as you scroll. <a href="#top">Back to top</a></p>
+  </div>
 </section>
 
 <style>
-.card h2{font-size:clamp(32px,4.4vw,50px)}
-.lede{color:var(--mute);font-size:clamp(16.5px,1.4vw,18px);margin-top:22px}
-.lede p{margin:0 0 16px}.lede p:last-child{margin:0}.lede b{color:var(--ink);font-weight:600}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
-.stat{border-radius:18px;padding:20px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.stat:first-child{background:var(--main)!important;border-color:var(--main);color:var(--on)}
-.stat b{display:block;font-family:Fraunces,serif;font-size:clamp(30px,3.6vw,42px);line-height:1;margin-bottom:8px}
-.stat span{font-size:14px;opacity:.8}.stat:first-child span{opacity:1}
-@media(max-width:520px){.stats{grid-template-columns:minmax(0,1fr)}}
-.me{display:flex;align-items:center;gap:18px;margin-bottom:22px}
-.me img{width:104px;height:104px;border-radius:50%;object-fit:cover;border:3px solid var(--main);box-shadow:0 0 0 6px rgba(234,220,195,.24);flex:none;background:#1a1511}
-.me .kick{margin:0}
-.me span{display:block;color:var(--mute);font-size:14px}
-@media(max-width:520px){.me img{width:84px;height:84px}}
-.want{margin-top:12px}
-.want h3{font-size:clamp(24px,2.6vw,30px)}
-.want p{margin:14px 0 0;color:var(--mute)}.want b{color:var(--ink);font-weight:600}
+#about h2{font-size:clamp(32px,3.9vw,54px)}
+#about .lede{margin-top:26px}
+#about h3{font-size:28px;margin:44px 0 14px}
+.facts{margin:44px 0 0;border-top:1px solid var(--line)}
+.facts div{display:grid;grid-template-columns:128px minmax(0,1fr);gap:16px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line)}
+.facts dt{font:600 28px/1.1 Fraunces,Georgia,serif;color:var(--copper);white-space:nowrap}
+.facts dd{margin:0}
 </style>
 <section id="about" data-shape="knot" data-label="About">
-  <div class="wrap"><div class="col">
-    <div class="card rv">
-      <div class="me">
-        <img src="/gabe.png" alt="Gabe Bernstein" width="104" height="104" loading="lazy" onerror="this.style.display='none'">
-        <div><div class="kick">About</div><span>Gabe Bernstein · Towson, MD</span></div>
-      </div>
-<h2>I'm interested in people and in building tools that make their lives easier.</h2>
+  <div class="wrap two flip">
+    <div>
+      <h2>I'm interested in people and in building tools that make their lives easier.</h2>
       <div class="lede">
-     <p>I'm a <b>junior</b> at Towson University studying psychology. I previously lived in New York for nearly four years, where I worked in customer-facing roles and learned to stay composed and efficient under pressure.</p>
-<p>I also design and build websites that solve everyday problems. I use AI tools in development and manage the domain and hosting myself.</p>
+        <p>I'm a <b>junior</b> at Towson University studying psychology. I previously lived in New York for nearly four years, where I worked in customer-facing roles and learned to stay composed and efficient under pressure.</p>
+        <p>I also design and build websites that solve everyday problems. I use AI tools in development and manage the domain and hosting myself.</p>
       </div>
-    </div>
-    <div class="card want rv">
       <h3>What I want to work on</h3>
-      <p>I'm most interested in research and data collection for <b>marketing and business</b>. I want to know why people choose what they choose, and I like the work of gathering the data that shows it.</p>
-      <p>I'm also curious about a few other areas:</p>
-      <div class="chips"><span>Education</span><span>Human development</span><span>Drug development</span><span>Therapy techniques</span></div>
+      <div class="lede" style="margin:0">
+        <p>I'm most interested in research and data collection for <b>marketing and business</b>. I want to know why people choose what they choose, and I like the work of gathering the data that shows it.</p>
+        <p>I'm also curious about education, human development, drug development and therapy techniques.</p>
+      </div>
+      <dl class="facts">
+        <div><dt data-count="4">4</dt><dd>live web projects shipped</dd></div>
+        <div><dt>May '28</dt><dd>B.A. Psychology, expected</dd></div>
+        <div><dt>3+ yrs</dt><dd>working with customers</dd></div>
+      </dl>
     </div>
-    <div class="stats rv">
-      <div class="stat"><b data-count="4">4</b><span>live web projects shipped</span></div>
-      <div class="stat"><b>May '28</b><span>B.A. Psychology, expected</span></div>
-      <div class="stat"><b>3+ yrs</b><span>working with customers</span></div>
-    </div>
-  </div></div>
+    <div class="spot"></div>
+  </div>
 </section>
 
+<!-- NEW YORK: the skyline stands on the live board (clock, weather, news) -->
 <style>
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
-.facts div{border:1px solid var(--line);border-radius:16px;padding:18px}
-.facts b{display:block;font-family:Fraunces,serif;font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin-bottom:4px}
-.facts span{color:var(--mute);font-size:14px}
-.facts .hot{background:var(--main);border-color:var(--main);color:var(--on)}.facts .hot span{color:var(--on)}
-@media(max-width:520px){.facts{grid-template-columns:minmax(0,1fr)}}
+#nyc{padding-bottom:0}
+#nyc .lede{margin-top:24px}
+.live-ny{background:var(--field);border-top:3px solid var(--copper);margin-top:56px;padding:48px 0 52px}
+.live-ny .wrap{display:grid;gap:44px}
+.live-ny h3{font-size:24px}
+.sm{font-size:15px;line-height:1.45;color:var(--mute)}
+.tm{font:600 clamp(64px,8vw,112px)/1 Fraunces,Georgia,serif;letter-spacing:-.03em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tm small{font-size:.28em;letter-spacing:0;margin-left:8px;color:var(--copper)}
+.clk{display:flex;align-items:center;gap:14px}
+.live{flex:none;width:11px;height:11px;border-radius:50%;background:#35e06f;animation:live 2s ease-in-out infinite}
+@keyframes live{0%,100%{opacity:1}50%{opacity:.3}}
+.dt{font-weight:600;margin-top:10px}
+.wx{margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.wx .now b{font:600 28px/1 Fraunces,Georgia,serif;margin-right:10px}
+.wx dl{display:flex;flex-wrap:wrap;gap:2px 18px;margin:8px 0}
+.wx dl div{display:flex;gap:6px}.wx dt{color:var(--mute)}.wx dd{margin:0;font-weight:600}
+#news ol{list-style:none;margin:10px 0 0;padding:0}
+#news li{padding:13px 0;border-bottom:1px solid var(--line)}
+#news li a{display:block;line-height:1.4;font-weight:500;text-decoration:none}
+#news li a:hover{text-decoration:underline;text-underline-offset:3px}
+#news li span{display:block;font-size:15px;color:var(--copper)}
+#news .sm{margin-top:12px}
+.live-ny button{margin-top:12px;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+@media(min-width:860px){.live-ny .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:clamp(48px,6vw,96px)}}
+@media(min-width:1000px){.live-ny{margin-top:0}}
 </style>
 <section id="nyc" data-shape="city" data-label="New York">
-  <div class="wrap"><div class="col">
-    <div class="card rv">
-      <div class="kick">New York</div>
-<h2>I'm moving back to New York after I graduate.</h2>
+  <div class="wrap two">
+    <div>
+      <h2>I'm moving back to New York after I graduate.</h2>
       <div class="lede">
-<p>I lived in New York for nearly four years, most recently working at <b>Levain Bakery</b> in Flatiron.</p>
-<p>I'm now in Maryland completing my degree at Towson and will move back after I graduate in May 2028.</p>
-      </div>
-      <div class="facts">
-        <div><b>Levain Bakery @ Flatiron</b><span>my most recent New York job</span></div>
-        <div class="hot"><b>Summer 2028</b><span>planned move back</span></div>
+        <p>I lived in New York for nearly four years, most recently working at <b>Levain Bakery</b> in Flatiron.</p>
+        <p>I'm now in Maryland completing my degree at Towson and plan to move back in <b>summer 2028</b>, after I graduate in May.</p>
       </div>
     </div>
-  </div></div>
+    <div class="spot"></div>
+  </div>
+  <div class="live-ny" id="today">
+    <div class="wrap">
+      <div>
+        <h3>New York right now</h3>
+        <div class="clk" style="margin-top:18px"><div class="tm" id="tm">--:--</div><i class="live" aria-hidden="true"></i></div>
+        <div class="dt" id="dt"></div>
+        <div class="wx" id="wx" aria-live="polite"><p class="sm">Loading New York weather…</p></div>
+      </div>
+      <div>
+        <h3>Top news today</h3>
+        <div id="news" aria-live="polite"><p class="sm">Loading headlines…</p></div>
+      </div>
+    </div>
+  </div>
+  <noscript><style>#today,.menu{display:none!important}.links{display:flex!important;position:static!important;flex-direction:row!important;overflow-x:auto}</style></noscript>
 </section>
 
+<!-- EXPERIENCE: a cream sheet that runs off the left edge of the screen -->
 <style>
-.tl{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px}
-.tl li{padding:22px 24px;border:1px solid var(--line);border-radius:18px;background:var(--card);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.tl time{color:var(--mute);font-size:14px;font-weight:500}
-.tl h3{font-size:22px;margin:6px 0 2px}
-.tl .org{font-weight:500;margin-bottom:8px}
-.tl p{margin:0;color:var(--mute)}
-.tl li.now{border-color:var(--main);box-shadow:0 0 0 1px var(--main)}
-.tl li.now time::after{content:"Current";margin-left:10px;font-size:12px;color:var(--on);background:var(--main);border-radius:999px;padding:2px 9px}
-.head{display:inline-block}
+.sheet{background:var(--cream);color:var(--on)}
+.tl{list-style:none;margin:36px 0 0;padding:0}
+.tl li{padding:24px 0;border-top:1px solid rgba(36,19,10,.28)}
+.tl li:last-child{padding-bottom:0}
+.tl time{color:var(--on2);font-size:15px;font-weight:600}
+.tl h3{font-size:26px;margin:4px 0 4px}
+.tl .org{font-weight:600;margin-bottom:8px}
+.tl p{color:var(--on2);max-width:58ch}
+.tl .now time::after{content:"Current";margin-left:10px;font-size:14px;color:var(--cream);background:var(--on);border-radius:5px;padding:2px 8px}
+.sheet a:focus-visible{outline-color:var(--on)}
+@media(max-width:999px){.sheet{padding:52px 0 56px}}
+@media(min-width:1000px){
+  #experience .two{align-items:stretch}
+  .sheet{position:relative;padding:72px clamp(36px,4vw,64px) 72px 0;border-radius:0 8px 8px 0}
+  .sheet::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;right:100%;width:50vw;margin-right:-1px;background:var(--cream)}
+  .sheet .wrap{padding:0;margin:0}
+}
 </style>
 <section id="experience" data-shape="helix" data-label="Experience">
-  <div class="wrap"><div class="col">
-    <div class="card head rv"><div class="kick">Experience</div><h2>Where I've worked</h2></div>
-    <ol class="tl">
-      <li class="rv now"><time>Apr 2026 to now</time><h3>Barista</h3><div class="org">Aveley Farms Coffee Roasters · Maryland</div><p>I prepare drinks and keep service moving during busy shifts. The job takes speed, and customers still expect a friendly experience.</p></li>
-    <li class="rv"><time>Sep 2025 to Apr 2026</time><h3>Team Member</h3><div class="org">Levain Bakery · Flatiron, NYC</div><p>Served customers at a high-volume bakery where orders had to be fast and accurate. Enjoyed meeting and working with people from all walks of life.</p></li>
-      <li class="rv"><time>2023 to 2025</time><h3>Concierge, fundraising, and food service</h3><div class="org">New York City</div><p>I worked as a front desk concierge, did fundraising outreach and held several food service jobs. Each one involved talking with and meeting new people every day, which I loved.</p></li>
-      <li class="rv"><time>B.A. expected May 2028</time><h3>Psychology student</h3><div class="org">Towson University</div><p>Completed coursework includes behavioral statistics, human development, social psychology and psychopathology. Next up are research methods, industrial-organizational psychology and educational psychology.</p></li>
-    </ol>
-  </div></div>
+  <div class="bleed two">
+    <div class="sheet"><div class="wrap">
+      <h2>Where I've worked</h2>
+      <ol class="tl">
+        <li class="now"><time>Apr 2026 to now</time><h3>Barista</h3><div class="org">Aveley Farms Coffee Roasters, Maryland</div><p>I prepare drinks and keep service moving during busy shifts. The job takes speed, and customers still expect a friendly experience.</p></li>
+        <li><time>Sep 2025 to Apr 2026</time><h3>Team Member</h3><div class="org">Levain Bakery, Flatiron, NYC</div><p>Served customers at a high-volume bakery where orders had to be fast and accurate. Enjoyed meeting and working with people from all walks of life.</p></li>
+        <li><time>2023 to 2025</time><h3>Concierge, fundraising, and food service</h3><div class="org">New York City</div><p>I worked as a front desk concierge, did fundraising outreach and held several food service jobs. Each one involved talking with and meeting new people every day, which I loved.</p></li>
+        <li><time>B.A. expected May 2028</time><h3>Psychology student</h3><div class="org">Towson University</div><p>Completed coursework includes behavioral statistics, human development, social psychology and psychopathology. Next up are research methods, industrial-organizational psychology and educational psychology.</p></li>
+      </ol>
+    </div></div>
+    <div class="spot"></div>
+  </div>
 </section>
 
-<!-- ESSAYS: one <a class="pj rv"> card per essay. Copy a whole card to add another. -->
+<!-- ESSAYS: one <a class="essay"> per essay. Copy a whole block to add another. -->
 <style>
-#essays{min-height:100vh}
-.es .tag{display:flex;flex-wrap:wrap;gap:4px 10px}
-.es time,.es .date{color:var(--mute);font-weight:500}
-.es .todo{align-self:flex-start;font-size:12px;font-weight:600;color:#0b0908;background:#ffcf4d;border-radius:999px;padding:3px 10px}
+.bleed{width:100%;max-width:1328px;margin:0 auto}
+@media(min-width:1000px){.bleed{padding:0 clamp(20px,4vw,44px)}}
+.essay{display:block;margin-top:34px;padding-top:26px;border-top:3px solid var(--copper);text-decoration:none}
+.essay h3{font-size:clamp(27px,2.9vw,38px);line-height:1.15;margin-bottom:16px}
+.essay p{color:var(--mute);max-width:56ch}
+.essay .date{display:block;margin-bottom:10px;color:var(--mute);font-size:15px}
+.essay .go{display:inline-block;margin-top:18px;font-weight:600;border-bottom:2px solid var(--copper);padding-bottom:2px}
+.essay:hover h3,.essay:hover .go{color:var(--copper)}
 </style>
 <section id="essays" data-shape="book" data-label="Essays">
-  <div class="wrap"><div class="col">
-    <div class="card head rv"><div class="kick">Essays</div><h2>Things I've written</h2></div>
-    <div class="pgrid es">
-      <a class="pj rv" href="/essays/essay-name/">
-        <span class="tag">AI and society <span class="date">December 22, 2026</span></span><h3>Kaczynski's Warning About AI, Checked Against 2026</h3><p>Ted Kaczynski warned in 1995 that people would drift into depending on machines. I check that warning against what AI is doing now, and explain why his case for revolution fails.</p>
-        <span class="go">Read essay →</span>
+  <div class="wrap two flip">
+    <div>
+      <h2>Things I've written</h2>
+      <a class="essay" href="/essays/essay-name/">
+        <span class="date">AI and society, December 22, 2026</span>
+        <h3>Kaczynski's Warning About AI, Checked Against 2026</h3>
+        <p>Ted Kaczynski warned in 1995 that people would drift into depending on machines. I check that warning against what AI is doing now, and explain why his case for revolution fails.</p>
+        <span class="go">Read essay</span>
       </a>
     </div>
-  </div></div>
+    <div class="spot"></div>
+  </div>
 </section>
 
 <style>
-.groups{display:grid;gap:22px;margin-top:26px}
-.groups h3{font-size:20px}
+.sk{margin-top:36px;border-top:1px solid var(--line)}
+.sk>div{display:grid;gap:6px 24px;padding:22px 0;border-bottom:1px solid var(--line)}
+.sk h3{font-size:24px}
+.sk ul{list-style:none;margin:0;padding:0;color:var(--mute)}.sk li{padding:2px 0}
+@media(min-width:520px){.sk>div{grid-template-columns:150px minmax(0,1fr)}}
 </style>
 <section id="skills" data-shape="orbit" data-label="Skills">
-  <div class="wrap"><div class="col">
-    <div class="card rv">
-      <div class="kick">Skills</div><h2>What I'm good at</h2>
-      <div class="groups" id="skills-list">
-        <div><h3>People</h3><div class="chips"><span>Customer service under pressure</span><span>Clear, friendly communication</span><span>Fundraising and outreach</span><span>Teamwork on busy shifts</span></div></div>
-        <div><h3>Psychology</h3><div class="chips"><span>Writing from research sources</span><span>Explaining research in plain language</span><span>Behavioral statistics</span></div></div>
-        <div><h3>Building</h3><div class="chips"><span>Website design and launch</span><span>AI-assisted development</span><span>3D on the web (Three.js)</span><span>GitHub Pages, domains and DNS</span></div></div>
+  <div class="wrap two">
+    <div>
+      <h2>What I'm good at</h2>
+      <div class="sk" id="skills-list">
+        <div><h3>People</h3><ul><li>Customer service under pressure</li><li>Clear, friendly communication</li><li>Fundraising and outreach</li><li>Teamwork on busy shifts</li></ul></div>
+        <div><h3>Psychology</h3><ul><li>Writing from research sources</li><li>Explaining research in plain language</li><li>Behavioral statistics</li></ul></div>
+        <div><h3>Building</h3><ul><li>Website design and launch</li><li>AI-assisted development</li><li>3D on the web (Three.js)</li><li>GitHub Pages, domains and DNS</li></ul></div>
       </div>
     </div>
-  </div></div>
+    <div class="spot"></div>
+  </div>
 </section>
 
+<!-- MUSIC: a copper sheet that runs off the right edge -->
 <style>
-.music{background:linear-gradient(135deg,rgba(234,220,195,.2),rgba(22,18,15,.8))!important}
-.music p{color:var(--mute);margin:16px 0 24px;max-width:46ch}
-.music iframe{display:block;width:100%;height:352px;border:0;border-radius:14px;margin-bottom:20px;background:rgba(0,0,0,.3)}
-.music .btn{background:#fff;color:#0b0908;border-color:#fff}
-.music .btn:hover{background:var(--accent);color:var(--on);border-color:var(--accent)}
+#music{overflow-x:clip}
+.tape{background:var(--copper);color:var(--on)}
+.tape p{margin:18px 0 28px;max-width:46ch;font-weight:500}
+.tape iframe{display:block;width:100%;height:352px;border:0;border-radius:12px;margin-bottom:22px;background:var(--on)}
+.tape .btn{background:var(--on);color:var(--ink);border-color:var(--on)}
+.tape .btn:hover{background:var(--cream);color:var(--on);border-color:var(--cream)}
+.tape a:focus-visible{outline-color:var(--on)}
+@media(max-width:999px){.tape{padding:52px 0 56px}}
+@media(min-width:1000px){
+  .tape{position:relative;padding:64px 0 64px clamp(36px,4vw,64px);border-radius:8px 0 0 8px}
+  .tape::before{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:100%;width:50vw;margin-left:-1px;background:var(--copper)}
+  .tape .wrap{padding:0;margin:0}
+}
 </style>
 <section id="music" data-shape="wave" data-label="Music">
-  <div class="wrap"><div class="col">
-    <div class="card music rv">
-      <div class="kick">Music</div>
+  <div class="bleed two flip">
+    <div class="tape"><div class="wrap">
       <h2>I make my own music.</h2>
       <p>I write and release my own songs on Spotify. Finishing a song is hard and sharing it is harder, but I keep putting them out.</p>
       <iframe src="https://open.spotify.com/embed/artist/1iZTH9G8xPuWK9AmPCMnie?utm_source=generator&theme=0" title="Gabe Bernstein on Spotify" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
       <a class="btn" href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Open in Spotify ↗</a>
-    </div>
-  </div></div>
+    </div></div>
+    <div class="spot"></div>
+  </div>
 </section>
 
 <style>
-#contact{padding:18vh 0 14vh}
-#contact h2{font-size:clamp(40px,6vw,72px);max-width:14ch}
-#contact p{color:var(--mute);margin:20px 0 30px;max-width:48ch}
-.mail{display:flex;align-items:center;gap:10px;width:fit-content;margin-top:20px;padding:4px 0;background:none;border:0;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;text-align:left}
-.mail small{font-size:12px;font-weight:600;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:3px 10px;transition:color .2s,border-color .2s}
-.mail:hover small{color:var(--ink);border-color:var(--ink)}
+#contact h2{font-size:clamp(48px,7vw,104px);line-height:.98;letter-spacing:-.03em}
+#contact .lede{margin:28px 0 32px}
+.mail{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 28px;padding:4px 0;min-height:44px;background:none;border:0;font:600 clamp(24px,2.6vw,34px)/1.2 Fraunces,Georgia,serif;color:var(--copper);cursor:pointer;text-align:left}
+.mail small{font:600 15px Inter,system-ui,sans-serif;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 12px}
+.mail:hover small{border-color:var(--ink)}
 </style>
 <section id="contact" data-shape="globe" data-label="Contact">
-  <div class="wrap"><div class="col">
-    <div class="card rv">
-      <div class="kick">Contact</div>
+  <div class="wrap two">
+    <div>
       <h2>Looking for an intern? Let's talk.</h2>
-      <p>I'm looking for an internship or part-time work now, ideally in research or data collection for marketing or business. I'm also open to other roles that involve working with people, and I can build websites. I'm moving back to New York in summer 2028 and will be looking for a full-time position there.</p>
+      <p class="lede">I'm looking for an internship or part-time work now, ideally in research or data collection for marketing or business. I'm also open to other roles that involve working with people, and I can build websites. I'm moving back to New York in summer 2028 and will be looking for a full-time position there.</p>
+      <button class="mail" id="copy" type="button" data-email="gabe.berns@gmail.com" aria-label="Copy email address gabe.berns@gmail.com">gabe.berns@gmail.com <small aria-live="polite">Copy</small></button>
       <div class="btns">
         <a class="btn main" href="mailto:gabe.berns@gmail.com">Email me</a>
         <a class="btn" href="https://www.linkedin.com/in/gabe-bernstein-a59680119/" target="_blank" rel="noopener">LinkedIn ↗</a>
         <a class="btn" href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">View résumé ↗</a>
       </div>
-      <button class="mail" id="copy" type="button" data-email="gabe.berns@gmail.com" aria-label="Copy email address gabe.berns@gmail.com">gabe.berns@gmail.com <small aria-live="polite">Copy</small></button>
     </div>
-  </div></div>
+    <div class="spot"></div>
+  </div>
 </section>
 </main>
 
 <style>
-footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mute);font-size:14px;background:rgba(11,9,8,.85)}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
-footer a{text-decoration:none}footer a:hover{color:var(--ink)}
+footer{border-top:1px solid var(--line);padding:28px 0;color:var(--mute);font-size:15px;background:var(--bg)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 28px}
+footer nav{display:flex;gap:22px}footer a{text-underline-offset:4px}footer a:hover{color:var(--ink)}
 </style>
 <footer>
-  <div class="wrap"><span>© <span id="yr">2026</span> Gavriel Bernstein · Towson, MD</span><span><a href="https://www.linkedin.com/in/gabe-bernstein-a59680119/" target="_blank" rel="noopener">LinkedIn</a> · <a href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">Résumé</a> · <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Spotify</a></span></div>
+  <div class="wrap"><span>© <span id="yr">2026</span> Gavriel Bernstein, Towson, MD</span><nav aria-label="Footer"><a href="https://www.linkedin.com/in/gabe-bernstein-a59680119/" target="_blank" rel="noopener">LinkedIn</a><a href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">Résumé</a><a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Spotify</a></nav></div>
 </footer>
+
 
 <script>
 {
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // live project count counts the project cards that open a live site
 const countEl=document.querySelector('[data-count]');
 if(countEl){const live=document.querySelectorAll('#cards a[target="_blank"]').length;countEl.dataset.count=live;countEl.textContent=live}
@@ -486,11 +491,6 @@ const secs=[...document.querySelectorAll('[data-shape]')];
 const rail=document.getElementById('rail');
 rail.innerHTML=secs.map((s,i)=>`<a href="#${s.id||'top'}" data-i="${i}"><span>${s.dataset.label}</span><i></i></a>`).join('');
 const dots=[...rail.querySelectorAll('a')];
-
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('in');io.unobserve(e.target);
-  const c=e.target.querySelector('[data-count]');
-  if(c&&!reduce){const n=+c.dataset.count;let k=0;c.textContent=0;const t=setInterval(()=>{c.textContent=++k;if(k>=n)clearInterval(t)},160)}}),{threshold:.15});
-document.querySelectorAll('.rv').forEach(el=>io.observe(el));
 
 const bar=document.getElementById('bar');
 const clamp=x=>Math.max(0,Math.min(1,x));
@@ -612,7 +612,7 @@ const LOOK={
 
 let ratio=Math.min(devicePixelRatio||1,small?1.5:2);
 renderer.setPixelRatio(ratio);
-renderer.setClearColor(0x0b0908,1);
+renderer.setClearColor(0x20120a,1);
 const scene=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(50,1,.1,100);cam.position.set(0,0,9);
 const group=new THREE.Group();scene.add(group);
@@ -937,7 +937,7 @@ const dust=new THREE.Points(dg,new THREE.RawShaderMaterial({transparent:true,dep
 dust.frustumCulled=false;scene.add(dust);
 
 // ---------- LAYOUT: measured only when the page changes size, never while scrolling ----------
-let W=1,H=1,tops=[],heights=[],docH=1,stageBox={l:0,t:0,w:1,h:1},colRight=0,wide=true,carTop=1e9,rideNow=-1;
+let W=1,H=1,tops=[],heights=[],docH=1,stageBox={l:0,t:0,w:1,h:1},spots=[],gaps=[],gapH=1,wide=true,carTop=1e9,rideNow=-1;
 const carCard=document.getElementById('design-car');
 const stage=document.getElementById('stage');
 // dots grow with the screen, so shapes look just as solid on a big monitor
@@ -947,7 +947,12 @@ function measure(){const y=scrollY,w=innerWidth,h=canvas.clientHeight||innerHeig
   wide=W>=1000;const r=secs.map(s=>s.getBoundingClientRect());tops=r.map(b=>b.top+y);heights=r.map(b=>b.height);
   docH=document.documentElement.scrollHeight;if(carCard)carTop=carCard.getBoundingClientRect().top+y;
   const b=stage.getBoundingClientRect();stageBox={l:b.left,t:b.top+y,w:b.width,h:b.height};
-  const c=secs[1]&&secs[1].querySelector('.col');colRight=c?c.getBoundingClientRect().right:W/2;
+  // each section has an empty .spot box: that is where its shape sits on wide screens
+  spots=secs.map(s=>{const e=s.querySelector('.spot')||s,q=e.getBoundingClientRect();return{l:q.left,t:q.top+y,w:q.width,h:q.height}});
+  // on phones each shape sits in the empty gap between two sections: gaps = the middle of each one
+  const first=s=>[...s.children].find(e=>!/STYLE|NOSCRIPT/.test(e.tagName)),end=s=>[...s.children].filter(e=>!/STYLE|NOSCRIPT/.test(e.tagName)).pop();
+  const sizes=[];gaps=secs.map((s,i)=>{const b=first(s).getBoundingClientRect().top+y;if(!i)return b;const a=end(secs[i-1]).getBoundingClientRect().bottom+y;sizes.push(b-a);return(a+b)/2});
+  gapH=Math.max(120,Math.min(...sizes));
   if(reduce)wake()}
 // where the scroll is, counted in shapes: 2 = third shape finished, 2.5 = halfway to the fourth
 function where(y){let v=0;
@@ -1012,14 +1017,17 @@ function frame(){
   const dist=mix(la[2],lc[2],e)+swing*(wide?1.1:.5)+Math.abs(vel)*.7;
   cam.position.z=dist;
   const unit=PXU(H)/dist,base=PXU(H)/9;
-  // rest position: the open space right of the cards, or on phones the gap between two cards
-  const free=W-(wide?96:0)-colRight;let rx=0,ry=0,rs,op;
-  if(wide){rx=(colRight+free/2-W/2)/unit;rs=Math.min(1.08,free/base/5.1);op=1}
-  else{let sum=.0001,at=0;for(let n=1;n<tops.length;n++){const g=(tops[n]-y)/H,w=Math.exp(-Math.pow((g-.5)*3.2,2));sum+=w;at+=w*Math.max(.12,Math.min(.88,g))}
-    const pull=clamp(sum*1.5);gapY=(.5-at/sum)*pull;ry=gapY*H/unit;rs=W<760?Math.min(.66,W/base/5):.82;op=mix(.5,.95,pull)}
-  // first screen: sit in the open space between the intro and the panel
+  // rest position: the section's .spot box, or on phones the gap between two sections
+  let rx=0,ry=0,rs,op;
+  if(wide){const place=n=>{const b=spots[n],s=Math.min(1.12,b.w/base/5.1),half=Math.min(b.h/2,base*2.35*s),top=b.t-y;
+      return[b.l+b.w/2,Math.max(-H*.7,Math.min(H*1.7,Math.max(top+half,Math.min(top+b.h-half,H/2+32)))),s]};
+    const A=place(shown),B=place(reduce?shown:j);
+    rx=(mix(A[0],B[0],e)-W/2)/unit;ry=(H/2-mix(A[1],B[1],e))/unit;rs=mix(A[2],B[2],e);op=1}
+  else{let sum=.0001,at=0,near=9;for(let n=1;n<tops.length;n++){const g=(gaps[n]-y)/H,w=Math.exp(-Math.pow((g-.5)*3.2,2));sum+=w;at+=w*Math.max(.12,Math.min(.88,g))}
+    const pull=clamp(sum*1.5);for(let n=1;n<gaps.length;n++)near=Math.min(near,Math.abs((gaps[n]-y)/H-Math.max(.12,Math.min(.88,at/sum))));gapY=(.5-at/sum)*pull;ry=gapY*H/unit;rs=Math.min(W<760?.66:.82,W/base/5,gapH/base/4.5);op=mix(.08,.95,pull*pull*clamp(1.35-near*H/(gapH*.42)))}
+  // first screen: sit in the open space beside the intro
   const sTop=stageBox.t-y,sEnd=(sTop+stageBox.h)/H,h0=a==='hero'?(reduce?1:1-ease(clamp(k*1.25)))*(wide?1:ease(clamp((sEnd+.05)/.25))):0;
-  const hx=(stageBox.l+stageBox.w/2-W/2)/unit,hy=(H/2-(sTop+stageBox.h/2))/unit,hs=Math.min(1,stageBox.w/base/4.3,stageBox.h/base/4.4);
+  const hx=(stageBox.l+stageBox.w/2-W/2)/unit,hy=(H/2-(sTop+stageBox.h/2))/unit,hs=Math.min(1.3,stageBox.w/base/4.3,stageBox.h/base/4.4);
   group.position.set(mix(rx,hx,h0),mix(ry,hy,h0),0);
   group.scale.setScalar(mix(rs,hs,h0)*(1+swing*.04));
   U.uAnchor.value=h0;U.uOp.value=mix(op,1,h0)*fade*mix(1,.85,h0);
