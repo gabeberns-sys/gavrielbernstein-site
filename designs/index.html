@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0c0807">
+<meta name="theme-color" content="#140c08">
 <title>Designs by Yaakov | Gabe Bernstein</title>
 <meta name="description" content="Design ideas by Gabe Bernstein, published under the name Yaakov.">
 <link rel="canonical" href="https://gavrielbernstein.com/designs/">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0c0807;--ink:#f8f2ee;--mute:#b9aaa3;--line:rgba(255,255,255,.11);--card:rgba(24,15,13,.74);--main:#c23a22;--accent:#ffb59c}
+:root{color-scheme:dark;--bg:#140c08;--ink:#f6ece0;--mute:#bda793;--line:rgba(255,255,255,.11);--card:rgba(36,23,16,.78);--main:#8a5430;--accent:#dcae7c}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:80px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -19,7 +19,7 @@ a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var
 #shape{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 header,main,footer{position:relative}
 .wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,44px)}
-header{position:sticky;top:0;z-index:4;background:rgba(12,8,7,.7);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:4;background:rgba(20,12,8,.7);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:12px}
 .logo{display:inline-flex;align-items:center;gap:10px;font:600 20px Fraunces,serif;text-decoration:none;white-space:nowrap}
 .logo-mark{width:36px;height:16px;fill:var(--accent);flex:none;transition:transform .25s ease,fill .25s ease}
@@ -28,7 +28,7 @@ header .wrap{display:flex;align-items:center;justify-content:space-between;heigh
 nav{display:flex;gap:2px}
 nav a{text-decoration:none;color:var(--mute);font-size:15px;padding:8px 12px;border-radius:8px;white-space:nowrap}
 nav a:hover{color:var(--ink);background:rgba(255,255,255,.06)}
-nav .cta{background:var(--main);color:#fff;font-weight:600}
+nav .cta{background:var(--main);color:var(--ink);font-weight:600}
 .hero{min-height:70svh;display:grid;align-content:center;padding-top:8vh;padding-bottom:8vh}
 h1{font-size:clamp(44px,7.2vw,92px);max-width:12ch}
 h1 em{color:var(--accent)}
@@ -36,40 +36,40 @@ h1 em{color:var(--accent)}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
 .btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:600 16px Inter,system-ui,sans-serif;text-decoration:none;cursor:pointer}
 .btn:hover{border-color:var(--ink)}
-.btn.on{background:var(--main);border-color:var(--main);color:#fff}
+.btn.on{background:var(--main);border-color:var(--main);color:var(--ink)}
 .col{width:min(620px,100%)}
 h2{font-size:clamp(34px,4.4vw,54px);margin-bottom:22px}
 .pj{margin:0 0 22px;padding:clamp(22px,3.6vw,40px);border:1px solid var(--line);border-radius:22px;background:var(--card);backdrop-filter:blur(12px);transition:border-color .25s ease}
-.pj:hover{border-color:rgba(255,181,156,.32)}
+.pj:hover{border-color:rgba(220,174,124,.32)}
 .tag{font-size:14px;font-weight:600;color:var(--accent)}
 .pj h3{font-size:clamp(28px,3vw,38px);margin:8px 0 12px}
 .pj p{margin:0 0 12px;color:var(--mute)}
 summary{cursor:pointer;font-weight:600;padding:6px 0}
 .go{display:inline-flex;margin-top:4px}
 #car{margin-top:20px}
-#car-view{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:linear-gradient(#dddcd8,#d3d2cd 60%,#c8c7c2);color:#17191a}
+#car-view{position:relative;aspect-ratio:16/10;border-radius:16px;overflow:hidden;background:linear-gradient(#e8dece,#dccfbb 60%,#cdbda6);color:#1c120c}
 #car-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
 #car-view canvas:active{cursor:grabbing}
 #car-view canvas:focus-visible{outline:3px solid var(--main);outline-offset:-3px}
-#car-msg{position:absolute;inset:40% 16px auto;text-align:center;color:#17191a}
+#car-msg{position:absolute;inset:40% 16px auto;text-align:center;color:#1c120c}
 #car-how{font-size:14px;margin:10px 0 4px}
 #car fieldset{border:0;margin:12px 0 0;padding:0}
 #car legend{padding:0;font-size:14px;color:var(--mute);margin-bottom:6px}
 #car fieldset div{display:flex;flex-wrap:wrap;gap:6px}
 #car fieldset button{min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
 #car fieldset button:hover{border-color:var(--ink)}
-#car fieldset button[aria-pressed=true]{background:var(--main);border-color:var(--main);color:#fff}
+#car fieldset button[aria-pressed=true]{background:var(--main);border-color:var(--main);color:var(--ink)}
 #car fieldset .sw{padding:0;display:grid;place-items:center;background:none!important;border-color:transparent!important}
 .sw i{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.45)}
 .sw[aria-pressed=true] i{outline:3px solid var(--ink);outline-offset:2px}
 @media(min-width:900px){.pj.wide{width:min(980px,calc(100vw - 104px))}}
 .about{padding-top:12vh;padding-bottom:14vh}
-footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mute);font-size:14px;background:rgba(12,8,7,.85)}
+footer{border-top:1px solid var(--line);padding:26px 0;color:var(--mute);font-size:14px;background:rgba(20,12,8,.85)}
 .foot-row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 .foot-brand{display:inline-flex;align-items:center;gap:10px;color:var(--ink);font-weight:500}
 .foot-brand .logo-mark{width:34px;height:15px}
-@media(max-width:600px){#car-view{aspect-ratio:4/3}nav .opt,.logo-sub{display:none}.pj{background:rgba(24,15,13,.9)}}
-@media(max-width:900px){#shape{opacity:.35}}
+@media(max-width:600px){#car-view{aspect-ratio:4/3}nav .opt,.logo-sub{display:none}.pj{background:rgba(36,23,16,.9)}}
+@media(max-width:900px){#shape{opacity:.28}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
@@ -218,7 +218,7 @@ function draw(){
     
     // Highlight inside logo points with more intensity and glow
     const isLogo = goal === 'ball' && i < LOGO;
-    g.fillStyle = isLogo ? '#ffb59c' : (i % 4 ? '#c23a22' : '#ffb59c');
+    g.fillStyle = isLogo ? '#dcae7c' : (i % 4 ? '#b5763f' : '#dcae7c');
     g.globalAlpha = isLogo ? Math.max(.5, 1.0 - z * 0.4) : Math.max(.15, .75 - z * .35);
     const size = (isLogo ? 3.0 : 2.2) * f;
     g.fillRect(cx+x*R*f - size/2,cy+p[1]*R*f - size/2,size,size);
@@ -347,7 +347,7 @@ for(const[x,y,r]of[[-1.37,.326,.392],[1.35,.338,.406]])both(s=>{const k=new T.Sh
 const sky=[];
 {let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
  for(const[rad,lo,hi,al]of[[34,2.5,6.5,.30],[27,1.2,3.6,.34]]){const P=[],C=[];
-  const slab=(a,b,y0,y1)=>{const v=[[a,y0],[b,y0],[b,y1],[a,y0],[b,y1],[a,y1]];for(const[t,y]of v){P.push(Math.cos(t)*rad,y,Math.sin(t)*rad);C.push(.30,.34,.36,al*Math.min(1,y/2.2))}};
+  const slab=(a,b,y0,y1)=>{const v=[[a,y0],[b,y0],[b,y1],[a,y0],[b,y1],[a,y1]];for(const[t,y]of v){P.push(Math.cos(t)*rad,y,Math.sin(t)*rad);C.push(.38,.30,.23,al*Math.min(1,y/2.2))}};
   for(let a=0;a<6.28;){const w=(.7+rnd()*1.7)/rad,h=lo+(hi-lo)*rnd()**1.6,b=Math.min(a+w,6.2832),m=(a+b)/2,k=rnd();
    for(let y=0;y<h;y+=.6)slab(a,b,y,Math.min(h,y+.6));
    if(k<.35){slab(a+w*.2,b-w*.2,h,h*1.14);if(k<.16){slab(a+w*.36,b-w*.36,h*1.14,h*1.24);slab(m-.03/rad,m+.03/rad,h*1.24,h*1.42)}}
