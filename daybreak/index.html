@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DAYBREAK | Gabe Bernstein</title>
+<meta name="description" content="DAYBREAK is a morning dashboard Gabe Bernstein built for his Mac. It puts his calendar, classes, shifts and to-dos on one screen. Try a demo with made-up information.">
+<link rel="canonical" href="https://gavrielbernstein.com/daybreak/">
+<meta property="og:title" content="DAYBREAK | Gabe Bernstein">
+<meta property="og:description" content="A morning dashboard that runs on my Mac. Try the demo.">
+<meta property="og:url" content="https://gavrielbernstein.com/daybreak/">
+<meta name="theme-color" content="#04050f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0f24'/%3E%3Cpath d='M14 42a18 18 0 0 1 36 0Z' fill='%23ff9d5c'/%3E%3Cpath d='M8 47H56' stroke='%235ea8ff' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--page:#04050f;--ink:#eef2ff;--soft:#a3acca;--accent:#7cc4ff;--rule:rgba(140,160,240,.16);--glass:linear-gradient(150deg,rgba(15,25,60,.78),rgba(8,10,28,.7));--rim:rgba(140,164,255,.2);--well:rgba(4,8,24,.6);--solid:linear-gradient(135deg,#2468dc,#4a52e6);--sky:rgba(38,104,214,.6);--ember:rgba(222,104,42,.62);--plum:rgba(112,44,96,.45)}
+:root[data-theme=light]{color-scheme:light;--page:#eef2fc;--ink:#111a36;--soft:#4d587a;--accent:#1f5fd6;--rule:rgba(52,84,180,.17);--glass:linear-gradient(150deg,rgba(255,255,255,.9),rgba(255,255,255,.72));--rim:rgba(70,104,206,.24);--well:rgba(255,255,255,.8);--sky:rgba(112,170,255,.5);--ember:rgba(255,170,116,.5);--plum:rgba(226,170,216,.4)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--page);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(50% 60% at 96% 12%,var(--sky),transparent 70%),radial-gradient(38% 46% at 100% 58%,var(--ember),transparent 70%),radial-gradient(44% 40% at 78% 100%,var(--plum),transparent 70%)}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.12;letter-spacing:-.025em;font-weight:600}
+a{color:inherit}button,input{font:inherit;color:inherit}button{cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+.glass{background:var(--glass);border:1px solid var(--rim);border-radius:20px;padding:20px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* top */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px}
+.top a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;font-weight:500}.top a:hover{text-decoration:underline}
+.pill{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--rim);background:var(--well);font-weight:500}
+.intro{padding-block:clamp(28px,6vw,72px) clamp(28px,4vw,48px)}
+.intro h1{font-size:clamp(44px,8vw,88px);letter-spacing:-.045em}
+.intro p{margin-top:18px;max-width:58ch;font-size:clamp(17px,1.6vw,20px);color:var(--soft)}
+
+/* the demo */
+.bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:12px}
+.bar h2{font-size:22px}.bar p{font-size:14.5px;color:var(--soft)}
+.dash{display:grid;gap:14px;grid-template-columns:repeat(12,minmax(0,1fr));align-items:start}
+.hello{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px;padding:clamp(22px,4vw,38px)}
+.dash .hello h3{margin:0;font-size:clamp(32px,5vw,54px);letter-spacing:-.04em}.hello p{color:var(--soft)}
+.left{grid-column:span 7;display:grid;gap:14px}.right{grid-column:span 5;display:grid;gap:14px}
+.dash h3{font-size:18px}.dash .glass>h3{margin-bottom:10px}
+.list{list-style:none;margin:0;padding:0}.list li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--rule)}.list li:first-child{border:0}
+.list small{display:block;font-size:14px;color:var(--soft)}.list b{font-weight:500}.list strong{font-weight:600;font-variant-numeric:tabular-nums}
+.task label{display:flex;align-items:center;gap:12px;flex:1;min-height:30px;cursor:pointer}.task input{flex:none;width:22px;height:22px;accent-color:#3b7df0}.task:has(:checked) b{text-decoration:line-through;color:var(--soft)}
+form{display:flex;gap:8px;margin-top:10px}form input{flex:1;height:46px;padding:0 14px;border:1px solid var(--rim);border-radius:12px;background:var(--well);font-size:16px}form input::placeholder{color:var(--soft);opacity:1}
+.go{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--solid);color:#fff;font-weight:600}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center}.days div{padding:12px 4px;border-radius:12px;background:var(--well)}.days span{display:block;font-size:14px;color:var(--soft)}.days b{display:block;font-size:20px;font-weight:600}
+.big{font-size:44px;font-weight:600;letter-spacing:-.04em;line-height:1.1}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;text-align:center;padding:6px 0}.score b{display:block;font-size:32px;font-weight:600;font-variant-numeric:tabular-nums}.score span{font-size:14px;color:var(--soft)}
+@media(max-width:860px){.left,.right{grid-column:1/-1}}
+
+/* the write-up */
+.about{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,5vw,72px);padding-block:clamp(56px,8vw,104px)}
+.about h2{font-size:clamp(24px,2.6vw,32px);margin-bottom:12px}.about p{color:var(--soft);max-width:60ch}.about p+p{margin-top:12px}
+@media(max-width:760px){.about{grid-template-columns:minmax(0,1fr)}}
+footer{border-top:1px solid var(--rule);padding:22px 0;font-size:14.5px;color:var(--soft)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px}footer a{display:inline-flex;align-items:center;min-height:44px}footer span{align-self:center}
+</style>
+</head>
+<body>
+<div class="wrap top"><a href="/#projects">← Gabe Bernstein</a><button class="pill" id="theme" type="button">Light mode</button></div>
+
+<main>
+<div class="wrap intro">
+  <h1>DAYBREAK</h1>
+  <p>A morning dashboard I built for my Mac. It puts my calendar, classes, work shifts and to-dos on one screen, so I don't have to check each one in a different place.</p>
+</div>
+
+<section class="wrap" aria-labelledby="demo">
+  <div class="bar"><h2 id="demo">Try the demo</h2><p>Everything below is made up. My real one stays on my computer.</p></div>
+  <div class="dash">
+    <div class="glass hello"><div><h3 id="hi">Good morning</h3><p id="date"></p></div><p>41°F and clear. Rain moves in tomorrow.</p></div>
+    <div class="left">
+      <div class="glass"><h3>Classes</h3><ul class="list" id="classes"></ul></div>
+      <div class="glass"><h3>Weather</h3><div class="days" id="days"></div></div>
+      <div class="glass"><h3>NFL</h3><div class="score"><div><b>24</b><span>Home team</span></div><span>Final</span><div><b>17</b><span>Away team</span></div></div></div>
+    </div>
+    <div class="right">
+      <div class="glass"><h3>Priorities</h3><ul class="list" id="tasks"></ul><form id="add"><input id="new" maxlength="80" placeholder="Add something" aria-label="Add a priority" autocomplete="off"><button class="go">Add</button></form></div>
+      <div class="glass"><h3>Coming up</h3><ul class="list" id="next"></ul></div>
+      <div class="glass"><h3>Budget this week</h3><p class="big">$64 left</p><p style="color:var(--soft)">$86 spent out of $150</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="wrap about">
+  <div><h2>What it pulls in</h2><p>My calendar shows up on its own, along with weather, news and NFL scores. For school, it reads due dates from Blackboard and keeps track of my grades. I paste in my work schedule and it turns the shifts into calendar entries.</p><p>It also has pages for tasks, my car and my budget.</p></div>
+  <div><h2>Keeping it private</h2><p>DAYBREAK runs on my Mac, and other devices can't open it. It can read my calendar but has no way to change it. My password stays in a file on my computer and never reaches the page itself.</p></div>
+  <div><h2>How I built it</h2><p>I came up with what it should do and how it should look, and I used AI to write the code. I started it with ChatGPT and have done most of the work since then with Claude. It's made with React and a small Node server.</p></div>
+  <div><h2>What I'm working on now</h2><p>The newest page is called Brain. It takes the history you can download from places like Google and Netflix and turns it into a profile of what you like, year by year. I'm still deciding what it should become.</p></div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>Made by Gabe Bernstein</span><a href="/#projects">See my other projects</a></div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id),root=document.documentElement;
+// ---- sample information. Change anything here and the demo changes with it. ----
+const CLASSES=[['Biology','Lab report due Thursday','91%'],['Statistics','Chapter 4 quiz on Friday','88%'],['World History','Nothing due this week','94%']];
+const NEXT=[['Morning shift','8:00 AM to 1:00 PM'],['Study group','3:30 PM, library'],['Dinner with friends','7:00 PM']];
+const HIGHS=[48,45,39,43,50],SKY=['Clear','Rain','Cloudy','Sunny','Sunny'];
+let tasks=[['Finish the lab report outline',false],['Email my professor',true],['Pick up groceries',false]];
+
+const make=(tag,text)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;return e};
+const row=(a,b,c)=>{const li=make('li'),d=make('div');d.append(make('b',a),make('small',b));li.append(d);if(c)li.append(make('strong',c));return li};
+$('classes').append(...CLASSES.map(c=>row(...c)));
+$('next').append(...NEXT.map(n=>row(...n)));
+const now=new Date(),h=now.getHours();
+$('hi').textContent=h<5||h>=17?'Good evening':h<12?'Good morning':'Good afternoon';
+$('date').textContent=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+$('days').append(...HIGHS.map((t,i)=>{const d=make('div'),day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);d.append(make('span',i?day.toLocaleDateString('en-US',{weekday:'short'}):'Today'),make('b',t+'°'),make('span',SKY[i]));return d}));
+function draw(){$('tasks').replaceChildren(...tasks.map((t,i)=>{const li=make('li'),l=make('label'),c=make('input');li.className='task';c.type='checkbox';c.checked=t[1];c.onchange=()=>{tasks[i][1]=c.checked};l.append(c,make('b',t[0]));li.append(l);return li}))}
+draw();
+$('add').addEventListener('submit',e=>{e.preventDefault();const v=$('new').value.trim();if(!v)return;tasks.push([v,false]);if(tasks.length>8)tasks.shift();$('new').value='';draw()});
+$('theme').addEventListener('click',()=>{const light=root.dataset.theme!=='light';if(light)root.dataset.theme='light';else delete root.dataset.theme;$('theme').textContent=light?'Dark mode':'Light mode'});
+}
+</script>
+</body>
+</html>
