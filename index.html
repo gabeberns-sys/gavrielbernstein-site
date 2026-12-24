@@ -116,49 +116,18 @@ section{padding:16vh 0}
 .hint{margin-top:40px;color:var(--mute);font-size:14px;display:flex;align-items:center;gap:10px}
 .hint i{display:block;width:1px;height:34px;background:linear-gradient(var(--accent),transparent)}
 body.nogl .hint{display:none}
-/* today panel: clock, weather, news */
+/* open space where the 3D shape sits on the first screen */
 #stage{pointer-events:none;min-height:210px}
-.day{display:grid;gap:10px;align-content:center}
-.dc{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-.hero .day .sm{margin:0;max-width:none;font-size:13px;line-height:1.4;color:var(--mute)}
-.tm{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:36px;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
-.tm small{font-size:16px;margin-left:6px;color:var(--accent)}
-/* live dot: sits beside the clock, outside #tm, because the clock script rewrites #tm */
-.clk{display:flex;align-items:center;gap:11px}
-.live{position:relative;flex:none;width:10px;height:10px;border-radius:50%;background:#35e06f;box-shadow:0 0 8px rgba(53,224,111,.65);animation:live 2s ease-in-out infinite}
-.live::after{content:"";position:absolute;inset:-5px;border-radius:50%;background:radial-gradient(circle,rgba(53,224,111,.5),transparent 70%)}
-@keyframes live{0%,100%{opacity:1}50%{opacity:.3}}
-.dt{font-size:14.5px;font-weight:600;line-height:1.4}
-.wx{margin-top:11px;padding-top:10px;border-top:1px solid var(--line)}
-.wx .now{font-size:15px;line-height:1.35}.wx .now b{font-size:18px;font-weight:600;margin-right:7px}
-.wx dl{display:flex;flex-wrap:wrap;gap:2px 14px;margin:3px 0;font-size:14px;line-height:1.45}
-.wx dl div{display:flex;gap:5px}.wx dt{color:var(--mute)}.wx dd{margin:0;font-weight:600}
-.day h2{font-size:18px;letter-spacing:-.01em}
-.day ol{list-style:none;margin:4px 0 0;padding:0}
-.day li{padding:7px 0;border-top:1px solid var(--line)}.day li:first-child{border:0}
-.day li a{display:block;font-size:14.5px;line-height:1.32;font-weight:500;text-decoration:none}
-.day li a:hover{text-decoration:underline}
-.day li span{display:block;font-size:13px;line-height:1.35;color:var(--accent)}
-.day button{margin-top:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
-@media(max-width:759px){
-  .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
-  .day li a{font-size:16px}.day li{padding:10px 0}
-  .dc{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(25,25,14,.94)}
-}
-@media(min-width:760px){
-  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,1fr);gap:20px 0}
-  .day{grid-column:1/-1;grid-template-columns:minmax(0,300px) minmax(0,1fr);align-items:start}
-}
+body.nogl #stage{min-height:0}
+@media(max-width:759px){.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}}
+@media(max-width:759px){#stage{min-height:300px}}
+@media(min-width:760px){.hero .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(240px,1fr);gap:20px}}
 @media(min-width:1001px) and (max-width:1179px){.hero .wrap{padding-right:92px}}
 @media(min-width:1180px){
   .hero{padding:3vh 0 5vh}
-  .hero .wrap{grid-template-columns:minmax(0,480px) minmax(0,1fr) 296px;padding-right:max(44px,calc(100px - (100vw - 1240px)/2))}
-  .hero h1{font-size:clamp(50px,min(5.3vw,10vh),80px)}
-  .day{grid-column:auto;grid-template-columns:minmax(0,1fr)}
-  .hero .col>p{margin:22px 0 26px}.route{margin-bottom:22px}.hint{margin-top:26px}
+  .hero .wrap{grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:32px;padding-right:max(44px,calc(100px - (100vw - 1240px)/2))}
+  .hero h1{font-size:clamp(50px,min(6.2vw,11vh),92px)}
 }
-@media(min-width:1180px) and (max-height:760px){.dc{padding:10px 14px}.tm{font-size:31px}.day li{padding:5px 0}.day li a{font-size:14px;line-height:1.28}.wx{margin-top:7px;padding-top:7px}}
-body.nogl #stage{min-height:0}
 </style>
 <section class="hero" data-shape="brain" data-label="Intro">
   <div class="wrap"><div class="col">
@@ -172,17 +141,7 @@ body.nogl #stage{min-height:0}
     <div class="hint rv"><i></i>Scroll and watch the shape change</div>
     </div>
     <div id="stage" aria-hidden="true"></div>
-    <aside class="day rv" aria-label="Today in New York">
-      <div class="dc">
-        <div class="clk"><div class="tm" id="tm">--:--</div><i class="live" aria-hidden="true"></i></div><div class="dt" id="dt"></div><p class="sm" id="tz">Eastern Time</p>
-        <div class="wx" id="wx" aria-live="polite"><p class="sm">Loading New York weather…</p></div>
-      </div>
-      <div class="dc">
-        <h2>Top news today</h2>
-        <div id="news" aria-live="polite"><p class="sm">Loading headlines…</p></div>
-      </div>
-    </aside>
-    <noscript><style>.day,#stage{display:none!important}</style></noscript>
+    <noscript><style>#stage{display:none!important}</style></noscript>
   </div>
 </section>
 
@@ -206,26 +165,26 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--accent)}
     <div class="pgrid" id="cards">
       <a class="pj rv big" href="/daybreak/">
         <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
-<defs><radialGradient id="dSky"><stop offset="0" stop-color="#2668d6" stop-opacity=".85"/><stop offset="1" stop-color="#2668d6" stop-opacity="0"/></radialGradient><radialGradient id="dSun"><stop offset="0" stop-color="#e0702f" stop-opacity=".9"/><stop offset="1" stop-color="#e0702f" stop-opacity="0"/></radialGradient></defs>
-<rect width="640" height="360" fill="#04050f"/><circle cx="590" cy="60" r="250" fill="url(#dSky)"/><circle cx="640" cy="300" r="220" fill="url(#dSun)"/>
-<text x="34" y="80" font-size="46" font-weight="600" letter-spacing="-2" fill="#eef2ff">Good morning</text><text x="36" y="112" font-size="19" fill="#a3acca">Three classes, one shift, two things to do</text>
-<g fill="#0b1230" fill-opacity=".86" stroke="#3a4a86"><rect x="34" y="140" width="330" height="186" rx="18"/><rect x="380" y="140" width="226" height="86" rx="18"/><rect x="380" y="240" width="226" height="86" rx="18"/></g>
-<text x="56" y="172" font-size="17" font-weight="600" fill="#eef2ff">Priorities</text>
-<g fill="none" stroke="#7cc4ff" stroke-width="2.5"><rect x="57" y="191" width="20" height="20" rx="6" fill="#2f7bf2"/><path d="M62 201l4 4 7-8" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"/><rect x="57" y="233" width="20" height="20" rx="6"/><rect x="57" y="275" width="20" height="20" rx="6"/></g>
-<g font-size="17" fill="#eef2ff"><text x="90" y="207" fill="#8f99bb">Email my professor</text><text x="90" y="249">Finish the lab report outline</text><text x="90" y="291">Pick up groceries</text></g>
-<text x="400" y="170" font-size="15" fill="#a3acca">Next shift</text><text x="400" y="203" font-size="25" font-weight="600" fill="#eef2ff">8:00 AM</text><text x="400" y="270" font-size="15" fill="#a3acca">Today</text><text x="400" y="303" font-size="25" font-weight="600" fill="#eef2ff">41° and clear</text>
+<defs><radialGradient id="dSky"><stop offset="0" stop-color="#cc9900" stop-opacity=".85"/><stop offset="1" stop-color="#cc9900" stop-opacity="0"/></radialGradient><radialGradient id="dSun"><stop offset="0" stop-color="#ffbb00" stop-opacity=".9"/><stop offset="1" stop-color="#ffbb00" stop-opacity="0"/></radialGradient></defs>
+<rect width="640" height="360" fill="#0b0b04"/><circle cx="590" cy="60" r="250" fill="url(#dSky)"/><circle cx="640" cy="300" r="220" fill="url(#dSun)"/>
+<text x="34" y="80" font-size="46" font-weight="600" letter-spacing="-2" fill="#ffffff">Good morning</text><text x="36" y="112" font-size="19" fill="#bdbdb4">Three classes, one shift, two things to do</text>
+<g fill="#1c1c10" fill-opacity=".86" stroke="#57532f"><rect x="34" y="140" width="330" height="186" rx="18"/><rect x="380" y="140" width="226" height="86" rx="18"/><rect x="380" y="240" width="226" height="86" rx="18"/></g>
+<text x="56" y="172" font-size="17" font-weight="600" fill="#ffffff">Priorities</text>
+<g fill="none" stroke="#ffbb00" stroke-width="2.5"><rect x="57" y="191" width="20" height="20" rx="6" fill="#ffbb00"/><path d="M62 201l4 4 7-8" stroke="#151500" stroke-linecap="round" stroke-linejoin="round"/><rect x="57" y="233" width="20" height="20" rx="6"/><rect x="57" y="275" width="20" height="20" rx="6"/></g>
+<g font-size="17" fill="#ffffff"><text x="90" y="207" fill="#94948a">Email my professor</text><text x="90" y="249">Finish the lab report outline</text><text x="90" y="291">Pick up groceries</text></g>
+<text x="400" y="170" font-size="15" fill="#bdbdb4">Next shift</text><text x="400" y="203" font-size="25" font-weight="600" fill="#ffffff">8:00 AM</text><text x="400" y="270" font-size="15" fill="#bdbdb4">Today</text><text x="400" y="303" font-size="25" font-weight="600" fill="#ffffff">41° and clear</text>
         </svg>
         <span class="tag">Personal dashboard</span><h3>DAYBREAK</h3><p>A morning dashboard that runs on my Mac. It puts my calendar, classes, work shifts and to-dos on one screen. My real one is private, so the demo uses made-up information.</p>
         <span class="go">Try the demo →</span>
       </a>
       <a class="pj rv" href="https://15minstrategy.com/" target="_blank" rel="noopener">
         <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
-<defs><linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#101a4a"/><stop offset=".6" stop-color="#5a4a9c"/><stop offset="1" stop-color="#ff9d6b"/></linearGradient><radialGradient id="mGlow"><stop offset="0" stop-color="#ffdf9a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb56b" stop-opacity="0"/></radialGradient></defs>
+<defs><linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b04"/><stop offset=".6" stop-color="#3d2f00"/><stop offset="1" stop-color="#ffbb00"/></linearGradient><radialGradient id="mGlow"><stop offset="0" stop-color="#ffe08a" stop-opacity=".75"/><stop offset="1" stop-color="#ffbb00" stop-opacity="0"/></radialGradient></defs>
 <rect width="640" height="360" fill="url(#mSky)"/><circle cx="478" cy="196" r="210" fill="url(#mGlow)"/>
 <g fill="#fff" opacity=".7"><circle cx="60" cy="34" r="1.8"/><circle cx="214" cy="26" r="1.4"/><circle cx="342" cy="52" r="1.8"/><circle cx="598" cy="38" r="1.6"/></g>
-<circle cx="478" cy="196" r="112" fill="#fff6e2"/><path d="M478 196V92A104 104 0 0 1 582 196Z" fill="#ff8a4c"/>
-<g stroke="#2a2352" stroke-width="6" stroke-linecap="round"><path d="M478 94v10M580 196h-10M376 196h10"/><path d="M478 196V116M478 196H546" stroke-width="8"/></g><circle cx="478" cy="196" r="9" fill="#2a2352"/>
-<path d="M0 306Q150 252 330 290T640 270V360H0Z" fill="#1c1a45"/>
+<circle cx="478" cy="196" r="112" fill="#ffffff"/><path d="M478 196V92A104 104 0 0 1 582 196Z" fill="#ffbb00"/>
+<g stroke="#151500" stroke-width="6" stroke-linecap="round"><path d="M478 94v10M580 196h-10M376 196h10"/><path d="M478 196V116M478 196H546" stroke-width="8"/></g><circle cx="478" cy="196" r="9" fill="#151500"/>
+<path d="M0 306Q150 252 330 290T640 270V360H0Z" fill="#151500"/>
 <g font-size="46" font-weight="600" letter-spacing="-2" fill="#fff"><text x="34" y="118">Your first</text><text x="34" y="168">15 minutes</text><text x="34" y="218">awake.</text></g>
         </svg>
         <span class="tag">Morning routine</span><h3>15 Min Strategy</h3><p>The first 15 minutes you're awake are the most critical part of the day. This is my page for starting them right.</p>
@@ -233,37 +192,37 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--accent)}
       </a>
       <a class="pj rv" href="https://gavrielbernstein.com/optimize-ai/" target="_blank" rel="noopener">
         <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
-<rect width="640" height="360" fill="#06070b"/><text x="34" y="66" font-size="42" font-weight="600" letter-spacing="-1.5" fill="#fff">Optimizing AI</text>
-<path d="M34 114a20 20 0 0 1 20-20H320V360H34Z" fill="#12151d"/><path d="M320 94H586a20 20 0 0 1 20 20V360H320Z" fill="#cfc6ff"/>
+<rect width="640" height="360" fill="#0b0b04"/><text x="34" y="66" font-size="42" font-weight="600" letter-spacing="-1.5" fill="#fff">Optimizing AI</text>
+<path d="M34 114a20 20 0 0 1 20-20H320V360H34Z" fill="#1c1c10"/><path d="M320 94H586a20 20 0 0 1 20 20V360H320Z" fill="#ffbb00"/>
 <g font-size="17" font-weight="600" fill="#fff"><text x="56" y="132">How long should answers be?</text><text x="56" y="216">How should it sound?</text><text x="56" y="300">What if you're wrong?</text></g>
-<g fill="#cfc6ff"><rect x="56" y="145" width="74" height="38" rx="9"/><rect x="56" y="229" width="70" height="38" rx="9"/><rect x="56" y="313" width="146" height="38" rx="9"/></g>
-<g fill="none" stroke="#5b606e"><rect x="138" y="145" width="92" height="38" rx="9"/><rect x="134" y="229" width="98" height="38" rx="9"/></g>
-<g font-size="17" text-anchor="middle"><g fill="#15122a" font-weight="600"><text x="93" y="170">Short</text><text x="91" y="254">Plain</text><text x="129" y="338">Tell me straight</text></g><g fill="#fff"><text x="184" y="170">Medium</text><text x="183" y="254">Friendly</text></g></g>
-<g fill="#15122a"><text x="344" y="134" font-size="22" font-weight="600">Your instructions</text><g font-size="17"><text x="344" y="170">Keep answers short. Put the</text><text x="344" y="194">answer in the first sentence.</text><text x="344" y="230">If I'm wrong, say so first</text><text x="344" y="254">and explain why.</text></g></g>
-<rect x="344" y="284" width="176" height="46" rx="10" fill="#ff7a59"/><text x="432" y="313" font-size="18" font-weight="600" text-anchor="middle" fill="#15122a">Copy instructions</text>
+<g fill="#ffbb00"><rect x="56" y="145" width="74" height="38" rx="9"/><rect x="56" y="229" width="70" height="38" rx="9"/><rect x="56" y="313" width="146" height="38" rx="9"/></g>
+<g fill="none" stroke="#5c5c50"><rect x="138" y="145" width="92" height="38" rx="9"/><rect x="134" y="229" width="98" height="38" rx="9"/></g>
+<g font-size="17" text-anchor="middle"><g fill="#151500" font-weight="600"><text x="93" y="170">Short</text><text x="91" y="254">Plain</text><text x="129" y="338">Tell me straight</text></g><g fill="#fff"><text x="184" y="170">Medium</text><text x="183" y="254">Friendly</text></g></g>
+<g fill="#151500"><text x="344" y="134" font-size="22" font-weight="600">Your instructions</text><g font-size="17"><text x="344" y="170">Keep answers short. Put the</text><text x="344" y="194">answer in the first sentence.</text><text x="344" y="230">If I'm wrong, say so first</text><text x="344" y="254">and explain why.</text></g></g>
+<rect x="344" y="284" width="176" height="46" rx="10" fill="#151500"/><text x="432" y="313" font-size="18" font-weight="600" text-anchor="middle" fill="#ffffff">Copy instructions</text>
         </svg>
         <span class="tag">AI tool</span><h3>Optimizing AI</h3><p>Get better answers from Claude. Build your own custom instructions in a few clicks, or copy one of 20 ready-made prompts for school, writing, decisions and building things.</p>
         <span class="go">Open project ↗</span>
       </a>
       <div class="pj rv">
         <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
-<rect width="640" height="360" fill="#dfe6ea"/><path d="M60 40 236 58V330L60 312Z" fill="#fff"/><path d="M236 58 404 40V312L236 330Z" fill="#f3f0e8"/><path d="M404 40 580 58V330L404 312Z" fill="#17505a"/>
-<g transform="translate(84 0) skewY(5.8)"><text y="84" font-size="19" font-weight="600" fill="#b23a2e">Myth</text><g font-size="17" font-weight="600" fill="#1d2a30"><text y="116">Everyone with</text><text y="142">ASPD is violent.</text></g><path d="M36 190 92 246M92 190 36 246" stroke="#b23a2e" stroke-width="13" stroke-linecap="round"/></g>
-<g transform="translate(256 0) skewY(-6.1)"><text y="108" font-size="19" font-weight="600" fill="#17705f">Fact</text><g font-size="17" font-weight="600" fill="#1d2a30"><text y="140">Research says</text><text y="166">otherwise.</text></g><path d="M30 246 54 270 100 214" fill="none" stroke="#17705f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g>
-<g transform="translate(428 0) skewY(5.8)" fill="#fff"><g font-family="Fraunces,Georgia,serif" font-weight="600"><text y="110" font-size="46">ASPD</text><text y="150" font-size="20">Myth vs. Fact</text></g><path d="M0 178H60" stroke="#f0b95a" stroke-width="5"/><g font-size="14"><text y="212">Antisocial</text><text y="234">personality disorder</text></g></g>
+<rect width="640" height="360" fill="#3c3c3c"/><path d="M60 40 236 58V330L60 312Z" fill="#fff"/><path d="M236 58 404 40V312L236 330Z" fill="#dddddd"/><path d="M404 40 580 58V330L404 312Z" fill="#ffbb00"/>
+<g transform="translate(84 0) skewY(5.8)"><text y="84" font-size="19" font-weight="600" fill="#3c3c3c">Myth</text><g font-size="17" font-weight="600" fill="#151500"><text y="116">Everyone with</text><text y="142">ASPD is violent.</text></g><path d="M36 190 92 246M92 190 36 246" stroke="#3c3c3c" stroke-width="13" stroke-linecap="round"/></g>
+<g transform="translate(256 0) skewY(-6.1)"><text y="108" font-size="19" font-weight="600" fill="#7a5c00">Fact</text><g font-size="17" font-weight="600" fill="#151500"><text y="140">Research says</text><text y="166">otherwise.</text></g><path d="M30 246 54 270 100 214" fill="none" stroke="#7a5c00" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g transform="translate(428 0) skewY(5.8)" fill="#151500"><g font-family="Fraunces,Georgia,serif" font-weight="600"><text y="110" font-size="46">ASPD</text><text y="150" font-size="20">Myth vs. Fact</text></g><path d="M0 178H60" stroke="#151500" stroke-width="5"/><g font-size="14"><text y="212">Antisocial</text><text y="234">personality disorder</text></g></g>
         </svg>
         <span class="tag">Psychology · PSYC 261</span><h3>ASPD: Myth vs. Fact</h3><p>A group brochure on antisocial personality disorder for my psychopathology course. Many people assume that everyone with ASPD is violent. We took common myths like that one and answered them with research.</p>
         <span class="go off">Class project</span>
       </div>
       <a class="pj rv" href="https://gavrielbernstein.com/gratitude-jar/" target="_blank" rel="noopener">
         <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
-<defs><radialGradient id="jGlow"><stop offset="0" stop-color="#f9dc98"/><stop offset="1" stop-color="#fdfaf2" stop-opacity="0"/></radialGradient></defs>
-<rect width="640" height="360" fill="#fdfaf2"/><circle cx="488" cy="196" r="190" fill="url(#jGlow)"/>
-<g font-size="42" font-weight="600" letter-spacing="-1.5" fill="#2b1d3d"><text x="34" y="112">One good thing</text><text x="34" y="160">a day.</text></g>
-<g font-size="19" fill="#665a78"><text x="36" y="202">Write one sentence. Drop it in.</text><text x="36" y="229">Shake the jar on a hard day.</text></g>
-<rect x="36" y="262" width="186" height="52" rx="15" fill="#c9432d"/><text x="129" y="295" font-size="20" font-weight="600" text-anchor="middle" fill="#fff">Start your jar</text>
-<rect x="418" y="54" width="140" height="42" rx="10" fill="#c9843f"/><rect x="406" y="94" width="164" height="206" rx="38" fill="#e5f0f4" stroke="#b7d1de" stroke-width="9"/>
-<g><rect x="426" y="262" width="42" height="23" rx="5" fill="#f4b52e"/><rect x="474" y="264" width="42" height="23" rx="5" fill="#f28a6b"/><rect x="514" y="246" width="40" height="23" rx="5" fill="#9fd3c5" transform="rotate(-14 534 257)"/><rect x="430" y="228" width="42" height="23" rx="5" fill="#c6b3ef" transform="rotate(9 451 239)"/><rect x="478" y="226" width="42" height="23" rx="5" fill="#f7a8c6" transform="rotate(-8 499 237)"/><rect x="452" y="194" width="42" height="23" rx="5" fill="#9fd3c5" transform="rotate(12 473 205)"/><rect x="500" y="190" width="42" height="23" rx="5" fill="#f4b52e" transform="rotate(-20 521 201)"/></g>
+<defs><radialGradient id="jGlow"><stop offset="0" stop-color="#8a6600"/><stop offset="1" stop-color="#151500" stop-opacity="0"/></radialGradient></defs>
+<rect width="640" height="360" fill="#151500"/><circle cx="488" cy="196" r="190" fill="url(#jGlow)"/>
+<g font-size="42" font-weight="600" letter-spacing="-1.5" fill="#ffffff"><text x="34" y="112">One good thing</text><text x="34" y="160">a day.</text></g>
+<g font-size="19" fill="#bdbdb4"><text x="36" y="202">Write one sentence. Drop it in.</text><text x="36" y="229">Shake the jar on a hard day.</text></g>
+<rect x="36" y="262" width="186" height="52" rx="15" fill="#ffbb00"/><text x="129" y="295" font-size="20" font-weight="600" text-anchor="middle" fill="#151500">Start your jar</text>
+<rect x="418" y="54" width="140" height="42" rx="10" fill="#cc9900"/><rect x="406" y="94" width="164" height="206" rx="38" fill="#2b2a18" stroke="#dddddd" stroke-width="9"/>
+<g><rect x="426" y="262" width="42" height="23" rx="5" fill="#ffbb00"/><rect x="474" y="264" width="42" height="23" rx="5" fill="#ffffff"/><rect x="514" y="246" width="40" height="23" rx="5" fill="#dddddd" transform="rotate(-14 534 257)"/><rect x="430" y="228" width="42" height="23" rx="5" fill="#cc9900" transform="rotate(9 451 239)"/><rect x="478" y="226" width="42" height="23" rx="5" fill="#ffe08a" transform="rotate(-8 499 237)"/><rect x="452" y="194" width="42" height="23" rx="5" fill="#dddddd" transform="rotate(12 473 205)"/><rect x="500" y="190" width="42" height="23" rx="5" fill="#ffbb00" transform="rotate(-20 521 201)"/></g>
         </svg>
         <span class="tag">Daily habit</span><h3>Gratitude Jar</h3><p>A daily habit tool. Users write down one good thing each day, then shake the jar to bring back an old entry when they need a reminder.</p>
         <span class="go">Open project ↗</span>
@@ -513,72 +472,6 @@ cp.addEventListener('click',async()=>{const email=cp.dataset.email;
   clearTimeout(cpTimer);cpTimer=setTimeout(()=>{cpLabel.textContent='Copy'},1800)});
 
 document.getElementById('yr').textContent=new Date().getFullYear();
-}
-</script>
-<script>
-{
-// ===== CLOCK, WEATHER, NEWS =====
-const $=id=>document.getElementById(id);
-const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-
-// --- clock: always New York, whatever the visitor's own time zone is
-const NYF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',hourCycle:'h23'});
-const TZ=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',timeZoneName:'long'});
-const zone=()=>{const n=TZ.formatToParts(new Date()).find(p=>p.type==='timeZoneName').value;$('tz').textContent=n+(/Daylight/.test(n)?' (UTC-4)':/Standard/.test(n)?' (UTC-5)':'')};
-const DF=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'long',month:'long',day:'numeric'});
-function ny(){const o={};NYF.formatToParts(new Date()).forEach(p=>o[p.type]=+p.value);return o}
-function tick(){const t=ny();
-  $('tm').replaceChildren(`${t.hour%12||12}:${String(t.minute).padStart(2,'0')}`,make('small','',t.hour<12?'AM':'PM'));
-  $('dt').textContent=DF.format(new Date());zone();setTimeout(tick,60050-Date.now()%60000)}
-tick();document.addEventListener('visibilitychange',()=>{if(!document.hidden){const t=ny();$('tm').firstChild.data=`${t.hour%12||12}:${String(t.minute).padStart(2,'0')}`;$('tm').lastChild.textContent=t.hour<12?'AM':'PM';$('dt').textContent=DF.format(new Date())}});
-
-// --- shared loader: gives up after 9 seconds so nothing hangs
-async function getJSON(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);
-  try{const r=await fetch(u,{signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
-
-// --- weather: Open-Meteo first, the National Weather Service as backup. Both are free with no key.
-const num=v=>{if(typeof v!=='number'||!isFinite(v))throw new Error('missing number');return Math.round(v)};
-const WORDS=[[0,'Clear'],[1,'Mostly clear'],[2,'Partly cloudy'],[3,'Cloudy'],[48,'Fog'],[57,'Drizzle'],[67,'Rain'],[77,'Snow'],[82,'Rain showers'],[86,'Snow showers'],[99,'Thunderstorms']];
-async function openMeteo(){
-  const j=await getJSON('https://api.open-meteo.com/v1/forecast?latitude=40.7789&longitude=-73.9692&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,snowfall_sum,rain_sum,showers_sum&temperature_unit=fahrenheit&timezone=America%2FNew_York&forecast_days=1');
-  const d=j.daily,w=WORDS.find(x=>j.current.weather_code<=x[0]),snow=d.snowfall_sum[0]>0,wet=d.rain_sum[0]+d.showers_sum[0]>0,hi=num(d.temperature_2m_max[0]);
-  return{temp:num(j.current.temperature_2m),text:w[1],hi,lo:num(d.temperature_2m_min[0]),pop:num(d.precipitation_probability_max[0]),what:snow&&wet?'rain or snow':snow||(!wet&&hi<=34)?'snow':'rain',src:['Open-Meteo','https://open-meteo.com/']}}
-async function weatherGov(){
-  const base='https://api.weather.gov/gridpoints/OKX/34,45/forecast',[h,f]=await Promise.all([getJSON(base+'/hourly'),getJSON(base)]);
-  const now=Date.now(),hrs=h.properties.periods.filter(p=>Date.parse(p.endTime)>now),c=hrs[0],t=ny(),iso=`${t.year}-${String(t.month).padStart(2,'0')}-${String(t.day).padStart(2,'0')}`;
-  const today=hrs.filter(p=>p.startTime.startsWith(iso)),per=f.properties.periods.filter(p=>Date.parse(p.endTime)>now&&p.startTime.startsWith(iso)),hi=per.find(p=>p.isDaytime),lo=per.find(p=>!p.isDaytime);
-  const s=c.shortForecast,all=today.map(p=>p.shortForecast).join(' '),snow=/snow|flurr/i.test(all),wet=/rain|shower|drizzle|storm/i.test(all.replace(/snow showers?/ig,'snow'));
-  return{temp:num(c.temperature),text:s,hi:hi?num(hi.temperature):null,lo:num(lo?lo.temperature:Math.min(...today.map(p=>p.temperature))),pop:num(Math.max(...today.map(p=>p.probabilityOfPrecipitation.value||0))),what:snow&&wet?'rain or snow':snow?'snow':'rain',src:['National Weather Service','https://www.weather.gov/okx/']}}
-let lastWx=0;
-async function weather(){let w;
-  try{w=await openMeteo().catch(weatherGov)}
-  catch(e){if(lastWx&&Date.now()-lastWx<36e5)return; // a reading under an hour old stays up
-    const b=make('button','','Try again');b.type='button';b.onclick=()=>{b.disabled=true;b.textContent='Trying…';weather()};
-    $('wx').replaceChildren(make('p','sm',"The weather couldn't load right now."),b);return}
-  lastWx=Date.now();
-  const now=make('div','now'),dl=make('dl'),src=make('p','sm'),a=make('a','',w.src[0]);
-  now.append(make('b','',w.temp+'°F'),w.text);
-  [['High',w.hi==null?'not listed':w.hi+'°'],['Low',w.lo+'°'],['Chance of '+w.what,w.pop+'%']].forEach(([k,v])=>{const d=make('div');d.append(make('dt','',k),make('dd','',v));dl.append(d)});
-  a.href=w.src[1];a.target='_blank';a.rel='noopener';src.append('Central Park, from ',a);
-  $('wx').replaceChildren(now,dl,src)}
-weather();
-
-// --- news: reads news.json, which the GitHub news robot (.github/workflows/news.yml) refreshes every hour
-let lastNews=0;
-function newsFail(msg){$('news').replaceChildren(make('p','sm',msg));const b=make('button','','Try again');b.type='button';b.onclick=()=>{b.disabled=true;b.textContent='Trying…';news()};$('news').append(b)}
-async function news(){
-  try{const j=await getJSON('/news.json?t='+Math.floor(Date.now()/3e5)),at=Date.parse(j.updated);
-    const items=j.items.filter(x=>typeof x.title==='string'&&x.title.trim()&&typeof x.source==='string'&&/^https:\/\//.test(x.link)).slice(0,5);
-    if(!items.length||!isFinite(at))throw new Error('empty');
-    if(Date.now()-at>864e5)return newsFail("Today's headlines couldn't load. The last update is more than a day old, so I'm not showing it.");
-    lastNews=at;const ol=make('ol');
-    items.forEach(x=>{const li=make('li'),a=make('a','',x.title);a.href=x.link;a.target='_blank';a.rel='noopener noreferrer';a.title=x.title;li.append(a,make('span','',x.source));ol.append(li)});
-    $('news').replaceChildren(ol,make('p','sm','Updated '+new Date(at).toLocaleString('en-US',{timeZone:'America/New_York',weekday:'short',hour:'numeric',minute:'2-digit'})))}
-  catch(e){if(lastNews&&Date.now()-lastNews<864e5)return;newsFail("The news couldn't load right now.")}}
-news();
-let polled=Date.now();const poll=()=>{if(document.hidden||Date.now()-polled<9e5)return;polled=Date.now();weather();news()};
-setInterval(poll,6e4);document.addEventListener('visibilitychange',poll);
-
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -969,7 +862,7 @@ function frame(){
   if(wide){rx=(colRight+free/2-W/2)/unit;rs=Math.min(1.08,free/base/5.1);op=1}
   else{let sum=.0001,at=0;for(let n=1;n<tops.length;n++){const g=(tops[n]-y)/H,w=Math.exp(-Math.pow((g-.5)*3.2,2));sum+=w;at+=w*Math.max(.12,Math.min(.88,g))}
     const pull=clamp(sum*1.5);gapY=(.5-at/sum)*pull;ry=gapY*H/unit;rs=W<760?Math.min(.66,W/base/5):.82;op=mix(.5,.95,pull)}
-  // first screen: sit in the open space between the intro and the panel
+  // first screen: sit in the open space beside the intro
   const sTop=stageBox.t-y,sEnd=(sTop+stageBox.h)/H,h0=a==='hero'?(reduce?1:1-ease(clamp(k*1.25)))*(wide?1:ease(clamp((sEnd+.05)/.25))):0;
   const hx=(stageBox.l+stageBox.w/2-W/2)/unit,hy=(H/2-(sTop+stageBox.h/2))/unit,hs=Math.min(1,stageBox.w/base/4.3,stageBox.h/base/4.4);
   group.position.set(mix(rx,hx,h0),mix(ry,hy,h0),0);
