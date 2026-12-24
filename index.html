@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Gabe Bernstein | Psychology Student at Towson</title>
-<meta name="description" content="Gabe Bernstein is a psychology student at Towson University (B.A. expected May 2028) who builds web tools and is moving back to New York City after graduation.">
+<title>Gabe Bernstein | UI/UX Design and Psychology</title>
+<meta name="description" content="Gabe Bernstein is a psychology student at Towson University who designs and builds web tools. Looking for a UI/UX internship or part-time work now.">
 <link rel="canonical" href="https://gavrielbernstein.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gavrielbernstein.com/">
 <meta property="og:site_name" content="Gabe Bernstein">
-<meta property="og:title" content="Gabe Bernstein | Psychology Student at Towson">
-<meta property="og:description" content="Psychology student at Towson (May 2028), web builder and musician, moving back to New York City after graduation.">
+<meta property="og:title" content="Gabe Bernstein | UI/UX Design and Psychology">
+<meta property="og:description" content="Psychology student at Towson who designs and builds web tools. Looking for a UI/UX internship or part-time work now.">
 <meta property="og:image" content="https://gavrielbernstein.com/gabe.png">
 <meta property="og:image:alt" content="Gabe Bernstein smiling">
 <meta name="twitter:card" content="summary">
@@ -49,6 +49,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 main:focus{outline:none}
 @media(max-width:760px){.card,.stat,.tl li,.pj{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:rgba(25,25,14,.94)!important}.card.music{background-color:#1c1a0a!important}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.js .rv{opacity:1;transform:none}}
+@media(max-width:759px){main section:not(.hero){padding:9vh 0}main #essays{min-height:0}}
 </style>
 </head>
 <body>
@@ -88,7 +89,7 @@ header nav .cta:hover{background:#fff;color:#151500}
     <a class="logo" href="#top">Gabe Bernstein</a>
     <nav aria-label="Main">
       <div class="links" id="links">
-        <a href="#projects">Projects</a><a href="#about">About</a><a href="#nyc">New York</a><a href="#experience">Experience</a><a href="#essays">Essays</a><a href="#skills">Skills</a><a href="#music">Music</a>
+        <a href="#projects">Projects</a><a href="#about">About</a><a href="#skills">Skills</a><a href="#experience">Experience</a><a href="#essays">Essays</a><a href="#nyc">New York</a><a href="#music">Music</a>
       </div>
       <a class="cta" href="#contact">Contact</a>
       <button class="menu" id="menu" aria-label="Open menu" aria-expanded="false" aria-controls="links">☰</button>
@@ -131,14 +132,14 @@ body.nogl #stage{min-height:0}
 </style>
 <section class="hero" data-shape="brain" data-label="Intro">
   <div class="wrap"><div class="col">
-    <div class="route rv">Towson, MD <b>→</b> New York, NY</div>
-    <h1 class="rv">I want to <em>understand</em> why people choose what they choose. </h1>
-    <p class="rv">Hi, I'm Gavriel. Most people call me Gabe. I'm a psychology major at <b>Towson University</b>, graduating in <b>May 2028</b>. I also design and build websites.</p>
+    <div class="route rv">Towson, MD <b>·</b> Open to UI/UX internships</div>
+    <h1 class="rv">I want to <em>understand</em> why people choose what they choose.</h1>
+    <p class="rv">I'm Gabe Bernstein, a psychology student at Towson University. I design and build web tools, and I'm looking for a <b>UI/UX internship or part-time work</b> now.</p>
     <div class="btns rv">
       <a class="btn main" href="#projects">See my work</a>
       <a class="btn" href="https://gavrielbernstein.com/resume/" target="_blank" rel="noopener">Résumé ↗</a>
     </div>
-    <div class="hint rv"><i></i>Scroll and watch the shape change</div>
+    <div class="hint rv"><i></i>Scroll to see the projects</div>
     </div>
     <div id="stage" aria-hidden="true"></div>
     <noscript><style>#stage{display:none!important}</style></noscript>
@@ -158,12 +159,15 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--accent)}
 .pj.big{background:var(--main)!important;border-color:var(--main)}
 .pj.big,.pj.big .tag,.pj.big p{color:var(--on-main)}
 .pj.big:hover{border-color:#fff}
+.pj .why{color:var(--ink);border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.pj .why b{display:block;font-size:13px;font-weight:600;color:var(--accent)}
+.pj.big .why{border-color:rgba(21,21,0,.3)}.pj.big .why b{color:var(--on-main)}
 </style>
 <section id="projects" data-shape="grid" data-label="Projects">
   <div class="wrap"><div class="col">
     <div class="card head rv"><div class="kick">Projects</div><h2>Things I've made</h2></div>
     <div class="pgrid" id="cards">
-      <a class="pj rv big" href="/daybreak/">
+      <a class="pj rv big" href="/daybreak/" data-live>
         <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
 <defs><radialGradient id="dSky"><stop offset="0" stop-color="#cc9900" stop-opacity=".85"/><stop offset="1" stop-color="#cc9900" stop-opacity="0"/></radialGradient><radialGradient id="dSun"><stop offset="0" stop-color="#ffbb00" stop-opacity=".9"/><stop offset="1" stop-color="#ffbb00" stop-opacity="0"/></radialGradient></defs>
 <rect width="640" height="360" fill="#0b0b04"/><circle cx="590" cy="60" r="250" fill="url(#dSky)"/><circle cx="640" cy="300" r="220" fill="url(#dSun)"/>
@@ -174,10 +178,10 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--accent)}
 <g font-size="17" fill="#ffffff"><text x="90" y="207" fill="#94948a">Email my professor</text><text x="90" y="249">Finish the lab report outline</text><text x="90" y="291">Pick up groceries</text></g>
 <text x="400" y="170" font-size="15" fill="#bdbdb4">Next shift</text><text x="400" y="203" font-size="25" font-weight="600" fill="#ffffff">8:00 AM</text><text x="400" y="270" font-size="15" fill="#bdbdb4">Today</text><text x="400" y="303" font-size="25" font-weight="600" fill="#ffffff">41° and clear</text>
         </svg>
-        <span class="tag">Personal dashboard</span><h3>DAYBREAK</h3><p>A morning dashboard that runs on my Mac. It puts my calendar, classes, work shifts and to-dos on one screen. My real one is private, so the demo uses made-up information.</p>
+        <span class="tag">Personal dashboard</span><h3>DAYBREAK</h3><p>My calendar, classes, work shifts and to-dos were all in different places, so I put them on one screen. It runs on my Mac, and the demo uses made-up information.</p><p class="why"><b>Design choice</b>It got cluttered as I kept adding to it, so I started cutting. The clock, the TV and the Gmail inbox all came out.</p>
         <span class="go">Try the demo →</span>
       </a>
-      <a class="pj rv" href="https://15minstrategy.com/" target="_blank" rel="noopener">
+      <a class="pj rv" href="https://15minstrategy.com/" data-live target="_blank" rel="noopener">
         <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
 <defs><linearGradient id="mSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0b04"/><stop offset=".6" stop-color="#3d2f00"/><stop offset="1" stop-color="#ffbb00"/></linearGradient><radialGradient id="mGlow"><stop offset="0" stop-color="#ffe08a" stop-opacity=".75"/><stop offset="1" stop-color="#ffbb00" stop-opacity="0"/></radialGradient></defs>
 <rect width="640" height="360" fill="url(#mSky)"/><circle cx="478" cy="196" r="210" fill="url(#mGlow)"/>
@@ -187,10 +191,23 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--accent)}
 <path d="M0 306Q150 252 330 290T640 270V360H0Z" fill="#151500"/>
 <g font-size="46" font-weight="600" letter-spacing="-2" fill="#fff"><text x="34" y="118">Your first</text><text x="34" y="168">15 minutes</text><text x="34" y="218">awake.</text></g>
         </svg>
-        <span class="tag">Morning routine</span><h3>15 Min Strategy</h3><p>The first 15 minutes you're awake are the most critical part of the day. This is my page for starting them right.</p>
+        <span class="tag">Morning routine</span><h3>15 Min Strategy</h3><p>A page to open when you wake up. It walks you through your first 15 minutes, from stretching to getting some morning light.</p><p class="why"><b>Design choice</b>Calm mode keeps the news hidden until you ask for it, and there's a button for putting your phone down.</p>
         <span class="go">Open project ↗</span>
       </a>
-      <a class="pj rv" href="https://gavrielbernstein.com/optimize-ai/" target="_blank" rel="noopener">
+      <a class="pj rv" href="https://gavrielbernstein.com/gratitude-jar/" data-live target="_blank" rel="noopener">
+        <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
+<defs><radialGradient id="jGlow"><stop offset="0" stop-color="#8a6600"/><stop offset="1" stop-color="#151500" stop-opacity="0"/></radialGradient></defs>
+<rect width="640" height="360" fill="#151500"/><circle cx="488" cy="196" r="190" fill="url(#jGlow)"/>
+<g font-size="42" font-weight="600" letter-spacing="-1.5" fill="#ffffff"><text x="34" y="112">One good thing</text><text x="34" y="160">a day.</text></g>
+<g font-size="19" fill="#bdbdb4"><text x="36" y="202">Write one sentence. Drop it in.</text><text x="36" y="229">Shake the jar on a hard day.</text></g>
+<rect x="36" y="262" width="186" height="52" rx="15" fill="#ffbb00"/><text x="129" y="295" font-size="20" font-weight="600" text-anchor="middle" fill="#151500">Start your jar</text>
+<rect x="418" y="54" width="140" height="42" rx="10" fill="#cc9900"/><rect x="406" y="94" width="164" height="206" rx="38" fill="#2b2a18" stroke="#dddddd" stroke-width="9"/>
+<g><rect x="426" y="262" width="42" height="23" rx="5" fill="#ffbb00"/><rect x="474" y="264" width="42" height="23" rx="5" fill="#ffffff"/><rect x="514" y="246" width="40" height="23" rx="5" fill="#dddddd" transform="rotate(-14 534 257)"/><rect x="430" y="228" width="42" height="23" rx="5" fill="#cc9900" transform="rotate(9 451 239)"/><rect x="478" y="226" width="42" height="23" rx="5" fill="#ffe08a" transform="rotate(-8 499 237)"/><rect x="452" y="194" width="42" height="23" rx="5" fill="#dddddd" transform="rotate(12 473 205)"/><rect x="500" y="190" width="42" height="23" rx="5" fill="#ffbb00" transform="rotate(-20 521 201)"/></g>
+        </svg>
+        <span class="tag">Daily habit</span><h3>Gratitude Jar</h3><p>Write down one good thing a day, then shake the jar on a bad day to get an old note back.</p><p class="why"><b>Design choice</b>There's one question, a 240-character limit and no account, so a note takes less than a minute.</p>
+        <span class="go">Open project ↗</span>
+      </a>
+      <a class="pj rv" href="https://gavrielbernstein.com/optimize-ai/" data-live target="_blank" rel="noopener">
         <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
 <rect width="640" height="360" fill="#0b0b04"/><text x="34" y="66" font-size="42" font-weight="600" letter-spacing="-1.5" fill="#fff">Optimizing AI</text>
 <path d="M34 114a20 20 0 0 1 20-20H320V360H34Z" fill="#1c1c10"/><path d="M320 94H586a20 20 0 0 1 20 20V360H320Z" fill="#ffbb00"/>
@@ -201,7 +218,7 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--accent)}
 <g fill="#151500"><text x="344" y="134" font-size="22" font-weight="600">Your instructions</text><g font-size="17"><text x="344" y="170">Keep answers short. Put the</text><text x="344" y="194">answer in the first sentence.</text><text x="344" y="230">If I'm wrong, say so first</text><text x="344" y="254">and explain why.</text></g></g>
 <rect x="344" y="284" width="176" height="46" rx="10" fill="#151500"/><text x="432" y="313" font-size="18" font-weight="600" text-anchor="middle" fill="#ffffff">Copy instructions</text>
         </svg>
-        <span class="tag">AI tool</span><h3>Optimizing AI</h3><p>Get better answers from Claude. Build your own custom instructions in a few clicks, or copy one of 20 ready-made prompts for school, writing, decisions and building things.</p>
+        <span class="tag">AI tool</span><h3>Optimizing AI</h3><p>It's hard to know what to tell an AI tool about how you want it to answer. Pick a few options here and copy the instructions it makes, or start from a ready-made prompt.</p><p class="why"><b>Design choice</b>Most of the questions have answers you can tap, so you don't have to write instructions from scratch.</p>
         <span class="go">Open project ↗</span>
       </a>
       <div class="pj rv">
@@ -211,30 +228,17 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--accent)}
 <g transform="translate(256 0) skewY(-6.1)"><text y="108" font-size="19" font-weight="600" fill="#7a5c00">Fact</text><g font-size="17" font-weight="600" fill="#151500"><text y="140">Research says</text><text y="166">otherwise.</text></g><path d="M30 246 54 270 100 214" fill="none" stroke="#7a5c00" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></g>
 <g transform="translate(428 0) skewY(5.8)" fill="#151500"><g font-family="Fraunces,Georgia,serif" font-weight="600"><text y="110" font-size="46">ASPD</text><text y="150" font-size="20">Myth vs. Fact</text></g><path d="M0 178H60" stroke="#151500" stroke-width="5"/><g font-size="14"><text y="212">Antisocial</text><text y="234">personality disorder</text></g></g>
         </svg>
-        <span class="tag">Psychology · PSYC 261</span><h3>ASPD: Myth vs. Fact</h3><p>A group brochure on antisocial personality disorder for my psychopathology course. Many people assume that everyone with ASPD is violent. We took common myths like that one and answered them with research.</p>
+        <span class="tag">Psychology · PSYC 261</span><h3>ASPD: Myth vs. Fact</h3><p>Many people assume everyone with antisocial personality disorder is violent. Two classmates and I made a brochure that takes common myths like that one and answers them with research.</p>
         <span class="go off">Class project</span>
       </div>
-      <a class="pj rv" href="https://gavrielbernstein.com/gratitude-jar/" target="_blank" rel="noopener">
-        <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
-<defs><radialGradient id="jGlow"><stop offset="0" stop-color="#8a6600"/><stop offset="1" stop-color="#151500" stop-opacity="0"/></radialGradient></defs>
-<rect width="640" height="360" fill="#151500"/><circle cx="488" cy="196" r="190" fill="url(#jGlow)"/>
-<g font-size="42" font-weight="600" letter-spacing="-1.5" fill="#ffffff"><text x="34" y="112">One good thing</text><text x="34" y="160">a day.</text></g>
-<g font-size="19" fill="#bdbdb4"><text x="36" y="202">Write one sentence. Drop it in.</text><text x="36" y="229">Shake the jar on a hard day.</text></g>
-<rect x="36" y="262" width="186" height="52" rx="15" fill="#ffbb00"/><text x="129" y="295" font-size="20" font-weight="600" text-anchor="middle" fill="#151500">Start your jar</text>
-<rect x="418" y="54" width="140" height="42" rx="10" fill="#cc9900"/><rect x="406" y="94" width="164" height="206" rx="38" fill="#2b2a18" stroke="#dddddd" stroke-width="9"/>
-<g><rect x="426" y="262" width="42" height="23" rx="5" fill="#ffbb00"/><rect x="474" y="264" width="42" height="23" rx="5" fill="#ffffff"/><rect x="514" y="246" width="40" height="23" rx="5" fill="#dddddd" transform="rotate(-14 534 257)"/><rect x="430" y="228" width="42" height="23" rx="5" fill="#cc9900" transform="rotate(9 451 239)"/><rect x="478" y="226" width="42" height="23" rx="5" fill="#ffe08a" transform="rotate(-8 499 237)"/><rect x="452" y="194" width="42" height="23" rx="5" fill="#dddddd" transform="rotate(12 473 205)"/><rect x="500" y="190" width="42" height="23" rx="5" fill="#ffbb00" transform="rotate(-20 521 201)"/></g>
-        </svg>
-        <span class="tag">Daily habit</span><h3>Gratitude Jar</h3><p>A daily habit tool. Users write down one good thing each day, then shake the jar to bring back an old entry when they need a reminder.</p>
-        <span class="go">Open project ↗</span>
-      </a>
       <a class="pj rv" href="#top">
         <svg class="shot" viewBox="0 0 640 360" aria-hidden="true" font-family="Inter,system-ui,sans-serif">
 <rect width="640" height="360" fill="#0b0b04"/><path d="M0 52H640" stroke="#2b2b1c"/><text x="34" y="34" font-family="Fraunces,Georgia,serif" font-size="20" font-weight="600" fill="#ffffff">Gabe Bernstein</text><rect x="524" y="11" width="84" height="31" rx="8" fill="#ffbb00"/><text x="566" y="32" font-size="15" font-weight="600" text-anchor="middle" fill="#151500">Contact</text>
 <g fill="none" stroke="#ffbb00" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="0 8.5" transform="rotate(-14 470 180) translate(0 24)"><ellipse cx="470" cy="180" rx="8" ry="112"/><ellipse cx="470" cy="180" rx="42" ry="112"/><ellipse cx="470" cy="180" rx="74" ry="112"/><ellipse cx="470" cy="180" rx="98" ry="112"/><ellipse cx="470" cy="180" rx="112" ry="112"/><ellipse cx="470" cy="96" rx="74" ry="9"/><ellipse cx="470" cy="136" rx="103" ry="12"/><ellipse cx="470" cy="180" rx="112" ry="13"/><ellipse cx="470" cy="224" rx="103" ry="12"/><ellipse cx="470" cy="264" rx="74" ry="9"/></g>
-<g font-family="Fraunces,Georgia,serif" font-size="42" font-weight="600" letter-spacing="-1" fill="#ffffff"><text x="34" y="124">I study how</text><text x="34" y="170">people think,</text><text x="34" y="216">then I <tspan font-style="italic" fill="#ffbb00">build</tspan></text><text x="34" y="262">for them.</text></g>
+<g font-family="Fraunces,Georgia,serif" font-size="36" font-weight="600" letter-spacing="-1" fill="#ffffff"><text x="34" y="118">I want to</text><text x="34" y="162"><tspan font-style="italic" fill="#ffbb00">understand</tspan> why</text><text x="34" y="206">people choose</text><text x="34" y="250">what they choose.</text></g>
 <rect x="34" y="292" width="142" height="42" rx="21" fill="#ffbb00"/><text x="105" y="319" font-size="17" font-weight="600" text-anchor="middle" fill="#151500">See my work</text>
         </svg>
-        <span class="tag">Ongoing</span><h3>This website</h3><p>The 3D shape in the background changes as you scroll.</p>
+        <span class="tag">Ongoing</span><h3>This website</h3><p>I direct the design and use AI to write the code. The colors are Towson's black and gold, and if your device is set to reduce motion, the 3D background stops flying around.</p>
         <span class="go">Back to top ↑</span>
       </a>
     </div>
@@ -269,43 +273,36 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--accent)}
       </div>
 <h2>I'm interested in people and in building tools that make their lives easier.</h2>
       <div class="lede">
-     <p>I'm a <b>junior</b> at Towson University studying psychology. I previously lived in New York for nearly four years, where I worked in customer-facing roles and learned to stay composed and efficient under pressure. I also design and build websites that solve everyday problems. </p>
+<p>I'm a <b>junior</b> at Towson studying psychology. Before this I worked in New York as a concierge, a fundraiser and a bakery team member, so I spent my days talking with strangers and working out what they needed.</p>
+<p>These days I make web tools. I decide what they should do and how they should look, and I use AI to help write the code.</p>
       </div>
     </div>
     <div class="card want rv">
       <h3>What I want to work on</h3>
-      <p>I'm most interested in research and data collection for <b>marketing and business</b>. I want to know why people choose what they choose, and I like the work of gathering the data that shows it.</p>
-      <p>I'm also curious about a few other areas:</p>
-      <div class="chips"><span>Education</span><span>Human development</span><span>Drug development</span><span>Therapy techniques</span></div>
+      <p>I want to work in <b>UI and UX design</b>. I like deciding what goes on a page, what gets cut and how someone moves through it.</p>
+      <p>I'm interested in the research side too, like asking people questions and finding out where they get stuck.</p>
+      <div class="chips"><span>UI design</span><span>UX design</span><span>User research</span></div>
     </div>
     <div class="stats rv">
-      <div class="stat"><b data-count="3">3</b><span>live web projects shipped</span></div>
-      <div class="stat"><b>May '28</b><span>B.A. Psychology, expected</span></div>
-      <div class="stat"><b>3+ yrs</b><span>working with customers</span></div>
+      <div class="stat"><b data-count="4">4</b><span>web tools you can try</span></div>
+      <div class="stat"><b>May 2028</b><span>B.A. Psychology, expected</span></div>
+      <div class="stat"><b>2020</b><span>working with customers since</span></div>
     </div>
   </div></div>
 </section>
 
 <style>
-.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:26px}
-.facts div{border:1px solid var(--line);border-radius:16px;padding:18px}
-.facts b{display:block;font-family:Fraunces,serif;font-size:clamp(22px,2.6vw,30px);line-height:1.1;margin-bottom:4px}
-.facts span{color:var(--mute);font-size:14px}
-.facts .hot{background:var(--main);border-color:var(--main);color:var(--on-main)}.facts .hot span{color:var(--on-main)}
-@media(max-width:520px){.facts{grid-template-columns:minmax(0,1fr)}}
+.groups{display:grid;gap:22px;margin-top:26px}
+.groups h3{font-size:20px}
 </style>
-<section id="nyc" data-shape="city" data-label="New York">
+<section id="skills" data-shape="orbit" data-label="Skills">
   <div class="wrap"><div class="col">
     <div class="card rv">
-      <div class="kick">New York</div>
-<h2>New York is where I'm headed.</h2>
-      <div class="lede">
-<p>I lived in New York for nearly four years, most recently working at <b>Levain Bakery</b> in Flatiron.</p>
-<p>I'm now in Maryland completing my degree at Towson and will move back after I graduate in May 2028.</p>
-      </div>
-      <div class="facts">
-        <div><b>Levain Bakery @ Flatiron</b><span>my most recent New York job</span></div>
-        <div class="hot"><b>Summer 2028</b><span>planned move back</span></div>
+      <div class="kick">Skills</div><h2>What I'm good at</h2>
+      <div class="groups" id="skills-list">
+        <div><h3>Design and building</h3><div class="chips"><span>Planning what a tool should do</span><span>Website design and launch</span><span>AI-assisted development</span><span>3D on the web (Three.js)</span><span>GitHub Pages, domains and DNS</span></div></div>
+        <div><h3>Psychology and research</h3><div class="chips"><span>Finding and citing published research</span><span>Explaining research in plain language</span><span>Behavioral statistics</span><span>Record keeping in Excel</span></div></div>
+        <div><h3>People</h3><div class="chips"><span>Customer service under pressure</span><span>Clear, friendly communication</span><span>Fundraising and outreach</span><span>Teamwork on busy shifts</span></div></div>
       </div>
     </div>
   </div></div>
@@ -327,8 +324,10 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--accent)}
     <div class="card head rv"><div class="kick">Experience</div><h2>Where I've worked</h2></div>
     <ol class="tl">
       <li class="rv now"><time>Apr 2026 to now</time><h3>Barista</h3><div class="org">Aveley Farms Coffee Roasters · Maryland</div><p>I prepare drinks and keep service moving during busy shifts. The job takes speed, and customers still expect a friendly experience.</p></li>
-    <li class="rv"><time>Sep 2025 to Apr 2026</time><h3>Team Member</h3><div class="org">Levain Bakery · Flatiron, NYC</div><p>Served customers at a high-volume bakery where orders had to be fast and accurate. Enjoyed meeting and working with people from all walks of life.</p></li>
-      <li class="rv"><time>2023 to 2025</time><h3>Concierge, fundraising, and food service</h3><div class="org">New York City</div><p>I worked as a front desk concierge, did fundraising outreach and held several food service jobs. Each one involved talking with and meeting new people every day, which I loved.</p></li>
+    <li class="rv"><time>Sep 2025 to Apr 2026</time><h3>Retail Team Member</h3><div class="org">Levain Bakery · Flatiron, NYC</div><p>I worked baking, barista and cashier shifts at one of the busiest bakeries in Manhattan. I kept the line moving and stayed calm with upset customers.</p></li>
+      <li class="rv"><time>Jul 2025 to Sep 2025</time><h3>Fundraiser</h3><div class="org">The Nature Conservancy · New York, NY</div><p>I talked with people face to face, full time, and signed them up as donors for conservation work.</p></li>
+      <li class="rv"><time>Mar 2024 to Dec 2024</time><h3>Concierge</h3><div class="org">Sunrise East 56 (Assisted Living) · New York, NY</div><p>I ran the front desk and kept the records in Excel. I also planned and led weekly programs for residents, and more of them started showing up.</p></li>
+      <li class="rv"><time>2023 to 2024</time><h3>Associate</h3><div class="org">Izzy's Smokehouse</div><p>I carved meat and worked server and cashier shifts.</p></li>
       <li class="rv"><time>B.A. expected May 2028</time><h3>Psychology student</h3><div class="org">Towson University</div><p>Completed coursework includes behavioral statistics, human development, social psychology and psychopathology. Next up are research methods, industrial-organizational psychology and educational psychology.</p></li>
     </ol>
   </div></div>
@@ -346,25 +345,20 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--accent)}
     <div class="card head rv"><div class="kick">Essays</div><h2>Things I've written</h2></div>
     <div class="pgrid es">
       <a class="pj rv" href="/essays/essay-name/">
-        <span class="tag">AI and society <span class="date">December 22, 2026</span></span><h3>Kaczynski's Warning About AI, Checked Against 2026</h3><p>Ted Kaczynski warned in 1995 that people would drift into depending on machines. I check that warning against what AI is doing now, and explain why his case for revolution fails.</p>
+        <span class="tag">AI and society <span class="date">December 22, 2026</span></span><h3>Kaczynski's Warning About AI, Checked Against 2026</h3><p>In one study, students who leaned on a standard AI tutor did worse once it was taken away, and a redesigned tutor mostly fixed that. I use findings like this to test Ted Kaczynski's 1995 warning about depending on machines, and to show why his case for revolution fails.</p>
         <span class="go">Read essay →</span>
       </a>
     </div>
   </div></div>
 </section>
 
-<style>
-.groups{display:grid;gap:22px;margin-top:26px}
-.groups h3{font-size:20px}
-</style>
-<section id="skills" data-shape="orbit" data-label="Skills">
+<section id="nyc" data-shape="city" data-label="New York">
   <div class="wrap"><div class="col">
     <div class="card rv">
-      <div class="kick">Skills</div><h2>What I'm good at</h2>
-      <div class="groups" id="skills-list">
-        <div><h3>People</h3><div class="chips"><span>Customer service under pressure</span><span>Clear, friendly communication</span><span>Fundraising and outreach</span><span>Teamwork on busy shifts</span></div></div>
-        <div><h3>Psychology</h3><div class="chips"><span>Writing from research sources</span><span>Explaining research in plain language</span><span>Behavioral statistics</span></div></div>
-        <div><h3>Building</h3><div class="chips"><span>Website design and launch</span><span>AI-assisted development</span><span>3D on the web (Three.js)</span><span>GitHub Pages, domains and DNS</span></div></div>
+      <div class="kick">New York</div>
+<h2>New York is where I'm headed.</h2>
+      <div class="lede">
+<p>I lived and worked in the city until April 2026, when I came to Maryland to finish my degree. I'm moving back in <b>summer 2028</b> and I'll be ready to start full time.</p>
       </div>
     </div>
   </div></div>
@@ -401,8 +395,8 @@ a.pj:hover{transform:translateY(-3px);border-color:var(--accent)}
   <div class="wrap"><div class="col">
     <div class="card rv">
       <div class="kick">Contact</div>
-      <h2>Hiring for research or data collection? Email me.</h2>
-      <p>I'm looking for an internship or part-time work now, ideally in research or data collection for marketing or business. I'm also open to other roles that involve working with people, and I can build websites. I'm moving back to New York in summer 2028 and will be looking for a full-time position there.</p>
+      <h2>Hiring for UI or UX? Email me.</h2>
+      <p>I'm looking for an internship or part-time work now, in design or user research. If you're hiring full time in New York for summer 2028, I'd like to hear from you too.</p>
       <div class="btns">
         <a class="btn main" href="mailto:gabe.berns@gmail.com">Email me</a>
         <a class="btn" href="https://www.linkedin.com/in/gabe-bernstein-a59680119/" target="_blank" rel="noopener">LinkedIn ↗</a>
@@ -426,9 +420,9 @@ footer a{text-decoration:none}footer a:hover{color:var(--ink)}
 <script>
 {
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-// live project count counts the project cards that open a live site
+// counts the project cards marked data-live, so add data-live to any new card people can open and try
 const countEl=document.querySelector('[data-count]');
-if(countEl){const live=document.querySelectorAll('#cards a[target="_blank"]').length;countEl.dataset.count=live;countEl.textContent=live}
+if(countEl){const live=document.querySelectorAll('#cards [data-live]').length;countEl.dataset.count=live;countEl.textContent=live}
 
 const menu=document.getElementById('menu'),links=document.getElementById('links');
 function setMenu(open){links.classList.toggle('open',open);menu.setAttribute('aria-expanded',open);menu.setAttribute('aria-label',open?'Close menu':'Open menu');menu.textContent=open?'✕':'☰'}
