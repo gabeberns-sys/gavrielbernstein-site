@@ -1,15 +1,20 @@
 {
-  "updated": "2026-12-25T17:50:20.743Z",
+  "updated": "2026-12-25T23:03:04.369Z",
   "items": [
     {
-      "title": "Trump says he will sign a bill curbing China's access to advanced U.S. computing chips",
-      "link": "https://www.npr.org/2026/12/25/g-s1-161111/trump-us-china-computing-chips",
+      "title": "Storms continue to disrupt travel as the holidays provide no break from winter's grasp",
+      "link": "https://www.npr.org/2026/12/25/nx-s1-6092052/storms-continue-to-disrupt-travel-as-the-holidays-provide-no-break-from-winters-grasp",
       "source": "NPR"
     },
     {
-      "title": "Judge says man arrested by ICE on airport jetway can't be detained again",
-      "link": "https://abcnews.com/Politics/judge-man-arrested-ice-airport-jetway-detained/story?id=139172574",
+      "title": "King Charles, William, Kate and kids step out for Christmas service",
+      "link": "https://abcnews.com/GMA/Culture/king-charles-prince-william-kate-middleton-kids-step/story?id=139146490",
       "source": "ABC News"
+    },
+    {
+      "title": "Stampede at Christmas charity event in Nigeria kills at least 19",
+      "link": "https://www.cbsnews.com/news/nigeria-stampede-christmas-charity-event-calabar/",
+      "source": "CBS News"
     },
     {
       "title": "Pope Leo XIV's Christmas message decries suffering of children in Ukraine, Gaza and Sudan",
@@ -17,14 +22,9 @@
       "source": "PBS News"
     },
     {
-      "title": "Finnish president says downed object was likely a Russian missile",
-      "link": "https://www.cbsnews.com/news/finnish-president-says-downed-object-was-highly-likely-a-russian-cruise-missile/",
-      "source": "CBS News"
-    },
-    {
-      "title": "Administration must restore names of ICE detainees that 'disappeared' from database",
-      "link": "https://abcnews.com/US/administration-restore-names-ice-detainees-disappeared-database-judge/story?id=139172571",
-      "source": "ABC News"
+      "title": "Trump says he will sign a bill curbing China's access to advanced U.S. computing chips",
+      "link": "https://www.npr.org/2026/12/25/g-s1-161111/trump-us-china-computing-chips",
+      "source": "NPR"
     }
   ]
 }
