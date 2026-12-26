@@ -1,1 +1,204 @@
-aa
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ocean check</title>
+<meta name="description" content="Live wave, rip current, water temperature, and shark information for US beaches, with a cautious swim limit.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; connect-src https://api.weather.gov https://api.tidesandcurrents.noaa.gov https://marine-api.open-meteo.com https://api.open-meteo.com https://api.inaturalist.org">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23005a8c'/%3E%3Cpath d='M2 20q7-9 14 0t14 0' fill='none' stroke='%23fff' stroke-width='4'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#111;font:500 17px/1.5 Montserrat,Arial,sans-serif;overflow-wrap:break-word}
+.w{max-width:1080px;margin:auto;padding-inline:18px}
+h1,h2,h3,p{margin:0}h2{font-size:26px;line-height:1.15;font-weight:800;margin-bottom:14px}h3{font-size:16px;font-weight:700}
+a{color:#00527f;font-weight:700}
+header .w{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding-block:12px}
+h1{font-size:22px;font-weight:800}
+select,button{font:700 16px Montserrat,Arial,sans-serif;min-height:46px;padding:8px 12px;border:2px solid #111;border-radius:6px;background:#fff;color:#111;max-width:100%}
+button{cursor:pointer}:focus-visible{outline:4px solid #00527f;outline-offset:2px}
+#hero{background:#333;color:#fff;padding:26px 0 0}
+#hero.stop{background:#b00020}#hero.warn{background:#ffd21f;color:#111}#hero.ok{background:#00703a}
+#word{font-size:18px;font-weight:700}#big{font-size:clamp(42px,11vw,84px);line-height:1.02;font-weight:800;margin:4px 0 10px}
+#sub{font-size:18px;max-width:62ch}#why{margin:12px 0 0;padding-left:22px;max-width:66ch}#why li{margin:4px 0}
+#hero svg{display:block;width:100%;height:auto;margin-top:18px}
+.note{border-bottom:2px solid #111;padding:14px 0;font-weight:700}
+section{padding-block:30px}
+#you{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;align-items:end}
+#you label{font-weight:700}#you select{display:block;width:100%;margin-top:5px}
+#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:0 34px}
+.c{border-top:3px solid #111;padding:14px 0 24px}
+.v{font-size:32px;line-height:1.15;font-weight:800;margin:5px 0}
+.tag{display:inline-block;font-size:14px;font-weight:700;padding:2px 9px;border-radius:4px;margin-bottom:5px;background:#333;color:#fff}
+.tag.ok{background:#00703a}.tag.warn{background:#ffd21f;color:#111}.tag.stop{background:#b00020}
+.src{font-size:14px;color:#444;margin-top:7px}
+.blue{background:#003f63;color:#fff}.blue a{color:#fff}.blue ol{margin:0;padding-left:24px;max-width:68ch}.blue li{margin:9px 0}
+ul.links{padding-left:22px;margin:0}ul.links li{margin:9px 0}
+</style>
+</head>
+<body>
+<header><div class="w"><h1>Ocean check</h1><div><label for="beach" style="position:absolute;clip-path:inset(50%)">Beach</label><select id="beach"></select> <button id="refresh">Refresh</button></div></div></header>
+<main>
+<div id="hero"><div class="w"><p id="word">Checking</p><p id="big" aria-live="polite">Loading</p><p id="sub">Getting the latest readings.</p><ul id="why"></ul></div><div class="w" id="pic"></div></div>
+<div class="w"><p class="note">Rough estimate only. Lifeguards and posted flags always override this page. The distances are cautious rules of thumb, and no agency publishes a safe swimming distance.</p></div>
+<section class="w"><h2>About you and the beach</h2><div id="you">
+<label>How well do you swim in the ocean?<select id="skill"><option value="0">I can't swim</option><option value="1">Beginner</option><option value="2" selected>Average</option><option value="3">Strong, used to surf</option></select></label>
+<label>Lifeguard on duty right now?<select id="guard"><option value="0" selected>No, or not sure</option><option value="1">Yes</option></select></label>
+<label>What flag is flying?<select id="flag"><option value="none" selected>Not checked</option><option value="green">Green</option><option value="yellow">Yellow</option><option value="purple">Purple (stinging sea life)</option><option value="red">Red</option><option value="double">Double red, or beach closed</option></select></label>
+<label>Any thunder or lightning?<select id="thunder"><option value="0" selected>No</option><option value="1">Yes</option></select></label>
+</div></section>
+<section class="w" style="padding-top:0"><h2>Conditions</h2><div id="cards"></div></section>
+<section class="blue"><div class="w"><h2>If a rip current pulls you out</h2><ol>
+<li><b>Float and breathe.</b> It moves you away from shore. It doesn't pull you under.</li>
+<li><b>Don't swim straight back against it.</b> That is how people wear themselves out.</li>
+<li><b>Swim sideways, along the beach,</b> until you're out of the pull. Then angle back to shore.</li>
+<li><b>Can't get out?</b> Keep floating, face the beach, wave, and yell for help.</li>
+<li><b>If it's someone else,</b> get a lifeguard or call 911. Throw something that floats, and don't go in after them.</li></ol>
+<p style="margin-top:14px"><a href="https://www.weather.gov/safety/ripcurrent">National Weather Service rip current safety</a></p></div></section>
+<section class="w"><h2>Check these yourself</h2><p style="margin-bottom:12px">These have no live feed this page can read.</p><ul class="links" id="links"></ul></section>
+</main>
+<footer class="w" style="padding-block:18px 34px"><a href="https://gavrielbernstein.com/">Made by Gabe Bernstein</a></footer>
+<script>
+{
+// name, lat, lon, NOAA station, direction the beach faces (degrees), then an optional forecast zone and tide station if the usual ones don't work
+const BEACHES=[["Boynton Beach, FL",26.5312,-80.05,8722670,95],["Jupiter, FL",26.942,-80.078,8722670,75],["Fort Lauderdale, FL",26.122,-80.106,8722670,95],["Miami Beach, FL",25.79,-80.132,8723214,95],["Cocoa Beach, FL",28.32,-80.611,8721604,85],["Daytona Beach, FL",29.22,-81.01,8721604,65],["Jacksonville Beach, FL",30.285,-81.394,8720218,80],["Myrtle Beach, SC",33.69,-78.892,8661070,135],["Wrightsville Beach, NC",34.21,-77.798,8658163,125],["Virginia Beach, VA",36.85,-75.98,8638901,80,"",8639168],["Ocean City, MD",38.33,-75.088,8570283,100],["Rehoboth Beach, DE",38.716,-75.081,8557380,90],["Atlantic City, NJ",39.357,-74.435,8534720,145],["Rockaway Beach, NY",40.585,-73.815,8531680,165],["Long Beach, NY",40.587,-73.66,8531680,180],["Santa Monica, CA",34.013,-118.495,9410840,225,"CAZ364"],["Huntington Beach, CA",33.66,-118.0,9410660,215],["La Jolla Shores, CA",32.857,-117.255,9410230,280]];
+const $=i=>document.getElementById(i),MIN=6e4,HR=36e5,LV=["Low","Moderate","High"];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let D=null,run=0,tz="America/New_York";
+const store=(k,v)=>{try{if(v===undefined)return localStorage.getItem("ocean-"+k);localStorage.setItem("ocean-"+k,v)}catch(e){return null}};
+const clock=t=>new Date(t).toLocaleString("en-US",{timeZone:tz,weekday:"short",hour:"numeric",minute:"2-digit"});
+const day=t=>new Date(t).toLocaleDateString("en-CA",{timeZone:tz});
+const wday=t=>new Date(t).toLocaleDateString("en-US",{timeZone:tz,weekday:"long"}).toUpperCase();
+const gmt=s=>Date.parse(s.replace(" ","T")+"Z");
+async function get(u){const r=await fetch(u,{signal:AbortSignal.timeout(20000),cache:"no-store"});if(!r.ok)throw Error(r.status);const j=await r.json();if(j.error)throw Error("no data");return j}
+
+// Read one field, including indented lines under it, from a National Weather Service surf forecast
+function field(txt,name){const L=txt.split("\n"),i=L.findIndex(x=>x.startsWith(name));if(i<0)return"";let s=L[i].slice(name.length).replace(/^\**\.*/,"");for(let k=i+1;k<L.length&&/^\s+\S/.test(L[k]);k++)s+=" "+L[k].trim();return s.replace(/\.{2,}/g,": ").replace(/\s+/g," ").trim().replace(/^:\s*/,"")}
+function zones(line){let pre="",out=[];for(const p of line.replace(/\s/g,"").split("-")){const m=p.match(/^([A-Z]{2}Z)?(\d{3})(?:>(\d{3}))?$/);if(!m)continue;pre=m[1]||pre;for(let n=+m[2];n<=+(m[3]||m[2]);n++)out.push(pre+String(n).padStart(3,"0"))}return out}
+function parseSurf(p,zone,now){
+  const issued=Date.parse(p.issuanceTime);
+  for(const block of p.productText.split("$$")){
+    const h=block.match(/^([A-Z]{2}Z[\dA-Z>\-\n]+?)-(\d{2})(\d{2})(\d{2})-\s*$/m);if(!h||!zones(h[1]).includes(zone))continue;
+    const d=new Date(issued);let exp=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),+h[2],+h[3],+h[4]);
+    if(exp<issued-HR)exp=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,+h[2],+h[3],+h[4]);
+    const body=block.slice(h.index+h[0].length).split(/^&&/m)[0],parts=body.split(/^\.(?=[A-Z][A-Z ]+\.\.\.)/m);
+    const read=t=>{if(!t)return null;const r=field(t,"Rip Current Risk"),f=field(t,"Surf Height"),lv=/high/i.test(r)?2:/moderate/i.test(r)?1:/low/i.test(r)?0:null;
+      const n=[...f.matchAll(/(\d+)(?:\s*(?:to|-)\s*(\d+))?\s*(?:feet|foot|ft)/gi)].map(m=>+(m[2]||m[1]));
+      return{rip:lv,surf:f,ft:n.length?Math.max(...n):null,storm:field(t,"Thunderstorm Potential"),water:field(t,"Water Temperature")}};
+    const pick=t=>read(parts.slice(1).find(s=>{const hd=s.split("...")[0];return s.includes("Rip Current Risk")&&(hd.includes(wday(t))||(day(t)===day(issued)&&/TODAY|THIS (MORNING|AFTERNOON|EVENING)|TONIGHT/.test(hd)))}));
+    return{issued,exp,today:pick(now),next:pick(now+24*HR),headHigh:/HIGH RIP CURRENT RISK(?! FROM)/.test(parts[0].replace(/\s+/g," "))};
+  }
+  throw Error("beach not listed");
+}
+async function load(){
+  const id=++run,b=BEACHES[$("beach").value],[name,lat,lon,stn]=b,now=Date.now();
+  D=null;$("hero").className="";$("word").textContent="Checking";$("big").textContent="Loading";$("sub").textContent="Getting the latest readings for "+name+".";$("why").innerHTML=$("cards").innerHTML=$("pic").innerHTML="";
+  const x={b,at:now},co="https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?units=english&time_zone=gmt&format=json&station="+stn,w="https://api.weather.gov/";
+  const safe=async(k,f)=>{try{x[k]=await f()}catch(e){x[k]=null}};
+  const inat=(taxon,k)=>safe(k,async()=>{const j=await get(`https://api.inaturalist.org/v1/observations?taxon_id=${taxon}&lat=${lat}&lng=${lon}&radius=50&order_by=observed_on&order=desc&per_page=3&d1=${day(now-30*24*HR)}`);return{n:j.total_results,list:j.results.map(o=>({d:o.observed_on,n:o.taxon?.preferred_common_name||o.taxon?.name,p:o.place_guess,ok:o.quality_grade==="research"}))}});
+  await Promise.all([
+    safe("pt",async()=>{const p=(await get(w+`points/${lat},${lon}`)).properties;if(id===run)tz=p.timeZone;const a=p.astronomicalData;x.sun=a?{rise:Date.parse(a.sunrise),set:Date.parse(a.sunset)}:null;
+      await Promise.all([safe("surf",async()=>parseSurf(await get(w+`products/types/SRF/locations/${p.cwa}/latest`),b[5]||p.forecastZone.split("/").pop(),now)),
+        safe("hourly",async()=>{const h=(await get(p.forecastHourly)).properties;return{upd:Date.parse(h.updateTime),p:h.periods.filter(q=>Date.parse(q.endTime)>now).slice(0,3)}})]);return p}),
+    safe("alerts",async()=>(await get(w+`alerts/active?point=${lat},${lon}`)).features.map(f=>f.properties)),
+    safe("temp",async()=>{const j=await get(co+"&date=latest&product=water_temperature"),v=+j.data[0].v;if(!v)throw 0;return{v,t:gmt(j.data[0].t),n:j.metadata.name}}),
+    safe("wind",async()=>{const j=await get(co+"&date=latest&product=wind"),q=j.data[0];if(q.s==="")throw 0;return{v:+q.s*1.15078,g:+q.g*1.15078,d:+q.d,dr:q.dr,t:gmt(q.t),n:j.metadata.name}}),
+    safe("tide",async()=>(await get(co.replace("="+stn,"="+(b[6]||stn))+`&product=predictions&datum=MLLW&interval=hilo&begin_date=${day(now).replaceAll("-","")}&range=60`)).predictions.map(q=>({t:gmt(q.t),v:+q.v,k:q.type}))),
+    safe("sea",async()=>{const c=(await get(`https://marine-api.open-meteo.com/v1/marine?latitude=${lat}&longitude=${lon}&current=wave_height,wave_period,sea_surface_temperature&length_unit=imperial&temperature_unit=fahrenheit&timeformat=unixtime`));return{h:c.current.wave_height,p:c.current.wave_period,s:c.current.sea_surface_temperature,uh:c.current_units.wave_height,us:c.current_units.sea_surface_temperature,t:c.current.time*1000}}),
+    safe("uv",async()=>{const c=await get(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=uv_index&daily=uv_index_max&timezone=auto&timeformat=unixtime&forecast_days=1`);return{v:c.current.uv_index,m:c.daily.uv_index_max[0],t:c.current.time*1000}}),
+    inat(551307,"sharks"),inat(117305,"jelly")]);
+  if(id!==run)return;
+  if(x.sea){if(x.sea.uh==="m"&&x.sea.h!=null)x.sea.h*=3.28084;if(/C/.test(x.sea.us)&&x.sea.s!=null)x.sea.s=x.sea.s*9/5+32}
+  D=x;show();
+}
+const DANGER=/rip current|high surf|beach hazard|thunderstorm|tornado|hurricane|tropical|tsunami|storm surge|coastal flood|marine|gale|storm warning|high wind|extreme wind|evacuation/i;
+// Settle each reading once: use the live value if it is fresh, or a labeled fallback
+function settle(x,now){
+  const s=x.surf&&now<x.surf.exp?x.surf:null,h=x.hourly&&now-x.hourly.upd<18*HR?x.hourly.p.filter(q=>Date.parse(q.endTime)>now):[];
+  let wind=null,temp=null;
+  if(x.wind&&now-x.wind.t<2*HR)wind={...x.wind,kind:"Live reading"};
+  else if(h[0]){const n=(h[0].windSpeed.match(/\d+/g)||[]).map(Number),dirs=["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"],i=dirs.indexOf(h[0].windDirection);if(n.length)wind={v:Math.max(...n),g:0,d:i<0?null:i*22.5,dr:h[0].windDirection,t:x.hourly.upd,n:"National Weather Service",kind:"Forecast"}}
+  if(x.temp&&now-x.temp.t<3*HR)temp={...x.temp,kind:"Live reading"};
+  else if(x.sea?.s!=null&&now-x.sea.t<3*HR)temp={v:x.sea.s,t:x.sea.t,n:"Open-Meteo ocean model",kind:"Model estimate"};
+  const sun=x.sun&&day(x.sun.rise)===day(now)?x.sun:null;
+  const live=x.alerts&&now-x.at<30*MIN?x.alerts.filter(a=>Date.parse(a.ends||a.expires)>now):null;
+  return{s,t:s?.today,h,wind,temp,sun,live,on:live?.filter(a=>Date.parse(a.onset||a.effective)<=now)};
+}
+function decide(x,q,you,now){
+  const stop=[],cut=[],miss=[],T=q.t;let rip=T?.rip??null;if(q.s?.headHigh)rip=2;
+  if(you.skill===0)stop.push("You said you can't swim.");
+  if(you.flag==="double")stop.push("Double red flag or closed beach. The water is off limits.");
+  if(you.flag==="red")stop.push("Red flag: high hazard.");
+  if(you.thunder)stop.push("Thunder or lightning. Get out of the water and off the beach.");
+  if(q.live===null)miss.push("weather alerts");else for(const a of q.on)if(DANGER.test(a.event))stop.push(`${a.event} in effect until ${clock(a.ends||a.expires)}.`);
+  if(rip===2)stop.push("Rip current risk is high. Even strong swimmers get pulled out.");
+  else if(rip===null)miss.push("today's rip current risk");
+  else if(rip===1&&(you.skill<3||!you.guard))stop.push("Rip current risk is moderate, which is only for experienced surf swimmers near a lifeguard.");
+  if(!q.sun)miss.push("sunrise and sunset");else if(now<q.sun.rise||now>q.sun.set-30*MIN)stop.push(`It's dark or close to it. Daylight here runs ${clock(q.sun.rise).split(" ").slice(1).join(" ")} to ${clock(q.sun.set).split(" ").slice(1).join(" ")}.`);
+  if(!q.h.length)miss.push("the storm forecast");else if(q.h.slice(0,2).some(p=>/thunder|t-?storm/i.test(p.shortForecast)))stop.push("Thunderstorms are in the forecast for the next hour or two.");
+  let yd=(you.guard?[0,10,25,50]:[0,0,10,20])[you.skill];
+  if(you.skill===1&&!you.guard)stop.push("Beginners shouldn't swim in the ocean without a lifeguard.");
+  if(!you.guard)cut.push("no lifeguard");
+  if(rip===1){yd*=.5;cut.push("moderate rip current risk")}
+  const ft=T?.ft??null;if(ft===null)miss.push("today's surf height");else if(ft>4)stop.push(`Surf up to ${ft} feet.`);else if(ft>=3){if(you.skill<2)stop.push(`Surf up to ${ft} feet is too big for a beginner.`);yd*=ft>3?.4:.6;cut.push(`surf up to ${ft} feet`)}
+  if(x.sea?.p>=12){yd*=.7;cut.push("long, powerful swell")}
+  const w=q.wind;if(!w)miss.push("wind");else{const off=w.d!=null&&Math.cos((w.d-x.b[4])*Math.PI/180)<-.3;
+    if(w.v>=25||w.g>=32)stop.push(`Strong wind, ${Math.round(w.v)} mph${w.g?` with gusts to ${Math.round(w.g)}`:""}.`);else if(w.v>=15){yd*=.6;cut.push("choppy from wind")}
+    if(off&&w.v>=8){yd*=.6;cut.push("wind blowing away from shore")}}
+  const c=q.temp;if(!c)miss.push("water temperature");else if(c.v<60)stop.push(`Water is ${Math.round(c.v)}°F. Cold shock can make anyone lose control of their breathing.`);else if(c.v<70){yd*=.5;cut.push("cool water")}
+  if(you.flag==="yellow"){yd*=.5;cut.push("yellow flag")}if(you.flag==="purple"){yd*=.5;cut.push("stinging sea life")}
+  if(T?.storm&&!/none/i.test(T.storm)){yd*=.7;cut.push("storms possible today")}
+  yd=Math.floor(yd/5)*5;
+  if(!stop.length&&!miss.length&&yd<5)stop.push("Too many things are stacking up: "+cut.join(", ")+".");
+  if(stop.length)return{c:"stop",yd:0,why:stop};
+  if(miss.length)return{c:"none",yd:null,why:miss.map(m=>"Missing or out of date: "+m+".")};
+  return{c:cut.length||you.flag!=="green"?"warn":"ok",yd,why:cut.length?["Lowered for: "+cut.join(", ")+"."]:["Set by your swimming level."+(you.flag==="none"?" It stays yellow until you check the flag.":"")]};
+}
+// Side view of the beach, with the limit marked. Scale: 0 to 60 yards.
+function picture(r){
+  const X=y=>250+y*11.5,ink=r.c==="warn"?"#111":"#fff",lim=r.yd?`<path d="M250 74H${X(r.yd)}L${X(r.yd)} ${100+r.yd*1.5}Z" fill="#3cc7f0"/><path d="M${X(r.yd)} 28V150" stroke="${ink}" stroke-width="5"/><text x="${X(r.yd)+10}" y="44" font-size="25" font-weight="800" fill="${ink}">${r.yd} yd limit</text>`:"";
+  const ticks=[20,40,60].map(y=>`<text x="${X(y)}" y="112" font-size="20" font-weight="700" text-anchor="middle" fill="#fff">${y} yd</text>`).join("");
+  return`<svg viewBox="0 0 1000 170" role="img" aria-label="Side view of the beach. ${r.yd?"Limit "+r.yd+" yards from the water's edge":"No swim limit shown"}"><path d="M250 74q20-9 40 0t40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0 40 0V170H250Z" fill="#005a8c"/>${lim}<path d="M0 46H130L250 74L520 124L1000 160V170H0Z" fill="#e9c98f"/>${ticks}<path d="M92 46V8" stroke="${ink}" stroke-width="5"/><path d="M95 8h40l-10 10 10 10H95Z" fill="${ink}"/><text x="14" y="82" font-size="20" font-weight="700" fill="#111">Beach</text></svg>`;
+}
+function show(){
+  const x=D;if(!x)return;const now=Date.now(),q=settle(x,now),you={skill:+$("skill").value,guard:$("guard").value==="1",flag:$("flag").value,thunder:$("thunder").value==="1"},r=decide(x,q,you,now);
+  $("hero").className=r.c==="none"?"":r.c;
+  $("word").textContent={stop:"Red: stop",warn:"Yellow: be careful",ok:"Green: lower hazard",none:"Gray: not enough data"}[r.c];
+  $("big").textContent=r.c==="stop"?"Don't go in":r.c==="none"?"Can't tell":`${r.yd} yards max`;
+  $("sub").textContent=r.c==="stop"?`${x.b[0]}, right now.`:r.c==="none"?"Key information is missing, so there's no distance. Stay out unless a lifeguard says it's okay.":`About ${r.yd*3} feet from the water's edge at ${x.b[0]}. Turn back sooner if you can't stand and feel any pull.${you.flag==="none"?" Check the flag before you go in.":""}`;
+  $("why").innerHTML=r.why.map(t=>`<li>${esc(t)}</li>`).join("");$("pic").innerHTML=picture(r);
+  const C=[],card=(t,v,c,label,text,src)=>C.push(`<div class="c"><h3>${t}</h3><p class="v">${esc(v)}</p>${label?`<span class="tag ${c}">${esc(label)}</span>`:""}<p>${esc(text)}</p><p class="src">${esc(src)}</p></div>`);
+  const s=q.s,T=q.t,srcS=x.surf?`Forecast. National Weather Service, issued ${clock(x.surf.issued)}${s?"":" (expired)"}`:"No surf forecast came back from the National Weather Service. Some offices only issue one in beach season.",none="No current data";
+  const rip=s?.headHigh?2:T?.rip??null,cl=["ok","warn","stop"],n=s?.next;
+  card("Rip currents today",rip===null?none:LV[rip],cl[rip],rip===null?"":["Still possible","Dangerous","Very dangerous"][rip],n?.rip!=null?`Tomorrow: ${LV[n.rip].toLowerCase()} risk${n.surf?`, surf ${n.surf.replace(/\.$/,"")}`:""}.`:"No forecast for tomorrow yet.",srcS);
+  card("Waves at the beach",T?.ft!=null?`Up to ${T.ft} ft`:none,T?.ft>4?"stop":T?.ft>=3?"warn":"ok",T?.ft==null?"":T.ft>4?"Rough":T.ft>=3?"Choppy":"Smaller surf",T?.surf||"",srcS);
+  const e=x.sea;card("Waves offshore",e?.h!=null?`${e.h.toFixed(1)} ft`:none,"","",e?.p!=null?`${e.p.toFixed(0)} seconds between waves. ${e.p>=12?"Long gaps mean more powerful waves.":e.p<7?"Short gaps mean choppy water.":""}`:"",e?`Model estimate for open water, not a reading. Open-Meteo, ${clock(e.t)}`:"Open-Meteo didn't answer.");
+  const c=q.temp;card("Water temperature",c?`${Math.round(c.v)}°F`:none,!c?"":c.v<60?"stop":c.v<70?"warn":"ok",!c?"":c.v<60?"Dangerously cold":c.v<70?"Cold":c.v<78?"Comfortable":"Warm",!c?"":c.v<60?"Can take your breath away. Needs a wetsuit and training.":c.v<70?"Cold at first, and it will tire you out faster.":c.v<78?"Cool when you get in, then fine.":"Feels easy to stay in. Remember to rest.",c?`${c.kind}. ${c.n}, ${clock(c.t)}`:"No fresh reading.");
+  const w=q.wind;card("Wind",w?`${Math.round(w.v)} mph ${w.dr}`:none,!w?"":w.v>=25?"stop":w.v>=15?"warn":"ok",!w?"":w.v>=25?"Strong":w.v>=15?"Choppy":"Light to moderate",w?.g?`Gusts to ${Math.round(w.g)} mph.`:"",w?`${w.kind}. ${w.n}, ${clock(w.t)}`:"No fresh reading.");
+  const storm=q.h.some(p=>/thunder|t-?storm/i.test(p.shortForecast));card("Storms, next 3 hours",q.h.length?storm?"Possible":"None forecast":none,storm?"stop":"ok",q.h.length?storm?"Stay out":"Still watch the sky":"",q.h[0]?.shortForecast||"",x.hourly?`Forecast, not live lightning. National Weather Service, ${clock(x.hourly.upd)}`:"No forecast came back.");
+  card("Alerts",q.live?q.live.length?`${q.live.length} active`:"None":none,q.live?.length?"stop":"ok",q.live?q.live.length?"Read these":"Clear":"",q.live?.map(a=>`${a.event}, ${Date.parse(a.onset||a.effective)>now?"starts "+clock(a.onset):"until "+clock(a.ends||a.expires)}`).join(". ")||"",`Live. National Weather Service, checked ${clock(x.at)}`);
+  const td=x.tide?.filter(t=>t.t>now).slice(0,2);card("Tide",td?.length?`${td[0].k==="H"?"High":"Low"} ${clock(td[0].t)}`:none,"","",td?.length?`Water is ${td[0].k==="H"?"rising":"falling"}.${td[1]?` Then ${td[1].k==="H"?"high":"low"} ${clock(td[1].t)}.`:""}`:"","Prediction. NOAA tide station "+(x.b[6]||x.b[3]));
+  const u=x.uv;card("UV",u?.v!=null?`${u.v.toFixed(0)} now`:none,u?.v>=6?"stop":u?.v>=3?"warn":"ok",u?u.v>=6?"High":u.v>=3?"Moderate":"Low":"",u?`Today's peak: ${u.m.toFixed(0)}.${u.m>=3?" Wear sunscreen.":""}`:"",u?`Model estimate. Open-Meteo, ${clock(u.t)}`:"Open-Meteo didn't answer.");
+  const seen=(t,o,note)=>card(t,o?`${o.n} reported`:none,"","",(o?.list.length?o.list.map(i=>`${i.d}: ${i.n}, ${i.p||"place not given"}${i.ok?"":" (unconfirmed)"}`).join(". ")+". ":"")+note,`Public reports to iNaturalist within 50 km, last 30 days. Checked ${clock(x.at)}`);
+  seen("Shark sightings",x.sharks,"Most sharks are never reported and only a few are tagged, so zero doesn't mean no sharks.");
+  seen("Man o' war sightings",x.jelly,"Zero reports doesn't mean none. A purple flag means stinging sea life.");
+  $("cards").innerHTML=C.join("");
+  const fl=x.b[0].endsWith("FL"),L=[["https://www.ocearch.org/tracker/","OCEARCH shark tracker","tagged sharks only"]];
+  if(x.b[0].startsWith("Boynton"))L.unshift(["https://www.boynton-beach.org/254/Oceanfront-Park","Boynton Beach Oceanfront Park","lifeguards 9 AM to 5 PM daily, conditions line 561-742-6775"]);
+  L.push(fl?["https://www.floridahealth.gov/community-environmental-public-health/environmental-public-health/water-quality/beach-water-quality/","Florida beach water quality","bacteria test results by county"]:["https://www.epa.gov/beaches","EPA beach information","find your state's water quality results"]);
+  L.push(["https://www.weather.gov/beach/","National Weather Service beach forecast","the official version of the surf forecast"]);
+  $("links").innerHTML=L.map(l=>`<li><a href="${l[0]}">${l[1]}</a>: ${l[2]}.</li>`).join("");
+}
+$("beach").innerHTML=BEACHES.map((b,i)=>`<option value="${i}">${b[0]}</option>`).join("");
+const sb=store("beach"),ss=store("skill");if(BEACHES[sb])$("beach").value=sb;if(/^[0-3]$/.test(ss))$("skill").value=ss;
+$("beach").onchange=()=>{store("beach",$("beach").value);$("guard").value="0";$("flag").value="none";$("thunder").value="0";load()};
+$("skill").onchange=()=>{store("skill",$("skill").value);show()};
+for(const i of["guard","flag","thunder"])$(i).onchange=show;
+$("refresh").onclick=load;setInterval(show,MIN);setInterval(load,10*MIN);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&D&&Date.now()-D.at>10*MIN)load()});
+load();
+}
+</script>
+</body>
+</html>
