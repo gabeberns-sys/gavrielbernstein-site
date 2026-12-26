@@ -1,10 +1,20 @@
 {
-  "updated": "2026-12-26T03:07:19.525Z",
+  "updated": "2026-12-26T10:15:54.326Z",
   "items": [
+    {
+      "title": "Russia attacks Kyiv with missiles after ceasefire ends, mayor says",
+      "link": "https://www.cbsnews.com/news/russia-ukraine-christmas-ceasefire-ends-attacks/",
+      "source": "CBS News"
+    },
     {
       "title": "Trinidad and Tobago pulls diplomats from Cuba as fears of U.S. military intervention grow",
       "link": "https://www.pbs.org/newshour/politics/trinidad-and-tobago-pulls-diplomats-from-cuba-as-fears-of-u-s-military-intervention-grow",
       "source": "PBS News"
+    },
+    {
+      "title": "Stampede at Christmas charity event in Nigeria leaves at least 19 dead",
+      "link": "https://abcnews.com/International/wireStory/crush-christmas-charity-event-southern-nigeria-leaves-19-139180452",
+      "source": "ABC News"
     },
     {
       "title": "Storms continue to disrupt travel as the holidays provide no break from winter's grasp",
@@ -12,19 +22,9 @@
       "source": "NPR"
     },
     {
-      "title": "King Charles, William, Kate and kids step out for Christmas service",
-      "link": "https://abcnews.com/GMA/Culture/king-charles-prince-william-kate-middleton-kids-step/story?id=139146490",
-      "source": "ABC News"
-    },
-    {
-      "title": "Russia attacks Kyiv with missiles after ceasefire ends, mayor says",
-      "link": "https://www.cbsnews.com/news/russia-ukraine-christmas-ceasefire-ends-attacks/",
-      "source": "CBS News"
-    },
-    {
-      "title": "Stampede at Christmas charity event in Nigeria leaves at least 19 dead",
-      "link": "https://abcnews.com/International/wireStory/crush-christmas-charity-event-southern-nigeria-leaves-19-139180452",
-      "source": "ABC News"
+      "title": "Pope Leo XIV laments suffering of children in Ukraine, Gaza and Sudan in Christmas message",
+      "link": "https://www.npr.org/2026/12/25/g-s1-161114/pope-leo-christmas-message",
+      "source": "NPR"
     }
   ]
 }
