@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Dirty Anagrams</title>
-<meta name="claude:search" content="Website for Dirty Anagrams, a rude, adults-only word-stealing game in the style of Anagrams, Snatch or Grab. Scrolling makes chunky 3D letter tiles tumble from one stolen word to the next. Visitors can try three steals on the page, meet the four swearing computer players, and press Play free. Hot pink, mud brown and slime green.">
-<meta name="description" content="The word-stealing game that talks back. Grab words, steal words, get cussed out. Free in your browser, against the computer or your friends. 18+.">
+<title>Anagrams</title>
+<meta name="claude:search" content="Website for Anagrams, a word-stealing game in the style of Snatch or Grab. Scrolling makes chunky 3D letter tiles tumble from one stolen word to the next. Visitors can try three steals on the page, meet the four trash-talking computer players, and press Play free. Hot pink, mud brown and slime green.">
+<meta name="description" content="The word-stealing game that talks back. Grab words, steal words, get teased about it. Free in your browser, against the computer or your friends.">
 <meta name="theme-color" content="#ff4f8b">
-<meta property="og:title" content="Dirty Anagrams">
-<meta property="og:description" content="The word-stealing game that talks back. 18+, very rude.">
+<meta property="og:title" content="Anagrams">
+<meta property="og:description" content="The word-stealing game that talks back.">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='5' y='5' width='54' height='50' rx='10' fill='%237ee03a' stroke='%231b0f0a' stroke-width='5'/><circle cx='21' cy='20' r='7' fill='%23fff' stroke='%231b0f0a' stroke-width='3'/><circle cx='23' cy='21' r='3'/><path d='M36 20q7-7 14 0' fill='none' stroke='%231b0f0a' stroke-width='4'/><path d='M14 33q18 8 36 0q-2 16-18 16t-18-16z' fill='%231b0f0a'/><path d='M25 42h14v12a7 7 0 0 1-14 0z' fill='%23ff4f8b' stroke='%231b0f0a' stroke-width='3'/></svg>">
 <script>
@@ -53,7 +53,7 @@ header .btn{min-height:44px;padding:0 18px;font-size:16px;border-radius:11px;box
 @media(max-width:820px){header nav{display:none}}
 </style>
 <header>
-  <a class="home" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="50" rx="10" fill="#7ee03a" stroke="#1b0f0a" stroke-width="5"/><circle cx="21" cy="20" r="7" fill="#fff" stroke="#1b0f0a" stroke-width="3"/><circle cx="23" cy="21" r="3"/><path d="M36 20q7-7 14 0" fill="none" stroke="#1b0f0a" stroke-width="4"/><path d="M14 33q18 8 36 0q-2 16-18 16t-18-16z" fill="#1b0f0a"/><path d="M25 42h14v12a7 7 0 0 1-14 0z" fill="#ff4f8b" stroke="#1b0f0a" stroke-width="3"/></svg>Dirty Anagrams</a>
+  <a class="home" href="#top"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="5" y="5" width="54" height="50" rx="10" fill="#7ee03a" stroke="#1b0f0a" stroke-width="5"/><circle cx="21" cy="20" r="7" fill="#fff" stroke="#1b0f0a" stroke-width="3"/><circle cx="23" cy="21" r="3"/><path d="M36 20q7-7 14 0" fill="none" stroke="#1b0f0a" stroke-width="4"/><path d="M14 33q18 8 36 0q-2 16-18 16t-18-16z" fill="#1b0f0a"/><path d="M25 42h14v12a7 7 0 0 1-14 0z" fill="#ff4f8b" stroke="#1b0f0a" stroke-width="3"/></svg>Anagrams</a>
   <nav aria-label="Main"><a href="#steal">Try a steal</a><a href="#cast">The CPUs</a><a href="#friends">With friends</a><a href="#faq">Questions</a></nav>
   <a class="btn" href="play.html">Play free</a>
 </header>
@@ -85,29 +85,29 @@ header .btn{min-height:44px;padding:0 18px;font-size:16px;border-radius:11px;box
 <section id="story" aria-label="How a word gets stolen">
  <div class="pin">
   <canvas id="gl" aria-hidden="true"></canvas>
-  <div class="beat" data-word="DIRTY">
-    <div class="word" aria-hidden="true"><span class="t">D</span><span class="t">I</span><span class="t g">R</span><span class="t">T</span><span class="t">Y</span></div>
-    <div class="low"><h1><span class="sr">Dirty Anagrams</span><span class="strip" aria-hidden="true">ANAGRAMS</span></h1>
-    <p class="sub">Grab words. Steal words. Get cussed out.</p>
+  <div class="beat" data-word="TRY">
+    <div class="word" aria-hidden="true"><span class="t">T</span><span class="t g">R</span><span class="t">Y</span></div>
+    <div class="low"><h1><span class="sr">Try Anagrams</span><span class="strip" aria-hidden="true">ANAGRAMS</span></h1>
+    <p class="sub">Grab words. Steal words. Hear about it.</p>
     <div class="row"><a class="btn" href="play.html">Play free</a><a class="btn plain" href="#steal">Try a steal first</a></div>
-    <p class="fine">18+ only. Plays in your browser, with no download and no account.</p></div>
+    <p class="fine">Plays in your browser, with no download and no account.</p></div>
   </div>
-  <div class="beat" data-word="SHIT">
-    <div class="high"><div class="bub"><span class="who">Rosa</span>SHIT! You nasty thing, I love it</div></div>
-    <div class="word" aria-hidden="true"><span class="t">S</span><span class="t">H</span><span class="t">I</span><span class="t">T</span></div>
-    <div class="low"><h2>You grab SHIT</h2><p>Tiles flip into the middle one at a time. See a word, type it, and it’s yours. This one is worth 1 point.</p></div>
+  <div class="beat" data-word="THIS">
+    <div class="high"><div class="bub"><span class="who">Rosa</span>THIS! Nice grab, sweetie</div></div>
+    <div class="word" aria-hidden="true"><span class="t">T</span><span class="t">H</span><span class="t">I</span><span class="t">S</span></div>
+    <div class="low"><h2>You grab THIS</h2><p>Tiles flip into the middle one at a time. See a word, type it, and it’s yours. This one is worth 1 point.</p></div>
   </div>
   <div class="beat" data-word="HEIST">
-    <div class="high"><div class="bub"><span class="who">Dex</span>Mine now, butt-munch</div></div>
+    <div class="high"><div class="bub"><span class="who">Dex</span>Mine now, slowpoke</div></div>
     <div class="word" aria-hidden="true"><span class="t">H</span><span class="t">E</span><span class="t">I</span><span class="t">S</span><span class="t">T</span></div>
     <div class="low"><h2>Dex steals it with an E</h2><p>To steal a word, use every letter of it plus at least one from the middle. HEIST is worth 2, and you’re back to zero.</p></div>
   </div>
   <div class="beat" data-word="THEIRS">
-    <div class="high"><div class="bub"><span class="who">Rosa</span>Bless your heart, get fucked</div></div>
+    <div class="high"><div class="bub"><span class="who">Rosa</span>Bless your heart, that’s mine</div></div>
     <div class="word" aria-hidden="true"><span class="t">T</span><span class="t">H</span><span class="t">E</span><span class="t">I</span><span class="t g">R</span><span class="t">S</span></div>
     <div class="low"><h2>Rosa robs Dex with an R</h2><p>Now it’s THEIRS, for 3 points. No word is safe until the last tile is gone and the clock runs out.</p></div>
   </div>
-  <div class="beat" data-word="DIRTY">
+  <div class="beat" data-word="TRY">
     <div class="low"><h2>Go rob somebody</h2><p>The computer is ready when you are.</p><div class="row"><a class="btn" href="play.html">Play free</a></div></div>
   </div>
  </div>
@@ -153,7 +153,7 @@ header .btn{min-height:44px;padding:0 18px;font-size:16px;border-radius:11px;box
 @media(max-width:480px){.cast{gap:28px 16px}.cast .bub{font-size:14px;padding:8px 11px}.cast .say{height:112px}}
 </style>
 <section id="cast" class="band">
-  <h2>Four opponents, all assholes</h2>
+  <h2>Four opponents, all sore winners</h2>
   <p class="lead">You get two of them each game. Each one plays differently and holds a grudge when you rob them. Tap a face to hear from them.</p>
   <div class="cast" id="castList"></div>
 </section>
@@ -218,18 +218,18 @@ footer{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;pa
     <details><summary>How long is a game?</summary><p>At normal speed, count on about 7 minutes for the short game and 12 for the full one, plus the time you spend typing. The game freezes while you type, for up to 12 seconds a tile.</p></details>
     <details><summary>Does it work on my phone?</summary><p>Yes, in your phone’s browser. A real keyboard is faster, and you’ll want the help on Hard.</p></details>
     <details><summary>How does scoring work?</summary><p>A word is worth 1 point, plus 1 for every letter past four. CAT is 1, RATE is 1, STARE is 2 and TEASER is 3. Most points when the tiles run out wins.</p></details>
-    <details><summary>Can I turn the swearing off?</summary><p>No. You may be looking for regular anagrams.</p></details>
-    <details><summary>Who shouldn’t play?</summary><p>Anyone under 18, and anyone reading over your shoulder at work.</p></details>
+    <details><summary>Can I turn the trash talk off?</summary><p>No. Steal their words and they’ll have less to brag about.</p></details>
+    <details><summary>Who shouldn’t play?</summary><p>Anyone who can’t stand losing to a computer.</p></details>
   </div>
 </section>
 
 <section id="last" class="band">
   <div class="word" aria-hidden="true"><span class="t">S</span><span class="t">T</span><span class="t g">E</span><span class="t">A</span><span class="t">L</span></div>
-  <h2>They’re already talking shit</h2>
+  <h2>They’re already talking trash</h2>
   <a class="btn" href="play.html">Play free</a>
 </section>
 </main>
-<footer><span>Dirty Anagrams</span><span>18+ only. The CPUs have filthy mouths.</span></footer>
+<footer><span>Anagrams</span><span>The CPUs talk a lot of trash.</span></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -239,9 +239,9 @@ const tiles=w=>[...w].map(c=>`<span class="t">${c}</span>`).join('');
 const sorted=w=>[...w].sort().join('');
 // Every answer here was checked against the game's own dictionary.
 const ROUNDS=[
- {who:'Maya',word:'RATE',mid:'S',ok:['STARE','TEARS','ASTER','TARES','TASER','RESAT'],hint:'Think of what you do when someone’s fly is down. Starts with ST.',mad:'Hey, what the fuck?!'},
- {who:'Dex',word:'FART',mid:'E',ok:['AFTER'],hint:'The opposite of before.',mad:'Bitch, what?!'},
- {who:'Theo',word:'BONER',mid:'R',ok:['REBORN'],hint:'What you are after a good nap, or a baptism. Starts with RE.',mad:'You absolute bellend'}];
+ {who:'Maya',word:'RATE',mid:'S',ok:['STARE','TEARS','ASTER','TARES','TASER','RESAT'],hint:'Think of what you do when you forget to blink. Starts with ST.',mad:'Hey, I was using that!'},
+ {who:'Dex',word:'RAFT',mid:'E',ok:['AFTER'],hint:'The opposite of before.',mad:'Wait, what?!'},
+ {who:'Theo',word:'BORNE',mid:'R',ok:['REBORN'],hint:'How you feel after a really good nap. Starts with RE.',mad:'You absolute scoundrel'}];
 let at=0,total=0,wait=0;
 const pts=w=>Math.max(1,w.length-3),say=(t,c)=>{$('dMsg').textContent=t;$('dMsg').className=c||'';};
 function deal(){const r=ROUNDS[at];$('dOwner').textContent=r.who+'’s word';$('dStep').textContent=`Steal ${at+1} of 3`;$('dWord').innerHTML=tiles(r.word);$('dMid').innerHTML=tiles(r.mid);$('dIn').value='';}
@@ -262,10 +262,10 @@ deal();
 
 // Lines come from the game. The descriptions match how each character is set up in it.
 const K='#1b0f0a',CAST=[
- {n:'Maya',c:'#ffd43b',d:'The fast one. Grabs words before you’ve finished reading the tiles.',l:['Too slow, dipshit','Blink and you’re fucked','Easy as fuck','My thumbs are too fucking fat'],x:`<path d="M48 62l44 14M152 62l-44 14" stroke="${K}" stroke-width="10" stroke-linecap="round"/>`},
- {n:'Theo',c:'#6ea0ff',d:'Slow to speak and rarely wrong. Watches your words more than anyone.',l:['Suck my dick, respectfully','Your word was shit. I fixed it','I demand a fucking recount.','The scotch is fucking working'],x:`<circle cx="134" cy="92" r="31" fill="none" stroke="${K}" stroke-width="6"/><path d="M162 106q14 40 2 84" fill="none" stroke="${K}" stroke-width="4"/><path d="M50 60q18-12 36-2" fill="none" stroke="${K}" stroke-width="8" stroke-linecap="round"/>`},
- {n:'Rosa',c:'#ff8db4',d:'Sweet as pie and good at everything. She’ll apologize while she robs you.',l:['Sorry, sweetie. Eat shit','Love you! Fuck you! Bye!','Mama’s fucking cooking','I baked you cookies, you asshole'],x:`<path d="M44 78l-14-10M50 66l-9-14M156 78l14-10M150 66l9-14" stroke="${K}" stroke-width="7" stroke-linecap="round"/><circle cx="38" cy="132" r="13" fill="#ff4f8b"/><circle cx="162" cy="132" r="13" fill="#ff4f8b"/>`},
- {n:'Dex',c:'#7ee03a',d:'Loud, fast and wrong a lot. Shouts words that aren’t there.',l:['Too easy, dipshits','It’s a word in my fucking house','I was busy taking a shit. Doesn’t count.','You cheated, you sweaty ballsack.'],x:`<path d="M44 62q20-18 42-4M114 54l42 0" fill="none" stroke="${K}" stroke-width="10" stroke-linecap="round"/>`,tongue:1}];
+ {n:'Maya',c:'#ffd43b',d:'The fast one. Grabs words before you’ve finished reading the tiles.',l:['Too slow, snail','Blink and you’ll miss me','Easy as pie','My thumbs are too big for this'],x:`<path d="M48 62l44 14M152 62l-44 14" stroke="${K}" stroke-width="10" stroke-linecap="round"/>`},
+ {n:'Theo',c:'#6ea0ff',d:'Slow to speak and rarely wrong. Watches your words more than anyone.',l:['I win, respectfully','Your word was weak. I fixed it','I demand a recount.','The tea is working'],x:`<circle cx="134" cy="92" r="31" fill="none" stroke="${K}" stroke-width="6"/><path d="M162 106q14 40 2 84" fill="none" stroke="${K}" stroke-width="4"/><path d="M50 60q18-12 36-2" fill="none" stroke="${K}" stroke-width="8" stroke-linecap="round"/>`},
+ {n:'Rosa',c:'#ff8db4',d:'Sweet as pie and good at everything. She’ll apologize while she robs you.',l:['Sorry, sweetie. Mine now','Love you! Robbed you! Bye!','Mama’s cooking now','I baked you cookies, you thief'],x:`<path d="M44 78l-14-10M50 66l-9-14M156 78l14-10M150 66l9-14" stroke="${K}" stroke-width="7" stroke-linecap="round"/><circle cx="38" cy="132" r="13" fill="#ff4f8b"/><circle cx="162" cy="132" r="13" fill="#ff4f8b"/>`},
+ {n:'Dex',c:'#7ee03a',d:'Loud, fast and wrong a lot. Shouts words that aren’t there.',l:['Too easy, folks','It’s a word in my house','I was busy getting a snack. Doesn’t count.','You cheated, you sneaky goblin.'],x:`<path d="M44 62q20-18 42-4M114 54l42 0" fill="none" stroke="${K}" stroke-width="10" stroke-linecap="round"/>`,tongue:1}];
 const face=p=>`<svg viewBox="0 0 208 232" aria-hidden="true"><rect x="10" y="14" width="194" height="214" rx="32" fill="${K}"/><rect x="4" y="4" width="192" height="212" rx="32" fill="${p.c}" stroke="${K}" stroke-width="8"/>
 <circle cx="68" cy="92" r="22" fill="#fff" stroke="${K}" stroke-width="6"/><circle cx="134" cy="92" r="22" fill="#fff" stroke="${K}" stroke-width="6"/><circle cx="75" cy="95" r="9" fill="${K}"/><circle cx="141" cy="95" r="9" fill="${K}"/>${p.x}
 <g class="jaw"><path d="M46 138q54 22 108 0q-4 52-54 52t-54-52z" fill="${K}"/>${p.tongue?`<path d="M78 166q22-10 44 0v40a22 22 0 0 1-44 0z" fill="#ff4f8b" stroke="${K}" stroke-width="6"/>`:`<path d="M72 178q28-20 56 0q-12 10-28 10t-28-10z" fill="#ff4f8b"/>`}</g><path d="M62 145q38 12 76 0l-3 13q-35 9-70 0z" fill="#fff"/></svg>`;
