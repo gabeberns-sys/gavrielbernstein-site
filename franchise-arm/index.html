@@ -2,25 +2,173 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Franchise Arm</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#07111b">
+<title>Franchise Arm — Build Your Dynasty</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
+:root{
+  --ink:#07111b;--navy:#0a1824;--green:#b7f34b;--white:#f4f7f2;
+  --muted:#a7b2b9;--line:rgba(255,255,255,.14);--gold:#e8c879;
+}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;font-family:"Arial Narrow",Impact,Arial,sans-serif;background:#0d1b12;overflow:hidden}
-.field{position:fixed;inset:0;background:linear-gradient(#0a1420 0 34%,transparent 34%),repeating-linear-gradient(#2f7a3a 0 60px,#2a6f34 60px 120px)}
-.field i{position:absolute;left:0;right:0;height:3px;background:#ffffffb0}
-.light{position:fixed;top:-10%;width:45vw;height:70vh;background:radial-gradient(closest-side,#ffffff40,transparent)}
-main{position:relative;padding:6vw;background:linear-gradient(transparent,#000c)}
-h1{font-size:clamp(56px,13vw,170px);line-height:.88;margin:0;font-style:italic;font-weight:900}
-p{font:500 clamp(17px,2vw,22px)/1.5 Arial,sans-serif;max-width:34em;margin:20px 0 0}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;color:var(--white);background:var(--ink);
+  font-family:"DM Sans",Arial,sans-serif;overflow-x:hidden;
+}
+body:before{
+  content:"";position:fixed;inset:0;z-index:-3;
+  background:
+    radial-gradient(ellipse at 50% 10%,rgba(41,89,113,.35),transparent 48%),
+    linear-gradient(180deg,#081521 0%,#0b1b23 46%,#07111b 100%);
+}
+.stadium{
+  position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(ellipse 32% 30% at 12% 24%,rgba(225,244,255,.16),transparent 70%),
+    radial-gradient(ellipse 32% 30% at 88% 24%,rgba(225,244,255,.16),transparent 70%),
+    linear-gradient(180deg,transparent 0 37%,rgba(7,17,27,.05) 37%,rgba(7,17,27,.88) 100%);
+}
+.stadium:before{
+  content:"";position:absolute;left:-10%;right:-10%;bottom:-20%;height:72%;
+  transform:perspective(700px) rotateX(16deg);
+  transform-origin:bottom;
+  background:
+    repeating-linear-gradient(90deg,transparent 0 9.7%,rgba(255,255,255,.14) 9.8% 10%,transparent 10.1% 20%),
+    repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 2px,transparent 2px 58px),
+    linear-gradient(180deg,#17452e,#0d2a20 65%,#081a17);
+  border-top:2px solid rgba(255,255,255,.23);
+  box-shadow:0 -25px 100px rgba(111,235,147,.08);
+}
+.stadium:after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(5,13,20,.65),transparent 35%,transparent 65%,rgba(5,13,20,.65)),
+    linear-gradient(180deg,rgba(4,10,16,.12),transparent 35%,rgba(4,10,16,.5));
+}
+.light{
+  position:absolute;top:5%;width:34vw;height:45vh;filter:blur(12px);opacity:.8;
+  background:radial-gradient(ellipse at center,rgba(230,246,255,.2),rgba(153,214,255,.05) 35%,transparent 70%);
+}
+.light.left{left:-8%}.light.right{right:-8%}
+.grain{position:fixed;inset:0;z-index:-1;opacity:.09;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");
+}
+header{
+  width:min(1240px,calc(100% - 64px));margin:auto;height:88px;
+  display:flex;align-items:center;justify-content:space-between;
+  border-bottom:1px solid var(--line);position:relative;z-index:2;
+}
+.brand{display:flex;align-items:center;gap:13px;text-decoration:none;color:var(--white)}
+.brand-mark{
+  width:38px;height:38px;display:grid;place-items:center;
+  border:1px solid rgba(183,243,75,.65);color:var(--green);
+  font:900 20px "Barlow Condensed",sans-serif;transform:skew(-8deg);
+  box-shadow:0 0 22px rgba(183,243,75,.08);
+}
+.brand-name{font:800 19px "Barlow Condensed",sans-serif;letter-spacing:2.2px;text-transform:uppercase}
+.brand-name span{color:var(--green)}
+.header-right{display:flex;align-items:center;gap:22px}
+.season{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.status{display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:#d9e4dc}
+.status:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+main{width:min(1240px,calc(100% - 64px));margin:0 auto;min-height:calc(100vh - 89px);display:flex;align-items:center;position:relative;padding:70px 0 100px}
+.hero{width:100%;position:relative}
+.eyebrow{display:flex;align-items:center;gap:13px;color:var(--green);font-size:11px;font-weight:800;letter-spacing:3px;text-transform:uppercase;margin-bottom:24px}
+.eyebrow:before{content:"";width:34px;height:2px;background:var(--green);box-shadow:0 0 12px rgba(183,243,75,.55)}
+h1{
+  margin:0;max-width:1000px;font:900 clamp(76px,13.4vw,176px)/.78 "Barlow Condensed",Impact,sans-serif;
+  letter-spacing:-.045em;text-transform:uppercase;font-style:italic;
+  text-shadow:0 8px 40px rgba(0,0,0,.32);
+}
+h1 .line{display:block}
+h1 .outline{
+  color:transparent;-webkit-text-stroke:1.5px rgba(244,247,242,.85);
+  text-shadow:none;margin-left:clamp(24px,7vw,100px);
+}
+.hero-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-top:48px}
+.intro{max-width:510px}
+.intro p{margin:0;color:#c0cbd0;font-size:clamp(15px,1.5vw,18px);line-height:1.75}
+.intro strong{color:#fff;font-weight:700}
+.actions{display:flex;align-items:center;gap:16px;margin-top:26px;flex-wrap:wrap}
+.cta{
+  display:inline-flex;align-items:center;justify-content:center;gap:22px;
+  min-height:56px;padding:0 24px;background:var(--green);color:#0b1714;
+  font-size:11px;font-weight:900;letter-spacing:1.8px;text-transform:uppercase;
+  text-decoration:none;border:1px solid var(--green);transform:skew(-7deg);
+  box-shadow:0 10px 35px rgba(183,243,75,.12);transition:.22s ease;
+}
+.cta span{transform:skew(7deg)}
+.cta:hover{background:#d0ff76;box-shadow:0 12px 42px rgba(183,243,75,.25);transform:skew(-7deg) translateY(-3px)}
+.secondary{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#d1d9d8;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.35);padding:0 0 7px}
+.secondary:hover{color:var(--green);border-color:var(--green)}
+.seal{
+  width:170px;height:170px;border:1px solid rgba(255,255,255,.18);border-radius:50%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transform:rotate(9deg);color:rgba(255,255,255,.72);position:relative;flex:none;
+  background:radial-gradient(circle,rgba(255,255,255,.055),transparent 68%);
+}
+.seal:before,.seal:after{content:"";position:absolute;inset:9px;border:1px dashed rgba(255,255,255,.22);border-radius:50%}
+.seal:after{inset:20px;border-style:solid;opacity:.35}
+.seal b{font:900 45px/.9 "Barlow Condensed",sans-serif;color:var(--green);letter-spacing:-2px}
+.seal small{font-size:8px;letter-spacing:2px;text-transform:uppercase;margin-top:8px}
+.seal em{font-style:normal;font-size:8px;letter-spacing:1.5px;margin-top:4px}
+.bottom-bar{
+  position:absolute;bottom:28px;left:0;right:0;display:flex;justify-content:space-between;align-items:center;
+  border-top:1px solid var(--line);padding-top:17px;color:rgba(218,229,229,.55);
+  font-size:9px;letter-spacing:1.7px;text-transform:uppercase;
+}
+.bottom-bar .right{display:flex;gap:22px}
+.corner{position:absolute;right:0;top:15%;font:800 10px "Barlow Condensed",sans-serif;letter-spacing:2px;color:rgba(255,255,255,.2);writing-mode:vertical-rl}
+@media(max-width:700px){
+  header,main{width:calc(100% - 38px)}header{height:70px}
+  .season{display:none}.header-right{gap:0}
+  main{min-height:calc(100svh - 70px);padding:64px 0 100px}
+  h1{font-size:clamp(68px,17vw,118px)}
+  .hero-bottom{display:block;margin-top:36px}
+  .seal{display:none}.intro{max-width:440px}
+  .bottom-bar{font-size:8px;letter-spacing:1px}.bottom-bar .right{gap:10px}
+  .corner{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
-<div class="field"><i style="top:42%"></i><i style="top:54%"></i><i style="top:70%"></i><i style="top:92%"></i></div>
-<div class="light" style="left:0"></div><div class="light" style="right:0"></div>
+<div class="stadium" aria-hidden="true"><div class="light left"></div><div class="light right"></div></div>
+<div class="grain" aria-hidden="true"></div>
+<header>
+  <a class="brand" href="#" aria-label="Franchise Arm home">
+    <div class="brand-mark">FA</div>
+    <div class="brand-name">Franchise <span>Arm</span></div>
+  </a>
+  <div class="header-right">
+    <div class="season">The next dynasty starts here</div>
+    <div class="status">Preseason build</div>
+  </div>
+</header>
 <main>
-<h1>Franchise Arm</h1>
-<p>You are the quarterback. Pick a team, play the full season, and win it all. The game is being built now and will be playable here soon.</p>
+  <section class="hero">
+    <div class="eyebrow">Your team. Your legacy. Your call.</div>
+    <h1><span class="line">Franchise</span><span class="line outline">Arm.</span></h1>
+    <div class="hero-bottom">
+      <div class="intro">
+        <p><strong>You are the quarterback.</strong> Pick your team, take control of the season, and build a franchise that belongs in the history books. Every drive is a decision. Every season is a legacy.</p>
+        <div class="actions">
+          <a class="cta" href="#coming-soon"><span>Enter the franchise</span><span aria-hidden="true">↗</span></a>
+          <a class="secondary" href="#coming-soon">The season starts soon</a>
+        </div>
+      </div>
+      <div class="seal" aria-label="Built for the long season">
+        <b>01</b><small>One goal</small><em>Win it all</em>
+      </div>
+    </div>
+    <div class="corner">FOOTBALL • FRANCHISE • LEGACY</div>
+  </section>
+  <div class="bottom-bar" id="coming-soon">
+    <span>Franchise Arm / Football, reimagined</span>
+    <div class="right"><span>Build your dynasty</span><span>Est. 2027</span></div>
+  </div>
 </main>
 </body>
 </html>
