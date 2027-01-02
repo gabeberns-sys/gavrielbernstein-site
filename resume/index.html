@@ -1,146 +1,292 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gavriel Bernstein | Resume</title>
-<meta name="description" content="Resume of Gavriel (Gabe) Bernstein, a psychology student at Towson University looking for mental health or human services work.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gavriel Bernstein | Résumé</title>
+<meta name="description" content="Résumé of Gavriel (Gabe) Bernstein, a psychology student at Towson University looking for mental health or human services work.">
+<link rel="canonical" href="https://gavrielbernstein.com/resume/">
+<meta name="theme-color" content="#0b1215">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141e22'/%3E%3Ctext x='32' y='43' font-family='Helvetica Neue,Helvetica,Arial,sans-serif' font-size='29' font-weight='700' text-anchor='middle' fill='%2300d7f4'%3EGB%3C/text%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js')</script>
 <style>
-  :root { --ink:#1a1a1a; --muted:#666; --line:#ddd; --accent:#2b5d8a; }
-  * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:-apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color:var(--ink); background:#f4f4f2; line-height:1.45; font-size:15px; }
-  .bar { max-width:780px; margin:24px auto 0; padding:0 16px; display:flex; justify-content:space-between; font-size:14px; }
-  .bar a, .bar button { color:var(--accent); text-decoration:none; background:none; border:none; font:inherit; cursor:pointer; }
-  .page { max-width:780px; margin:12px auto 40px; background:#fff; padding:48px 56px; box-shadow:0 1px 4px rgba(0,0,0,.08); }
-  header { text-align:center; margin-bottom:22px; }
-  h1 { font-size:28px; letter-spacing:.5px; }
-  .contact { color:var(--muted); font-size:14px; margin-top:4px; }
-  .contact a { color:var(--muted); }
-  .summary { margin-top:12px; font-size:14.5px; }
-  h2 { font-size:12.5px; text-transform:uppercase; letter-spacing:1.5px; color:var(--accent); border-bottom:1px solid var(--line); padding-bottom:4px; margin:20px 0 10px; }
-  .item { margin-bottom:12px; }
-  .row { display:flex; justify-content:space-between; gap:12px; }
-  .title { font-weight:600; }
-  .date { color:var(--muted); font-size:13.5px; white-space:nowrap; }
-  .org { color:var(--muted); font-size:14px; }
-  ul { margin:4px 0 0 18px; }
-  li { margin-bottom:2px; font-size:14.5px; }
-  .compact .row { margin-bottom:4px; font-size:14.5px; }
-  .skills p { font-size:14.5px; margin-bottom:3px; }
-  a { color:var(--accent); }
-  @media print {
-    body { background:#fff; font-size:13px; }
-    .bar { display:none; }
-    .page { box-shadow:none; margin:0; padding:0; max-width:none; }
-    @page { margin:0.6in; }
-  }
-  @media (max-width:600px) { .page { padding:28px 22px; } .row { flex-direction:column; gap:0; } }
+/* ===== COLORS: change the whole site from here. These are Dorsal's colors ===== */
+:root{color-scheme:dark;--bg:#0b1215;--tile:#141e22;--ink:#e6e9ea;--soft:#a9b5ba;--accent:#00d7f4;--on-accent:#060a0c;
+--fill:rgba(212,216,218,.06);--fill-strong:rgba(212,216,218,.13);--rule:rgba(212,216,218,.12);--rim:rgba(212,216,218,.14);
+--arrow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='%23000' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.5 8.5l7-7M3 1.5h5.5V7'/%3E%3C/svg%3E");
+--chevron:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 4.5l5 5 5-5'/%3E%3C/svg%3E");
+--r-1:20px;--r-2:10px;--gap:16px;--pad:clamp(18px,2.4vw,28px);   /* corners, space between tiles, space inside them */
+--m:max(16px,5vw,calc((100vw - 1180px)/2))}   /* side margins */
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,h4,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+b{font-weight:500}
+a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+img{display:block}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+main:focus{outline:none}
+h1,h2,h3,h4{font-weight:500;line-height:1.2;letter-spacing:-.012em}
+h2{font-size:26px;letter-spacing:-.02em}
+h3{font-size:18px}
+p{text-wrap:pretty}
+p+p{margin-top:12px}
+.meta{margin-top:6px;color:var(--soft);font-size:15px;line-height:1.45}
+/* every tile on the page */
+.hero>div,.pj,.say,.pair>div,.jobs,.pairs>.duo,.lists>div,.reach{padding:var(--pad);border:1px solid var(--rim);border-radius:var(--r-1);background:var(--tile)}
+.pj,.pair>div,.lists>div{transition:border-color .16s}
+.pj:hover,.pair>div:hover,.lists>div:hover{border-color:color-mix(in srgb,var(--accent) 34%,var(--rim))}
+section{margin:0 var(--m);padding:28px 0}
+section>h2{margin:0 0 16px 4px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px 28px}
+.nb{white-space:nowrap}
+/* the small up-right arrow. Drawn here so phones can't turn it into an emoji */
+.arr{display:inline-block;width:10px;height:10px;margin-left:5px;overflow:hidden;text-indent:20px;background:currentColor;
+-webkit-mask:var(--arrow) center/contain no-repeat;mask:var(--arrow) center/contain no-repeat}
+.go{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:var(--accent);font-weight:500;text-decoration:none}
+.go:hover{text-decoration:underline}
+.go.last{margin-bottom:-10px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border:1px solid var(--rule);border-radius:999px;background:var(--fill);color:var(--ink);font:500 15px/1.2 "Helvetica Neue",Helvetica,Arial,sans-serif;text-decoration:none;cursor:pointer;transition:background .15s,filter .15s}
+.btn:hover{background:var(--fill-strong)}
+.btn.main{border-color:transparent;background:var(--accent);color:var(--on-accent)}
+.btn.main:hover{filter:brightness(1.14)}
+.skip{position:fixed;left:12px;top:-90px;z-index:10;padding:14px 22px;border-radius:999px;background:var(--accent);color:var(--on-accent)}
+.skip:focus{top:12px}
+@media(max-width:800px){section{padding:22px 0}.duo{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+/* prints dark on white */
+@media print{:root{color-scheme:light;--bg:#fff;--tile:#fff;--ink:#10191c;--soft:#455459;--accent:#005f6e;--rule:#ccc;--rim:#ccc}.bar,.btns,.skip{display:none!important}section{padding:12px 0}}
 </style>
 </head>
 <body>
+<a class="skip" href="#top">Skip to content</a>
 
-<div class="bar">
-  <a href="https://gavrielbernstein.com/">← gavrielbernstein.com</a>
-  <button onclick="window.print()">Print / Save as PDF</button>
-</div>
-
-<main class="page">
-  <header>
-    <h1>Gavriel Bernstein</h1>
-    <div class="contact">
-      <a href="mailto:gabe.berns@gmail.com">gabe.berns@gmail.com</a> ·
-      <a href="https://gavrielbernstein.com/">gavrielbernstein.com</a> ·
-      <a href="https://www.linkedin.com/in/gabe-bernstein-a59680119/">LinkedIn</a>
+<!-- ===== TOP BAR ===== -->
+<style>
+.bar{position:sticky;top:0;z-index:4;padding:12px var(--m);background:var(--bg)}
+.bar::after{content:"";position:absolute;inset:100% 0 auto;height:22px;background:linear-gradient(var(--bg),transparent);opacity:0;pointer-events:none;transition:opacity .2s}
+.bar.on::after{opacity:1}
+.bar nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 20px;min-height:56px;padding:5px 8px 5px 20px;border:1px solid var(--rim);border-radius:var(--r-1);background:var(--tile)}
+.logo{padding:10px 0;font-size:17px;font-weight:500;letter-spacing:-.012em;text-decoration:none}
+.links{display:flex;flex-wrap:wrap;gap:2px}
+.links a{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:var(--r-2);color:var(--soft);font-size:15px;text-decoration:none;transition:background .15s,color .15s}
+.links a:hover{background:var(--fill);color:var(--ink)}
+.links a[aria-current]{background:var(--fill-strong);color:var(--accent)}
+/* menu icons. Each one has its own short animation on hover */
+.links svg{flex:none;width:22px;height:22px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.links svg *{transform-box:fill-box;transform-origin:center}
+@media(min-width:801px){
+  .links a{position:relative;justify-content:center;width:48px;padding:0}
+  /* the name shows under the icon on hover */
+  .links span{position:absolute;top:calc(100% + 10px);left:50%;z-index:1;padding:5px 10px;border:1px solid var(--rim);border-radius:8px;background:var(--tile);color:var(--ink);font-size:13px;line-height:1.3;white-space:nowrap;opacity:0;transform:translate(-50%,-4px);transition:opacity .15s,transform .15s;pointer-events:none}
+  .links a:is(:hover,:focus-visible) span{opacity:1;transform:translate(-50%,0)}
+}
+@media(max-width:800px){.links a{gap:14px}}
+@media(prefers-reduced-motion:no-preference){
+  .links a:is(:hover,:focus-visible){
+    &.n-projects svg *{animation:i-pop .5s ease-in-out both}
+    &.n-projects .i2{animation-delay:.07s}&.n-projects .i4{animation-delay:.14s}&.n-projects .i3{animation-delay:.21s}
+    &.n-about .i1{animation:i-nod .6s ease-in-out}
+    &.n-about .i2{animation:i-shrug .6s ease-in-out}
+    &.n-experience svg{animation:i-swing .7s ease-in-out;transform-origin:50% 15%}
+    &.n-experience .i1{animation:i-lift .7s ease-in-out}
+    &.n-skills .i1{animation:i-spin .7s cubic-bezier(.3,.7,.3,1)}
+    &.n-skills :is(.i2,.i3){animation:i-twinkle .6s ease-in-out both}&.n-skills .i3{animation-delay:.18s}
+    &.n-essays :is(.i1,.i2){stroke-dasharray:1 2;animation:i-write .4s ease-out both}&.n-essays .i2{animation-delay:.35s}
+    &.n-contact svg{animation:i-hop .7s ease-in-out}
+    &.n-contact .i1{transform-origin:top;animation:i-open .7s ease-in-out}
+  }
+}
+@keyframes i-pop{50%{transform:scale(.55)}}
+@keyframes i-nod{35%{transform:translateY(-3px)}70%{transform:translateY(1px)}}
+@keyframes i-shrug{35%{transform:translateY(-1.5px)}}
+@keyframes i-swing{25%{transform:rotate(-11deg)}60%{transform:rotate(8deg)}}
+@keyframes i-lift{40%{transform:translateY(-2px)}}
+@keyframes i-spin{50%{transform:rotate(90deg) scale(1.15)}100%{transform:rotate(180deg)}}
+@keyframes i-twinkle{50%{transform:scale(0) rotate(90deg)}}
+@keyframes i-write{from{stroke-dashoffset:1;opacity:0}10%{opacity:1}to{stroke-dashoffset:0}}
+@keyframes i-hop{40%{transform:translateY(-2px)}}
+@keyframes i-open{45%,60%{transform:scaleY(-.8)}}
+.menu{display:none}
+@media(max-width:800px){
+  .js .menu{display:block;min-height:44px;padding:0 14px;border:0;border-radius:var(--r-2);background:var(--fill);color:var(--ink);font:500 15px "Helvetica Neue",Helvetica,Arial,sans-serif;cursor:pointer}
+  .js .links{display:none;width:100%;flex-direction:column;padding:8px 12px 8px 0}
+  .js .links.open{display:flex}
+  .links a{font-size:17px}
+}
+</style>
+<header class="bar" id="bar">
+  <nav aria-label="Main">
+    <a class="logo" href="/">Gabe Bernstein</a>
+    <button class="menu" id="menu" type="button" aria-expanded="false" aria-controls="links">Menu</button>
+    <div class="links" id="links">
+      <a class="n-projects" href="/#projects"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="i1" x="3.5" y="3.5" width="7" height="7" rx="2"/><rect class="i2" x="13.5" y="3.5" width="7" height="7" rx="2"/><rect class="i3" x="3.5" y="13.5" width="7" height="7" rx="2"/><rect class="i4" x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Projects</span></a>
+      <a class="n-about" href="/#about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="i1" cx="12" cy="8" r="4"/><path class="i2" d="M4.5 20.5c.6-4 3.600-6 7.500-6s6.900 2 7.500 6"/></svg><span>About</span></a>
+      <a class="n-experience" href="/#experience"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i1" d="M8.500 7.500V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.500"/><rect x="3" y="7.500" width="18" height="12.500" rx="2.500"/><path d="M3 12.500h18M12 11v3"/></svg><span>Experience</span></a>
+      <a class="n-skills" href="/#skills"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i1" d="M10.500 5l1.900 5.100 5.100 1.900-5.100 1.900-1.900 5.100-1.900-5.100L3.500 12l5.100-1.900z"/><path class="i2" d="M18.500 3v4M16.500 5h4"/><path class="i3" d="M18.500 17v4M16.500 19h4"/></svg><span>Skills</span></a>
+      <a class="n-essays" href="/#essays"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.500 3h7.500l5 5v11a2 2 0 0 1-2 2H6.500a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM14 3v5h5"/><path class="i1" pathLength="1" d="M8 12.500h7.500"/><path class="i2" pathLength="1" d="M8 16.500h5"/></svg><span>Essays</span></a>
+      <a class="n-contact" href="/#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.500" width="18" height="13.500" rx="2.500"/><path class="i1" d="M3.800 7.200L12 13l8.200-5.800"/></svg><span>Contact</span></a>
     </div>
-    <p class="summary">Psychology student at Towson University looking for an internship or part-time work in mental health or human services. I've planned and led weekly programs for assisted living residents and coached kids from preschool through 8th grade. I've worked with customers since 2020, and I'm moving back to New York after I graduate in May 2028.</p>
-  </header>
+  </nav>
+</header>
 
+<main id="top" tabindex="-1">
+<!-- ===== RÉSUMÉ ===== -->
+<style>
+.top,.sheet{padding:var(--pad);border:1px solid var(--rim);border-radius:var(--r-1);background:var(--tile)}
+.top h1{font-size:clamp(30px,4vw,50px);font-weight:600;line-height:1.08;letter-spacing:-.03em}
+@media screen{
+  .top h1{width:fit-content;color:transparent;background:linear-gradient(100deg,var(--ink) 38%,var(--accent) 50%,var(--ink) 62%) 100% 0/300% 100%;-webkit-background-clip:text;background-clip:text;animation:name-sweep 6s 1s ease-in-out infinite}
+}
+@keyframes name-sweep{0%{background-position:100% 0}45%,100%{background-position:0 0}}
+@media(prefers-reduced-motion:reduce){.top h1{animation:none}}
+.first{padding-top:4px}
+.role{margin-top:12px;color:var(--accent);font-size:18px;font-weight:500;line-height:1.3}
+.contact{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:8px;color:var(--soft);font-size:15px}
+.contact a{display:inline-flex;align-items:center;min-height:40px;text-decoration:none}
+.contact a:hover{color:var(--accent)}
+.summary{max-width:75ch;margin-top:12px;font-size:18px;line-height:1.5}
+.sheet{padding-block:4px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:8px 28px;padding:20px 0}
+.row+.row{border-top:1px solid var(--rule)}
+.in{color:var(--accent);font-weight:500;text-decoration:none}
+.in:hover{text-decoration:underline}
+.list{margin-top:12px}
+.list li+li{margin-top:10px}
+@media(max-width:700px){.row{grid-template-columns:minmax(0,1fr)}}
+@media print{
+  @page{margin:.5in}
+  body{font-size:10.5pt;line-height:1.35}
+  section{margin:0;padding:7px 0}
+  section>h2{margin:0 0 2px;color:var(--accent);font-size:12pt;break-after:avoid}
+  .top,.sheet{padding:0;border:0;border-radius:0}
+  #volunteer{break-inside:avoid}
+  .sheet{border-top:1px solid var(--rule)}
+  .top h1{font-size:22pt}
+  .role{margin-top:4px;font-size:11pt}
+  .contact{margin-top:2px;font-size:10pt}.contact a{min-height:0}
+  .summary{max-width:none;margin-top:6px;font-size:10.5pt;line-height:1.35}
+  .row{grid-template-columns:minmax(0,1fr) minmax(0,2fr);padding:5px 0;break-inside:avoid}
+  .row h3{font-size:11pt}.meta{margin-top:1px;font-size:9.5pt;line-height:1.3}
+  p+p,.list{margin-top:3px}.list li+li{margin-top:2px}
+  .arr,footer{display:none!important}
+}
+</style>
+<section class="first">
+  <div class="top">
+    <h1>Gavriel Bernstein</h1>
+    <p class="role">Psychology &amp; Human Services</p>
+    <div class="contact"><a href="mailto:gabe.berns@gmail.com">gabe.berns@gmail.com</a><a href="https://gavrielbernstein.com/">gavrielbernstein.com</a><a href="https://www.linkedin.com/in/gabe-bernstein-a59680119/" target="_blank" rel="noopener">LinkedIn<span class="arr" aria-hidden="true">↗</span></a></div>
+    <p class="summary">Psychology student at Towson University looking for a summer 2027 internship, or part-time work now, in mental health or human services. I’ve planned and led weekly programs for assisted living residents and coached kids from preschool through 8th grade. I’ve worked with customers since 2020, and I’m moving back to New York after I graduate in May 2028.</p>
+    <div class="btns"><button class="btn main" type="button" onclick="print()">Print or save as PDF</button><a class="btn" href="/">Back to my site</a></div>
+  </div>
+</section>
+
+<section id="education">
   <h2>Education</h2>
-  <div class="item">
-    <div class="row"><span class="title">Towson University</span><span class="date">Expected Graduation: May 2028</span></div>
-    <div class="org">B.A. in Psychology · Junior standing</div>
-    <div class="org">Completed: behavioral statistics, social psychology, human development, psychopathology</div>
-    <div class="org">Spring 2027: research methods, industrial-organizational psychology, educational psychology</div>
+  <div class="sheet">
+    <div class="row"><div><h3>B.S. in Psychology</h3><p class="meta">Towson University<br>Expected May 2028</p></div><div><p>Junior standing</p><p><b>Completed:</b> Behavioral Statistics, Human Development, Social Psychology, and Psychopathology</p><p><b>Spring 2027:</b> Research Methods, Industrial-Organizational Psychology, and Educational Psychology</p></div></div>
   </div>
+</section>
 
+<section id="experience">
   <h2>Experience</h2>
-  <div class="item">
-    <div class="row"><span class="title">Barista</span><span class="date">Apr 2026 – Present</span></div>
-    <div class="org">Aveley Farms Coffee Roasters</div>
-    <ul>
-      <li>Make espresso and brewed drinks to recipe and keep service quick and friendly.</li>
-    </ul>
+  <div class="sheet">
+    <div class="row"><div><h3>Barista</h3><p class="meta">Aveley Farms Coffee Roasters, Maryland<br>Apr 2026 – Present</p></div><div><p>I make espresso and brewed drinks, as well as food, and keep orders moving during busy shifts.</p></div></div>
+    <div class="row"><div><h3>Retail Team Member</h3><p class="meta">Levain Bakery, Flatiron, New York<br>Sep 2025 – Apr 2026</p></div><div><p>I worked baking, barista, and cashier shifts at one of the busiest bakeries in Manhattan.</p></div></div>
+    <div class="row"><div><h3>Fundraiser</h3><p class="meta">The Nature Conservancy, New York<br>Jul 2025 – Sep 2025</p></div><div><p>I talked with people face to face, full time, and signed them up as donors for conservation work.</p></div></div>
+    <div class="row"><div><h3>Concierge</h3><p class="meta">Sunrise East 56, Assisted Living, New York<br>Mar 2024 – Dec 2024</p></div><div><p>I ran the front desk and kept the records in Excel. I also planned and led weekly programs for residents.</p></div></div>
   </div>
+</section>
 
-  <div class="item">
-    <div class="row"><span class="title">Retail Team Member</span><span class="date">Sep 2025 – Apr 2026</span></div>
-    <div class="org">Levain Bakery · New York, NY</div>
-    <ul>
-      <li>Worked full time at one of the busiest bakeries in Manhattan. Kept the line moving and stayed calm with upset customers.</li>
-    </ul>
-  </div>
-
-  <div class="item">
-    <div class="row"><span class="title">Fundraiser</span><span class="date">Jul 2025 – Sep 2025</span></div>
-    <div class="org">The Nature Conservancy · New York, NY</div>
-    <ul>
-      <li>Talked with people face to face, full time, and got them to sign up as donors for conservation work.</li>
-    </ul>
-  </div>
-
-  <div class="item">
-    <div class="row"><span class="title">Concierge</span><span class="date">Mar 2024 – Dec 2024</span></div>
-    <div class="org">Sunrise East 56 (Assisted Living) · New York, NY</div>
-    <ul>
-      <li>Planned and led weekly programs for residents, and more of them started showing up.</li>
-      <li>Ran the front desk and checked in visitors. I kept the records in Excel and a few other admin tools.</li>
-    </ul>
-  </div>
-
+<section id="earlier-experience">
   <h2>Earlier Experience</h2>
-  <div class="compact">
-    <div class="row"><span><b>Associate</b>, Izzy's Smokehouse: carved meat and worked server and cashier shifts</span><span class="date">2023 – 2024</span></div>
-    <div class="row"><span><b>Associate</b>, Croustille Café: opened the store, supervised staff, and handled the cash</span><span class="date">2021 – 2022</span></div>
-    <div class="row"><span><b>Cashier</b>, Shoppers Food &amp; Grocery</span><span class="date">2020 – 2021</span></div>
+  <div class="sheet">
+    <div class="row"><div><h3>Associate</h3><p class="meta">Izzy’s Smokehouse<br>2023 – 2024</p></div><div><p>Carved meat and worked server and cashier shifts.</p></div></div>
+    <div class="row"><div><h3>Associate</h3><p class="meta">Croustille Café<br>2020 – 2022</p></div><div><p>Opened the store, supervised staff, and handled the cash.</p></div></div>
+    <div class="row"><div><h3>Cashier</h3><p class="meta">Shoppers Food &amp; Grocery<br>2020 – 2021</p></div><div></div></div>
   </div>
+</section>
 
+<section id="volunteer">
   <h2>Volunteer</h2>
-  <div class="compact">
-    <div class="row"><span><b>Youth Soccer Coach &amp; Referee</b>, Hapoel Soccer: coached and reffed kids from preschool through 8th grade</span><span class="date">2016 – 2020</span></div>
-    <div class="row"><span><b>Volunteer</b>, Baltimore Humane Society: 80+ hours taking care of animals and helping with outreach</span><span class="date">2016 – 2020</span></div>
+  <div class="sheet">
+    <div class="row"><div><h3>Youth Soccer Coach &amp; Referee</h3><p class="meta">Hapoel Soccer<br>2016 – 2020</p></div><div><p>Coached and reffed kids from preschool through 8th grade.</p></div></div>
+    <div class="row"><div><h3>Volunteer</h3><p class="meta">Baltimore Humane Society<br>2016 – 2020</p></div><div><p>80+ hours taking care of animals and helping with outreach.</p></div></div>
   </div>
+</section>
 
+<section id="projects">
   <h2>Projects</h2>
-  <div class="item">
-    <div class="row"><span class="title">ASPD: Myth vs. Fact (Group Project)</span><span class="date">Fall 2026</span></div>
-    <div class="org">PSYC 261 Psychopathology · Towson University</div>
-    <ul>
-      <li>Made a trifold brochure with two classmates that answers common myths about antisocial personality disorder with research, using sources like BJPsych Open and World Psychiatry.</li>
-    </ul>
+  <div class="sheet">
+    <div class="row"><div><h3>ASPD: Myth vs. Fact</h3><p class="meta">Group project, PSYC 261 Psychopathology<br>Fall 2026</p></div><div><p>Made a trifold brochure with two classmates that answers common myths about antisocial personality disorder with research, using sources like BJPsych Open and World Psychiatry.</p></div></div>
+    <div class="row"><div><h3>Independent Web Projects</h3><p class="meta">2026 – Present</p></div><div><p>I plan these tools and use AI to write the code. I also set up the domains, hosting, and DNS.</p><ul class="list"><li><b>Dorsal:</b> a personal dashboard that puts my calendar, classes, work shifts, and to-dos in one place.</li><li><a class="in" href="https://15minstrategy.com/" target="_blank" rel="noopener">15 Min Strategy<span class="arr" aria-hidden="true">↗</span></a> walks you through your first 15 minutes awake. Calm mode keeps the news hidden until you ask for it.</li><li><a class="in" href="https://gavrielbernstein.com/gratitude-jar/" target="_blank" rel="noopener">Gratitude Jar<span class="arr" aria-hidden="true">↗</span></a> is a one-sentence daily journal with no account. You shake the jar to get an old note back.</li><li><a class="in" href="https://gavrielbernstein.com/optimize-ai/" target="_blank" rel="noopener">Optimizing AI<span class="arr" aria-hidden="true">↗</span></a> turns a few tapped answers into instructions you can paste into an AI tool.</li><li><a class="in" href="https://gavrielbernstein.com/ocean/" target="_blank" rel="noopener">Ocean Check<span class="arr" aria-hidden="true">↗</span></a> pulls together waves, rip current risk, water temperature, and recent shark sightings for 18 beaches.</li><li><a class="in" href="https://gavrielbernstein.com/anagrams/" target="_blank" rel="noopener">Anagrams<span class="arr" aria-hidden="true">↗</span></a> is a word game you can play against the computer or up to three friends.</li></ul></div></div>
   </div>
-  <div class="item">
-    <div class="row"><span class="title">Independent Web Projects</span><span class="date">2026 – Present</span></div>
-    <div class="org">I plan these tools and use AI to write the code. I also set up the domains, hosting, and DNS.</div>
-    <ul>
-      <li><b>Dorsal</b>: a dashboard that puts my calendar, classes, work shifts, and to-dos on one screen. It got cluttered as I added to it, so I cut the clock, the TV, and the Gmail inbox.</li>
-      <li><a href="https://15minstrategy.com/">15 Min Strategy</a>: a page that walks you through your first 15 minutes awake. Calm mode keeps the news hidden until you ask for it.</li>
-      <li><a href="https://gavrielbernstein.com/gratitude-jar/">Gratitude Jar</a>: a one-sentence daily journal with no account. You shake the jar to get an old note back.</li>
-      <li><a href="https://gavrielbernstein.com/optimize-ai/">Optimizing AI</a>: a page that turns a few tapped answers into instructions you can paste into Claude.</li>
-    </ul>
-  </div>
+</section>
 
+<section id="skills">
   <h2>Skills</h2>
-  <div class="skills">
-    <p><b>People:</b> Planning and leading group programs, customer service, conflict resolution, team leadership, cash handling</p>
-    <p><b>Research:</b> Finding and citing published research, explaining it in plain language, behavioral statistics, record keeping in Microsoft Excel</p>
-    <p><b>Web:</b> Building and launching websites, AI-assisted development (HTML, CSS, JavaScript), GitHub</p>
+  <div class="sheet">
+    <div class="row"><div><h3>People</h3></div><div><p>Planning and leading group programs, customer service, conflict resolution, team leadership, cash handling</p></div></div>
+    <div class="row"><div><h3>Research</h3></div><div><p>Finding and citing published research, explaining research in plain language, behavioral statistics, record keeping in Microsoft Excel</p></div></div>
+    <div class="row"><div><h3>Web</h3></div><div><p>Building and launching websites, AI-assisted development (HTML, CSS, JavaScript), GitHub Pages, domains, and DNS</p></div></div>
   </div>
+</section>
 
+<section id="music">
   <h2>Music</h2>
-  <div class="compact">
-    <div class="row"><span>I write and record my own songs and put them out on <a href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie">Spotify</a>.</span><span class="date">Ongoing</span></div>
+  <div class="sheet">
+    <div class="row"><div><h3>Songwriting</h3><p class="meta">Ongoing</p></div><div><p>I write and record my own songs and put them out on <a class="in" href="https://open.spotify.com/artist/1iZTH9G8xPuWK9AmPCMnie" target="_blank" rel="noopener">Spotify<span class="arr" aria-hidden="true">↗</span></a>.</p></div></div>
   </div>
+</section>
+
 </main>
 
+<!-- ===== FOOTER ===== -->
+<style>
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin:12px var(--m) 0;padding:22px 4px 40px;border-top:1px solid var(--rule);color:var(--soft);font-size:15px}
+footer a{display:inline-flex;align-items:center;min-height:44px;margin:-10px 0;text-decoration:none}
+footer a:hover{color:var(--accent)}
+</style>
+<footer><p>© <span id="yr">2026</span> Gavriel Bernstein</p><a href="#top">Back to top</a></footer>
+
+
+<!-- ===== HOVER ANIMATIONS ===== -->
+<style>
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .glow{--x:50%;--y:50%;position:relative;transition:border-color .2s}
+  .glow::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(340px circle at var(--x) var(--y),rgba(0,215,244,.1),transparent 70%);opacity:0;transition:opacity .3s;pointer-events:none}
+  .glow:hover::before{opacity:1}
+  .glow:hover{border-color:color-mix(in srgb,var(--accent) 40%,var(--rim))}
+  .arr{transition:transform .2s cubic-bezier(.2,.75,.25,1)}
+  a:hover .arr{transform:translate(3px,-3px)}
+  .btn{transition:background .15s,filter .15s,transform .2s cubic-bezier(.2,.75,.25,1)}
+  .btn:hover{transform:translateY(-2px)}
+  .btn:active{transform:scale(.97)}
+}
+</style>
+<script>
+{
+// phone menu
+const menu=document.getElementById('menu'),links=document.getElementById('links'),bar=document.getElementById('bar');
+const setMenu=open=>{links.classList.toggle('open',open);menu.setAttribute('aria-expanded',open);menu.textContent=open?'Close':'Menu'};
+menu.addEventListener('click',()=>setMenu(!links.classList.contains('open')));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&links.classList.contains('open')){setMenu(false);menu.focus()}});
+document.addEventListener('click',e=>{if(!e.target.closest('.bar'))setMenu(false)});
+const onScroll=()=>bar.classList.toggle('on',scrollY>10);
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+document.getElementById('yr').textContent=new Date().getFullYear();
+// the light that follows the cursor inside each tile
+for(const t of document.querySelectorAll('.top,.sheet')){
+  t.classList.add('glow');
+  t.addEventListener('pointermove',e=>{
+    const r=t.getBoundingClientRect();
+    t.style.setProperty('--x',e.clientX-r.left+'px');t.style.setProperty('--y',e.clientY-r.top+'px');
+  },{passive:true});
+}
+}
+</script>
 </body>
 </html>
